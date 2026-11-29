@@ -27,9 +27,12 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# Project modules will be added as they are implemented.
-# The CLI target will be added in a later step.
+# Applications
+if(RECLONE_BUILD_CLI)
+    add_subdirectory(apps/cli)
+endif()
 
+# Project information
 message(STATUS "-----------------------------------")
 message(STATUS "REClone ${PROJECT_VERSION}")
 message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")

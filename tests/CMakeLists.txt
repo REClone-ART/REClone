@@ -1,5 +1,7 @@
+
 add_executable(reclone_core_tests
     core/binary_reader_tests.cpp
+    rsz/schema_registry_tests.cpp
 )
 
 target_link_libraries(reclone_core_tests

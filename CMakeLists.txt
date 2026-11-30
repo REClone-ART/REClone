@@ -27,9 +27,13 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+# Core library
+add_subdirectory(src)
+
 # Applications
 if(RECLONE_BUILD_CLI)
     add_subdirectory(apps/cli)
+    target_link_libraries(reclone_cli PRIVATE reclone_core)
 endif()
 
 # Project information

@@ -36,6 +36,12 @@ if(RECLONE_BUILD_CLI)
     target_link_libraries(reclone_cli PRIVATE reclone_core)
 endif()
 
+# Tests
+if(RECLONE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 # Project information
 message(STATUS "-----------------------------------")
 message(STATUS "REClone ${PROJECT_VERSION}")

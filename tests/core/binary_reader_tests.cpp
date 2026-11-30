@@ -49,13 +49,15 @@ void check_throws(Function function, const std::string& message)
 
 void test_integer_reading()
 {
+
     const std::vector<std::byte> data{
-        std::byte{0x34}, std::byte{0x12},
-        std::byte{0x78}, std::byte{0x56},
-        std::byte{0x34}, std::byte{0x12},
-        std::byte{0xEF}, std::byte{0xCD},
-        std::byte{0xAB}, std::byte{0x90}
-    };
+    std::byte{0x34},
+    std::byte{0x78}, std::byte{0x56},
+    std::byte{0x34}, std::byte{0x12},
+    std::byte{0xEF}, std::byte{0xCD},
+    std::byte{0xAB}, std::byte{0x90},
+    std::byte{0x00}, std::byte{0x00}
+};
 
     BinaryReader reader(data);
 

@@ -8,9 +8,178 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <limits>
 
 using reclone::core::BinaryReader;
 using reclone::core::ByteOrder;
+
+
+void test_signed_integers()
+{
+    const std::vector<std::byte> data{
+        // -1 (8-bit)
+        std::byte{0xFF},
+
+        // -2 (16-bit)
+        std::byte{0xFE}, std::byte{0xFF},
+
+        // -3 (32-bit)
+        std::byte{0xFD}, std::byte{0xFF},
+        std::byte{0xFF}, std::byte{0xFF},
+
+        // -4 (64-bit)
+        std::byte{0xFC}, std::byte{0xFF},
+        std::byte{0xFF}, std::byte{0xFF},
+        std::byte{0xFF}, std::byte{0xFF},
+        std::byte{0xFF}, std::byte{0xFF}
+    };
+
+    BinaryReader reader(data);
+
+    check(reader.read_i8() == -1, "Read signed i8");
+    check(reader.read_i16() == -2, "Read signed i16");
+    check(reader.read_i32() == -3, "Read signed i32");
+    check(reader.read_i64() == -4, "Read signed i64");
+    check(reader.eof(), "Signed integer reader reached EOF");
+}
+
+void test_alignment()
+{
+    const std::vector<std::byte> data(16);
+
+    BinaryReader reader(data);
+
+    reader.skip(1);
+    reader.align(4);
+
+    check(reader.position() == 4, "Align to 4 bytes");
+
+    reader.align(4);
+
+    check(
+        reader.position() == 4,
+        "Already aligned position is unchanged"
+    );
+
+    reader.skip(1);
+    reader.align(8);
+
+    check(reader.position() == 8, "Align to 8 bytes");
+
+    check_throws(
+        [&reader] { reader.align(32); },
+        "Reject alignment beyond buffer"
+    );
+
+    check(
+        reader.position() == 8,
+        "Failed alignment preserves position"
+    );
+
+    bool invalid_alignment = false;
+
+    try
+    {
+        reader.align(0);
+    }
+    catch (const std::invalid_argument&)
+    {
+        invalid_alignment = true;
+    }
+
+    check(invalid_alignment, "Reject zero alignment");
+}
+
+void test_utf16()
+{
+    const std::vector<std::byte> data{
+        std::byte{0x41}, std::byte{0x00},
+        std::byte{0xA9}, std::byte{0x03}
+    };
+
+    BinaryReader reader(data);
+
+    check(
+        reader.read_utf16(2) == u"A\u03A9",
+        "Read UTF-16LE string"
+    );
+
+    check(reader.eof(), "UTF-16 reader reached EOF");
+
+    reader.seek(0);
+
+    check_throws(
+        [&reader] { (void)reader.read_utf16(3); },
+        "Reject truncated UTF-16 string"
+    );
+
+    check(
+        reader.position() == 0,
+        "Failed UTF-16 read preserves position"
+    );
+
+    check_throws(
+        [&reader]
+        {
+            (void)reader.read_utf16(
+                std::numeric_limits<std::size_t>::max()
+            );
+        },
+        "Reject excessive UTF-16 length"
+    );
+
+    const std::vector<std::byte> big_endian{
+        std::byte{0x03}, std::byte{0xA9}
+    };
+
+    BinaryReader be_reader(
+        big_endian,
+        ByteOrder::BigEndian
+    );
+
+    check(
+        be_reader.read_utf16(1) == u"\u03A9",
+        "Read UTF-16BE string"
+    );
+}
+
+void test_string_boundaries()
+{
+    const std::vector<std::byte> data{
+        std::byte{'R'},
+        std::byte{'E'},
+        std::byte{0}
+    };
+
+    BinaryReader reader(data);
+
+    check(
+        reader.read_c_string(
+            std::numeric_limits<std::size_t>::max()
+        ) == "RE",
+        "Bound C-string allocation by remaining data"
+    );
+
+    check(reader.eof(), "C-string reader reached EOF");
+
+    const std::vector<std::byte> empty_data;
+    BinaryReader empty_reader(empty_data);
+
+    check(
+        empty_reader.read_string(0).empty(),
+        "Read empty fixed-length string"
+    );
+
+    check(
+        empty_reader.read_c_string(0).empty(),
+        "Read empty C string"
+    );
+
+    check(
+        empty_reader.read_utf16(0).empty(),
+        "Read empty UTF-16 string"
+    );
+}
 
 namespace
 {
@@ -174,7 +343,10 @@ int main()
     test_floating_point();
     test_read_bytes_and_strings();
     test_out_of_range();
-
+test_signed_integers();
+test_alignment();
+test_utf16();
+test_string_boundaries();
     std::cout << "\n";
 
     if (failures != 0)

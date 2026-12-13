@@ -1,6 +1,7 @@
 
 #include "reclone/core/binary_reader.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <stdexcept>
 #include <type_traits>
@@ -20,7 +21,7 @@ T read_integer(
 {
     static_assert(std::is_unsigned_v<T>);
 
-    T value = 0;
+    std::uint64_t value = 0;
 
     for (std::size_t i = 0; i < sizeof(T); ++i)
     {
@@ -30,17 +31,16 @@ T read_integer(
 
         if (byte_order == ByteOrder::LittleEndian)
         {
-            value |= static_cast<T>(byte) << (i * 8);
+            value |= static_cast<std::uint64_t>(byte)
+                << (i * 8);
         }
         else
         {
-            value = static_cast<T>(
-                (value << 8) | static_cast<T>(byte)
-            );
+            value = (value << 8) | byte;
         }
     }
 
-    return value;
+    return static_cast<T>(value);
 }
 
 } // namespace
@@ -71,10 +71,12 @@ std::size_t BinaryReader::remaining() const noexcept
 
 bool BinaryReader::eof() const noexcept
 {
-    return position_ >= data_.size();
+    return position_ == data_.size();
 }
 
-void BinaryReader::ensure_available(std::size_t count) const
+void BinaryReader::ensure_available(
+    std::size_t count
+) const
 {
     if (count > remaining())
     {
@@ -102,6 +104,23 @@ void BinaryReader::skip(std::size_t count)
     position_ += count;
 }
 
+void BinaryReader::align(std::size_t alignment)
+{
+    if (alignment == 0)
+    {
+        throw std::invalid_argument(
+            "BinaryReader: alignment must be nonzero"
+        );
+    }
+
+    const auto remainder = position_ % alignment;
+
+    if (remainder != 0)
+    {
+        skip(alignment - remainder);
+    }
+}
+
 std::uint8_t BinaryReader::read_u8()
 {
     ensure_available(1);
@@ -119,7 +138,7 @@ std::uint16_t BinaryReader::read_u16()
         data_, position_, byte_order_
     );
 
-    position_ += sizeof(std::uint16_t);
+    position_ += sizeof(value);
 
     return value;
 }
@@ -132,7 +151,7 @@ std::uint32_t BinaryReader::read_u32()
         data_, position_, byte_order_
     );
 
-    position_ += sizeof(std::uint32_t);
+    position_ += sizeof(value);
 
     return value;
 }
@@ -145,9 +164,29 @@ std::uint64_t BinaryReader::read_u64()
         data_, position_, byte_order_
     );
 
-    position_ += sizeof(std::uint64_t);
+    position_ += sizeof(value);
 
     return value;
+}
+
+std::int8_t BinaryReader::read_i8()
+{
+    return std::bit_cast<std::int8_t>(read_u8());
+}
+
+std::int16_t BinaryReader::read_i16()
+{
+    return std::bit_cast<std::int16_t>(read_u16());
+}
+
+std::int32_t BinaryReader::read_i32()
+{
+    return std::bit_cast<std::int32_t>(read_u32());
+}
+
+std::int64_t BinaryReader::read_i64()
+{
+    return std::bit_cast<std::int64_t>(read_u64());
 }
 
 float BinaryReader::read_f32()
@@ -166,7 +205,9 @@ std::span<const std::byte> BinaryReader::read_bytes(
 {
     ensure_available(count);
 
-    const auto result = data_.subspan(position_, count);
+    const auto result = data_.subspan(
+        position_, count
+    );
 
     position_ += count;
 
@@ -179,6 +220,11 @@ std::string BinaryReader::read_string(
 {
     const auto bytes = read_bytes(length);
 
+    if (bytes.empty())
+    {
+        return {};
+    }
+
     return std::string(
         reinterpret_cast<const char*>(bytes.data()),
         bytes.size()
@@ -190,7 +236,10 @@ std::string BinaryReader::read_c_string(
 )
 {
     std::string result;
-    result.reserve(max_length);
+
+    result.reserve(
+        std::min(max_length, remaining())
+    );
 
     while (result.size() < max_length && !eof())
     {
@@ -201,7 +250,33 @@ std::string BinaryReader::read_c_string(
             break;
         }
 
-        result.push_back(static_cast<char>(character));
+        result.push_back(
+            static_cast<char>(character)
+        );
+    }
+
+    return result;
+}
+
+std::u16string BinaryReader::read_utf16(
+    std::size_t code_units
+)
+{
+    if (code_units > remaining() / 2)
+    {
+        throw std::out_of_range(
+            "BinaryReader: truncated UTF-16 data"
+        );
+    }
+
+    std::u16string result;
+    result.reserve(code_units);
+
+    for (std::size_t i = 0; i < code_units; ++i)
+    {
+        result.push_back(
+            static_cast<char16_t>(read_u16())
+        );
     }
 
     return result;

@@ -13,3 +13,10 @@ target_compile_features(reclone_core
     PUBLIC
         cxx_std_20
 )
+
+# Third-party dependencies
+
+target_link_libraries(reclone_core
+    PRIVATE
+        nlohmann_json::nlohmann_json
+)

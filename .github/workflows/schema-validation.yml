@@ -8,6 +8,7 @@ on:
       - 'include/reclone/rsz/**'
       - 'src/rsz/**'
       - 'apps/cli/**'
+      - 'tools/rsz/**'
       - '**/CMakeLists.txt'
 
   workflow_dispatch:
@@ -69,6 +70,18 @@ jobs:
             validation/schemas/rszre2.json \
             2>&1 | tee validation/schema-validation.txt
 
+      - name: Audit RE2 schema field types
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 tools/rsz/audit_schema_types.py \
+            validation/schemas/rszre2.json \
+            validation/schema-type-audit.csv \
+            2>&1 | tee validation/schema-type-audit.txt
+
+          test -s validation/schema-type-audit.csv
+
       - name: Upload validation report
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,3 +90,14 @@ jobs:
           path: validation/schema-validation.txt
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Upload schema type audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: re2-schema-type-audit
+          path: |
+            validation/schema-type-audit.csv
+            validation/schema-type-audit.txt
+          if-no-files-found: warn
+          retention-days: 14

@@ -13,7 +13,6 @@
 namespace reclone::rsz::schema
 {
 
-// Describes the result of registering a class definition.
 enum class RegistrationResult
 {
     Registered,
@@ -22,30 +21,39 @@ enum class RegistrationResult
     DuplicateClassName
 };
 
-// Stores and provides access to game-specific RSZ class definitions.
-//
-// A registry can represent the schema metadata for a particular
-// game and version.
 class SchemaRegistry
 {
 public:
 
-    // Registers a class definition.
+    // Register a class definition.
     //
-    // Type IDs and class names must be unique within this registry.
-    RegistrationResult register_class(ClassDefinition definition)
+    // Type identifiers must always be unique.
+    // Nonempty class names must also be unique.
+    //
+    // Unnamed classes are permitted only when
+    // explicitly requested by the caller.
+
+    RegistrationResult register_class(
+        ClassDefinition definition,
+        bool allow_unnamed = false
+    )
     {
-        if (definition.name.empty())
+        if (definition.name.empty() && !allow_unnamed)
         {
             return RegistrationResult::InvalidDefinition;
         }
 
-        if (classes_by_id_.find(definition.type_id) != classes_by_id_.end())
+        if (classes_by_id_.find(definition.type_id) !=
+            classes_by_id_.end())
         {
             return RegistrationResult::DuplicateTypeId;
         }
 
-        if (type_ids_by_name_.find(definition.name) != type_ids_by_name_.end())
+        if (
+            !definition.name.empty() &&
+            type_ids_by_name_.find(definition.name) !=
+                type_ids_by_name_.end()
+        )
         {
             return RegistrationResult::DuplicateClassName;
         }
@@ -53,19 +61,40 @@ public:
         const std::uint32_t type_id = definition.type_id;
         const std::string class_name = definition.name;
 
-        classes_by_id_.emplace(type_id, std::move(definition));
-        type_ids_by_name_.emplace(class_name, type_id);
+        classes_by_id_.emplace(
+            type_id,
+            std::move(definition)
+        );
+
+        // Unnamed definitions remain accessible by
+        // their original numeric type identifier.
+
+        if (!class_name.empty())
+        {
+            try
+            {
+                type_ids_by_name_.emplace(
+                    class_name,
+                    type_id
+                );
+            }
+            catch (...)
+            {
+                classes_by_id_.erase(type_id);
+                throw;
+            }
+        }
 
         return RegistrationResult::Registered;
     }
 
-    // Finds a class using its numeric type ID.
-    //
-    // Returns nullptr if the class is not registered.
     [[nodiscard]]
-    const ClassDefinition* find_by_id(std::uint32_t type_id) const
+    const ClassDefinition* find_by_id(
+        std::uint32_t type_id
+    ) const
     {
-        const auto it = classes_by_id_.find(type_id);
+        const auto it =
+            classes_by_id_.find(type_id);
 
         if (it == classes_by_id_.end())
         {
@@ -75,13 +104,18 @@ public:
         return &it->second;
     }
 
-    // Finds a class using its fully qualified name.
-    //
-    // Returns nullptr if the class is not registered.
     [[nodiscard]]
-    const ClassDefinition* find_by_name(std::string_view name) const
+    const ClassDefinition* find_by_name(
+        std::string_view name
+    ) const
     {
-        const auto it = type_ids_by_name_.find(std::string(name));
+        if (name.empty())
+        {
+            return nullptr;
+        }
+
+        const auto it =
+            type_ids_by_name_.find(std::string(name));
 
         if (it == type_ids_by_name_.end())
         {
@@ -91,49 +125,50 @@ public:
         return find_by_id(it->second);
     }
 
-    // Checks whether a class is registered.
     [[nodiscard]]
     bool contains(std::uint32_t type_id) const
     {
-        return classes_by_id_.find(type_id) != classes_by_id_.end();
+        return classes_by_id_.find(type_id)
+            != classes_by_id_.end();
     }
 
-    // Checks whether a class name is registered.
     [[nodiscard]]
     bool contains(std::string_view name) const
     {
+        if (name.empty())
+        {
+            return false;
+        }
+
         return type_ids_by_name_.find(std::string(name))
             != type_ids_by_name_.end();
     }
 
-    // Checks whether a stored CRC matches the registered class CRC.
     [[nodiscard]]
     bool crc_matches(
         std::uint32_t type_id,
         std::uint32_t stored_crc
     ) const
     {
-        const ClassDefinition* definition = find_by_id(type_id);
+        const ClassDefinition* definition =
+            find_by_id(type_id);
 
         return definition != nullptr
             && definition->crc == stored_crc;
     }
 
-    // Returns the number of registered classes.
     [[nodiscard]]
     std::size_t size() const noexcept
     {
         return classes_by_id_.size();
     }
 
-    // Checks whether the registry contains no classes.
     [[nodiscard]]
     bool empty() const noexcept
     {
         return classes_by_id_.empty();
     }
 
-    // Removes all registered class definitions.
     void clear() noexcept
     {
         classes_by_id_.clear();
@@ -142,11 +177,20 @@ public:
 
 private:
 
-    // Primary lookup: numeric type ID -> class definition.
-    std::unordered_map<std::uint32_t, ClassDefinition> classes_by_id_;
+    // All registered definitions, including
+    // unnamed classes.
 
-    // Secondary lookup: class name -> numeric type ID.
-    std::unordered_map<std::string, std::uint32_t> type_ids_by_name_;
+    std::unordered_map<
+        std::uint32_t,
+        ClassDefinition
+    > classes_by_id_;
+
+    // Secondary index for named definitions only.
+
+    std::unordered_map<
+        std::string,
+        std::uint32_t
+    > type_ids_by_name_;
 };
 
 } // namespace reclone::rsz::schema

@@ -84,3 +84,24 @@ add_test(
     NAME reclone_schema_loader_tests
     COMMAND reclone_schema_loader_tests
 )
+
+
+# REClone CLI integration tests
+
+if(TARGET reclone_cli)
+    add_test(
+        NAME reclone_cli_schema_tests
+
+        COMMAND ${CMAKE_COMMAND}
+            "-DRECLONE_CLI=$<TARGET_FILE:reclone_cli>"
+            "-DTEST_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/cli-fixtures"
+            -P
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/schema_inspector_tests.cmake"
+    )
+
+    set_tests_properties(
+        reclone_cli_schema_tests
+        PROPERTIES
+            TIMEOUT 120
+    )
+endif()

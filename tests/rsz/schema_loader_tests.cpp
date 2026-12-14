@@ -519,17 +519,83 @@ void test_invalid_fields()
         "Reject invalid field array"
     );
 
-    expect_failure(
-        R"json({
-            "1": {
-                "name": "",
-                "crc": "1",
-                "fields": []
-            }
-        })json",
-        SchemaLoadStatus::InvalidSchema,
-        "Reject empty class name"
+expect_failure(
+    R"json({
+        "1": {
+            "crc": "1",
+            "fields": []
+        }
+    })json",
+    SchemaLoadStatus::InvalidSchema,
+    "Reject missing class name property"
+);
+
+// Regression test for unnamed RE2 schema classes.
+
+const SchemaLoader loader;
+
+const auto unnamed_result = loader.load(
+    R"json({
+        "ffe29e39": {
+            "name": "",
+            "crc": "37e3fcb",
+            "fields": []
+        },
+        "ffe29e40": {
+            "name": "",
+            "crc": "1234",
+            "fields": []
+        }
+    })json"
+);
+
+check(
+    unnamed_result.succeeded(),
+    "Accept explicitly unnamed classes"
+);
+
+if (unnamed_result.succeeded())
+{
+    const auto& registry = *unnamed_result.registry;
+
+    check(
+        registry.size() == 2,
+        "Preserve multiple unnamed classes"
     );
+
+    const auto* definition =
+        registry.find_by_id(0xFFE29E39u);
+
+    check(
+        definition != nullptr &&
+        definition->name.empty(),
+        "Preserve original empty class name"
+    );
+
+    check(
+        registry.crc_matches(
+            0xFFE29E39u,
+            0x037E3FCBu
+        ),
+        "Preserve unnamed class CRC"
+    );
+
+    check(
+        registry.find_by_name("") == nullptr,
+        "Exclude unnamed classes from name lookup"
+    );
+
+    check(
+        !registry.contains(""),
+        "Do not register an empty class name"
+    );
+
+    check(
+        registry.contains(0xFFE29E40u),
+        "Preserve second unnamed class identifier"
+    );
+}
+
 
     expect_failure(
         R"json({

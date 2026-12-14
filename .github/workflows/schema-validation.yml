@@ -1,0 +1,79 @@
+name: RSZ Schema Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/schema-validation.yml'
+      - 'include/reclone/rsz/**'
+      - 'src/rsz/**'
+      - 'apps/cli/**'
+      - '**/CMakeLists.txt'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-schema:
+    name: Validate Resident Evil 2 RSZ schema
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout REClone
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DRECLONE_BUILD_CLI=ON
+          -DRECLONE_BUILD_TESTS=OFF
+
+      - name: Build REClone CLI
+        run: >
+          cmake --build build
+          --config Release
+          --target reclone_cli
+          --parallel
+
+      - name: Download pinned RE2 RSZ schema
+        shell: bash
+        run: |
+          mkdir -p validation/schemas
+
+          curl \
+            --fail \
+            --location \
+            --retry 3 \
+            --output validation/schemas/rszre2.json \
+            https://raw.githubusercontent.com/alphazolam/RE_RSZ/56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e/rszre2.json
+
+          test -s validation/schemas/rszre2.json
+
+      - name: Verify schema checksum
+        run: |
+          echo "62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1  validation/schemas/rszre2.json" \
+            | sha256sum --check
+
+      - name: Validate RE2 schema
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          build/apps/cli/reclone schema inspect \
+            validation/schemas/rszre2.json \
+            2>&1 | tee validation/schema-validation.txt
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: re2-schema-validation
+          path: validation/schema-validation.txt
+          if-no-files-found: warn
+          retention-days: 7

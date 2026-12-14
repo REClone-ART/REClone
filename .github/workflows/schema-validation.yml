@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/schema-validation.yml'
-      - 'include/reclone/rsz/**'
-      - 'src/rsz/**'
+      - 'include/reclone/**'
+      - 'src/**'
       - 'apps/cli/**'
       - 'tools/rsz/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
       - '**/CMakeLists.txt'
 
   workflow_dispatch:
@@ -45,6 +47,8 @@ jobs:
       - name: Download pinned RE2 RSZ schema
         shell: bash
         run: |
+          set -euo pipefail
+
           mkdir -p validation/schemas
 
           curl \
@@ -57,18 +61,20 @@ jobs:
           test -s validation/schemas/rszre2.json
 
       - name: Verify schema checksum
-        run: |
-          echo "62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1  validation/schemas/rszre2.json" \
-            | sha256sum --check
-
-      - name: Validate RE2 schema
         shell: bash
         run: |
           set -euo pipefail
 
-          build/apps/cli/reclone schema inspect \
-            validation/schemas/rszre2.json \
-            2>&1 | tee validation/schema-validation.txt
+          echo "62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1  validation/schemas/rszre2.json" \
+            | sha256sum --check
+
+      - name: List supported schema profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          build/apps/cli/reclone schema profiles \
+            2>&1 | tee validation/schema-profiles.txt
 
       - name: Audit RE2 schema field types
         shell: bash
@@ -82,14 +88,252 @@ jobs:
 
           test -s validation/schema-type-audit.csv
 
-      - name: Upload validation report
+      - name: Validate RE2 with generic interpretation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          build/apps/cli/reclone schema inspect \
+            validation/schemas/rszre2.json \
+            --strict \
+            2>&1 | tee validation/schema-validation.txt
+
+      - name: Validate RE2 with explicit legacy profile
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          build/apps/cli/reclone schema inspect \
+            validation/schemas/rszre2.json \
+            --strict \
+            --profile re2-legacy-re-rsz-56f45a8 \
+            --resolution-details \
+            2>&1 | tee validation/schema-resolution.txt
+
+      - name: Verify resolution statistics
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          expected_classes = 51747
+          expected_fields = 38045
+          expected_opaque = 11268
+
+          labels = (
+              "Registered classes",
+              "Serialized fields",
+              "Unknown field types",
+              "Recognized field types",
+              "Reported-only fields",
+              "Candidate corrections",
+              "Conflicting metadata",
+              "Opaque Data fields",
+              "Unresolved fields",
+              "Total classified fields",
+              "Fields requiring semantic research",
+              "Resolution diagnostic entries",
+          )
+
+          def read_statistics(path):
+              content = Path(path).read_text(
+                  encoding="utf-8"
+              )
+
+              statistics = {}
+
+              for label in labels:
+                  matches = re.findall(
+                      rf"^{re.escape(label)}: ([0-9]+)$",
+                      content,
+                      re.MULTILINE,
+                  )
+
+                  if len(matches) != 1:
+                      raise RuntimeError(
+                          f"{path}: missing or duplicate "
+                          f"statistic: {label}"
+                      )
+
+                  statistics[label] = int(matches[0])
+
+              return statistics
+
+          def require_equal(actual, expected, label):
+              if actual != expected:
+                  raise RuntimeError(
+                      f"{label}: expected {expected}, "
+                      f"received {actual}"
+                  )
+
+              print(f"[PASS] {label}: {actual}")
+
+          def validate_common(stats, profile):
+              require_equal(
+                  stats["Registered classes"],
+                  expected_classes,
+                  f"{profile}: registered classes",
+              )
+
+              require_equal(
+                  stats["Serialized fields"],
+                  expected_fields,
+                  f"{profile}: serialized fields",
+              )
+
+              require_equal(
+                  stats["Unknown field types"],
+                  0,
+                  f"{profile}: unknown tokens",
+              )
+
+              require_equal(
+                  stats["Recognized field types"],
+                  expected_fields,
+                  f"{profile}: recognized tokens",
+              )
+
+              require_equal(
+                  stats["Opaque Data fields"],
+                  expected_opaque,
+                  f"{profile}: opaque Data fields",
+              )
+
+              classified = (
+                  stats["Reported-only fields"]
+                  + stats["Candidate corrections"]
+                  + stats["Conflicting metadata"]
+                  + stats["Opaque Data fields"]
+                  + stats["Unresolved fields"]
+              )
+
+              require_equal(
+                  classified,
+                  expected_fields,
+                  f"{profile}: classification completeness",
+              )
+
+              require_equal(
+                  stats["Total classified fields"],
+                  classified,
+                  f"{profile}: reported classification total",
+              )
+
+              research_count = (
+                  stats["Candidate corrections"]
+                  + stats["Conflicting metadata"]
+                  + stats["Opaque Data fields"]
+                  + stats["Unresolved fields"]
+              )
+
+              require_equal(
+                  stats["Fields requiring semantic research"],
+                  research_count,
+                  f"{profile}: semantic research count",
+              )
+
+              diagnostic_count = (
+                  stats["Candidate corrections"]
+                  + stats["Conflicting metadata"]
+                  + stats["Unresolved fields"]
+              )
+
+              require_equal(
+                  stats["Resolution diagnostic entries"],
+                  diagnostic_count,
+                  f"{profile}: indexed diagnostics",
+              )
+
+          generic = read_statistics(
+              "validation/schema-validation.txt"
+          )
+
+          legacy = read_statistics(
+              "validation/schema-resolution.txt"
+          )
+
+          print("Validating generic interpretation")
+          validate_common(generic, "Generic")
+
+          require_equal(
+              generic["Candidate corrections"],
+              0,
+              "Generic: candidate corrections",
+          )
+
+          require_equal(
+              generic["Conflicting metadata"],
+              0,
+              "Generic: conflicting metadata",
+          )
+
+          require_equal(
+              generic["Unresolved fields"],
+              0,
+              "Generic: unresolved fields",
+          )
+
+          require_equal(
+              generic["Reported-only fields"],
+              expected_fields - expected_opaque,
+              "Generic: reported-only fields",
+          )
+
+          print("\nValidating RE2 legacy interpretation")
+          validate_common(legacy, "RE2 legacy")
+
+          if legacy["Candidate corrections"] == 0:
+              raise RuntimeError(
+                  "RE2 profile produced no candidate "
+                  "corrections"
+              )
+
+          print("\nActual RE2 resolution statistics:")
+
+          for label in labels:
+              print(f"  {label}: {legacy[label]}")
+
+          print(
+              "\nAudit reference: 598 candidate mismatches"
+          )
+
+          print(
+              "Actual resolver candidate corrections: "
+              f"{legacy['Candidate corrections']}"
+          )
+
+          print(
+              "\nCandidate interpretations remain "
+              "unverified binary layouts."
+          )
+
+          print(
+              "\nAll schema resolution invariants passed."
+          )
+          PY
+
+      - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: re2-schema-validation
-          path: validation/schema-validation.txt
+          path: |
+            validation/schema-validation.txt
+            validation/schema-profiles.txt
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Upload field resolution report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: re2-schema-resolution
+          path: validation/schema-resolution.txt
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload schema type audit
         if: always()

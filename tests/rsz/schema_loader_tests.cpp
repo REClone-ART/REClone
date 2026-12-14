@@ -839,7 +839,6 @@ if (unnamed_result.succeeded())
     );
 }
 
-void test_file_loading()
 // Synthetic schema containing all five
 // field resolution status categories.
 
@@ -1469,8 +1468,8 @@ void test_profile_aware_strict_mode()
 
 
 
+void test_file_loading()
 {
-
     const SchemaLoader loader;
 
     const auto empty_path_result =

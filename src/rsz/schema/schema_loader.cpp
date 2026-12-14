@@ -381,13 +381,9 @@ ClassDefinition parse_class(
     definition.is_native =
         value.value("native", false);
 
-    if (definition.name.empty())
-    {
-        throw SchemaError(
-            SchemaLoadStatus::InvalidSchema,
-            "RSZ class contains an empty name."
-        );
-    }
+  // Original RSZ metadata may contain unnamed
+// classes. Preserve their numeric type identifiers
+// and CRC values without inventing class names.
 
     // Parent information is not guaranteed to
     // exist in the original RSZ dump.
@@ -520,11 +516,11 @@ SchemaLoadResult SchemaLoader::load(
                 statistics
             );
 
-            const auto registration =
-                registry.register_class(
-                    std::move(definition)
-                );
-
+         const auto registration =
+    registry.register_class(
+        std::move(definition),
+        true
+    );
             switch (registration)
             {
                 case RegistrationResult::Registered:

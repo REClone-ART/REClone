@@ -47,6 +47,22 @@ target_compile_features(reclone_rsz_reader_tests
         cxx_std_20
 )
 
+# RSZ JSON schema loader tests
+
+add_executable(reclone_schema_loader_tests
+    rsz/schema_loader_tests.cpp
+)
+
+target_link_libraries(reclone_schema_loader_tests
+    PRIVATE
+        reclone_core
+)
+
+target_compile_features(reclone_schema_loader_tests
+    PRIVATE
+        cxx_std_20
+)
+
 # CTest registration
 
 add_test(
@@ -62,4 +78,9 @@ add_test(
 add_test(
     NAME reclone_rsz_reader_tests
     COMMAND reclone_rsz_reader_tests
+)
+
+add_test(
+    NAME reclone_schema_loader_tests
+    COMMAND reclone_schema_loader_tests
 )

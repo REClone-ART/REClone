@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 # REClone CLI integration tests.
@@ -54,10 +53,10 @@ file(WRITE "${UNKNOWN_SCHEMA}" [=[
                 "name": "Value",
                 "type": "FutureEngineType",
                 "original_type": "via.FutureType",
-                "align": 4,
-                "size": 4,
-                "array": false,
-                "native": false
+                "align": 8,
+                "size": 16,
+                "array": true,
+                "native": true
             }
         ]
     }
@@ -136,6 +135,128 @@ function(run_cli_test
     message(STATUS "[PASS] ${test_name}")
 endfunction()
 
+# Validate the complete unknown field diagnostic
+# report using a single CLI execution.
+
+function(test_unknown_field_diagnostics)
+    execute_process(
+        COMMAND "${RECLONE_CLI}"
+            schema inspect "${UNKNOWN_SCHEMA}"
+
+        RESULT_VARIABLE exit_code
+        OUTPUT_VARIABLE stdout
+        ERROR_VARIABLE stderr
+
+        TIMEOUT 30
+    )
+
+    if(NOT "${exit_code}" STREQUAL "0")
+        message(FATAL_ERROR
+            "Unknown field diagnostic inspection failed\n"
+            "Exit code: ${exit_code}\n"
+            "stdout: ${stdout}\n"
+            "stderr: ${stderr}"
+        )
+    endif()
+
+    set(expected_diagnostics
+        "Status: Success"
+        "Registered classes: 1"
+        "Serialized fields: 1"
+        "Unknown field types: 1"
+        "Recognized field types: 0"
+        "Unknown RSZ Field Diagnostics"
+        "Diagnostic entries: 1"
+        "Unknown field #1"
+        "Class type ID: 0x12345678"
+        "Class name: \"via.UnknownObject\""
+        "Field index: 0"
+        "Field name: \"Value\""
+        "Serialized type: \"FutureEngineType\""
+        "Original type: \"via.FutureType\""
+        "Size: 16 bytes"
+        "Alignment: 8"
+        "Array: Yes"
+        "Native: Yes"
+        "Schema metadata successfully loaded."
+    )
+
+    foreach(expected IN LISTS expected_diagnostics)
+        string(FIND
+            "${stdout}"
+            "${expected}"
+            diagnostic_position
+        )
+
+        if(diagnostic_position EQUAL -1)
+            message(FATAL_ERROR
+                "Missing unknown field diagnostic\n"
+                "Expected: ${expected}\n"
+                "Actual: ${stdout}"
+            )
+        endif()
+    endforeach()
+
+    message(STATUS
+        "[PASS] Complete unknown field diagnostics"
+    )
+endfunction()
+
+# Known schemas must not produce an unknown
+# field diagnostic section.
+
+function(test_known_schema_without_diagnostics)
+    execute_process(
+        COMMAND "${RECLONE_CLI}"
+            schema inspect "${VALID_SCHEMA}"
+
+        RESULT_VARIABLE exit_code
+        OUTPUT_VARIABLE stdout
+        ERROR_VARIABLE stderr
+
+        TIMEOUT 30
+    )
+
+    if(NOT "${exit_code}" STREQUAL "0")
+        message(FATAL_ERROR
+            "Known schema inspection failed\n"
+            "Exit code: ${exit_code}\n"
+            "stdout: ${stdout}\n"
+            "stderr: ${stderr}"
+        )
+    endif()
+
+    string(FIND
+        "${stdout}"
+        "Unknown field types: 0"
+        zero_unknown_position
+    )
+
+    if(zero_unknown_position EQUAL -1)
+        message(FATAL_ERROR
+            "Known schema must report zero unknown fields\n"
+            "Actual: ${stdout}"
+        )
+    endif()
+
+    string(FIND
+        "${stdout}"
+        "Unknown RSZ Field Diagnostics"
+        diagnostic_position
+    )
+
+    if(NOT diagnostic_position EQUAL -1)
+        message(FATAL_ERROR
+            "Known schema produced unexpected diagnostics\n"
+            "Actual: ${stdout}"
+        )
+    endif()
+
+    message(STATUS
+        "[PASS] Known schema without unknown diagnostics"
+    )
+endfunction()
+
 # Help and version commands.
 
 run_cli_test(
@@ -203,7 +324,9 @@ run_cli_test(
     schema inspect "${VALID_SCHEMA}" --strict
 )
 
-# Unknown field types.
+test_known_schema_without_diagnostics()
+
+# Unknown field types and diagnostic reporting.
 
 run_cli_test(
     "Preserve unknown field type"
@@ -213,11 +336,21 @@ run_cli_test(
     schema inspect "${UNKNOWN_SCHEMA}"
 )
 
+test_unknown_field_diagnostics()
+
 run_cli_test(
     "Reject unknown field type in strict mode"
     1
     ""
     "Status: InvalidSchema"
+    schema inspect "${UNKNOWN_SCHEMA}" --strict
+)
+
+run_cli_test(
+    "Report unsupported serialized field token"
+    1
+    ""
+    "Unsupported RSZ field type: FutureEngineType"
     schema inspect "${UNKNOWN_SCHEMA}" --strict
 )
 

@@ -265,9 +265,21 @@ void test_unknown_field_types()
 
     if (result.succeeded())
     {
+        const auto& statistics = result.statistics;
+
         check(
-            result.statistics.unknown_field_count == 1,
+            statistics.unknown_field_count == 1,
             "Count unknown field types"
+        );
+
+        check(
+            statistics.field_count == 1,
+            "Count total serialized fields"
+        );
+
+        check(
+            statistics.unknown_fields.size() == 1,
+            "Collect unknown field diagnostics"
         );
 
         const auto* definition =
@@ -301,7 +313,190 @@ void test_unknown_field_types()
                 "Preserve unknown engine type name"
             );
         }
+
+        if (statistics.unknown_fields.size() == 1)
+        {
+            const auto& diagnostic =
+                statistics.unknown_fields[0];
+
+            check(
+                diagnostic.class_type_id == 0x1000u,
+                "Preserve diagnostic class type ID"
+            );
+
+            check(
+                diagnostic.class_name ==
+                    "via.UnknownFieldObject",
+                "Preserve diagnostic class name"
+            );
+
+            check(
+                diagnostic.field_index == 0,
+                "Preserve diagnostic field index"
+            );
+
+            check(
+                diagnostic.field_name == "UnknownField",
+                "Preserve diagnostic field name"
+            );
+
+            check(
+                diagnostic.type_name == "FutureEngineType",
+                "Preserve diagnostic serialized type"
+            );
+
+            check(
+                diagnostic.original_type_name ==
+                    "via.FutureType",
+                "Preserve diagnostic original type"
+            );
+
+            check(
+                diagnostic.size == 16,
+                "Preserve diagnostic field size"
+            );
+
+            check(
+                diagnostic.alignment == 8,
+                "Preserve diagnostic field alignment"
+            );
+
+            check(
+                !diagnostic.is_array,
+                "Preserve diagnostic array flag"
+            );
+
+            check(
+                !diagnostic.is_native,
+                "Preserve diagnostic native flag"
+            );
+        }
     }
+
+    // Test multiple unknown fields, mixed known
+    // and unknown types, and unnamed classes.
+
+    constexpr std::string_view mixed_schema = R"json(
+    {
+        "2000": {
+            "name": "via.MixedObject",
+            "crc": "1234",
+            "fields": [
+                {
+                    "name": "KnownValue",
+                    "type": "U32",
+                    "align": 4,
+                    "size": 4
+                },
+                {
+                    "name": "UnknownArray",
+                    "type": "FutureArrayType",
+                    "original_type": "via.FutureArray",
+                    "align": 16,
+                    "size": 32,
+                    "array": true,
+                    "native": true
+                }
+            ]
+        },
+        "3000": {
+            "name": "",
+            "crc": "5678",
+            "fields": [
+                {
+                    "name": "UnknownValue",
+                    "type": "FutureValueType",
+                    "align": 8,
+                    "size": 8
+                }
+            ]
+        }
+    }
+    )json";
+
+    const auto mixed_result =
+        loader.load(mixed_schema);
+
+    check(
+        mixed_result.succeeded(),
+        "Load mixed known and unknown fields"
+    );
+
+    if (mixed_result.succeeded())
+    {
+        const auto& statistics =
+            mixed_result.statistics;
+
+        check(
+            statistics.class_count == 2,
+            "Count mixed schema classes"
+        );
+
+        check(
+            statistics.field_count == 3,
+            "Count mixed schema fields"
+        );
+
+        check(
+            statistics.unknown_field_count == 2,
+            "Count multiple unknown fields"
+        );
+
+        check(
+            statistics.unknown_fields.size() == 2,
+            "Collect all unknown field diagnostics"
+        );
+
+        if (statistics.unknown_fields.size() == 2)
+        {
+            const auto& first =
+                statistics.unknown_fields[0];
+
+            const auto& second =
+                statistics.unknown_fields[1];
+
+            check(
+                first.class_type_id == 0x2000u &&
+                first.field_index == 1,
+                "Preserve original field position"
+            );
+
+            check(
+                first.is_array && first.is_native,
+                "Preserve enabled serialization flags"
+            );
+
+            check(
+                first.size == 32 &&
+                first.alignment == 16,
+                "Preserve unknown array metadata"
+            );
+
+            check(
+                second.class_type_id == 0x3000u &&
+                second.class_name.empty(),
+                "Preserve diagnostics for unnamed classes"
+            );
+
+            check(
+                second.field_index == 0,
+                "Reset field index for each class"
+            );
+
+            check(
+                second.original_type_name.empty(),
+                "Preserve absent original type name"
+            );
+
+            check(
+                !second.is_array && !second.is_native,
+                "Preserve default serialization flags"
+            );
+        }
+    }
+
+    // Strict mode must continue rejecting
+    // unrecognized serialized field types.
 
     SchemaLoadOptions options;
     options.reject_unknown_field_types = true;
@@ -312,15 +507,50 @@ void test_unknown_field_types()
     check(
         strict_result.status ==
             SchemaLoadStatus::InvalidSchema &&
+        !strict_result.succeeded() &&
         !strict_result.registry.has_value(),
         "Reject unknown field type in strict mode"
     );
 
     check(
-        loader.load(valid_schema, options).succeeded(),
+        strict_result.error_message.find(
+            "FutureEngineType"
+        ) != std::string::npos,
+        "Report unsupported type in strict mode"
+    );
+
+    const auto strict_mixed_result =
+        loader.load(mixed_schema, options);
+
+    check(
+        strict_mixed_result.status ==
+            SchemaLoadStatus::InvalidSchema &&
+        !strict_mixed_result.registry.has_value(),
+        "Reject mixed unknown fields in strict mode"
+    );
+
+    const auto known_result =
+        loader.load(valid_schema, options);
+
+    check(
+        known_result.succeeded(),
         "Accept recognized field types in strict mode"
     );
+
+    if (known_result.succeeded())
+    {
+        check(
+            known_result.statistics.unknown_field_count == 0,
+            "Report zero unknown fields for known schema"
+        );
+
+        check(
+            known_result.statistics.unknown_fields.empty(),
+            "Do not retain diagnostics between schema loads"
+        );
+    }
 }
+
 
 void test_invalid_json()
 {

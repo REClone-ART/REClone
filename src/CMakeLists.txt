@@ -1,8 +1,8 @@
-
 add_library(reclone_core
     core/binary_reader.cpp
     rsz/rsz_reader.cpp
     rsz/schema/schema_loader.cpp
+    rsz/schema/field_type_resolver.cpp
 )
 
 target_include_directories(reclone_core

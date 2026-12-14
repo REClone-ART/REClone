@@ -1,722 +1,1042 @@
-# REClone 🚀
+# REClone
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Development Status](https://img.shields.io/badge/status-early%20research-orange.svg)](#roadmap)
-[![Architecture](https://img.shields.io/badge/architecture-modular-blue.svg)](#architecture)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](#technology-stack)
+[![C++ CI](https://github.com/REClone-ART/REClone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/REClone-ART/REClone/actions/workflows/ci.yml)
+[![RSZ Schema Validation](https://github.com/REClone-ART/REClone/actions/workflows/schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/schema-validation.yml)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](#current-development-status)
+[![Development](https://img.shields.io/badge/development-active-orange.svg)](#roadmap)
 [![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](#contributing)
 
-**REClone is an independent, community-driven engine research and development project inspired by Capcom's RE Engine architecture.**
+**An independent, metadata-driven engine research, file-format, asset and runtime ecosystem inspired by Capcom's RE Engine.**
 
-Our objective is to study, understand and independently implement the technologies, systems and workflows required to build a modern, modular game engine capable of handling complex 3D environments, resource management, animation, scene composition and gameplay systems.
+REClone aims to understand and independently implement the technologies required for a modern modular 3D engine.
 
-The project builds upon publicly available reverse-engineering research, existing modding tools, documented file formats and community knowledge.
+The project begins with binary formats, reflection metadata, serialization and resource infrastructure before progressing toward scene reconstruction, animation, rendering and gameplay.
 
-REClone is not a modification of Capcom's proprietary engine source code. It is an independent implementation built for research, experimentation and game development.
-
----
-
-# 🌍 1. Project Vision
-
-REClone aims to develop an independent engine architecture inspired by the technical concepts and capabilities observed in RE Engine.
-
-Our long-term objectives are:
-
-- Develop an independent reflection and serialization system inspired by RSZ.
-- Build a modular resource and asset management architecture.
-- Implement entity, component and scene management.
-- Reconstruct and support documented RE Engine asset formats.
-- Develop a complete 3D asset pipeline.
-- Implement skeleton and animation systems.
-- Build a flexible material and rendering architecture.
-- Integrate Lua for gameplay scripting.
-- Develop physics, collision and AI systems.
-- Create tools for inspecting, editing and converting supported resources.
-- Establish a community-driven research and development environment.
-
-**Our goal is not simply to extract game assets. It is to understand how the systems work together and build an independent engine capable of using similar concepts.**
+REClone is not Capcom's proprietary RE Engine source code, nor does it claim binary compatibility with every RE Engine game.
 
 ---
 
-# 🧠 2. Architectural Philosophy
+## Table of Contents
 
-REClone follows a modular, metadata-driven architecture.
+- [Project Vision](#project-vision)
+- [Current Development Status](#current-development-status)
+- [Architecture](#architecture)
+- [RSZ Infrastructure](#rsz-infrastructure)
+- [Schema Research and Validation](#schema-research-and-validation)
+- [Format Support](#format-support)
+- [Repository Structure](#repository-structure)
+- [Building REClone](#building-reclone)
+- [Command-Line Interface](#command-line-interface)
+- [Research Tools](#research-tools)
+- [Testing and Continuous Integration](#testing-and-continuous-integration)
+- [Technology Stack](#technology-stack)
+- [Roadmap](#roadmap)
+- [Research References](#research-references)
+- [Contributing](#contributing)
+- [Legal and Licensing](#legal-and-licensing)
 
-The architecture separates file-format interpretation, serialization, resource management, runtime systems and development tools.
+---
 
-This allows individual systems to be developed, tested and improved independently.
+## Project Vision
 
-## Architecture Overview
+REClone is a formats-first research and development project.
+
+Its long-term objective is to establish an independent engine ecosystem capable of:
+
+- Reading and interpreting documented RE Engine resource formats.
+- Implementing metadata-driven reflection and serialization.
+- Reconstructing serialized objects and resource relationships.
+- Loading scenes, prefabs and component structures.
+- Processing geometry, materials, textures and animations.
+- Managing assets through a modular resource system.
+- Supporting an independent entity-component architecture.
+- Providing rendering, physics, scripting and gameplay systems.
+- Developing inspection, editing and conversion tools.
+- Supporting interoperability with external development environments.
+
+The goal is not simply to extract game assets.
+
+The goal is to understand how the underlying systems work together and independently reconstruct their concepts through reproducible engineering.
+
+---
+
+## Current Development Status
+
+| Property | Status |
+|---|---|
+| Project version | 0.1.0 |
+| Development stage | Core infrastructure and RSZ research |
+| Primary language | C++20 |
+| Build system | CMake |
+| Continuous integration | GitHub Actions |
+| CI platforms | Linux and Windows |
+| Research tools | Python |
+| Current priority | RSZ schema type resolution |
+| Runtime | Planned |
+| Graphical editor | Planned |
+
+### Implemented and validated on main
+
+- [x] C++20 project infrastructure.
+- [x] Modular core library.
+- [x] CMake build configuration.
+- [x] Windows and Linux CI.
+- [x] BinaryReader implementation.
+- [x] Signed and unsigned integer reading.
+- [x] Little-endian and big-endian reading.
+- [x] Floating-point reading.
+- [x] Binary positioning and alignment.
+- [x] Fixed-length and null-terminated string reading.
+- [x] UTF-16 code unit reading.
+- [x] RSZ header data model.
+- [x] RSZ instance information model.
+- [x] RSZ document representation.
+- [x] Standard RSZ container reader.
+- [x] RSZ object table parsing.
+- [x] RSZ instance information parsing.
+- [x] Raw serialized payload preservation.
+- [x] RSZ class and field metadata.
+- [x] RSZ schema registry.
+- [x] JSON schema loader.
+- [x] Duplicate identifier and name validation.
+- [x] Unnamed class support.
+- [x] Unknown field metadata preservation.
+- [x] Detailed unknown field diagnostics.
+- [x] Strict schema validation.
+- [x] CLI schema inspector.
+- [x] Real Resident Evil 2 schema validation.
+- [x] Pinned upstream schema revision.
+- [x] SHA-256 checksum verification in CI.
+- [x] Automated Python metadata auditing.
+- [x] CSV and text research reports.
+- [x] GitHub Actions report artifacts.
+
+### Active development
+
+Development branch:
+
+`feature/rsz-schema-profiles`
+
+The following components have been authored in the active development branch and await integration or complete validation:
+
+- Schema source profiles and provenance.
+- Extended RSZ field kind identifiers.
+- Reported versus candidate field type representation.
+- Profile-aware field type resolver.
+- RE2 legacy candidate correction rules.
+- Opaque Data handling.
+- Resolver unit tests and CTest registration.
+- Permanent RE2 metadata research documentation.
+
+### Upcoming integration
+
+- [ ] Profile-aware schema loading.
+- [ ] Resolution statistics and diagnostics.
+- [ ] CLI schema profile selection.
+- [ ] Schema provenance enforcement.
+- [ ] Real-schema resolver validation.
+- [ ] Cross-version metadata comparison.
+- [ ] Verified binary field decoding.
+- [ ] RSZ object deserialization.
+
+Features under development must not be interpreted as completed format support.
+
+---
+
+## Architecture
+
+REClone follows a modular, metadata-first architecture.
+
+Binary format interpretation is separated from logical object representation, resource management and runtime execution.
+
+### Long-term architecture
 
 ```mermaid
 flowchart TD
-    A["REClone Application"] --> B["Core Infrastructure"]
+    A["REClone Ecosystem"] --> B["Core Infrastructure"]
     A --> C["Development Tools"]
     A --> D["File Format Layer"]
 
-    D --> E["PAK Archive System"]
-    D --> F["RSZ Serialization"]
-    D --> G["Mesh and Skeleton"]
-    D --> H["Materials and Textures"]
-    D --> I["Animation Resources"]
+    B --> E["Binary Reader and Writer"]
+    B --> F["Validation and Error Handling"]
 
-    E --> J["Resource Manager"]
-    F --> K["Reflection and Object System"]
-    G --> J
-    H --> J
-    I --> J
+    D --> G["RSZ Serialization"]
+    D --> H["PAK Archives"]
+    D --> I["Mesh and Skeleton"]
+    D --> J["Materials and Textures"]
+    D --> K["Motion Resources"]
 
-    K --> L["Scene and Prefab System"]
-    J --> L
+    G --> L["Reflection and Object System"]
+    H --> M["Resource Manager"]
+    I --> M
+    J --> M
+    K --> M
 
-    L --> M["REClone Runtime"]
+    L --> N["Scene and Prefab System"]
+    M --> N
 
-    M --> N["Entity and Component Systems"]
-    M --> O["Rendering Engine"]
-    M --> P["Animation Runtime"]
-    M --> Q["Physics and Collision"]
-    M --> R["Lua Scripting"]
-    M --> S["AI and Gameplay"]
+    N --> O["Independent Runtime"]
 
-    N --> O
-    N --> P
-    N --> Q
-    R --> S
+    O --> P["Entity and Component System"]
+    O --> Q["Rendering"]
+    O --> R["Animation"]
+    O --> S["Physics and Collision"]
+    O --> T["Lua Scripting"]
+    O --> U["AI and Gameplay"]
+
+    C --> V["CLI Tools"]
+    C --> W["Asset Conversion"]
+    C --> X["Graphical Editor"]
 ```
 
-*This is the proposed REClone architecture, not a representation of Capcom's confirmed internal implementation.*
+This diagram represents the proposed REClone architecture, not a confirmed description of Capcom's internal engine implementation.
 
-## Core Architectural Principles
+### Current RSZ processing architecture
 
-1. **Modularity:** Every major subsystem should have a defined interface and independent implementation.
-2. **Metadata-driven design:** Reflection and serialization should be data-driven rather than dependent on hardcoded game-specific structures.
-3. **Resource independence:** Assets should be managed independently from the systems that consume them.
-4. **Extensibility:** New formats, game profiles and runtime systems should be addable without redesigning the entire engine.
-5. **Validation first:** Every implemented format must have reproducible tests.
-6. **Research transparency:** Confirmed findings, hypotheses and experimental implementations must be clearly distinguished.
+```mermaid
+flowchart TD
+    A["Binary RSZ Input"] --> B["BinaryReader"]
+    B --> C["RSZ Reader"]
+    C --> D["RSZ Document"]
 
----
+    E["RSZ JSON Metadata"] --> F["Schema Loader"]
+    F --> G["Schema Registry"]
+    F --> H["Unknown Field Diagnostics"]
 
-# 🔬 3. Reverse-Engineering Research Foundation
+    E --> I["Schema Audit Tool"]
+    I --> J["CSV and Text Reports"]
 
-REClone builds upon existing community research into RE Engine.
+    K["Schema Source Profile"] --> L["Field Type Resolver"]
+    G --> L
+    L --> M["Candidate Type Resolution"]
 
-We will not unnecessarily reinvent already documented file formats or duplicate mature implementations.
+    D --> N["Future Binary Field Decoder"]
+    M --> N
 
-Instead, existing projects will serve as research references, format specifications and potential integration points.
+    N --> O["Future RSZ Object Graph"]
 
-## Important research projects
+    classDef implemented fill:#166534,color:#ffffff,stroke:#22c55e
+    classDef development fill:#92400e,color:#ffffff,stroke:#f59e0b
+    classDef planned fill:#334155,color:#ffffff,stroke:#94a3b8
 
-| Project | Research area |
+    class A,B,C,D,E,F,G,H,I,J implemented
+    class K,L,M development
+    class N,O planned
+```
+
+| Color | Meaning |
 |---|---|
-| [REFramework](https://github.com/praydog/REFramework) | Runtime inspection, Lua scripting and engine interaction |
-| [REFramework Book](https://cursey.github.io/reframework-book/) | REFramework documentation and scripting |
-| [RE_RSZ](https://github.com/alphazolam/RE_RSZ) | RSZ research and serialization |
-| [REE-Lib](https://github.com/kagenocookie/RE-Engine-Lib) | RE Engine resource and format tooling |
-| [REasy](https://github.com/seifhassine/REasy) | Resource inspection and editing |
-| [REasy Wiki](https://github.com/seifhassine/REasy-Wiki) | File format and tool documentation |
-| [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor) | Content inspection and editing |
-| [RE Engine Modding Documentation](https://github.com/Havens-Night/REEngine-Modding-Documentation/wiki) | Modding and format research |
-| [RE-010-Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Binary format inspection |
+| Green | Implemented infrastructure |
+| Orange | Active development |
+| Gray | Planned functionality |
 
-Additional projects can be discovered through:
+### Architectural principles
 
-[GitHub RE Engine Topic](https://github.com/topics/re-engine)
-
-**Important:** Existing projects are research references, not automatically approved dependencies. Before integrating code or metadata, we will review licenses, attribution requirements, maintenance status and technical compatibility.
+1. Metadata-driven design.
+2. Independent logical object representation.
+3. Explicit game and schema version handling.
+4. Non-destructive metadata interpretation.
+5. Lossless preservation of unknown information.
+6. Bounds-checked binary reading.
+7. Modular subsystem interfaces.
+8. Reproducible research and validation.
+9. No unsupported assumptions about binary layouts.
+10. Clear separation between verified findings and hypotheses.
 
 ---
 
-# 🧬 4. Core Systems
+## RSZ Infrastructure
 
-## 4.1 Reflection and Serialization System
+RSZ is the current primary development focus.
 
-The reflection and serialization subsystem is one of REClone's highest priorities.
+REClone separates RSZ processing into several independent layers.
 
-RSZ research provides an important starting point for understanding object types, serialized instances, references and component structures.
+### Binary infrastructure
 
-Planned functionality:
+The BinaryReader provides foundational binary operations:
 
-- Type registration.
-- Type identifiers.
-- Field metadata.
-- Object construction.
-- Inheritance information.
-- Serialization and deserialization.
-- Object references.
-- Array and collection handling.
-- Version-aware format handling.
-- Validation and error reporting.
+- Signed and unsigned integer reading.
+- Configurable byte order.
+- Floating-point reading.
+- Byte range access.
+- Stream positioning.
+- Bounds checking.
+- Alignment.
+- String and UTF-16 reading.
 
-Proposed internal structure:
+### RSZ container reader
 
-```cpp
-struct FieldDescriptor
-{
-    std::string name;
-    uint32_t offset;
-    uint32_t typeId;
-};
+The current reader implements structural parsing for the standard RSZ header family.
 
-struct TypeDescriptor
-{
-    std::string name;
-    uint32_t typeId;
-    uint32_t size;
-
-    std::vector<FieldDescriptor> fields;
-};
-
-class ReflectionRegistry
-{
-public:
-    void registerType(const TypeDescriptor& type);
-
-    const TypeDescriptor* findType(
-        uint32_t typeId
-    ) const;
-};
-```
-
-This is an initial REClone design, not a claim that the actual RSZ format uses these exact structures.
-
-## 4.2 Resource and Archive Management
-
-The resource manager will provide a central interface for loading, identifying and accessing resources.
-
-Planned functionality:
-
-- PAK archive indexing.
-- Resource extraction.
-- Resource identification.
-- Dependency tracking.
-- Resource caching.
-- Reference resolution.
-- Game-specific resource profiles.
-- Resource validation.
-
-The resource manager should be independent of rendering and gameplay.
-
-## 4.3 Entity and Component Architecture
-
-REClone will implement an independent entity-component architecture.
-
-The objective is to provide a flexible runtime for composing objects from reusable components.
-
-Planned components:
-
-- Transform.
-- Static Mesh.
-- Skinned Mesh.
-- Camera.
-- Light.
-- Animation Controller.
-- Physics Body.
-- Collider.
-- Audio Source.
-- Gameplay Script.
-
-Entity composition will be informed by RE Engine research, while the implementation remains independent.
-
-## 4.4 Scene and Prefab System
-
-The scene system will reconstruct object relationships and resource dependencies.
-
-Planned functionality:
-
-- Scene loading.
-- Prefab loading.
-- Entity creation.
-- Component reconstruction.
-- Transform hierarchy.
-- Parent-child relationships.
-- Resource references.
-- Scene serialization.
-- Scene editing.
-
-Initial research targets:
-
-- `.scn`
-- `.pfb`
-- RSZ-based resource structures.
-
-## 4.5 3D Asset Pipeline
-
-REClone requires a complete asset pipeline.
-
-Supported research targets:
-
-| Resource | Planned functionality |
+| Feature | Status |
 |---|---|
-| `.mesh` | Geometry, vertex attributes and mesh structures |
-| `.mdf2` | Material definitions |
-| `.tex` | Texture resources |
-| Skeleton resources | Bone hierarchy and transforms |
-| Motion resources | Animation data and tracks |
+| RSZ magic validation | Implemented |
+| Standard 48-byte header | Implemented |
+| Version 8 header handling | Implemented |
+| Version 16 header handling | Implemented |
+| Legacy version 3 | Planned |
+| Object table parsing | Implemented |
+| Instance information table | Implemented |
+| Type identifiers | Implemented |
+| CRC preservation | Implemented |
+| UserData section bounds validation | Implemented |
+| Complete UserData decoding | Planned |
+| Serialized data section preservation | Implemented |
+| Complete object deserialization | Planned |
+| RSZ writer | Planned |
 
-Planned functionality:
+The reader validates section boundaries and preserves serialized payloads.
 
-- Vertex buffer processing.
-- Index buffer processing.
-- Normals and tangents.
-- UV channels.
-- Vertex colors.
-- Skin weights.
-- Skeleton reconstruction.
-- Material assignment.
-- Texture loading.
-- Asset inspection and conversion.
+Structural parsing does not imply complete game compatibility or field-level deserialization.
 
-The asset pipeline must preserve source information wherever possible.
+### Schema registry
 
-## 4.6 Animation System
+The schema registry stores game-specific class and field metadata independently from runtime objects.
 
-Animation is a fundamental requirement for REClone.
+Preserved metadata includes:
 
-The objective is to reconstruct and independently implement a runtime capable of handling skeletal animation.
+- Class type identifiers.
+- Class names.
+- CRC values.
+- Field ordering.
+- Serialized type tokens.
+- Original engine type names.
+- Field sizes.
+- Field alignment.
+- Native flags.
+- Array flags.
 
-Planned functionality:
+Unnamed classes are preserved through their numeric identifiers.
 
-- Skeleton hierarchy.
-- Bone transforms.
-- Animation clips.
-- Translation tracks.
-- Rotation tracks.
-- Scale tracks.
-- Animation playback.
-- Animation blending.
-- State machines.
-- Root motion.
-- Animation events.
-- Retargeting.
+### Schema loader
 
-Animation support will be developed alongside the skeletal mesh pipeline.
+The JSON schema loader converts upstream metadata into the internal REClone schema registry.
 
-## 4.7 Rendering Engine
+The loader provides:
 
-The rendering system will provide the visual foundation of REClone.
+- JSON parsing and structural validation.
+- Duplicate JSON key detection.
+- Type identifier parsing.
+- CRC parsing.
+- Integer range validation.
+- Duplicate class detection.
+- Unknown field diagnostics.
+- Strict and non-strict loading modes.
 
-Initial objectives:
+### Schema profiles and field type resolution
 
-- 3D model rendering.
-- Camera system.
-- Transform hierarchy.
-- Material system.
-- Texture sampling.
-- Lighting.
-- Normal mapping.
-- Skeletal mesh rendering.
-- Animation playback.
-- Scene visualization.
+Status: active development.
 
-Potential graphics APIs:
+Different games, metadata dump versions and schema generators may report different serialized field identifiers.
 
-- Vulkan.
-- DirectX 12.
-- OpenGL for early prototyping.
+REClone therefore introduces explicit source profiles rather than applying universal aliases.
 
-The final API selection will depend on development requirements and contributor experience.
+The resolution model distinguishes:
 
-## 4.8 Lua Scripting
+| Status | Meaning |
+|---|---|
+| Unresolved | Insufficient interpretation evidence |
+| ReportedOnly | Serialized token recognized |
+| CandidateCorrection | Metadata-supported candidate interpretation |
+| ConflictingMetadata | Metadata does not match expected rules |
+| OpaqueData | Generic data without established semantics |
 
-Lua will provide an extensible gameplay scripting interface.
+Original metadata must remain unchanged during type resolution.
 
-Planned functionality:
-
-- Script loading.
-- Entity access.
-- Component access.
-- Lifecycle callbacks.
-- Event communication.
-- Gameplay logic.
-- AI scripting.
-- Debugging support.
-
-Example REClone scripting concept:
-
-```lua
-function on_update(entity, delta_time)
-
-    local transform = entity:get_component("Transform")
-
-    if transform.position.y < 0 then
-        entity:destroy()
-    end
-
-end
-```
-
-This is a proposed REClone API.
-
-## 4.9 Physics and Gameplay Systems
-
-Long-term runtime functionality:
-
-- Collision detection.
-- Rigid body simulation.
-- Character controllers.
-- Physics triggers.
-- Navigation.
-- AI behavior trees.
-- Event systems.
-- Input management.
-- Audio.
-- Gameplay state management.
-
-These systems will be developed after the core resource and scene architecture is established.
+Candidate corrections must not be treated as verified binary decoding instructions.
 
 ---
 
-# 🏗️ 5. Proposed Repository Structure
+## Schema Research and Validation
+
+### Resident Evil 2 legacy schema
+
+REClone has successfully validated the original RE_RSZ metadata dump for Resident Evil 2.
+
+Schema provenance:
+
+| Property | Value |
+|---|---|
+| Game | Resident Evil 2 Remake |
+| Variant | Non-ray-tracing |
+| Source | alphazolam/RE_RSZ |
+| Schema | rszre2.json |
+| Revision | 56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e |
+
+SHA-256:
+
+```text
+62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1
+```
+
+### Verified metadata results
+
+| Metric | Count |
+|---|---:|
+| Registered classes | 51,747 |
+| Serialized field definitions | 38,045 |
+| Recognized field occurrences on main | 38,022 |
+| Previously unknown field occurrences | 23 |
+| Unique serialized tokens | 37 |
+| Distinct metadata combinations | 2,971 |
+| Candidate type mismatches | 598 |
+| Generic Data fields | 11,268 |
+
+These statistics describe the pinned schema revision.
+
+Recognized metadata tokens do not establish verified binary representations.
+
+### Candidate type inconsistencies
+
+The automated metadata audit identified the following candidate mismatches.
+
+| Reported token | Original engine type | Size | Alignment | Count |
+|---|---|---:|---:|---:|
+| Line | via.LineSegment | 32 | 16 | 6 |
+| LineSegment | via.OBB | 80 | 16 | 9 |
+| OBB | via.Plane | 16 | 16 | 1 |
+| PlaneXZ | via.Point | 8 | 4 | 3 |
+| Point | via.Range | 8 | 4 | 227 |
+| Range | via.RangeI | 8 | 4 | 10 |
+| Segment | via.Size | 8 | 4 | 5 |
+| Size | via.Sphere | 16 | 16 | 1 |
+| Uri | via.GameObjectRef or list thereof | 16 | 8 | 329 |
+| GameObjectRef | System.Type | 8 | 8 | 7 |
+| **Total** | | | | **598** |
+
+The observations suggest a possible historical field type enumeration discrepancy.
+
+Its precise cause and binary implications remain under investigation.
+
+These candidate mappings are specific to the audited schema revision and must not be applied globally to other RE Engine schemas.
+
+### Generic Data fields
+
+The pinned schema contains 11,268 fields reported as Data.
+
+The absence of sufficient original type metadata prevents reliable semantic interpretation.
+
+REClone must preserve these fields without guessing their meaning from size alone.
+
+### Schema compatibility matrix
+
+| Game or schema family | Metadata validation |
+|---|---|
+| Resident Evil 2 legacy | Validated |
+| Resident Evil 2 ray-tracing | Planned |
+| Resident Evil 3 legacy | Planned |
+| Resident Evil 3 ray-tracing | Planned |
+| Resident Evil 4 Remake | Planned |
+| Resident Evil 7 | Planned |
+| Resident Evil Village | Planned |
+| Devil May Cry 5 | Planned |
+| Monster Hunter Rise | Planned |
+| Street Fighter 6 | Planned |
+| Dragon's Dogma 2 | Planned |
+| Monster Hunter Wilds | Planned |
+| Other RE Engine titles | Research targets |
+
+### Reproducible validation evidence
+
+- [RSZ unknown field diagnostics — PR #13](https://github.com/REClone-ART/REClone/pull/13)
+- [Automated schema auditing — PR #14](https://github.com/REClone-ART/REClone/pull/14)
+- [Successful RE2 validation and audit](https://github.com/REClone-ART/REClone/actions/runs/49279208509)
+- [Pinned upstream RE2 schema](https://github.com/alphazolam/RE_RSZ/blob/56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e/rszre2.json)
+
+---
+
+## Format Support
+
+The following table distinguishes implemented infrastructure from future format research.
+
+| Format | Purpose | Status |
+|---|---|---|
+| RSZ binary | Serialized object structures | Partial structural reader |
+| RSZ JSON | Type and field metadata | Implemented |
+| SCN | Scene resources | Planned |
+| PFB | Prefab resources | Planned |
+| USER | Serialized user resources | Planned |
+| PAK | Resource archives | Planned |
+| MESH | Geometry and skeleton data | Planned |
+| MDF2 | Material definitions | Planned |
+| TEX | Texture resources | Planned |
+| MOT | Motion data | Planned |
+| MOTLIST | Motion collections | Planned |
+| MOTBANK | Animation banks | Planned |
+| UVS | UV sequence resources | Planned |
+| UVAR | User variable resources | Planned |
+| MSG | Message and localization data | Planned |
+| CHAIN | Chain simulation resources | Planned |
+| CLSP | Collision shape resources | Planned |
+
+Extensions and binary layouts may vary by game and engine version.
+
+A format will only be marked as supported after implementation and reproducible validation.
+
+---
+
+## Repository Structure
+
+The current project follows a conventional C++ header and source layout.
 
 ```text
 REClone/
-│
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── ROADMAP.md
-│
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── RE_ENGINE_RESEARCH.md
-│   ├── RSZ_FORMAT.md
-│   ├── RESOURCE_SYSTEM.md
-│   ├── SCENE_SYSTEM.md
-│   ├── ASSET_PIPELINE.md
-│   ├── ANIMATION_SYSTEM.md
-│   └── DEVELOPMENT_GUIDELINES.md
-│
-├── src/
-│   ├── REClone.App/
-│   ├── REClone.Core/
-│   ├── REClone.Reflection/
-│   ├── REClone.Serialization/
-│   ├── REClone.Archives/
-│   ├── REClone.Resources/
-│   ├── REClone.Scene/
-│   ├── REClone.ECS/
-│   ├── REClone.Assets/
-│   ├── REClone.Animation/
-│   ├── REClone.Rendering/
-│   ├── REClone.Physics/
-│   ├── REClone.Scripting/
-│   └── REClone.Gameplay/
-│
-├── tools/
-│   ├── AssetInspector/
-│   ├── RSZInspector/
-│   ├── ArchiveBrowser/
-│   └── ResourceConverter/
-│
-├── tests/
-│   ├── Core.Tests/
-│   ├── Reflection.Tests/
-│   ├── Serialization.Tests/
-│   ├── Archive.Tests/
-│   ├── Scene.Tests/
-│   ├── Asset.Tests/
-│   └── TestData/
-│
-└── .github/
-    ├── ISSUE_TEMPLATE/
-    ├── workflows/
-    │   └── build.yml
-    └── PULL_REQUEST_TEMPLATE.md
+|
+|-- .github/
+|   `-- workflows/
+|       |-- ci.yml
+|       `-- schema-validation.yml
+|
+|-- apps/
+|   `-- cli/
+|       |-- CMakeLists.txt
+|       `-- main.cpp
+|
+|-- include/
+|   `-- reclone/
+|       |-- core/
+|       |   `-- binary_reader.hpp
+|       |
+|       `-- rsz/
+|           |-- rsz_document.hpp
+|           |-- rsz_header.hpp
+|           |-- rsz_instance_info.hpp
+|           |-- rsz_reader.hpp
+|           |
+|           `-- schema/
+|               |-- field_definition.hpp
+|               |-- class_definition.hpp
+|               |-- schema_registry.hpp
+|               `-- schema_loader.hpp
+|
+|-- src/
+|   |-- core/
+|   |   `-- binary_reader.cpp
+|   |
+|   |-- rsz/
+|   |   |-- rsz_reader.cpp
+|   |   `-- schema/
+|   |       `-- schema_loader.cpp
+|   |
+|   `-- CMakeLists.txt
+|
+|-- tests/
+|   |-- core/
+|   |   `-- binary_reader_tests.cpp
+|   |
+|   |-- rsz/
+|   |   |-- rsz_reader_tests.cpp
+|   |   |-- schema_registry_tests.cpp
+|   |   `-- schema_loader_tests.cpp
+|   |
+|   |-- cli/
+|   |   `-- schema_inspector_tests.cmake
+|   |
+|   `-- CMakeLists.txt
+|
+|-- tools/
+|   `-- rsz/
+|       `-- audit_schema_types.py
+|
+|-- .gitignore
+|-- CMakeLists.txt
+|-- LICENSE
+`-- README.md
 ```
 
-This is the intended structure. Directories will be introduced as their corresponding implementations become available.
+### Active development additions
+
+The schema profile development branch introduces:
+
+```text
+docs/research/
+`-- rsz-re2-legacy-type-audit.md
+
+include/reclone/rsz/schema/
+|-- schema_profile.hpp
+|-- field_type_resolution.hpp
+`-- field_type_resolver.hpp
+
+src/rsz/schema/
+`-- field_type_resolver.cpp
+
+tests/rsz/
+`-- field_type_resolver_tests.cpp
+```
+
+The repository will expand as additional format and runtime subsystems are introduced.
 
 ---
 
-# 🧪 6. Testing and Validation
+## Building REClone
 
-Testing is a central part of REClone development.
+### Requirements
 
-Every subsystem must have reproducible tests and documented limitations.
+- C++20-compatible compiler.
+- CMake 3.20 or newer.
+- Git.
+- Python 3 for research tools.
+- Internet access for dependency retrieval when required.
 
-| System | Validation |
+Supported CI environments:
+
+- Ubuntu Linux.
+- Microsoft Windows.
+
+### Clone the repository
+
+```bash
+git clone https://github.com/REClone-ART/REClone.git
+cd REClone
+```
+
+### Configure
+
+```bash
+cmake -S . -B build -DRECLONE_BUILD_TESTS=ON
+```
+
+### Build
+
+```bash
+cmake --build build --config Release --parallel
+```
+
+### Run tests
+
+```bash
+ctest --test-dir build -C Release --output-on-failure
+```
+
+### Build configuration
+
+| Option | Default | Description |
+|---|---|---|
+| RECLONE_BUILD_CLI | ON | Build command-line tools |
+| RECLONE_BUILD_TESTS | OFF | Build automated tests |
+| RECLONE_BUILD_EDITOR | OFF | Reserved editor option |
+| RECLONE_BUILD_RUNTIME | OFF | Reserved runtime option |
+
+The editor and runtime options do not currently provide complete implementations.
+
+### Dependencies
+
+REClone uses nlohmann/json 3.12.0 for JSON schema ingestion.
+
+CMake prefers an installed matching version.
+
+If unavailable, the build retrieves the pinned dependency archive and verifies its SHA-256 checksum.
+
+---
+
+## Command-Line Interface
+
+REClone provides a command-line interface for schema inspection.
+
+### Display help
+
+Linux:
+
+```bash
+./build/apps/cli/reclone --help
+```
+
+Windows with Visual Studio generators:
+
+```powershell
+.\build\apps\cli\Release\reclone.exe --help
+```
+
+### Display version
+
+```bash
+reclone --version
+```
+
+### Inspect an RSZ schema
+
+```bash
+reclone schema inspect rszre2.json
+```
+
+The schema inspector reports:
+
+- Schema loading status.
+- Registered class count.
+- Serialized field count.
+- Recognized field count.
+- Unknown field count.
+- Detailed unknown field metadata.
+
+### Strict schema inspection
+
+```bash
+reclone schema inspect rszre2.json --strict
+```
+
+Strict mode rejects unrecognized serialized field tokens.
+
+The pinned legacy RE2 schema contains unknown tokens under the original mapper, so strict inspection on the validated main implementation is expected to reject it.
+
+Strict mode does not certify binary compatibility.
+
+The command examples assume that the REClone executable is available in the system PATH or that its full build path is provided.
+
+### Planned CLI functionality
+
+- Schema profile selection.
+- Candidate resolution reporting.
+- RSZ binary inspection.
+- Instance table inspection.
+- Object graph inspection.
+- Resource dependency analysis.
+- Archive inspection.
+- Asset conversion.
+
+---
+
+## Research Tools
+
+REClone includes a Python metadata auditing tool.
+
+### RSZ schema type audit
+
+```bash
+python3 tools/rsz/audit_schema_types.py \
+    rszre2.json \
+    validation/schema-type-audit.csv
+```
+
+The audit groups serialized fields by:
+
+- Reported serialized token.
+- Original engine type.
+- Field size.
+- Alignment.
+- Array flag.
+- Native flag.
+
+The generated CSV includes occurrence counts and representative class and field information.
+
+The tool uses only the Python standard library.
+
+Python is used for research automation and is not required by the C++ core library.
+
+---
+
+## Testing and Continuous Integration
+
+Testing is a central requirement of REClone development.
+
+### Test suites
+
+| Test suite | Scope |
 |---|---|
-| Archive reader | Correct archive indexing and extraction |
-| Reflection | Type and field registration |
-| Serialization | Structural round-trip comparison |
-| Resource manager | Dependency resolution |
-| Scene loader | Entity and component reconstruction |
-| Mesh loader | Geometry and vertex attribute validation |
-| Skeleton | Bone hierarchy and transform validation |
-| Animation | Track evaluation and playback |
-| Materials | Shader and texture assignment |
-| Rendering | Visual comparison |
-| Lua | Script execution and lifecycle tests |
+| reclone_core_tests | BinaryReader |
+| reclone_rsz_tests | Schema registry |
+| reclone_rsz_reader_tests | RSZ structural parsing |
+| reclone_schema_loader_tests | JSON schema ingestion |
+| reclone_cli_schema_tests | CLI integration |
+| reclone_field_type_resolver_tests | Active development |
 
-## Testing Principles
+The resolver test suite is registered on the active development branch and awaits complete CI validation.
 
-- Never mark an unsupported format as supported.
-- Preserve original test files and expected results.
-- Compare serialized structures rather than relying only on successful file writing.
+### Continuous integration
+
+The C++ CI workflow builds and tests REClone on:
+
+- ubuntu-latest
+- windows-latest
+
+The dedicated schema validation workflow:
+
+1. Configures and builds the CLI.
+2. Downloads the pinned RE2 schema.
+3. Verifies the SHA-256 checksum.
+4. Executes the schema inspector.
+5. Runs the Python metadata audit.
+6. Generates text and CSV reports.
+7. Uploads the reports as GitHub Actions artifacts.
+
+### Validation principles
+
 - Test malformed and incomplete inputs.
-- Record game versions and format variations.
-- Keep regression tests for previously solved problems.
-
-A feature is considered implemented only when its tests pass.
-
----
-
-# 🚀 7. Development Roadmap
-
-## Phase 1 — Research and Foundation
-
-**Objective:** Establish a reliable technical foundation.
-
-- [ ] Audit existing RE Engine research.
-- [ ] Document known file formats.
-- [ ] Establish game/version compatibility profiles.
-- [ ] Define REClone architecture.
-- [ ] Establish C++ build system.
-- [ ] Create automated testing infrastructure.
-- [ ] Implement core logging and error handling.
-
-## Phase 2 — Reflection and Serialization
-
-**Objective:** Establish the metadata and object foundation.
-
-- [ ] Implement type registry.
-- [ ] Implement field descriptors.
-- [ ] Research RSZ structures.
-- [ ] Implement RSZ header parsing.
-- [ ] Implement instance reconstruction.
-- [ ] Implement reference handling.
-- [ ] Implement serialization.
-- [ ] Establish round-trip tests.
-
-## Phase 3 — Resource Infrastructure
-
-**Objective:** Build the resource loading foundation.
-
-- [ ] Implement PAK indexing.
-- [ ] Implement resource extraction.
-- [ ] Implement resource identification.
-- [ ] Build resource dependency tracking.
-- [ ] Implement caching.
-- [ ] Develop resource inspection tools.
-
-## Phase 4 — Asset Pipeline
-
-**Objective:** Reconstruct and display 3D assets.
-
-- [ ] Implement mesh loading.
-- [ ] Implement vertex buffer processing.
-- [ ] Implement skeleton reconstruction.
-- [ ] Implement MDF2 material inspection.
-- [ ] Implement texture loading.
-- [ ] Implement asset conversion.
-- [ ] Create a basic 3D asset viewer.
-
-## Phase 5 — Scene and Prefab Runtime
-
-**Objective:** Reconstruct complete scene structures.
-
-- [ ] Implement object construction.
-- [ ] Implement component registration.
-- [ ] Implement prefab reconstruction.
-- [ ] Implement scene loading.
-- [ ] Resolve resource dependencies.
-- [ ] Implement transform hierarchies.
-- [ ] Display a complete test scene.
-
-## Phase 6 — Animation and Rendering
-
-**Objective:** Create a functioning 3D runtime.
-
-- [ ] Implement skeletal animation.
-- [ ] Implement animation playback.
-- [ ] Implement animation blending.
-- [ ] Implement camera controls.
-- [ ] Implement material rendering.
-- [ ] Implement lighting.
-- [ ] Implement animated character rendering.
-
-## Phase 7 — Gameplay Framework
-
-**Objective:** Establish an independent gameplay architecture.
-
-- [ ] Integrate Lua.
-- [ ] Implement entity lifecycle.
-- [ ] Implement event system.
-- [ ] Implement input management.
-- [ ] Implement physics integration.
-- [ ] Implement collision systems.
-- [ ] Implement AI foundations.
-- [ ] Implement gameplay state management.
-
-## Phase 8 — Development Environment
-
-**Objective:** Make REClone usable as a development platform.
-
-- [ ] Build a graphical editor.
-- [ ] Implement scene hierarchy.
-- [ ] Implement asset browser.
-- [ ] Implement component inspector.
-- [ ] Implement animation preview.
-- [ ] Implement material editor.
-- [ ] Implement project management.
+- Validate binary boundaries before allocating resources.
+- Preserve unknown metadata.
+- Retain regression tests for previously solved issues.
+- Separate metadata recognition from binary verification.
+- Pin external research inputs.
+- Record source revisions and checksums.
+- Avoid unverified game compatibility claims.
 
 ---
 
-# 🛠️ 8. Development Technology
+## Technology Stack
 
-Initial proposed technology stack:
+### Current technologies
 
 | Technology | Purpose |
 |---|---|
-| C++20 | Core engine implementation |
+| C++20 | Core implementation |
 | CMake | Build configuration |
-| Python 3.10+ | Research and conversion tools |
-| Lua | Gameplay scripting |
-| Vulkan / OpenGL | Rendering |
+| CTest | Automated test execution |
+| nlohmann/json 3.12.0 | JSON schema ingestion |
+| Python 3 | Research and auditing |
 | Git | Version control |
-| GitHub Actions | Automated builds and tests |
-| Catch2 or GoogleTest | Automated testing |
+| GitHub Actions | Continuous integration |
+| Markdown | Research documentation |
+| Mermaid | Architecture diagrams |
 
-Final dependencies and versions will be selected and documented as implementation begins.
+### Future technologies and integration targets
 
----
+| Technology | Purpose |
+|---|---|
+| Lua | Gameplay scripting |
+| Vulkan | Potential rendering backend |
+| DirectX 12 | Potential rendering backend |
+| OpenGL | Potential prototyping backend |
+| glTF | Asset interoperability |
+| FBX | Potential asset conversion |
+| Unreal Engine | Potential external prototype integration |
+| ECS | Independent runtime object composition |
 
-# 🤝 9. Contributing
-
-REClone is an open-source community research and development project.
-
-We are looking for people who want to contribute to building an independent engine inspired by RE Engine.
-
-### Researchers
-
-- Binary format analysis.
-- RSZ serialization research.
-- Resource structure documentation.
-- Memory layout research.
-- Engine architecture analysis.
-
-### C++ Developers
-
-- Reflection systems.
-- Serialization.
-- Resource management.
-- ECS architecture.
-- Rendering.
-- Physics.
-- Runtime development.
-
-### Python Developers
-
-- Format inspection.
-- Conversion tools.
-- Automated testing.
-- Data extraction.
-- Research automation.
-
-### Technical Artists
-
-- Mesh validation.
-- Skeleton reconstruction.
-- Animation testing.
-- Material research.
-- Rendering validation.
-
-### Modding Community
-
-- Test resources.
-- Format documentation.
-- Game compatibility testing.
-- Reproducible test cases.
-- Technical feedback.
-
-## How to contribute
-
-1. Open an issue describing the proposed feature or research.
-2. Include supporting technical information where possible.
-3. Discuss the implementation approach.
-4. Submit a pull request.
-5. Include tests and documentation.
-
-Contributions should distinguish verified information from experimental findings.
+Future dependencies are subject to technical and licensing review.
 
 ---
 
-# 📚 10. Research Documentation
+## Roadmap
 
-Research findings should be documented with reproducible evidence.
+### Phase 1 — Core Infrastructure
 
-Each documented format should ideally include:
+Status: substantially implemented.
 
-- File identification.
-- Known magic values.
-- Header structure.
-- Field descriptions.
-- Offset information.
-- Data types.
-- Resource relationships.
-- Game/version compatibility.
-- Known limitations.
-- Reference files and test results.
+- [x] Establish project architecture.
+- [x] Establish C++20 build infrastructure.
+- [x] Establish cross-platform continuous integration.
+- [x] Implement BinaryReader.
+- [x] Implement binary bounds validation.
+- [x] Implement automated regression tests.
+- [ ] Implement BinaryWriter.
+- [ ] Expand core diagnostics and logging.
+- [ ] Establish shared version handling.
 
-We encourage contributors to share research even when a format is only partially understood.
+### Phase 2 — RSZ Metadata and Serialization
 
-An incomplete but well-documented discovery is more valuable than an unsupported claim.
+Status: active development.
+
+- [x] RSZ document data model.
+- [x] Standard RSZ header reader.
+- [x] Object table parsing.
+- [x] Instance information parsing.
+- [x] Class and field metadata.
+- [x] Schema registry.
+- [x] JSON schema loader.
+- [x] CLI schema inspector.
+- [x] Real RE2 metadata validation.
+- [x] Unknown field diagnostics.
+- [x] Automated metadata auditing.
+- [ ] Complete schema source profile integration.
+- [ ] Validate profile-aware field type resolver.
+- [ ] Implement resolution diagnostics.
+- [ ] Implement cross-version schema validation.
+- [ ] Verify primitive binary field representations.
+- [ ] Verify structured binary field representations.
+- [ ] Implement string and array decoding.
+- [ ] Implement object reference decoding.
+- [ ] Implement UserData decoding.
+- [ ] Implement RSZ object deserialization.
+- [ ] Reconstruct logical object graphs.
+- [ ] Implement RSZ serialization.
+- [ ] Establish lossless round-trip tests.
+
+### Phase 3 — Resource and Archive Infrastructure
+
+Status: planned.
+
+- [ ] PAK archive indexing.
+- [ ] Resource extraction.
+- [ ] Resource path handling.
+- [ ] Resource identification.
+- [ ] Dependency tracking.
+- [ ] Resource caching.
+- [ ] Game-specific resource profiles.
+- [ ] Archive inspection tools.
+
+### Phase 4 — Scene and Prefab Infrastructure
+
+Status: planned.
+
+- [ ] USER resource loading.
+- [ ] PFB resource loading.
+- [ ] SCN resource loading.
+- [ ] Object construction.
+- [ ] Component reconstruction.
+- [ ] Resource reference resolution.
+- [ ] Transform hierarchies.
+- [ ] Scene graph representation.
+- [ ] Scene and prefab serialization.
+
+### Phase 5 — 3D Asset Pipeline
+
+Status: planned.
+
+- [ ] MESH header and version handling.
+- [ ] Vertex buffer processing.
+- [ ] Index buffer processing.
+- [ ] Normals and tangents.
+- [ ] UV channels.
+- [ ] Skin weights.
+- [ ] Skeleton reconstruction.
+- [ ] MDF2 material processing.
+- [ ] TEX texture processing.
+- [ ] Asset conversion.
+- [ ] glTF interoperability.
+- [ ] External engine integration.
+- [ ] Basic 3D asset viewer.
+
+### Phase 6 — Animation and Rendering
+
+Status: planned.
+
+- [ ] MOT resource parsing.
+- [ ] MOTLIST resource parsing.
+- [ ] Animation track decoding.
+- [ ] Skeletal animation.
+- [ ] Animation playback.
+- [ ] Animation blending.
+- [ ] Animation events.
+- [ ] Root motion.
+- [ ] Retargeting.
+- [ ] Graphics backend.
+- [ ] Camera system.
+- [ ] Material rendering.
+- [ ] Lighting.
+- [ ] Scene visualization.
+
+### Phase 7 — Independent Runtime
+
+Status: planned.
+
+- [ ] Entity-component architecture.
+- [ ] Object lifecycle management.
+- [ ] Runtime reflection.
+- [ ] Lua integration.
+- [ ] Event system.
+- [ ] Physics integration.
+- [ ] Collision systems.
+- [ ] Character controllers.
+- [ ] AI foundations.
+- [ ] Navigation.
+- [ ] Input management.
+- [ ] Audio.
+- [ ] Gameplay systems.
+
+### Phase 8 — Development Environment
+
+Status: planned.
+
+- [ ] Graphical editor.
+- [ ] Resource browser.
+- [ ] Scene hierarchy.
+- [ ] Component inspector.
+- [ ] Property editing.
+- [ ] Animation preview.
+- [ ] Material editor.
+- [ ] Archive browser.
+- [ ] Project management.
+- [ ] Integrated asset conversion tools.
 
 ---
 
-# ⚖️ 11. Legal and Licensing
+## Research References
 
-REClone is an independent research and development project.
+REClone builds upon publicly available community research.
 
-- REClone is not affiliated with, endorsed by or sponsored by Capcom.
-- Capcom trademarks and intellectual property remain the property of their respective owners.
-- No proprietary RE Engine source code is required or included.
-- Third-party code and libraries must comply with their respective licenses.
-- Game assets and proprietary resources must not be redistributed without appropriate authorization.
-- Contributors should submit original implementations and properly licensed research material.
+Existing projects serve as technical references and potential integration points.
 
-The project is distributed under the MIT License, subject to the terms of individual third-party dependencies.
+| Project | Research area |
+|---|---|
+| [REFramework](https://github.com/praydog/REFramework) | Runtime inspection and scripting |
+| [REFramework Book](https://cursey.github.io/reframework-book/) | Runtime API documentation |
+| [RE_RSZ](https://github.com/alphazolam/RE_RSZ) | RSZ metadata and binary templates |
+| [RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib) | File formats and resource infrastructure |
+| [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources) | Game metadata and resource definitions |
+| [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor) | Resource inspection and editing |
+| [REasy](https://github.com/seifhassine/REasy) | Resource and RSZ editing |
+| [REasy Wiki](https://github.com/seifhassine/REasy-Wiki) | Format documentation |
+| [RE MESH Noesis Plugin](https://github.com/alphazolam/fmt_RE_MESH-Noesis-Plugin) | Mesh, skeleton and texture research |
+| [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Binary format inspection |
+| [RszTool](https://github.com/czastack/RszTool) | RSZ tooling |
 
----
+Research references are not automatically approved dependencies.
 
-# 🎯 12. Long-Term Objective
-
-The long-term ambition is to establish REClone as an independent, modular 3D engine and development environment.
-
-We want to move beyond individual file converters and isolated modding utilities.
-
-The project should ultimately provide:
-
-- An independent reflection and serialization framework.
-- A complete resource management system.
-- A scene and prefab architecture.
-- A 3D asset pipeline.
-- Skeletal animation.
-- A rendering engine.
-- Physics and gameplay systems.
-- Lua scripting.
-- An integrated development editor.
-
-**We are building the foundation of an independent engine, one verified subsystem at a time.**
+Any integration of third-party code or metadata must consider licensing, attribution, technical compatibility and maintenance requirements.
 
 ---
 
-# 💬 13. Community
+## Contributing
 
-Interested in contributing?
+REClone welcomes researchers, developers, technical artists and members of the modding community.
 
-- Explore the repository.
-- Open research issues.
-- Share technical findings.
-- Submit implementations.
-- Help validate supported formats.
+Current contribution priorities include:
 
-GitHub Repository:
+- Binary format documentation.
+- RSZ field representation research.
+- Schema comparison and verification.
+- Game-specific metadata analysis.
+- C++ regression tests.
+- Python research tools.
+- Resource structure research.
+- Reproducible binary fixtures.
+- Technical documentation.
 
-https://github.com/REClone-ART/REClone
+### Development workflow
 
-**Contributors, researchers and developers are welcome.**
+1. Discuss the proposed change or research.
+2. Create a dedicated feature branch.
+3. Implement an isolated change.
+4. Add appropriate tests.
+5. Document assumptions and limitations.
+6. Open a pull request.
+7. Ensure relevant CI checks pass.
+8. Review and merge into main.
+
+Research contributions should distinguish verified findings from experimental hypotheses.
+
+Unsupported claims should not be presented as confirmed engine behavior.
 
 ---
 
-*REClone — Research. Reconstruct. Reimplement. Build independently.*
+## Legal and Licensing
+
+REClone is an independent open-source research and development project.
+
+- REClone is not affiliated with or endorsed by Capcom.
+- RE Engine and associated trademarks remain the property of their respective owners.
+- Proprietary RE Engine source code is not required or included.
+- Third-party materials remain subject to their respective licenses.
+- Copyrighted game assets must not be redistributed without appropriate authorization.
+- Contributors must respect applicable licensing and attribution requirements.
+
+REClone is distributed under the [MIT License](./LICENSE).
+
+---
+
+## Long-Term Objective
+
+REClone aims to establish an independent, modular engine and development ecosystem through systematic research and reproducible engineering.
+
+Every implemented subsystem should provide a reliable foundation for the next.
+
+From binary formats and reflection metadata to resources, scenes, animation, rendering and gameplay.
+
+**Research. Reconstruct. Reimplement. Build independently.**
+
+---
+
+[GitHub Repository](https://github.com/REClone-ART/REClone) |
+[Issues](https://github.com/REClone-ART/REClone/issues) |
+[Pull Requests](https://github.com/REClone-ART/REClone/pulls) |
+[Continuous Integration](https://github.com/REClone-ART/REClone/actions)

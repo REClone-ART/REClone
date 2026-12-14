@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <string_view>
 
 namespace
@@ -11,18 +12,38 @@ namespace
 
 using namespace reclone::rsz::schema;
 
-constexpr std::string_view RECLONE_VERSION = "0.1.0";
+constexpr std::string_view RECLONE_VERSION =
+    "0.1.0";
 
 constexpr int EXIT_SUCCESS_CODE = 0;
 constexpr int EXIT_ERROR_CODE = 1;
 constexpr int EXIT_USAGE_CODE = 2;
 
+constexpr SchemaProfile supported_profiles[]{
+    SchemaProfile::Re2LegacyReRsz56f45a8
+};
+
+
 void print_version()
 {
-    std::cout << "REClone v"
-              << RECLONE_VERSION
-              << '\n';
+    std::cout
+        << "REClone v"
+        << RECLONE_VERSION
+        << '\n';
 }
+
+
+void print_schema_usage(std::ostream& stream)
+{
+    stream
+        << "Usage:\n"
+        << "  reclone schema profiles\n"
+        << "  reclone schema inspect <file>"
+        << " [--strict]"
+        << " [--profile <name>]"
+        << " [--resolution-details]\n";
+}
+
 
 void print_help()
 {
@@ -35,20 +56,112 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
-        << "  reclone schema inspect <file> [--strict]\n\n"
+        << "  reclone schema profiles\n"
+        << "  reclone schema inspect <file>"
+        << " [--strict]"
+        << " [--profile <name>]"
+        << " [--resolution-details]\n\n"
 
         << "Commands:\n"
-        << "  schema inspect    Inspect RSZ JSON metadata\n\n"
+        << "  schema inspect    Inspect RSZ JSON metadata\n"
+        << "  schema profiles   List supported schema profiles\n\n"
 
         << "Options:\n"
-        << "  --help            Display this help message\n"
-        << "  --version         Display REClone version\n"
-        << "  --strict          Reject unknown field types\n\n"
+        << "  --help                Display this help message\n"
+        << "  --version             Display REClone version\n"
+        << "  --strict              Reject unknown field tokens\n"
+        << "  --profile <name>      Select a schema source profile\n"
+        << "  --resolution-details  Display field resolution diagnostics\n\n"
 
         << "Examples:\n"
+        << "  reclone schema profiles\n"
         << "  reclone schema inspect rszre2.json\n"
-        << "  reclone schema inspect rszre4.json --strict\n";
+        << "  reclone schema inspect rszre2.json"
+        << " --strict\n"
+        << "  reclone schema inspect rszre2.json"
+        << " --profile re2-legacy-re-rsz-56f45a8\n"
+        << "  reclone schema inspect rszre2.json"
+        << " --profile re2-legacy-re-rsz-56f45a8"
+        << " --resolution-details\n\n"
+
+        << "Profile selection does not verify input provenance.\n"
+        << "Candidate corrections are not verified binary layouts.\n";
 }
+
+
+std::optional<SchemaProfile> parse_profile(
+    std::string_view name
+)
+{
+    if (name == "unspecified")
+    {
+        return SchemaProfile::Unspecified;
+    }
+
+    for (const auto profile : supported_profiles)
+    {
+        const auto info =
+            get_schema_profile_info(profile);
+
+        if (
+            info.has_value() &&
+            info->name == name
+        )
+        {
+            return profile;
+        }
+    }
+
+    return std::nullopt;
+}
+
+
+void print_profile_info(
+    const SchemaProfileInfo& info
+)
+{
+    std::cout
+        << "Profile: " << info.name << '\n'
+        << "  Game: " << info.game << '\n'
+        << "  Variant: " << info.variant << '\n'
+        << "  Source: " << info.source << '\n'
+        << "  Filename: " << info.filename << '\n'
+        << "  Expected revision: "
+        << info.revision << '\n'
+        << "  Expected SHA-256: "
+        << info.sha256 << '\n';
+}
+
+
+void print_profiles()
+{
+    print_version();
+
+    std::cout
+        << "\nSupported RSZ Schema Profiles\n"
+        << "========================================\n\n"
+
+        << "Profile: unspecified\n"
+        << "  Description: Generic metadata interpretation\n"
+        << "  Profile-specific corrections: Disabled\n\n";
+
+    for (const auto profile : supported_profiles)
+    {
+        const auto info =
+            get_schema_profile_info(profile);
+
+        if (info.has_value())
+        {
+            print_profile_info(*info);
+            std::cout << '\n';
+        }
+    }
+
+    std::cout
+        << "Profiles must be selected explicitly.\n"
+        << "Expected provenance does not prove file identity.\n";
+}
+
 
 std::string_view status_name(
     SchemaLoadStatus status
@@ -87,11 +200,242 @@ std::string_view status_name(
     return "UnknownStatus";
 }
 
-// Print detailed metadata for every unrecognized
-// serialized RSZ field.
-//
-// Diagnostic reporting must not modify the
-// original schema metadata or infer binary layouts.
+
+std::string_view resolution_status_name(
+    FieldTypeResolutionStatus status
+)
+{
+    switch (status)
+    {
+        case FieldTypeResolutionStatus::Unresolved:
+            return "Unresolved";
+
+        case FieldTypeResolutionStatus::ReportedOnly:
+            return "ReportedOnly";
+
+        case FieldTypeResolutionStatus::CandidateCorrection:
+            return "CandidateCorrection";
+
+        case FieldTypeResolutionStatus::ConflictingMetadata:
+            return "ConflictingMetadata";
+
+        case FieldTypeResolutionStatus::OpaqueData:
+            return "OpaqueData";
+    }
+
+    return "UnknownResolutionStatus";
+}
+
+
+std::string_view field_kind_name(
+    FieldKind kind
+)
+{
+    switch (kind)
+    {
+        case FieldKind::Unknown:
+            return "Unknown";
+
+        case FieldKind::Boolean:
+            return "Boolean";
+
+        case FieldKind::S8:
+            return "S8";
+
+        case FieldKind::S16:
+            return "S16";
+
+        case FieldKind::S32:
+            return "S32";
+
+        case FieldKind::S64:
+            return "S64";
+
+        case FieldKind::U8:
+            return "U8";
+
+        case FieldKind::U16:
+            return "U16";
+
+        case FieldKind::U32:
+            return "U32";
+
+        case FieldKind::U64:
+            return "U64";
+
+        case FieldKind::F16:
+            return "F16";
+
+        case FieldKind::F32:
+            return "F32";
+
+        case FieldKind::F64:
+            return "F64";
+
+        case FieldKind::String:
+            return "String";
+
+        case FieldKind::Guid:
+            return "Guid";
+
+        case FieldKind::ObjectReference:
+            return "ObjectReference";
+
+        case FieldKind::UserData:
+            return "UserData";
+
+        case FieldKind::GameObjectReference:
+            return "GameObjectReference";
+
+        case FieldKind::Resource:
+            return "Resource";
+
+        case FieldKind::Uri:
+            return "Uri";
+
+        case FieldKind::Float2:
+            return "Float2";
+
+        case FieldKind::Float3:
+            return "Float3";
+
+        case FieldKind::Float4:
+            return "Float4";
+
+        case FieldKind::Int2:
+            return "Int2";
+
+        case FieldKind::Int3:
+            return "Int3";
+
+        case FieldKind::Int4:
+            return "Int4";
+
+        case FieldKind::Uint2:
+            return "Uint2";
+
+        case FieldKind::Uint3:
+            return "Uint3";
+
+        case FieldKind::Vec2:
+            return "Vec2";
+
+        case FieldKind::Vec3:
+            return "Vec3";
+
+        case FieldKind::Vec4:
+            return "Vec4";
+
+        case FieldKind::Half4:
+            return "Half4";
+
+        case FieldKind::Mat4:
+            return "Mat4";
+
+        case FieldKind::Quaternion:
+            return "Quaternion";
+
+        case FieldKind::Aabb:
+            return "Aabb";
+
+        case FieldKind::Capsule:
+            return "Capsule";
+
+        case FieldKind::Color:
+            return "Color";
+
+        case FieldKind::Cylinder:
+            return "Cylinder";
+
+        case FieldKind::Frustum:
+            return "Frustum";
+
+        case FieldKind::KeyFrame:
+            return "KeyFrame";
+
+        case FieldKind::Obb:
+            return "Obb";
+
+        case FieldKind::Plane:
+            return "Plane";
+
+        case FieldKind::Point:
+            return "Point";
+
+        case FieldKind::Position:
+            return "Position";
+
+        case FieldKind::Range:
+            return "Range";
+
+        case FieldKind::RangeI:
+            return "RangeI";
+
+        case FieldKind::Rect:
+            return "Rect";
+
+        case FieldKind::RuntimeType:
+            return "RuntimeType";
+
+        case FieldKind::Size:
+            return "Size";
+
+        case FieldKind::Sphere:
+            return "Sphere";
+
+        case FieldKind::Struct:
+            return "Struct";
+
+        case FieldKind::Triangle:
+            return "Triangle";
+
+        case FieldKind::Data:
+            return "Data";
+
+        case FieldKind::DateTime:
+            return "DateTime";
+
+        case FieldKind::C8:
+            return "C8";
+
+        case FieldKind::Line:
+            return "Line";
+
+        case FieldKind::LineSegment:
+            return "LineSegment";
+
+        case FieldKind::PlaneXZ:
+            return "PlaneXZ";
+
+        case FieldKind::Segment:
+            return "Segment";
+    }
+
+    return "UnknownFieldKind";
+}
+
+
+// Print a numeric RSZ type identifier without
+// leaving hexadecimal formatting active.
+
+void print_class_type_id(
+    std::uint32_t type_id
+)
+{
+    std::cout
+        << "0x"
+        << std::uppercase
+        << std::hex
+        << std::setw(8)
+        << std::setfill('0')
+        << type_id
+        << std::dec
+        << std::nouppercase
+        << std::setfill(' ');
+}
+
+
+// Preserve the existing unknown field report.
 
 void print_unknown_field_diagnostics(
     const SchemaLoadStatistics& statistics
@@ -117,20 +461,15 @@ void print_unknown_field_diagnostics(
 
         std::cout
             << "Unknown field #"
-            << diagnostic_index
-            << '\n'
+            << diagnostic_index << '\n'
+            << "  Class type ID: ";
 
-            << "  Class type ID: 0x"
-            << std::uppercase
-            << std::hex
-            << std::setw(8)
-            << std::setfill('0')
-            << field.class_type_id
-            << std::dec
-            << std::nouppercase
-            << std::setfill(' ')
-            << '\n'
+        print_class_type_id(
+            field.class_type_id
+        );
 
+        std::cout
+            << '\n'
             << "  Class name: "
             << std::quoted(field.class_name)
             << '\n'
@@ -173,15 +512,209 @@ void print_unknown_field_diagnostics(
     std::cout << '\n';
 }
 
-int inspect_schema(
-    const std::filesystem::path& path,
-    bool strict
+
+void print_resolution_statistics(
+    const SchemaLoadStatistics& statistics
 )
 {
-    SchemaLoader loader;
-    SchemaLoadOptions options;
+    const auto& counts =
+        statistics.resolution;
 
-    options.reject_unknown_field_types = strict;
+    std::cout
+        << "\nRSZ Field Resolution Statistics\n"
+        << "========================================\n"
+
+        << "Reported-only fields: "
+        << counts.reported_only_count
+        << '\n'
+
+        << "Candidate corrections: "
+        << counts.candidate_correction_count
+        << '\n'
+
+        << "Conflicting metadata: "
+        << counts.conflicting_metadata_count
+        << '\n'
+
+        << "Opaque Data fields: "
+        << counts.opaque_data_count
+        << '\n'
+
+        << "Unresolved fields: "
+        << counts.unresolved_count
+        << '\n'
+
+        << "Total classified fields: "
+        << counts.total_count()
+        << '\n'
+
+        << "Fields requiring semantic research: "
+        << counts.requires_type_research_count()
+        << '\n'
+
+        << "Resolution diagnostic entries: "
+        << statistics.resolution_diagnostics.size()
+        << "\n\n"
+
+        << "Metadata recognition does not verify binary layouts.\n"
+        << "Candidate corrections are provisional.\n\n";
+}
+
+
+// Resolve diagnostic references through the registry.
+//
+// Original metadata is obtained directly from the
+// registered class and field definitions.
+
+void print_resolution_diagnostics(
+    const SchemaRegistry& registry,
+    const SchemaLoadStatistics& statistics
+)
+{
+    if (
+        statistics.resolution_diagnostics.empty()
+    )
+    {
+        return;
+    }
+
+    std::cout
+        << "\nRSZ Field Resolution Diagnostics\n"
+        << "========================================\n"
+        << "Resolution entries: "
+        << statistics.resolution_diagnostics.size()
+        << "\n\n";
+
+    std::size_t diagnostic_index = 0;
+
+    for (
+        const auto& diagnostic :
+        statistics.resolution_diagnostics
+    )
+    {
+        ++diagnostic_index;
+
+        std::cout
+            << "Resolution entry #"
+            << diagnostic_index
+            << '\n'
+
+            << "  Class type ID: ";
+
+        print_class_type_id(
+            diagnostic.class_type_id
+        );
+
+        std::cout
+            << '\n'
+            << "  Field index: "
+            << diagnostic.field_index
+            << '\n';
+
+        const auto* definition =
+            registry.find_by_id(
+                diagnostic.class_type_id
+            );
+
+        if (
+            definition == nullptr ||
+            diagnostic.field_index >=
+                definition->fields.size()
+        )
+        {
+            std::cout
+                << "  Metadata unavailable\n"
+                << "----------------------------------------\n";
+
+            continue;
+        }
+
+        const auto& field =
+            definition->fields[
+                diagnostic.field_index
+            ];
+
+        const auto& resolution =
+            diagnostic.resolution;
+
+        std::cout
+            << "  Class name: "
+            << std::quoted(definition->name)
+            << '\n'
+
+            << "  Field name: "
+            << std::quoted(field.name)
+            << '\n'
+
+            << "  Serialized type: "
+            << std::quoted(field.type_name)
+            << '\n'
+
+            << "  Original type: "
+            << std::quoted(field.original_type_name)
+            << '\n'
+
+            << "  Size: "
+            << field.size
+            << " bytes\n"
+
+            << "  Alignment: "
+            << field.alignment
+            << '\n'
+
+            << "  Array: "
+            << (field.is_array ? "Yes" : "No")
+            << '\n'
+
+            << "  Native: "
+            << (field.is_native ? "Yes" : "No")
+            << '\n'
+
+            << "  Resolution status: "
+            << resolution_status_name(
+                resolution.status
+            )
+            << '\n'
+
+            << "  Reported kind: "
+            << field_kind_name(
+                resolution.reported_kind
+            )
+            << '\n'
+
+            << "  Candidate kind: ";
+
+        if (
+            resolution.candidate_kind.has_value()
+        )
+        {
+            std::cout
+                << field_kind_name(
+                    *resolution.candidate_kind
+                );
+        }
+        else
+        {
+            std::cout << "None";
+        }
+
+        std::cout
+            << '\n'
+            << "  Binary layout verified: No\n"
+            << "----------------------------------------\n";
+    }
+
+    std::cout << '\n';
+}
+
+
+int inspect_schema(
+    const std::filesystem::path& path,
+    const SchemaLoadOptions& options,
+    bool resolution_details
+)
+{
+    const SchemaLoader loader;
 
     print_version();
 
@@ -189,12 +722,43 @@ int inspect_schema(
         << "\nRSZ Schema Inspector\n"
         << "------------------------------\n"
         << "File: " << path << '\n'
+
         << "Strict mode: "
-        << (strict ? "Enabled" : "Disabled")
-        << "\n\n";
+        << (
+            options.reject_unknown_field_types
+                ? "Enabled"
+                : "Disabled"
+        )
+        << '\n';
+
+    const auto profile_info =
+        get_schema_profile_info(
+            options.profile
+        );
+
+    if (profile_info.has_value())
+    {
+        print_profile_info(
+            *profile_info
+        );
+
+        std::cout
+            << "Input provenance verified: No\n";
+    }
+    else
+    {
+        std::cout
+            << "Profile: unspecified\n"
+            << "Profile-specific corrections: Disabled\n";
+    }
+
+    std::cout << '\n';
 
     const auto result =
-        loader.load_file(path, options);
+        loader.load_file(
+            path,
+            options
+        );
 
     if (!result.succeeded())
     {
@@ -210,8 +774,11 @@ int inspect_schema(
         return EXIT_ERROR_CODE;
     }
 
-    const auto& statistics = result.statistics;
-    const auto& registry = *result.registry;
+    const auto& statistics =
+        result.statistics;
+
+    const auto& registry =
+        *result.registry;
 
     std::cout
         << "Status: Success\n"
@@ -245,25 +812,193 @@ int inspect_schema(
         );
     }
 
+    print_resolution_statistics(
+        statistics
+    );
+
+    if (resolution_details)
+    {
+        print_resolution_diagnostics(
+            registry,
+            statistics
+        );
+    }
+
     std::cout
         << "Schema metadata successfully loaded.\n";
 
     return EXIT_SUCCESS_CODE;
 }
 
+
+int handle_schema_command(
+    int argc,
+    char* argv[]
+)
+{
+    if (argc < 3)
+    {
+        print_schema_usage(
+            std::cerr
+        );
+
+        return EXIT_USAGE_CODE;
+    }
+
+    const std::string_view subcommand =
+        argv[2];
+
+    if (subcommand == "profiles")
+    {
+        if (argc != 3)
+        {
+            print_schema_usage(
+                std::cerr
+            );
+
+            return EXIT_USAGE_CODE;
+        }
+
+        print_profiles();
+
+        return EXIT_SUCCESS_CODE;
+    }
+
+    if (
+        subcommand != "inspect" ||
+        argc < 4
+    )
+    {
+        print_schema_usage(
+            std::cerr
+        );
+
+        return EXIT_USAGE_CODE;
+    }
+
+    SchemaLoadOptions options;
+
+    bool profile_selected = false;
+
+    bool resolution_details = false;
+
+    for (int i = 4; i < argc; ++i)
+    {
+        const std::string_view option =
+            argv[i];
+
+        if (option == "--strict")
+        {
+            if (
+                options.reject_unknown_field_types
+            )
+            {
+                std::cerr
+                    << "Duplicate option: --strict\n";
+
+                return EXIT_USAGE_CODE;
+            }
+
+            options.reject_unknown_field_types =
+                true;
+        }
+        else if (
+            option == "--resolution-details"
+        )
+        {
+            if (resolution_details)
+            {
+                std::cerr
+                    << "Duplicate option: "
+                    << "--resolution-details\n";
+
+                return EXIT_USAGE_CODE;
+            }
+
+            resolution_details = true;
+        }
+        else if (option == "--profile")
+        {
+            if (profile_selected)
+            {
+                std::cerr
+                    << "Duplicate option: --profile\n";
+
+                return EXIT_USAGE_CODE;
+            }
+
+            if (
+                i + 1 >= argc ||
+                std::string_view(
+                    argv[i + 1]
+                ).starts_with("--")
+            )
+            {
+                std::cerr
+                    << "Missing profile name after --profile\n";
+
+                return EXIT_USAGE_CODE;
+            }
+
+            const auto profile =
+                parse_profile(
+                    argv[++i]
+                );
+
+            if (!profile.has_value())
+            {
+                std::cerr
+                    << "Unknown schema profile: "
+                    << argv[i]
+                    << '\n'
+                    << "Use reclone schema profiles "
+                    << "to list supported profiles.\n";
+
+                return EXIT_USAGE_CODE;
+            }
+
+            options.profile =
+                *profile;
+
+            profile_selected = true;
+        }
+        else
+        {
+            std::cerr
+                << "Unknown option: "
+                << option
+                << '\n';
+
+            return EXIT_USAGE_CODE;
+        }
+    }
+
+    return inspect_schema(
+        std::filesystem::path(argv[3]),
+        options,
+        resolution_details
+    );
+}
+
 } // namespace
 
-int main(int argc, char* argv[])
+
+int main(
+    int argc,
+    char* argv[]
+)
 {
     try
     {
         if (argc == 1)
         {
             print_help();
+
             return EXIT_SUCCESS_CODE;
         }
 
-        const std::string_view command = argv[1];
+        const std::string_view command =
+            argv[1];
 
         if (argc == 2)
         {
@@ -273,6 +1008,7 @@ int main(int argc, char* argv[])
             )
             {
                 print_help();
+
                 return EXIT_SUCCESS_CODE;
             }
 
@@ -282,47 +1018,16 @@ int main(int argc, char* argv[])
             )
             {
                 print_version();
+
                 return EXIT_SUCCESS_CODE;
             }
         }
 
         if (command == "schema")
         {
-            if (
-                argc < 4 ||
-                argc > 5 ||
-                std::string_view(argv[2]) != "inspect"
-            )
-            {
-                std::cerr
-                    << "Usage: reclone schema inspect "
-                    << "<file> [--strict]\n";
-
-                return EXIT_USAGE_CODE;
-            }
-
-            bool strict = false;
-
-            if (argc == 5)
-            {
-                if (
-                    std::string_view(argv[4]) != "--strict"
-                )
-                {
-                    std::cerr
-                        << "Unknown option: "
-                        << argv[4]
-                        << '\n';
-
-                    return EXIT_USAGE_CODE;
-                }
-
-                strict = true;
-            }
-
-            return inspect_schema(
-                std::filesystem::path(argv[3]),
-                strict
+            return handle_schema_command(
+                argc,
+                argv
             );
         }
 

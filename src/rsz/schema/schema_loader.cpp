@@ -1,4 +1,5 @@
 #include "reclone/rsz/schema/schema_loader.hpp"
+#include "reclone/rsz/schema/field_type_resolver.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -9,7 +10,6 @@
 #include <limits>
 #include <stdexcept>
 #include <system_error>
-#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -22,9 +22,11 @@ namespace
 
 using Json = nlohmann::json;
 
+
 class SchemaError : public std::runtime_error
 {
 public:
+
     SchemaError(
         SchemaLoadStatus status,
         const std::string& message
@@ -41,8 +43,10 @@ public:
     }
 
 private:
+
     SchemaLoadStatus status_;
 };
+
 
 SchemaLoadResult failure(
     SchemaLoadStatus status,
@@ -56,6 +60,7 @@ SchemaLoadResult failure(
 
     return result;
 }
+
 
 // Parse hexadecimal identifiers without relying
 // on locale-dependent numeric conversion.
@@ -107,6 +112,7 @@ std::uint32_t parse_hex(
     return value;
 }
 
+
 // Read nonnegative integers without silently
 // truncating or wrapping out-of-range values.
 
@@ -136,7 +142,9 @@ std::uint32_t read_unsigned(
         }
 
         number =
-            static_cast<std::uint64_t>(signed_value);
+            static_cast<std::uint64_t>(
+                signed_value
+            );
     }
     else
     {
@@ -162,7 +170,10 @@ std::uint32_t read_unsigned(
     return static_cast<std::uint32_t>(number);
 }
 
-std::uint32_t parse_crc(const Json& value)
+
+std::uint32_t parse_crc(
+    const Json& value
+)
 {
     if (value.is_string())
     {
@@ -174,106 +185,12 @@ std::uint32_t parse_crc(const Json& value)
     return read_unsigned(value, "crc");
 }
 
-// Map recognized serialized field tokens to
-// REClone's independent field kind representation.
-//
-// Unknown tokens remain preserved in the
-// original FieldDefinition metadata.
-
-FieldKind parse_field_kind(
-    std::string_view type
-)
-{
-    static const std::unordered_map<
-        std::string_view,
-        FieldKind
-    > kinds{
-        {"Bool", FieldKind::Boolean},
-        {"Boolean", FieldKind::Boolean},
-
-        {"S8", FieldKind::S8},
-        {"S16", FieldKind::S16},
-        {"S32", FieldKind::S32},
-        {"S64", FieldKind::S64},
-
-        {"U8", FieldKind::U8},
-        {"U16", FieldKind::U16},
-        {"U32", FieldKind::U32},
-        {"U64", FieldKind::U64},
-
-        {"F16", FieldKind::F16},
-        {"F32", FieldKind::F32},
-        {"F64", FieldKind::F64},
-
-        {"String", FieldKind::String},
-        {"Guid", FieldKind::Guid},
-
-        {"Object", FieldKind::ObjectReference},
-        {"UserData", FieldKind::UserData},
-        {"GameObjectRef", FieldKind::GameObjectReference},
-        {"Resource", FieldKind::Resource},
-        {"Uri", FieldKind::Uri},
-
-        {"Float2", FieldKind::Float2},
-        {"Float3", FieldKind::Float3},
-        {"Float4", FieldKind::Float4},
-
-        {"Int2", FieldKind::Int2},
-        {"Int3", FieldKind::Int3},
-        {"Int4", FieldKind::Int4},
-
-        {"Uint2", FieldKind::Uint2},
-        {"Uint3", FieldKind::Uint3},
-
-        {"Vec2", FieldKind::Vec2},
-        {"Vec3", FieldKind::Vec3},
-        {"Vec4", FieldKind::Vec4},
-
-        {"Half4", FieldKind::Half4},
-        {"Mat4", FieldKind::Mat4},
-        {"Quaternion", FieldKind::Quaternion},
-
-        {"AABB", FieldKind::Aabb},
-        {"Aabb", FieldKind::Aabb},
-
-        {"Capsule", FieldKind::Capsule},
-        {"Color", FieldKind::Color},
-        {"Cylinder", FieldKind::Cylinder},
-        {"Frustum", FieldKind::Frustum},
-        {"KeyFrame", FieldKind::KeyFrame},
-
-        {"OBB", FieldKind::Obb},
-        {"Obb", FieldKind::Obb},
-
-        {"Plane", FieldKind::Plane},
-        {"Point", FieldKind::Point},
-        {"Position", FieldKind::Position},
-        {"Range", FieldKind::Range},
-        {"RangeI", FieldKind::RangeI},
-        {"Rect", FieldKind::Rect},
-        {"RuntimeType", FieldKind::RuntimeType},
-        {"Size", FieldKind::Size},
-        {"Sphere", FieldKind::Sphere},
-        {"Struct", FieldKind::Struct},
-        {"Triangle", FieldKind::Triangle},
-
-        {"Data", FieldKind::Data},
-        {"DateTime", FieldKind::DateTime},
-        {"C8", FieldKind::C8}
-    };
-
-    const auto iterator = kinds.find(type);
-
-    if (iterator == kinds.end())
-    {
-        return FieldKind::Unknown;
-    }
-
-    return iterator->second;
-}
 
 // Decode one field definition without changing
 // its original position inside the field array.
+//
+// Type interpretation is performed separately
+// by FieldTypeResolver after metadata ingestion.
 
 FieldDefinition parse_field(
     const Json& value
@@ -300,9 +217,6 @@ FieldDefinition parse_field(
             "original_type",
             std::string{}
         );
-
-    field.kind =
-        parse_field_kind(field.type_name);
 
     field.alignment =
         read_unsigned(
@@ -332,6 +246,7 @@ FieldDefinition parse_field(
 
     return field;
 }
+
 
 // Preserve detailed metadata for an unknown field.
 //
@@ -384,10 +299,109 @@ void record_unknown_field(
     ++statistics.unknown_field_count;
 }
 
+
+// Collect resolution statistics independently
+// from the original field metadata.
+//
+// Every field belongs to exactly one resolution
+// status category.
+
+void record_field_resolution(
+    const ClassDefinition& definition,
+    std::size_t field_index,
+    const FieldTypeResolution& resolution,
+    SchemaLoadStatistics& statistics
+)
+{
+    auto& counts = statistics.resolution;
+
+    switch (resolution.status)
+    {
+        case FieldTypeResolutionStatus::
+            ReportedOnly:
+        {
+            ++counts.reported_only_count;
+            break;
+        }
+
+        case FieldTypeResolutionStatus::
+            CandidateCorrection:
+        {
+            ++counts.candidate_correction_count;
+            break;
+        }
+
+        case FieldTypeResolutionStatus::
+            ConflictingMetadata:
+        {
+            ++counts.conflicting_metadata_count;
+            break;
+        }
+
+        case FieldTypeResolutionStatus::
+            OpaqueData:
+        {
+            ++counts.opaque_data_count;
+            break;
+        }
+
+        case FieldTypeResolutionStatus::
+            Unresolved:
+        {
+            ++counts.unresolved_count;
+            break;
+        }
+
+        default:
+        {
+            throw SchemaError(
+                SchemaLoadStatus::ParseError,
+                "Invalid field resolution status."
+            );
+        }
+    }
+
+    // Opaque Data fields are counted without
+    // creating a diagnostic for every occurrence.
+    //
+    // Reported-only fields require no additional
+    // resolution diagnostic.
+
+    if (
+        resolution.status ==
+            FieldTypeResolutionStatus::ReportedOnly ||
+        resolution.status ==
+            FieldTypeResolutionStatus::OpaqueData
+    )
+    {
+        return;
+    }
+
+    FieldResolutionDiagnostic diagnostic;
+
+    diagnostic.class_type_id =
+        definition.type_id;
+
+    diagnostic.field_index =
+        field_index;
+
+    diagnostic.resolution =
+        resolution;
+
+    statistics.resolution_diagnostics.push_back(
+        std::move(diagnostic)
+    );
+}
+
+
+// Decode one class and resolve its field metadata
+// using the explicitly selected schema profile.
+
 ClassDefinition parse_class(
     std::string_view identifier,
     const Json& value,
     const SchemaLoadOptions& options,
+    const FieldTypeResolver& resolver,
     SchemaLoadStatistics& statistics
 )
 {
@@ -416,9 +430,10 @@ ClassDefinition parse_class(
     // Original RSZ metadata may contain unnamed
     // classes. Preserve numeric identifiers and
     // CRC values without inventing class names.
-
+    //
     // Parent information is not guaranteed to
     // exist in the original RSZ dump.
+    //
     // Do not infer inheritance from class names.
 
     const auto& fields = value.at("fields");
@@ -436,12 +451,30 @@ ClassDefinition parse_class(
 
     for (const auto& field_value : fields)
     {
-        auto field = parse_field(field_value);
+        auto field =
+            parse_field(field_value);
 
         const std::size_t field_index =
             definition.fields.size();
 
-        if (field.kind == FieldKind::Unknown)
+        // Resolve metadata without changing
+        // original serialized type information.
+
+        const auto resolution =
+            resolver.resolve(field);
+
+        // Preserve the reported field kind.
+        //
+        // A candidate interpretation must never
+        // overwrite the original reported kind.
+
+        field.kind =
+            resolution.reported_kind;
+
+        // Strict mode rejects unknown tokens,
+        // not unverified semantic interpretations.
+
+        if (!resolution.has_recognized_token())
         {
             if (options.reject_unknown_field_types)
             {
@@ -460,6 +493,16 @@ ClassDefinition parse_class(
             );
         }
 
+        // Record interpretation results separately
+        // from the original field definition.
+
+        record_field_resolution(
+            definition,
+            field_index,
+            resolution,
+            statistics
+        );
+
         definition.fields.push_back(
             std::move(field)
         );
@@ -472,6 +515,7 @@ ClassDefinition parse_class(
 
 } // namespace
 
+
 SchemaLoadResult SchemaLoader::load(
     std::string_view json_data,
     const SchemaLoadOptions& options
@@ -482,6 +526,25 @@ SchemaLoadResult SchemaLoader::load(
         return failure(
             SchemaLoadStatus::InvalidInput,
             "RSZ schema input is empty."
+        );
+    }
+
+    // Reject unsupported profile identifiers.
+    //
+    // Selecting a supported profile does not
+    // independently verify the input checksum.
+
+    if (
+        options.profile !=
+            SchemaProfile::Unspecified &&
+        !get_schema_profile_info(
+            options.profile
+        ).has_value()
+    )
+    {
+        return failure(
+            SchemaLoadStatus::InvalidInput,
+            "Unsupported RSZ schema profile."
         );
     }
 
@@ -555,7 +618,15 @@ SchemaLoadResult SchemaLoader::load(
         }
 
         SchemaRegistry registry;
+
         SchemaLoadStatistics statistics;
+
+        // A single resolver is used for the entire
+        // schema ingestion operation.
+
+        const FieldTypeResolver resolver(
+            options.profile
+        );
 
         for (
             auto iterator = root.begin();
@@ -567,6 +638,7 @@ SchemaLoadResult SchemaLoader::load(
                 iterator.key(),
                 iterator.value(),
                 options,
+                resolver,
                 statistics
             );
 
@@ -579,35 +651,58 @@ SchemaLoadResult SchemaLoader::load(
             switch (registration)
             {
                 case RegistrationResult::Registered:
+                {
                     ++statistics.class_count;
                     break;
+                }
 
                 case RegistrationResult::DuplicateTypeId:
+                {
                     return failure(
                         SchemaLoadStatus::DuplicateTypeId,
                         "Duplicate RSZ type identifier: " +
                             iterator.key()
                     );
+                }
 
                 case RegistrationResult::DuplicateClassName:
+                {
                     return failure(
                         SchemaLoadStatus::DuplicateClassName,
                         "Duplicate RSZ class name for type: " +
                             iterator.key()
                     );
+                }
 
                 case RegistrationResult::InvalidDefinition:
+                {
                     return failure(
                         SchemaLoadStatus::InvalidSchema,
                         "Invalid RSZ class definition: " +
                             iterator.key()
                     );
+                }
             }
+        }
+
+        // Every successfully imported field must
+        // have exactly one resolution category.
+
+        if (
+            statistics.resolution.total_count() !=
+            statistics.field_count
+        )
+        {
+            return failure(
+                SchemaLoadStatus::ParseError,
+                "RSZ field resolution count mismatch."
+            );
         }
 
         SchemaLoadResult result;
 
-        result.status = SchemaLoadStatus::Success;
+        result.status =
+            SchemaLoadStatus::Success;
 
         result.registry.emplace(
             std::move(registry)
@@ -615,6 +710,9 @@ SchemaLoadResult SchemaLoader::load(
 
         result.statistics =
             std::move(statistics);
+
+        result.profile =
+            options.profile;
 
         return result;
     }
@@ -647,6 +745,7 @@ SchemaLoadResult SchemaLoader::load(
         );
     }
 }
+
 
 SchemaLoadResult SchemaLoader::load_file(
     const std::filesystem::path& path,
@@ -696,7 +795,8 @@ SchemaLoadResult SchemaLoader::load_file(
             );
         }
 
-        const auto remaining = stream.gcount();
+        const auto remaining =
+            stream.gcount();
 
         if (remaining > 0)
         {
@@ -716,7 +816,10 @@ SchemaLoadResult SchemaLoader::load_file(
             );
         }
 
-        return load(content, options);
+        return load(
+            content,
+            options
+        );
     }
     catch (const std::exception& error)
     {

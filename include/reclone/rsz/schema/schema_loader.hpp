@@ -9,11 +9,14 @@
 #include <vector>
 
 #include "reclone/rsz/schema/schema_registry.hpp"
+#include "reclone/rsz/schema/schema_profile.hpp"
+#include "reclone/rsz/schema/field_type_resolution.hpp"
 
 namespace reclone::rsz::schema
 {
 
 // Result status of an RSZ schema loading operation.
+
 enum class SchemaLoadStatus
 {
     Success,
@@ -27,22 +30,38 @@ enum class SchemaLoadStatus
     ParseError
 };
 
+
 // Options controlling schema ingestion.
+
 struct SchemaLoadOptions
 {
-    // Reject fields whose serialized type token
-    // is not recognized by REClone.
+    // Reject fields whose reported serialized
+    // type token is not recognized by REClone.
     //
-    // When disabled, preserve the original token
-    // and assign FieldKind::Unknown.
+    // Strict token recognition does not establish
+    // semantic correctness or binary compatibility.
+
     bool reject_unknown_field_types = false;
+
+    // Explicitly selected schema source profile.
+    //
+    // Unspecified disables profile-specific
+    // candidate corrections.
+    //
+    // Selecting a profile does not independently
+    // verify the provenance or checksum of the input.
+
+    SchemaProfile profile =
+        SchemaProfile::Unspecified;
 };
+
 
 // Diagnostic metadata for an unrecognized
 // serialized RSZ field.
 //
 // Preserve the original schema information
 // without guessing its binary representation.
+
 struct UnknownFieldDiagnostic
 {
     std::uint32_t class_type_id = 0;
@@ -66,7 +85,77 @@ struct UnknownFieldDiagnostic
     bool is_native = false;
 };
 
+
+// Diagnostic identifying a field that requires
+// additional semantic type investigation.
+//
+// The class identifier and field index reference
+// the original metadata in the loaded registry.
+//
+// Do not duplicate or modify that metadata.
+
+struct FieldResolutionDiagnostic
+{
+    std::uint32_t class_type_id = 0;
+
+    std::size_t field_index = 0;
+
+    FieldTypeResolution resolution;
+};
+
+
+// Statistics describing metadata interpretation.
+//
+// Each field belongs to exactly one resolution
+// status category.
+//
+// These counts describe metadata interpretation,
+// not successful binary field decoding.
+
+struct FieldResolutionStatistics
+{
+    std::size_t reported_only_count = 0;
+
+    std::size_t candidate_correction_count = 0;
+
+    std::size_t conflicting_metadata_count = 0;
+
+    std::size_t opaque_data_count = 0;
+
+    std::size_t unresolved_count = 0;
+
+    // Return the total number of classified fields.
+
+    [[nodiscard]]
+    constexpr std::size_t total_count() const noexcept
+    {
+        return reported_only_count
+            + candidate_correction_count
+            + conflicting_metadata_count
+            + opaque_data_count
+            + unresolved_count;
+    }
+
+    // Return the number of fields that require
+    // additional semantic type investigation.
+    //
+    // Reported-only fields still require binary
+    // layout verification before decoding.
+
+    [[nodiscard]]
+    constexpr std::size_t
+    requires_type_research_count() const noexcept
+    {
+        return candidate_correction_count
+            + conflicting_metadata_count
+            + opaque_data_count
+            + unresolved_count;
+    }
+};
+
+
 // Statistics collected during schema ingestion.
+
 struct SchemaLoadStatistics
 {
     std::size_t class_count = 0;
@@ -77,10 +166,30 @@ struct SchemaLoadStatistics
 
     // Detailed metadata for each unrecognized
     // serialized field.
+
     std::vector<UnknownFieldDiagnostic> unknown_fields;
+
+    // Classification of all serialized fields.
+
+    FieldResolutionStatistics resolution;
+
+    // Detailed diagnostics for candidate corrections,
+    // conflicting metadata and unresolved fields.
+    //
+    // Opaque Data fields are counted separately
+    // without generating a diagnostic for every
+    // occurrence.
+    //
+    // Reported-only fields require no additional
+    // resolution diagnostic.
+
+    std::vector<FieldResolutionDiagnostic>
+        resolution_diagnostics;
 };
 
+
 // Result returned by a schema loading operation.
+
 struct SchemaLoadResult
 {
     SchemaLoadStatus status =
@@ -88,12 +197,22 @@ struct SchemaLoadResult
 
     // Contains the completed registry only when
     // schema ingestion succeeds.
+
     std::optional<SchemaRegistry> registry;
 
     SchemaLoadStatistics statistics;
 
     // Human-readable diagnostic information.
+
     std::string error_message;
+
+    // Profile selected for metadata interpretation.
+    //
+    // This identifies the selected profile, not
+    // independently verified schema provenance.
+
+    SchemaProfile profile =
+        SchemaProfile::Unspecified;
 
     [[nodiscard]]
     bool succeeded() const noexcept
@@ -102,6 +221,7 @@ struct SchemaLoadResult
             && registry.has_value();
     }
 };
+
 
 // Loads game-specific RSZ JSON metadata into
 // the independent REClone schema registry.
@@ -112,11 +232,19 @@ struct SchemaLoadResult
 //
 // Each successful load produces a separate
 // registry for the selected schema.
+//
+// Profile-aware interpretation must remain
+// separate from the original field metadata.
+//
+// Candidate corrections must never be treated
+// as verified binary decoding instructions.
+
 class SchemaLoader
 {
 public:
 
     // Load schema metadata directly from JSON text.
+
     [[nodiscard]]
     SchemaLoadResult load(
         std::string_view json_data,
@@ -124,6 +252,7 @@ public:
     ) const;
 
     // Load schema metadata from a local JSON file.
+
     [[nodiscard]]
     SchemaLoadResult load_file(
         const std::filesystem::path& path,

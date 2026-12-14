@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <cstdint>
@@ -7,10 +6,15 @@
 namespace reclone::rsz::schema
 {
 
-// Identifies the serialized type of an RSZ field.
+// Identifies a schema-level RSZ field kind.
 //
-// This enum describes schema-level field types.
-// It does not represent the decoded runtime value.
+// These values belong to REClone's independent
+// metadata representation.
+//
+// They must not be interpreted as original
+// RE Engine numeric type identifiers or as
+// verified binary decoding instructions.
+
 enum class FieldKind : std::uint8_t
 {
     Unknown,
@@ -76,22 +80,43 @@ enum class FieldKind : std::uint8_t
     Struct,
     Triangle,
 
-    // Special or currently insufficiently understood types
+    // Special or currently insufficiently
+    // understood types
     Data,
     DateTime,
-    C8
+    C8,
+
+    // Additional serialized type identifiers.
+    //
+    // Append new entries to preserve the existing
+    // REClone enumeration values.
+    //
+    // These identifiers do not establish binary
+    // layouts or universal schema type aliases.
+    Line,
+    LineSegment,
+    PlaneXZ,
+    Segment
 };
 
 // Describes one serialized field in an RSZ class.
 //
-// Field order is significant: fields are serialized in schema order.
-// Unknown type tokens and original engine type names must be preserved.
+// Field order is significant: fields are serialized
+// in schema order.
+//
+// Original serialized tokens and engine type names
+// must remain unchanged during type resolution.
+
 struct FieldDefinition
 {
     // Name displayed by the engine or resource editor.
     std::string name;
 
-    // Interpreted RE Engine field kind.
+    // Field kind obtained from the reported
+    // serialized metadata token.
+    //
+    // This is not necessarily the actual binary
+    // representation of the field.
     FieldKind kind = FieldKind::Unknown;
 
     // Original serialized type token from the schema,
@@ -102,12 +127,14 @@ struct FieldDefinition
     // for example "System.UInt32".
     std::string original_type_name;
 
-    // Required alignment in bytes.
+    // Required alignment in bytes as declared
+    // by the original schema.
     std::uint32_t alignment = 1;
 
     // Field size in bytes as declared by the schema.
-    // For arrays, this describes the element type's size
-    // where that is how the source schema defines it.
+    //
+    // For arrays, this describes the element type's
+    // size where that is how the source defines it.
     std::uint32_t size = 0;
 
     // Indicates whether this field contains an array.

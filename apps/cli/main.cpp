@@ -1,8 +1,8 @@
-
 #include "reclone/rsz/schema/schema_loader.hpp"
 
 #include <exception>
 #include <filesystem>
+#include <iomanip>
 #include <iostream>
 #include <string_view>
 
@@ -87,6 +87,92 @@ std::string_view status_name(
     return "UnknownStatus";
 }
 
+// Print detailed metadata for every unrecognized
+// serialized RSZ field.
+//
+// Diagnostic reporting must not modify the
+// original schema metadata or infer binary layouts.
+
+void print_unknown_field_diagnostics(
+    const SchemaLoadStatistics& statistics
+)
+{
+    if (statistics.unknown_fields.empty())
+    {
+        return;
+    }
+
+    std::cout
+        << "\nUnknown RSZ Field Diagnostics\n"
+        << "========================================\n"
+        << "Diagnostic entries: "
+        << statistics.unknown_fields.size()
+        << "\n\n";
+
+    std::size_t diagnostic_index = 0;
+
+    for (const auto& field : statistics.unknown_fields)
+    {
+        ++diagnostic_index;
+
+        std::cout
+            << "Unknown field #"
+            << diagnostic_index
+            << '\n'
+
+            << "  Class type ID: 0x"
+            << std::uppercase
+            << std::hex
+            << std::setw(8)
+            << std::setfill('0')
+            << field.class_type_id
+            << std::dec
+            << std::nouppercase
+            << std::setfill(' ')
+            << '\n'
+
+            << "  Class name: "
+            << std::quoted(field.class_name)
+            << '\n'
+
+            << "  Field index: "
+            << field.field_index
+            << '\n'
+
+            << "  Field name: "
+            << std::quoted(field.field_name)
+            << '\n'
+
+            << "  Serialized type: "
+            << std::quoted(field.type_name)
+            << '\n'
+
+            << "  Original type: "
+            << std::quoted(field.original_type_name)
+            << '\n'
+
+            << "  Size: "
+            << field.size
+            << " bytes\n"
+
+            << "  Alignment: "
+            << field.alignment
+            << '\n'
+
+            << "  Array: "
+            << (field.is_array ? "Yes" : "No")
+            << '\n'
+
+            << "  Native: "
+            << (field.is_native ? "Yes" : "No")
+            << '\n'
+
+            << "----------------------------------------\n";
+    }
+
+    std::cout << '\n';
+}
+
 int inspect_schema(
     const std::filesystem::path& path,
     bool strict
@@ -129,6 +215,7 @@ int inspect_schema(
 
     std::cout
         << "Status: Success\n"
+
         << "Registered classes: "
         << registry.size()
         << '\n'
@@ -152,6 +239,10 @@ int inspect_schema(
             << "Warning: The schema contains unknown "
             << "serialized field types.\n"
             << "Original type tokens have been preserved.\n";
+
+        print_unknown_field_diagnostics(
+            statistics
+        );
     }
 
     std::cout

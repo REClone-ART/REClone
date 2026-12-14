@@ -840,7 +840,637 @@ if (unnamed_result.succeeded())
 }
 
 void test_file_loading()
+// Synthetic schema containing all five
+// field resolution status categories.
+
+constexpr std::string_view profile_resolution_schema =
+R"json(
 {
+    "1000": {
+        "name": "via.ProfileTest",
+        "crc": "1234",
+        "fields": [
+            {
+                "name": "KnownValue",
+                "type": "U32",
+                "original_type": "System.UInt32",
+                "size": 4,
+                "align": 4,
+                "array": false,
+                "native": false
+            },
+            {
+                "name": "BoundingBox",
+                "type": "LineSegment",
+                "original_type": "via.OBB",
+                "size": 80,
+                "align": 16,
+                "array": false,
+                "native": false
+            },
+            {
+                "name": "ConflictingBox",
+                "type": "LineSegment",
+                "original_type": "via.OBB",
+                "size": 32,
+                "align": 16,
+                "array": false,
+                "native": false
+            },
+            {
+                "name": "OpaqueValue",
+                "type": "Data",
+                "original_type": "",
+                "size": 4,
+                "align": 4,
+                "array": false,
+                "native": false
+            },
+            {
+                "name": "MissingOriginalType",
+                "type": "Point",
+                "original_type": "",
+                "size": 8,
+                "align": 4,
+                "array": true,
+                "native": false
+            },
+            {
+                "name": "FutureValue",
+                "type": "FutureEngineType",
+                "original_type": "via.FutureType",
+                "size": 16,
+                "align": 8,
+                "array": false,
+                "native": false
+            }
+        ]
+    },
+    "2000": {
+        "name": "",
+        "crc": "5678",
+        "fields": [
+            {
+                "name": "LineValue",
+                "type": "Line",
+                "original_type": "via.LineSegment",
+                "size": 32,
+                "align": 16,
+                "array": false,
+                "native": false
+            }
+        ]
+    }
+}
+)json";
+
+
+void test_profile_aware_resolution()
+{
+    const SchemaLoader loader;
+
+    SchemaLoadOptions options;
+
+    options.profile =
+        SchemaProfile::Re2LegacyReRsz56f45a8;
+
+    const auto result =
+        loader.load(
+            profile_resolution_schema,
+            options
+        );
+
+    check(
+        result.succeeded(),
+        "Load schema with explicit RE2 profile"
+    );
+
+    if (!result.succeeded())
+    {
+        std::cerr
+            << result.error_message << '\n';
+
+        return;
+    }
+
+    check(
+        result.profile == options.profile,
+        "Preserve selected schema profile"
+    );
+
+    const auto& statistics =
+        result.statistics;
+
+    const auto& counts =
+        statistics.resolution;
+
+    check(
+        statistics.class_count == 2,
+        "Profile-aware class count"
+    );
+
+    check(
+        statistics.field_count == 7,
+        "Profile-aware field count"
+    );
+
+    check(
+        statistics.unknown_field_count == 1,
+        "Count genuinely unknown tokens"
+    );
+
+    check(
+        counts.reported_only_count == 1,
+        "Count reported-only fields"
+    );
+
+    check(
+        counts.candidate_correction_count == 2,
+        "Count candidate corrections"
+    );
+
+    check(
+        counts.conflicting_metadata_count == 1,
+        "Count conflicting metadata"
+    );
+
+    check(
+        counts.opaque_data_count == 1,
+        "Count opaque Data fields"
+    );
+
+    check(
+        counts.unresolved_count == 2,
+        "Count unresolved fields"
+    );
+
+    check(
+        counts.total_count() ==
+            statistics.field_count,
+        "Every field belongs to one category"
+    );
+
+    check(
+        counts.requires_type_research_count() == 6,
+        "Count fields requiring semantic research"
+    );
+
+    check(
+        statistics.resolution_diagnostics.size() == 5,
+        "Collect indexed resolution diagnostics"
+    );
+
+    const auto& registry =
+        *result.registry;
+
+    const auto* definition =
+        registry.find_by_id(0x1000u);
+
+    check(
+        definition != nullptr,
+        "Find profile-aware class metadata"
+    );
+
+    if (
+        definition != nullptr &&
+        definition->fields.size() == 6
+    )
+    {
+        const auto& field =
+            definition->fields[1];
+
+        check(
+            field.kind ==
+                FieldKind::LineSegment,
+            "Preserve reported field kind"
+        );
+
+        check(
+            field.type_name == "LineSegment",
+            "Preserve original serialized token"
+        );
+
+        check(
+            field.original_type_name == "via.OBB",
+            "Preserve original engine type"
+        );
+
+        check(
+            field.size == 80 &&
+            field.alignment == 16,
+            "Preserve original size and alignment"
+        );
+
+        check(
+            !field.is_array &&
+            !field.is_native,
+            "Preserve original serialization flags"
+        );
+
+        check(
+            definition->fields[3].kind ==
+                FieldKind::Data,
+            "Preserve generic Data kind"
+        );
+
+        check(
+            definition->fields[5].kind ==
+                FieldKind::Unknown,
+            "Preserve unsupported field kind"
+        );
+    }
+    else
+    {
+        check(
+            false,
+            "Preserve complete class field array"
+        );
+    }
+
+    const auto* unnamed =
+        registry.find_by_id(0x2000u);
+
+    check(
+        unnamed != nullptr &&
+        unnamed->name.empty(),
+        "Resolve fields in unnamed classes"
+    );
+
+    bool found_candidate = false;
+    bool found_conflict = false;
+    bool found_missing_type = false;
+    bool found_unknown = false;
+    bool found_unnamed = false;
+
+    for (
+        const auto& diagnostic :
+        statistics.resolution_diagnostics
+    )
+    {
+        const auto* owner =
+            registry.find_by_id(
+                diagnostic.class_type_id
+            );
+
+        check(
+            owner != nullptr &&
+            diagnostic.field_index <
+                owner->fields.size(),
+            "Resolution diagnostic references valid field"
+        );
+
+        if (diagnostic.class_type_id == 0x1000u)
+        {
+            switch (diagnostic.field_index)
+            {
+                case 1:
+                {
+                    found_candidate =
+                        diagnostic.resolution.status ==
+                            FieldTypeResolutionStatus::
+                                CandidateCorrection &&
+                        diagnostic.resolution.candidate_kind ==
+                            FieldKind::Obb;
+
+                    break;
+                }
+
+                case 2:
+                {
+                    found_conflict =
+                        diagnostic.resolution.status ==
+                            FieldTypeResolutionStatus::
+                                ConflictingMetadata &&
+                        !diagnostic.resolution
+                            .candidate_kind.has_value();
+
+                    break;
+                }
+
+                case 4:
+                {
+                    found_missing_type =
+                        diagnostic.resolution.status ==
+                            FieldTypeResolutionStatus::
+                                Unresolved &&
+                        diagnostic.resolution
+                            .has_recognized_token();
+
+                    break;
+                }
+
+                case 5:
+                {
+                    found_unknown =
+                        diagnostic.resolution.status ==
+                            FieldTypeResolutionStatus::
+                                Unresolved &&
+                        !diagnostic.resolution
+                            .has_recognized_token();
+
+                    break;
+                }
+
+                default:
+                {
+                    check(
+                        false,
+                        "Unexpected resolution diagnostic"
+                    );
+
+                    break;
+                }
+            }
+        }
+        else if (
+            diagnostic.class_type_id == 0x2000u &&
+            diagnostic.field_index == 0
+        )
+        {
+            found_unnamed =
+                diagnostic.resolution.status ==
+                    FieldTypeResolutionStatus::
+                        CandidateCorrection &&
+                diagnostic.resolution.candidate_kind ==
+                    FieldKind::LineSegment;
+        }
+        else
+        {
+            check(
+                false,
+                "Unexpected diagnostic owner or index"
+            );
+        }
+    }
+
+    check(
+        found_candidate,
+        "Preserve indexed candidate correction"
+    );
+
+    check(
+        found_conflict,
+        "Preserve conflicting metadata diagnostic"
+    );
+
+    check(
+        found_missing_type,
+        "Distinguish missing semantic metadata"
+    );
+
+    check(
+        found_unknown,
+        "Distinguish unknown serialized token"
+    );
+
+    check(
+        found_unnamed,
+        "Preserve unnamed class resolution diagnostic"
+    );
+}
+
+
+void test_schema_profile_isolation()
+{
+    const SchemaLoader loader;
+
+    SchemaLoadOptions legacy_options;
+
+    legacy_options.profile =
+        SchemaProfile::Re2LegacyReRsz56f45a8;
+
+    const auto legacy =
+        loader.load(
+            profile_resolution_schema,
+            legacy_options
+        );
+
+    const auto generic =
+        loader.load(
+            profile_resolution_schema
+        );
+
+    check(
+        legacy.succeeded() &&
+        generic.succeeded(),
+        "Load identical schema with separate profiles"
+    );
+
+    if (
+        !legacy.succeeded() ||
+        !generic.succeeded()
+    )
+    {
+        return;
+    }
+
+    check(
+        generic.profile ==
+            SchemaProfile::Unspecified,
+        "Default load remains profile-independent"
+    );
+
+    check(
+        generic.statistics.resolution
+            .candidate_correction_count == 0,
+        "Do not apply global candidate corrections"
+    );
+
+    check(
+        generic.statistics.resolution
+            .conflicting_metadata_count == 0,
+        "Do not apply legacy conflict rules globally"
+    );
+
+    check(
+        generic.statistics.resolution
+            .reported_only_count == 5,
+        "Generic profile recognizes reported tokens"
+    );
+
+    check(
+        generic.statistics.resolution
+            .opaque_data_count == 1,
+        "Generic profile preserves opaque Data"
+    );
+
+    check(
+        generic.statistics.resolution
+            .unresolved_count == 1,
+        "Generic profile preserves unknown tokens"
+    );
+
+    check(
+        generic.statistics
+            .resolution_diagnostics.size() == 1,
+        "No legacy diagnostics leak into default load"
+    );
+
+    check(
+        legacy.statistics.resolution
+            .candidate_correction_count == 2,
+        "Preserve independent legacy results"
+    );
+}
+
+
+void test_unsupported_schema_profile()
+{
+    const SchemaLoader loader;
+
+    SchemaLoadOptions options;
+
+    options.profile =
+        static_cast<SchemaProfile>(255);
+
+    const auto result =
+        loader.load(
+            valid_schema,
+            options
+        );
+
+    check(
+        result.status ==
+            SchemaLoadStatus::InvalidInput,
+        "Reject unsupported schema profile"
+    );
+
+    check(
+        !result.succeeded() &&
+        !result.registry.has_value(),
+        "Unsupported profile returns no registry"
+    );
+
+    check(
+        !result.error_message.empty(),
+        "Unsupported profile provides error message"
+    );
+}
+
+
+void test_profile_aware_strict_mode()
+{
+    const SchemaLoader loader;
+
+    SchemaLoadOptions options;
+
+    options.profile =
+        SchemaProfile::Re2LegacyReRsz56f45a8;
+
+    options.reject_unknown_field_types = true;
+
+    const auto rejected =
+        loader.load(
+            profile_resolution_schema,
+            options
+        );
+
+    check(
+        rejected.status ==
+            SchemaLoadStatus::InvalidSchema,
+        "Strict profile loading rejects unknown tokens"
+    );
+
+    check(
+        !rejected.registry.has_value(),
+        "Strict rejection exposes no partial registry"
+    );
+
+    check(
+        rejected.error_message.find(
+            "FutureEngineType"
+        ) != std::string::npos,
+        "Strict rejection identifies unknown token"
+    );
+
+    check(
+        rejected.statistics.field_count == 0 &&
+        rejected.statistics.resolution.total_count() == 0 &&
+        rejected.statistics.resolution_diagnostics.empty(),
+        "Strict failure exposes no partial statistics"
+    );
+
+    // Recognized tokens may still require
+    // semantic investigation.
+    //
+    // Strict mode validates token recognition,
+    // not verified binary representations.
+
+    constexpr std::string_view recognized_schema =
+    R"json(
+    {
+        "3000": {
+            "name": "via.StrictProfileTest",
+            "crc": "1234",
+            "fields": [
+                {
+                    "name": "Candidate",
+                    "type": "LineSegment",
+                    "original_type": "via.OBB",
+                    "size": 80,
+                    "align": 16
+                },
+                {
+                    "name": "Conflict",
+                    "type": "LineSegment",
+                    "original_type": "via.OBB",
+                    "size": 32,
+                    "align": 16
+                },
+                {
+                    "name": "Opaque",
+                    "type": "Data",
+                    "size": 4,
+                    "align": 4
+                },
+                {
+                    "name": "Unresolved",
+                    "type": "Point",
+                    "size": 8,
+                    "align": 4
+                }
+            ]
+        }
+    }
+    )json";
+
+    const auto accepted =
+        loader.load(
+            recognized_schema,
+            options
+        );
+
+    check(
+        accepted.succeeded(),
+        "Strict mode accepts recognized metadata tokens"
+    );
+
+    if (accepted.succeeded())
+    {
+        check(
+            accepted.statistics
+                .unknown_field_count == 0,
+            "All strict fixture tokens are recognized"
+        );
+
+        check(
+            accepted.statistics.resolution
+                .candidate_correction_count == 1 &&
+            accepted.statistics.resolution
+                .conflicting_metadata_count == 1 &&
+            accepted.statistics.resolution
+                .opaque_data_count == 1 &&
+            accepted.statistics.resolution
+                .unresolved_count == 1,
+            "Strict token validation preserves semantic uncertainty"
+        );
+    }
+}
+
+
+
+{
+
     const SchemaLoader loader;
 
     const auto empty_path_result =
@@ -952,13 +1582,19 @@ int main()
 
     try
     {
-        test_valid_schema();
-        test_unknown_field_types();
-        test_invalid_json();
-        test_invalid_identifiers();
-        test_duplicate_definitions();
-        test_invalid_fields();
-        test_file_loading();
+test_valid_schema();
+test_unknown_field_types();
+test_invalid_json();
+test_invalid_identifiers();
+test_duplicate_definitions();
+test_invalid_fields();
+
+test_profile_aware_resolution();
+test_schema_profile_isolation();
+test_unsupported_schema_profile();
+test_profile_aware_strict_mode();
+
+test_file_loading();
     }
     catch (const std::exception& error)
     {

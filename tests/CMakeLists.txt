@@ -1,4 +1,3 @@
-
 # BinaryReader tests
 
 add_executable(reclone_core_tests
@@ -63,6 +62,22 @@ target_compile_features(reclone_schema_loader_tests
         cxx_std_20
 )
 
+# RSZ field type resolver tests
+
+add_executable(reclone_field_type_resolver_tests
+    rsz/field_type_resolver_tests.cpp
+)
+
+target_link_libraries(reclone_field_type_resolver_tests
+    PRIVATE
+        reclone_core
+)
+
+target_compile_features(reclone_field_type_resolver_tests
+    PRIVATE
+        cxx_std_20
+)
+
 # CTest registration
 
 add_test(
@@ -85,6 +100,10 @@ add_test(
     COMMAND reclone_schema_loader_tests
 )
 
+add_test(
+    NAME reclone_field_type_resolver_tests
+    COMMAND reclone_field_type_resolver_tests
+)
 
 # REClone CLI integration tests
 

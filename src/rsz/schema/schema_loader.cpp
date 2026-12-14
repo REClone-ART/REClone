@@ -1,4 +1,3 @@
-
 #include "reclone/rsz/schema/schema_loader.hpp"
 
 #include <nlohmann/json.hpp>
@@ -108,7 +107,7 @@ std::uint32_t parse_hex(
     return value;
 }
 
-// Read a nonnegative integer without silently
+// Read nonnegative integers without silently
 // truncating or wrapping out-of-range values.
 
 std::uint32_t read_unsigned(
@@ -175,11 +174,11 @@ std::uint32_t parse_crc(const Json& value)
     return read_unsigned(value, "crc");
 }
 
-// Map recognized serialized field tokens to the
-// existing REClone FieldKind representation.
+// Map recognized serialized field tokens to
+// REClone's independent field kind representation.
 //
-// Unknown tokens remain available through
-// FieldDefinition::type_name.
+// Unknown tokens remain preserved in the
+// original FieldDefinition metadata.
 
 FieldKind parse_field_kind(
     std::string_view type
@@ -277,9 +276,7 @@ FieldKind parse_field_kind(
 // its original position inside the field array.
 
 FieldDefinition parse_field(
-    const Json& value,
-    const SchemaLoadOptions& options,
-    SchemaLoadStatistics& statistics
+    const Json& value
 )
 {
     if (!value.is_object())
@@ -333,23 +330,58 @@ FieldDefinition parse_field(
         );
     }
 
-    if (field.kind == FieldKind::Unknown)
-    {
-        ++statistics.unknown_field_count;
-
-        if (options.reject_unknown_field_types)
-        {
-            throw SchemaError(
-                SchemaLoadStatus::InvalidSchema,
-                "Unsupported RSZ field type: " +
-                    field.type_name
-            );
-        }
-    }
-
-    ++statistics.field_count;
-
     return field;
+}
+
+// Preserve detailed metadata for an unknown field.
+//
+// Do not infer its binary representation from
+// size, alignment or original type name alone.
+
+void record_unknown_field(
+    const ClassDefinition& definition,
+    const FieldDefinition& field,
+    std::size_t field_index,
+    SchemaLoadStatistics& statistics
+)
+{
+    UnknownFieldDiagnostic diagnostic;
+
+    diagnostic.class_type_id =
+        definition.type_id;
+
+    diagnostic.class_name =
+        definition.name;
+
+    diagnostic.field_index =
+        field_index;
+
+    diagnostic.field_name =
+        field.name;
+
+    diagnostic.type_name =
+        field.type_name;
+
+    diagnostic.original_type_name =
+        field.original_type_name;
+
+    diagnostic.size =
+        field.size;
+
+    diagnostic.alignment =
+        field.alignment;
+
+    diagnostic.is_array =
+        field.is_array;
+
+    diagnostic.is_native =
+        field.is_native;
+
+    statistics.unknown_fields.push_back(
+        std::move(diagnostic)
+    );
+
+    ++statistics.unknown_field_count;
 }
 
 ClassDefinition parse_class(
@@ -381,9 +413,9 @@ ClassDefinition parse_class(
     definition.is_native =
         value.value("native", false);
 
-  // Original RSZ metadata may contain unnamed
-// classes. Preserve their numeric type identifiers
-// and CRC values without inventing class names.
+    // Original RSZ metadata may contain unnamed
+    // classes. Preserve numeric identifiers and
+    // CRC values without inventing class names.
 
     // Parent information is not guaranteed to
     // exist in the original RSZ dump.
@@ -402,15 +434,37 @@ ClassDefinition parse_class(
 
     definition.fields.reserve(fields.size());
 
-    for (const auto& field : fields)
+    for (const auto& field_value : fields)
     {
-        definition.fields.push_back(
-            parse_field(
+        auto field = parse_field(field_value);
+
+        const std::size_t field_index =
+            definition.fields.size();
+
+        if (field.kind == FieldKind::Unknown)
+        {
+            if (options.reject_unknown_field_types)
+            {
+                throw SchemaError(
+                    SchemaLoadStatus::InvalidSchema,
+                    "Unsupported RSZ field type: " +
+                        field.type_name
+                );
+            }
+
+            record_unknown_field(
+                definition,
                 field,
-                options,
+                field_index,
                 statistics
-            )
+            );
+        }
+
+        definition.fields.push_back(
+            std::move(field)
         );
+
+        ++statistics.field_count;
     }
 
     return definition;
@@ -433,8 +487,8 @@ SchemaLoadResult SchemaLoader::load(
 
     try
     {
-        // Detect duplicate JSON keys before the
-        // JSON library can silently replace them.
+        // Detect duplicate JSON keys before
+        // the JSON library can replace them.
 
         std::vector<
             std::unordered_set<std::string>
@@ -516,11 +570,12 @@ SchemaLoadResult SchemaLoader::load(
                 statistics
             );
 
-         const auto registration =
-    registry.register_class(
-        std::move(definition),
-        true
-    );
+            const auto registration =
+                registry.register_class(
+                    std::move(definition),
+                    true
+                );
+
             switch (registration)
             {
                 case RegistrationResult::Registered:
@@ -553,8 +608,13 @@ SchemaLoadResult SchemaLoader::load(
         SchemaLoadResult result;
 
         result.status = SchemaLoadStatus::Success;
-        result.registry.emplace(std::move(registry));
-        result.statistics = statistics;
+
+        result.registry.emplace(
+            std::move(registry)
+        );
+
+        result.statistics =
+            std::move(statistics);
 
         return result;
     }

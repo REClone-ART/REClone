@@ -3,7 +3,7 @@ name: Multi-Game RSZ Schema Validation
 on:
   pull_request:
     branches: [main]
-      paths:
+    paths:
       - '.github/workflows/multi-schema-validation.yml'
       - 'tools/rsz/**'
       - 'tests/**'
@@ -14,7 +14,6 @@ on:
       - '**/CMakeLists.txt'
 
   workflow_dispatch:
-
 permissions:
   contents: read
 

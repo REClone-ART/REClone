@@ -39,10 +39,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre2rt.json",
             "git_blob_sha1": "0007cba14944b89ab66acf6b82bc067515db5b8d",
-            "sha256": null,
+            "sha256": "0e60310ea82c99e45c7977367744c129e93a2859450c284857a091227a5daa0c",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 80175,
+                "field_count": 43718,
+                "opaque_data_count": 15826
+            }
         },
         {
             "id": "re3-legacy",
@@ -51,10 +55,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre3.json",
             "git_blob_sha1": "c55bb112cd23d3a089f0c98c814a0b0817f60360",
-            "sha256": null,
+            "sha256": "71cc9cf471c87805b388129b62b8e26c59c3eefedd2981ec85e06fb6d4f16734",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 76483,
+                "field_count": 48273,
+                "opaque_data_count": 14211
+            }
         },
         {
             "id": "re3-rt",
@@ -63,10 +71,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre3rt.json",
             "git_blob_sha1": "8762582984b2c0986e22c8004dba0e495babbc9e",
-            "sha256": null,
+            "sha256": "ab5cb4547911606a044be0d7154c9b9da976baa213cd59075da170931e37a885",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 88391,
+                "field_count": 52505,
+                "opaque_data_count": 17243
+            }
         },
         {
             "id": "re7-legacy",
@@ -75,10 +87,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre7.json",
             "git_blob_sha1": "a47dca573c8373674f4ab7610e1456c5410d312f",
-            "sha256": null,
+            "sha256": "57e6bc7fbf869018e30aeb419bf33e9df48c9952e735f83e81505ac90bf03bfa",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 48451,
+                "field_count": 40717,
+                "opaque_data_count": 9549
+            }
         },
         {
             "id": "re7-rt",
@@ -87,10 +103,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre7rt.json",
             "git_blob_sha1": "2d3bb8a7311f56cd5734f6ecdbb0ab33b857f989",
-            "sha256": null,
+            "sha256": "02636f3de194e6448499c172934276be1f4ed6382271cfbbc8ba81279d528484",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 79409,
+                "field_count": 48368,
+                "opaque_data_count": 15641
+            }
         },
         {
             "id": "re8",
@@ -99,10 +119,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre8.json",
             "git_blob_sha1": "fc504abfc39c902236ebeae0f2a4556da4df3141",
-            "sha256": null,
+            "sha256": "90c18c4abbe7acb5707160992d13fd130c591e3db82c6d3299059cef0c542193",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 114877,
+                "field_count": 51535,
+                "opaque_data_count": 13446
+            }
         },
         {
             "id": "re4",
@@ -111,10 +135,14 @@
             "source": "re_rsz_legacy",
             "filename": "rszre4.json",
             "git_blob_sha1": "926d6c0e9482c6fc4098ede1f19652448e76235e",
-            "sha256": null,
+            "sha256": "8a1a740bac8ff58a7251448b38049bffb8154c7eb2ff272ffad75efc741eca9f",
             "profile": "unspecified",
             "validation_status": "pending",
-            "expected_statistics": null
+            "expected_statistics": {
+                "class_count": 152685,
+                "field_count": 78091,
+                "opaque_data_count": 20266
+            }
         }
     ]
 }

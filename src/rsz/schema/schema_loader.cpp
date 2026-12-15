@@ -550,63 +550,156 @@ SchemaLoadResult SchemaLoader::load(
 
     try
     {
-        // Detect duplicate JSON keys before
-        // the JSON library can replace them.
+              // Validate duplicate keys using SAX events.
+        //
+        // Avoid callback-based DOM parsing because
+        // repeated parent-object scans can become
+        // expensive for large RSZ schemas.
 
-        std::vector<
-            std::unordered_set<std::string>
-        > object_keys;
-
-        const auto callback =
-            [&object_keys](
-                int,
-                Json::parse_event_t event,
-                Json& parsed
-            )
+        struct DuplicateKeyValidator final
+            : nlohmann::json_sax<Json>
         {
-            if (
-                event ==
-                Json::parse_event_t::object_start
-            )
+            std::vector<
+                std::unordered_set<std::string>
+            > object_keys;
+
+            bool null() override
+            {
+                return true;
+            }
+
+            bool boolean(bool) override
+            {
+                return true;
+            }
+
+            bool number_integer(
+                number_integer_t
+            ) override
+            {
+                return true;
+            }
+
+            bool number_unsigned(
+                number_unsigned_t
+            ) override
+            {
+                return true;
+            }
+
+            bool number_float(
+                number_float_t,
+                const string_t&
+            ) override
+            {
+                return true;
+            }
+
+            bool string(
+                string_t&
+            ) override
+            {
+                return true;
+            }
+
+            bool binary(
+                binary_t&
+            ) override
+            {
+                return true;
+            }
+
+            bool start_object(
+                std::size_t
+            ) override
             {
                 object_keys.emplace_back();
-            }
-            else if (
-                event ==
-                Json::parse_event_t::key
-            )
-            {
-                const auto key =
-                    parsed.get<std::string>();
 
+                return true;
+            }
+
+            bool key(
+                string_t& value
+            ) override
+            {
                 if (
                     !object_keys.empty() &&
-                    !object_keys.back().insert(key).second
+                    !object_keys.back().insert(value).second
                 )
                 {
                     throw SchemaError(
                         object_keys.size() == 1
                             ? SchemaLoadStatus::DuplicateTypeId
                             : SchemaLoadStatus::InvalidSchema,
-                        "Duplicate JSON key: " + key
+                        "Duplicate JSON key: " + value
                     );
                 }
-            }
-            else if (
-                event ==
-                Json::parse_event_t::object_end
-            )
-            {
-                object_keys.pop_back();
+
+                return true;
             }
 
-            return true;
+            bool end_object() override
+            {
+                object_keys.pop_back();
+
+                return true;
+            }
+
+            bool start_array(
+                std::size_t
+            ) override
+            {
+                return true;
+            }
+
+            bool end_array() override
+            {
+                return true;
+            }
+
+            bool parse_error(
+                std::size_t,
+                const std::string&,
+                const Json::exception& error
+            ) override
+            {
+                throw SchemaError(
+                    error.id >= 100 && error.id < 200
+                        ? SchemaLoadStatus::InvalidJson
+                        : SchemaLoadStatus::InvalidSchema,
+                    error.what()
+                );
+            }
         };
+
+        // First pass:
+        // Validate JSON syntax and duplicate keys
+        // without constructing a JSON DOM.
+
+        {
+            DuplicateKeyValidator validator;
+
+            const bool valid = Json::sax_parse(
+                json_data.begin(),
+                json_data.end(),
+                &validator
+            );
+
+            if (!valid)
+            {
+                return failure(
+                    SchemaLoadStatus::InvalidJson,
+                    "RSZ schema JSON validation failed."
+                );
+            }
+        }
+
+        // Second pass:
+        // Construct the JSON DOM without callbacks.
 
         const auto root = Json::parse(
             json_data.begin(),
-            json_data.end(),
-            callback
+            json_data.end()
         );
 
         if (!root.is_object())

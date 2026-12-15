@@ -6,10 +6,14 @@ on:
     paths:
       - '.github/workflows/multi-schema-validation.yml'
       - 'tools/rsz/**'
-      - 'tests/tools/**'
+      - 'tests/**'
+      - 'include/reclone/**'
+      - 'src/**'
+      - 'apps/cli/**'
+      - 'CMakeLists.txt'
+      - '**/CMakeLists.txt'
 
   workflow_dispatch:
-
 permissions:
   contents: read
 
@@ -419,6 +423,175 @@ jobs:
                   "binary layout compatibility.\n"
               )
           PY
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DRECLONE_BUILD_CLI=ON
+          -DRECLONE_BUILD_TESTS=OFF
+
+      - name: Build REClone CLI
+        run: >
+          cmake --build build
+          --config Release
+          --target reclone_cli
+          --parallel
+
+      - name: Verify REClone executable
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -x build/apps/cli/reclone
+
+          build/apps/cli/reclone schema profiles \
+            2>&1 | tee validation/loader-profiles.txt
+
+      - name: Validate C++ loader against all pinned schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python tools/rsz/validate_schema_loader.py \
+            --cli build/apps/cli/reclone \
+            --manifest tools/rsz/schema_manifest.json \
+            --schemas validation/schemas \
+            --output validation/loader \
+            2>&1 | tee validation/loader-validation.txt
+
+      - name: Publish C++ loader validation summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(
+              "validation/loader/loader-validation.json"
+          )
+
+          if not path.is_file():
+              print("C++ loader validation report unavailable.")
+              raise SystemExit(0)
+
+          report = json.loads(
+              path.read_text(encoding="utf-8")
+          )
+
+          summary = report["summary"]
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as stream:
+              stream.write(
+                  "\n## Cross-game C++ loader validation\n\n"
+              )
+
+              stream.write(
+                  f"Schemas inspected: "
+                  f"{summary['schema_count']}\n\n"
+              )
+
+              stream.write(
+                  f"Passed: {summary['passed_count']}\n\n"
+              )
+
+              stream.write(
+                  "Loaded with unknown tokens: "
+                  f"{summary['loaded_with_unknown_tokens_count']}"
+                  "\n\n"
+              )
+
+              stream.write(
+                  f"Failed: {summary['failed_count']}\n\n"
+              )
+
+              stream.write(
+                  "| Schema | Status | Classes | Fields | "
+                  "Unknown | Opaque Data | Candidates |\n"
+              )
+
+              stream.write(
+                  "|---|---|---:|---:|---:|---:|---:|\n"
+              )
+
+              for item in report["schemas"]:
+                  stats = item.get("statistics") or {}
+
+                  stream.write(
+                      f"| {item['schema_id']} "
+                      f"| {item['status']} "
+                      f"| {stats.get('class_count', '-')} "
+                      f"| {stats.get('field_count', '-')} "
+                      f"| {stats.get('unknown_field_count', '-')} "
+                      f"| {stats.get('opaque_data_count', '-')} "
+                      f"| {stats.get('candidate_correction_count', '-')} |\n"
+                  )
+
+              stream.write(
+                  "\n### Unsupported serialized tokens\n\n"
+              )
+
+              tokens = summary["unknown_tokens"]
+
+              if tokens:
+                  stream.write(
+                      "| Token | Occurrences |\n"
+                      "|---|---:|\n"
+                  )
+
+                  for token, count in sorted(tokens.items()):
+                      safe_token = token.replace("|", "\\|")
+
+                      stream.write(
+                          f"| {safe_token} | {count} |\n"
+                      )
+              else:
+                  stream.write(
+                      "No unknown serialized tokens reported.\n"
+                  )
+
+              failures = [
+                  item
+                  for item in report["schemas"]
+                  if item["status"] == "failed"
+              ]
+
+              if failures:
+                  stream.write(
+                      "\n### Loader failures\n\n"
+                  )
+
+                  for item in failures:
+                      stream.write(
+                          f"- {item['schema_id']}: "
+                          f"{item.get('error', 'Unknown error')}\n"
+                      )
+
+              stream.write(
+                  "\nSuccessful metadata loading does not "
+                  "establish binary layout compatibility.\n"
+              )
+          PY
+
+      - name: Upload C++ loader validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-game-cpp-loader-validation
+          path: |
+            validation/loader/
+            validation/loader-validation.txt
+            validation/loader-profiles.txt
+          if-no-files-found: warn
+          retention-days: 30
+
 
       - name: Upload Python test report
         if: always()

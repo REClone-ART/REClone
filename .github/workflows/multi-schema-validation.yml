@@ -457,6 +457,7 @@ jobs:
             --manifest tools/rsz/schema_manifest.json \
             --schemas validation/schemas \
             --output validation/loader \
+            --require-complete-recognition \
             2>&1 | tee validation/loader-validation.txt
 
       - name: Publish C++ loader validation summary

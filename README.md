@@ -4,17 +4,24 @@
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](#technology-stack)
 [![C++ CI](https://github.com/REClone-ART/REClone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/REClone-ART/REClone/actions/workflows/ci.yml)
 [![RSZ Schema Validation](https://github.com/REClone-ART/REClone/actions/workflows/schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/schema-validation.yml)
+[![Multi-Game Validation](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](#current-development-status)
 [![Development](https://img.shields.io/badge/development-active-orange.svg)](#roadmap)
-[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](#contributing)
 
-**An independent, metadata-driven engine research, file-format, asset and runtime ecosystem inspired by Capcom's RE Engine.**
+**An independent, metadata-driven engine research,
+file-format, asset and runtime ecosystem inspired by
+Capcom's RE Engine.**
 
-REClone aims to understand and independently implement the technologies required for a modern modular 3D engine.
+REClone aims to understand and independently implement
+the technologies required for a modern modular 3D engine.
 
-The project begins with binary formats, reflection metadata, serialization and resource infrastructure before progressing toward scene reconstruction, animation, rendering and gameplay.
+The project follows a formats-first development approach:
+binary formats, reflection metadata, serialization and
+resource infrastructure form the foundation for future
+scene reconstruction, animation, rendering and gameplay.
 
-REClone is not Capcom's proprietary RE Engine source code, nor does it claim binary compatibility with every RE Engine game.
+REClone is not Capcom's proprietary RE Engine source code
+and does not claim complete binary compatibility.
 
 ---
 
@@ -41,24 +48,28 @@ REClone is not Capcom's proprietary RE Engine source code, nor does it claim bin
 
 ## Project Vision
 
-REClone is a formats-first research and development project.
+REClone is an independent formats-first research and
+development project.
 
-Its long-term objective is to establish an independent engine ecosystem capable of:
+Its long-term objectives include:
 
-- Reading and interpreting documented RE Engine resource formats.
+- Reading documented RE Engine resource formats.
 - Implementing metadata-driven reflection and serialization.
 - Reconstructing serialized objects and resource relationships.
 - Loading scenes, prefabs and component structures.
 - Processing geometry, materials, textures and animations.
-- Managing assets through a modular resource system.
-- Supporting an independent entity-component architecture.
-- Providing rendering, physics, scripting and gameplay systems.
+- Establishing modular resource management.
+- Developing an independent entity-component architecture.
+- Providing rendering, physics and scripting systems.
+- Supporting gameplay reconstruction and prototyping.
 - Developing inspection, editing and conversion tools.
-- Supporting interoperability with external development environments.
+- Supporting interoperability with external engines.
 
-The goal is not simply to extract game assets.
+The objective is not simply asset extraction.
 
-The goal is to understand how the underlying systems work together and independently reconstruct their concepts through reproducible engineering.
+REClone aims to understand how engine subsystems work
+together and independently reconstruct their concepts
+through reproducible engineering.
 
 ---
 
@@ -67,81 +78,84 @@ The goal is to understand how the underlying systems work together and independe
 | Property | Status |
 |---|---|
 | Project version | 0.1.0 |
-| Development stage | Core infrastructure and RSZ research |
+| Development stage | RSZ metadata infrastructure |
 | Primary language | C++20 |
 | Build system | CMake |
-| Continuous integration | GitHub Actions |
 | CI platforms | Linux and Windows |
 | Research tools | Python |
-| Current priority | RSZ schema type resolution |
-| Runtime | Planned |
+| Validated schema snapshots | 8 |
+| Registered class occurrences | 692,218 |
+| Serialized field occurrences | 401,252 |
+| Serialized token recognition | 100% |
+| Unknown serialized field occurrences | 0 |
+| Python regression tests | 109 |
+| Cross-game metadata comparisons | 28 |
+| Binary field deserialization | Planned |
+| Independent runtime | Planned |
 | Graphical editor | Planned |
 
-### Implemented and validated on main
+The statistics describe the eight pinned upstream schema
+snapshots validated in PR #18.
+
+### Implemented infrastructure
 
 - [x] C++20 project infrastructure.
 - [x] Modular core library.
-- [x] CMake build configuration.
 - [x] Windows and Linux CI.
-- [x] BinaryReader implementation.
+- [x] Bounds-checked BinaryReader.
 - [x] Signed and unsigned integer reading.
 - [x] Little-endian and big-endian reading.
 - [x] Floating-point reading.
 - [x] Binary positioning and alignment.
-- [x] Fixed-length and null-terminated string reading.
+- [x] Fixed-length and null-terminated strings.
 - [x] UTF-16 code unit reading.
-- [x] RSZ header data model.
-- [x] RSZ instance information model.
-- [x] RSZ document representation.
-- [x] Standard RSZ container reader.
+- [x] RSZ header and document models.
+- [x] Standard RSZ structural reader.
 - [x] RSZ object table parsing.
 - [x] RSZ instance information parsing.
-- [x] Raw serialized payload preservation.
+- [x] Serialized payload preservation.
 - [x] RSZ class and field metadata.
-- [x] RSZ schema registry.
+- [x] Schema registry.
 - [x] JSON schema loader.
-- [x] Duplicate identifier and name validation.
+- [x] Duplicate identifier and name detection.
+- [x] Duplicate JSON key detection.
 - [x] Unnamed class support.
-- [x] Unknown field metadata preservation.
-- [x] Detailed unknown field diagnostics.
-- [x] Strict schema validation.
-- [x] CLI schema inspector.
-- [x] Real Resident Evil 2 schema validation.
-- [x] Pinned upstream schema revision.
-- [x] SHA-256 checksum verification in CI.
-- [x] Automated Python metadata auditing.
-- [x] CSV and text research reports.
+- [x] Unknown field diagnostics.
+- [x] Strict schema loading.
+- [x] Explicit schema profiles.
+- [x] Profile-aware field type resolution.
+- [x] Candidate correction diagnostics.
+- [x] Opaque Data classification.
+- [x] CLI schema inspection.
+- [x] CLI schema profile selection.
+- [x] Pinned multi-game schema manifest.
+- [x] Git blob integrity verification.
+- [x] SHA-256 integrity verification.
+- [x] Automated schema acquisition.
+- [x] Automated metadata auditing.
+- [x] Cross-game metadata comparison.
+- [x] SAX-based duplicate-key validation.
+- [x] Optimized large-schema ingestion.
+- [x] Native C++ cross-game schema validation.
+- [x] Enum, Area and Cone token recognition.
+- [x] Strict validation of eight pinned schemas.
+- [x] Complete token recognition enforcement in CI.
+- [x] JSON, CSV and text research reports.
 - [x] GitHub Actions report artifacts.
 
-### Active development
+### Next development objectives
 
-Development branch:
+- Research binary field representations.
+- Establish version-aware field decoding rules.
+- Investigate opaque Data fields.
+- Verify provisional schema corrections.
+- Implement safe field-level deserialization.
+- Decode object and resource references.
+- Reconstruct logical RSZ object graphs.
+- Establish binary fixture and round-trip tests.
 
-`feature/rsz-schema-profiles`
-
-The following components have been authored in the active development branch and await integration or complete validation:
-
-- Schema source profiles and provenance.
-- Extended RSZ field kind identifiers.
-- Reported versus candidate field type representation.
-- Profile-aware field type resolver.
-- RE2 legacy candidate correction rules.
-- Opaque Data handling.
-- Resolver unit tests and CTest registration.
-- Permanent RE2 metadata research documentation.
-
-### Upcoming integration
-
-- [ ] Profile-aware schema loading.
-- [ ] Resolution statistics and diagnostics.
-- [ ] CLI schema profile selection.
-- [ ] Schema provenance enforcement.
-- [ ] Real-schema resolver validation.
-- [ ] Cross-version metadata comparison.
-- [ ] Verified binary field decoding.
-- [ ] RSZ object deserialization.
-
-Features under development must not be interpreted as completed format support.
+Complete metadata recognition must not be interpreted
+as complete binary format compatibility.
 
 ---
 
@@ -149,7 +163,9 @@ Features under development must not be interpreted as completed format support.
 
 REClone follows a modular, metadata-first architecture.
 
-Binary format interpretation is separated from logical object representation, resource management and runtime execution.
+Binary format interpretation is separated from logical
+object representation, resource management and runtime
+execution.
 
 ### Long-term architecture
 
@@ -160,7 +176,7 @@ flowchart TD
     A --> D["File Format Layer"]
 
     B --> E["Binary Reader and Writer"]
-    B --> F["Validation and Error Handling"]
+    B --> F["Validation and Diagnostics"]
 
     D --> G["RSZ Serialization"]
     D --> H["PAK Archives"]
@@ -191,46 +207,41 @@ flowchart TD
     C --> X["Graphical Editor"]
 ```
 
-This diagram represents the proposed REClone architecture, not a confirmed description of Capcom's internal engine implementation.
+This diagram represents the proposed REClone architecture,
+not a confirmed description of Capcom's internal engine.
 
-### Current RSZ processing architecture
+### RSZ processing architecture
 
 ```mermaid
 flowchart TD
-    A["Binary RSZ Input"] --> B["BinaryReader"]
-    B --> C["RSZ Reader"]
-    C --> D["RSZ Document"]
+    A["Pinned Schema Manifest"] --> B["Integrity Verification"]
+    B --> C["JSON Schema Metadata"]
+    C --> D["SAX Duplicate-Key Validation"]
+    D --> E["JSON Schema Loader"]
 
-    E["RSZ JSON Metadata"] --> F["Schema Loader"]
-    F --> G["Schema Registry"]
-    F --> H["Unknown Field Diagnostics"]
+    F["Explicit Schema Profile"] --> G["Field Type Resolver"]
+    E --> G
+    G --> H["Schema Registry"]
+    G --> I["Resolution Statistics and Diagnostics"]
 
-    E --> I["Schema Audit Tool"]
-    I --> J["CSV and Text Reports"]
+    J["Binary RSZ Input"] --> K["BinaryReader"]
+    K --> L["RSZ Structural Reader"]
+    L --> M["RSZ Document"]
 
-    K["Schema Source Profile"] --> L["Field Type Resolver"]
-    G --> L
-    L --> M["Candidate Type Resolution"]
-
-    D --> N["Future Binary Field Decoder"]
+    H --> N["Future Binary Field Decoder"]
     M --> N
-
     N --> O["Future RSZ Object Graph"]
 
+    C --> P["Metadata Audit and Comparison"]
+    H --> Q["Cross-Game Validation"]
+    I --> Q
+
     classDef implemented fill:#166534,color:#ffffff,stroke:#22c55e
-    classDef development fill:#92400e,color:#ffffff,stroke:#f59e0b
     classDef planned fill:#334155,color:#ffffff,stroke:#94a3b8
 
-    class A,B,C,D,E,F,G,H,I,J implemented
-    class K,L,M development
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,P,Q implemented
     class N,O planned
 ```
-
-| Color | Meaning |
-|---|---|
-| Green | Implemented infrastructure |
-| Orange | Active development |
-| Gray | Planned functionality |
 
 ### Architectural principles
 
@@ -238,37 +249,31 @@ flowchart TD
 2. Independent logical object representation.
 3. Explicit game and schema version handling.
 4. Non-destructive metadata interpretation.
-5. Lossless preservation of unknown information.
-6. Bounds-checked binary reading.
+5. Preservation of unknown information.
+6. Bounds-checked binary operations.
 7. Modular subsystem interfaces.
-8. Reproducible research and validation.
-9. No unsupported assumptions about binary layouts.
-10. Clear separation between verified findings and hypotheses.
+8. Reproducible validation.
+9. Evidence-based binary decoding.
+10. Separation of verified findings and hypotheses.
 
 ---
 
 ## RSZ Infrastructure
 
-RSZ is the current primary development focus.
-
-REClone separates RSZ processing into several independent layers.
-
-### Binary infrastructure
+### BinaryReader
 
 The BinaryReader provides foundational binary operations:
 
-- Signed and unsigned integer reading.
+- Signed and unsigned integers.
 - Configurable byte order.
-- Floating-point reading.
+- Floating-point values.
 - Byte range access.
 - Stream positioning.
 - Bounds checking.
 - Alignment.
 - String and UTF-16 reading.
 
-### RSZ container reader
-
-The current reader implements structural parsing for the standard RSZ header family.
+### RSZ structural reader
 
 | Feature | Status |
 |---|---|
@@ -282,20 +287,18 @@ The current reader implements structural parsing for the standard RSZ header fam
 | Type identifiers | Implemented |
 | CRC preservation | Implemented |
 | UserData section bounds validation | Implemented |
+| Serialized payload preservation | Implemented |
 | Complete UserData decoding | Planned |
-| Serialized data section preservation | Implemented |
-| Complete object deserialization | Planned |
+| Binary field deserialization | Planned |
+| Logical object graph reconstruction | Planned |
 | RSZ writer | Planned |
 
-The reader validates section boundaries and preserves serialized payloads.
-
-Structural parsing does not imply complete game compatibility or field-level deserialization.
+Structural parsing does not establish full game
+compatibility.
 
 ### Schema registry
 
-The schema registry stores game-specific class and field metadata independently from runtime objects.
-
-Preserved metadata includes:
+The schema registry preserves:
 
 - Class type identifiers.
 - Class names.
@@ -305,156 +308,230 @@ Preserved metadata includes:
 - Original engine type names.
 - Field sizes.
 - Field alignment.
-- Native flags.
 - Array flags.
+- Native flags.
 
-Unnamed classes are preserved through their numeric identifiers.
+Unnamed classes remain accessible through their
+original numeric identifiers.
 
 ### Schema loader
 
-The JSON schema loader converts upstream metadata into the internal REClone schema registry.
+The schema loader provides:
 
-The loader provides:
-
-- JSON parsing and structural validation.
-- Duplicate JSON key detection.
-- Type identifier parsing.
-- CRC parsing.
+- JSON syntax and structural validation.
+- SAX-based duplicate-key detection.
+- Numeric identifier parsing.
+- CRC validation.
 - Integer range validation.
 - Duplicate class detection.
 - Unknown field diagnostics.
 - Strict and non-strict loading modes.
+- Explicit schema profile selection.
+- Field resolution statistics.
 
-### Schema profiles and field type resolution
+The optimized loader separates SAX validation from
+DOM construction to avoid expensive callback-based
+parent-object scanning.
 
-Status: active development.
+### Schema profiles
 
-Different games, metadata dump versions and schema generators may report different serialized field identifiers.
+REClone uses explicitly selected source profiles instead
+of assuming universal aliases across game versions.
 
-REClone therefore introduces explicit source profiles rather than applying universal aliases.
+The current profiles are:
 
-The resolution model distinguishes:
+| Profile | Purpose |
+|---|---|
+| unspecified | Generic metadata interpretation |
+| re2-legacy-re-rsz-56f45a8 | Pinned RE2 legacy candidate corrections |
+
+Selecting a profile does not independently verify the
+input file's provenance.
+
+The manifest-driven research tools perform integrity
+verification before native C++ inspection.
+
+### Field type resolution
 
 | Status | Meaning |
 |---|---|
-| Unresolved | Insufficient interpretation evidence |
 | ReportedOnly | Serialized token recognized |
-| CandidateCorrection | Metadata-supported candidate interpretation |
+| CandidateCorrection | Metadata-supported provisional correction |
 | ConflictingMetadata | Metadata does not match expected rules |
-| OpaqueData | Generic data without established semantics |
+| OpaqueData | Generic Data without established semantics |
+| Unresolved | Insufficient interpretation evidence |
 
-Original metadata must remain unchanged during type resolution.
+Original serialized metadata remains unchanged.
 
-Candidate corrections must not be treated as verified binary decoding instructions.
+Candidate corrections must not be interpreted as
+verified binary decoding instructions.
 
 ---
 
 ## Schema Research and Validation
 
-### Resident Evil 2 legacy schema
+### Pinned upstream source
 
-REClone has successfully validated the original RE_RSZ metadata dump for Resident Evil 2.
+Repository:
 
-Schema provenance:
+https://github.com/alphazolam/RE_RSZ
 
-| Property | Value |
-|---|---|
-| Game | Resident Evil 2 Remake |
-| Variant | Non-ray-tracing |
-| Source | alphazolam/RE_RSZ |
-| Schema | rszre2.json |
-| Revision | 56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e |
-
-SHA-256:
+Revision:
 
 ```text
-62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1
+56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e
 ```
 
-### Verified metadata results
+All eight schema snapshots are recorded in:
 
-| Metric | Count |
+[tools/rsz/schema_manifest.json](tools/rsz/schema_manifest.json)
+
+The manifest records:
+
+- Game and schema variant.
+- Upstream repository and revision.
+- Source filename.
+- Git blob SHA-1.
+- SHA-256 checksum.
+- Selected interpretation profile.
+- Validation status.
+- Expected regression statistics.
+
+### Verified cross-game results
+
+| Schema | Classes | Fields | Opaque Data | Unknown |
+|---|---:|---:|---:|---:|
+| RE2 Legacy | 51,747 | 38,045 | 11,268 | 0 |
+| RE2 RT | 80,175 | 43,718 | 15,826 | 0 |
+| RE3 Legacy | 76,483 | 48,273 | 14,211 | 0 |
+| RE3 RT | 88,391 | 52,505 | 17,243 | 0 |
+| RE7 Legacy | 48,451 | 40,717 | 9,549 | 0 |
+| RE7 RT | 79,409 | 48,368 | 15,641 | 0 |
+| RE Village | 114,877 | 51,535 | 13,446 | 0 |
+| RE4 Remake | 152,685 | 78,091 | 20,266 | 0 |
+| **Total** | **692,218** | **401,252** | **117,450** | **0** |
+
+All eight pinned schemas pass strict native
+C++ metadata validation.
+
+Totals are aggregated occurrences across schema snapshots,
+not deduplicated engine-wide class or field counts.
+
+### Aggregate field resolution statistics
+
+| Classification | Occurrences |
 |---|---:|
-| Registered classes | 51,747 |
-| Serialized field definitions | 38,045 |
-| Recognized field occurrences on main | 38,022 |
-| Previously unknown field occurrences | 23 |
-| Unique serialized tokens | 37 |
-| Distinct metadata combinations | 2,971 |
-| Candidate type mismatches | 598 |
-| Generic Data fields | 11,268 |
+| ReportedOnly | 283,180 |
+| CandidateCorrection | 598 |
+| ConflictingMetadata | 0 |
+| OpaqueData | 117,450 |
+| Unresolved | 24 |
+| **Total** | **401,252** |
 
-These statistics describe the pinned schema revision.
+These categories describe metadata interpretation.
 
-Recognized metadata tokens do not establish verified binary representations.
+ReportedOnly does not establish a verified binary layout.
 
-### Candidate type inconsistencies
+Approximately 29.27% of all field occurrences are
+classified as opaque Data.
 
-The automated metadata audit identified the following candidate mismatches.
+### Extended field recognition
 
-| Reported token | Original engine type | Size | Alignment | Count |
-|---|---|---:|---:|---:|
-| Line | via.LineSegment | 32 | 16 | 6 |
-| LineSegment | via.OBB | 80 | 16 | 9 |
-| OBB | via.Plane | 16 | 16 | 1 |
-| PlaneXZ | via.Point | 8 | 4 | 3 |
-| Point | via.Range | 8 | 4 | 227 |
-| Range | via.RangeI | 8 | 4 | 10 |
-| Segment | via.Size | 8 | 4 | 5 |
-| Size | via.Sphere | 16 | 16 | 1 |
-| Uri | via.GameObjectRef or list thereof | 16 | 8 | 329 |
-| GameObjectRef | System.Type | 8 | 8 | 7 |
-| **Total** | | | | **598** |
+The cross-game validation initially discovered three
+additional unsupported serialized tokens.
 
-The observations suggest a possible historical field type enumeration discrepancy.
+| Token | Schema | Occurrences |
+|---|---|---:|
+| Enum | RE7 Legacy | 2,756 |
+| Area | RE4 Remake | 2 |
+| Cone | RE4 Remake | 2 |
 
-Its precise cause and binary implications remain under investigation.
+All three tokens now have independent FieldKind
+identifiers and exact token mappings.
 
-These candidate mappings are specific to the audited schema revision and must not be applied globally to other RE Engine schemas.
+Binary representations remain subject to further research.
 
-### Generic Data fields
+See:
 
-The pinned schema contains 11,268 fields reported as Data.
+[Extended RSZ field type research](docs/research/rsz-extended-field-types.md)
 
-The absence of sufficient original type metadata prevents reliable semantic interpretation.
+### RE2 legacy candidate corrections
 
-REClone must preserve these fields without guessing their meaning from size alone.
+The pinned RE2 legacy schema contains historical
+metadata inconsistencies.
 
-### Schema compatibility matrix
+| Reported token | Candidate interpretation | Count |
+|---|---|---:|
+| Line | LineSegment | 6 |
+| LineSegment | Obb | 9 |
+| OBB | Plane | 1 |
+| PlaneXZ | Point | 3 |
+| Point | Range | 227 |
+| Range | RangeI | 10 |
+| Segment | Size | 5 |
+| Size | Sphere | 1 |
+| Uri | GameObjectReference | 329 |
+| GameObjectRef | RuntimeType | 7 |
+| **Total** | | **598** |
 
-| Game or schema family | Metadata validation |
-|---|---|
-| Resident Evil 2 legacy | Validated |
-| Resident Evil 2 ray-tracing | Planned |
-| Resident Evil 3 legacy | Planned |
-| Resident Evil 3 ray-tracing | Planned |
-| Resident Evil 4 Remake | Planned |
-| Resident Evil 7 | Planned |
-| Resident Evil Village | Planned |
-| Devil May Cry 5 | Planned |
-| Monster Hunter Rise | Planned |
-| Street Fighter 6 | Planned |
-| Dragon's Dogma 2 | Planned |
-| Monster Hunter Wilds | Planned |
-| Other RE Engine titles | Research targets |
+Candidate rules require exact metadata matches and
+explicit selection of the pinned RE2 legacy profile.
+
+They are provisional interpretations, not confirmed
+binary layouts.
+
+See:
+
+[RE2 legacy type audit](docs/research/rsz-re2-legacy-type-audit.md)
+
+### Cross-game comparison
+
+The Python research infrastructure provides:
+
+- Eight verified schema inventories.
+- Twenty-eight pairwise schema comparisons.
+- Serialized token occurrence matrices.
+- Metadata signature matrices.
+- Representative field examples.
+- Original engine type variation reports.
+- Source provenance reports.
+
+The initial comparison identified 935 original type names
+with different reported token sets across schemas.
+
+These variations are research candidates rather than
+automatically confirmed schema errors.
+
+### Additional research targets
+
+- Devil May Cry 5.
+- Monster Hunter Rise.
+- Street Fighter 6.
+- Dragon's Dogma 2.
+- Monster Hunter Wilds.
+- Additional RE Engine titles and schema versions.
+
+These titles have not yet been validated through the
+current eight-schema regression pipeline.
 
 ### Reproducible validation evidence
 
-- [RSZ unknown field diagnostics — PR #13](https://github.com/REClone-ART/REClone/pull/13)
-- [Automated schema auditing — PR #14](https://github.com/REClone-ART/REClone/pull/14)
-- [Successful RE2 validation and audit](https://github.com/REClone-ART/REClone/actions/runs/49279208509)
-- [Pinned upstream RE2 schema](https://github.com/alphazolam/RE_RSZ/blob/56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e/rszre2.json)
+- [PR #13 — Unknown field diagnostics](https://github.com/REClone-ART/REClone/pull/13)
+- [PR #14 — Metadata auditing](https://github.com/REClone-ART/REClone/pull/14)
+- [PR #15 — Schema profiles](https://github.com/REClone-ART/REClone/pull/15)
+- [PR #16 — Multi-game validation](https://github.com/REClone-ART/REClone/pull/16)
+- [PR #17 — Native C++ cross-game validation](https://github.com/REClone-ART/REClone/pull/17)
+- [PR #18 — Extended field type recognition](https://github.com/REClone-ART/REClone/pull/18)
+- [Successful strict cross-game validation](https://github.com/REClone-ART/REClone/actions/runs/49560961664)
 
 ---
 
 ## Format Support
 
-The following table distinguishes implemented infrastructure from future format research.
-
 | Format | Purpose | Status |
 |---|---|---|
-| RSZ binary | Serialized object structures | Partial structural reader |
-| RSZ JSON | Type and field metadata | Implemented |
+| RSZ binary | Serialized objects | Partial structural reader |
+| RSZ JSON | Class and field metadata | Implemented |
 | SCN | Scene resources | Planned |
 | PFB | Prefab resources | Planned |
 | USER | Serialized user resources | Planned |
@@ -471,74 +548,85 @@ The following table distinguishes implemented infrastructure from future format 
 | CHAIN | Chain simulation resources | Planned |
 | CLSP | Collision shape resources | Planned |
 
-Extensions and binary layouts may vary by game and engine version.
+Extensions and layouts may vary by game and engine
+version.
 
-A format will only be marked as supported after implementation and reproducible validation.
+A format will only be marked as fully supported after
+implementation and reproducible validation.
 
 ---
 
 ## Repository Structure
 
-The current project follows a conventional C++ header and source layout.
-
 ```text
 REClone/
-|
 |-- .github/
 |   `-- workflows/
 |       |-- ci.yml
-|       `-- schema-validation.yml
+|       |-- schema-validation.yml
+|       `-- multi-schema-validation.yml
 |
 |-- apps/
 |   `-- cli/
 |       |-- CMakeLists.txt
 |       `-- main.cpp
 |
+|-- docs/
+|   `-- research/
+|       |-- rsz-re2-legacy-type-audit.md
+|       `-- rsz-extended-field-types.md
+|
 |-- include/
 |   `-- reclone/
 |       |-- core/
 |       |   `-- binary_reader.hpp
-|       |
 |       `-- rsz/
 |           |-- rsz_document.hpp
 |           |-- rsz_header.hpp
 |           |-- rsz_instance_info.hpp
 |           |-- rsz_reader.hpp
-|           |
 |           `-- schema/
-|               |-- field_definition.hpp
 |               |-- class_definition.hpp
-|               |-- schema_registry.hpp
-|               `-- schema_loader.hpp
+|               |-- field_definition.hpp
+|               |-- field_type_resolution.hpp
+|               |-- field_type_resolver.hpp
+|               |-- schema_loader.hpp
+|               |-- schema_profile.hpp
+|               `-- schema_registry.hpp
 |
 |-- src/
 |   |-- core/
 |   |   `-- binary_reader.cpp
-|   |
 |   |-- rsz/
 |   |   |-- rsz_reader.cpp
 |   |   `-- schema/
+|   |       |-- field_type_resolver.cpp
 |   |       `-- schema_loader.cpp
-|   |
 |   `-- CMakeLists.txt
 |
 |-- tests/
 |   |-- core/
 |   |   `-- binary_reader_tests.cpp
-|   |
 |   |-- rsz/
 |   |   |-- rsz_reader_tests.cpp
 |   |   |-- schema_registry_tests.cpp
-|   |   `-- schema_loader_tests.cpp
-|   |
+|   |   |-- schema_loader_tests.cpp
+|   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
 |   |   `-- schema_inspector_tests.cmake
-|   |
+|   |-- tools/
+|   |   |-- test_download_schemas.py
+|   |   |-- test_compare_schemas.py
+|   |   `-- test_validate_schema_loader.py
 |   `-- CMakeLists.txt
 |
 |-- tools/
 |   `-- rsz/
-|       `-- audit_schema_types.py
+|       |-- audit_schema_types.py
+|       |-- schema_manifest.json
+|       |-- download_schemas.py
+|       |-- compare_schemas.py
+|       `-- validate_schema_loader.py
 |
 |-- .gitignore
 |-- CMakeLists.txt
@@ -546,27 +634,8 @@ REClone/
 `-- README.md
 ```
 
-### Active development additions
-
-The schema profile development branch introduces:
-
-```text
-docs/research/
-`-- rsz-re2-legacy-type-audit.md
-
-include/reclone/rsz/schema/
-|-- schema_profile.hpp
-|-- field_type_resolution.hpp
-`-- field_type_resolver.hpp
-
-src/rsz/schema/
-`-- field_type_resolver.cpp
-
-tests/rsz/
-`-- field_type_resolver_tests.cpp
-```
-
-The repository will expand as additional format and runtime subsystems are introduced.
+Generated validation files are excluded from source
+control through `.gitignore`.
 
 ---
 
@@ -578,14 +647,14 @@ The repository will expand as additional format and runtime subsystems are intro
 - CMake 3.20 or newer.
 - Git.
 - Python 3 for research tools.
-- Internet access for dependency retrieval when required.
+- Internet access for dependency and schema acquisition.
 
 Supported CI environments:
 
 - Ubuntu Linux.
 - Microsoft Windows.
 
-### Clone the repository
+### Clone
 
 ```bash
 git clone https://github.com/REClone-ART/REClone.git
@@ -595,7 +664,7 @@ cd REClone
 ### Configure
 
 ```bash
-cmake -S . -B build -DRECLONE_BUILD_TESTS=ON
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
 ```
 
 ### Build
@@ -604,10 +673,16 @@ cmake -S . -B build -DRECLONE_BUILD_TESTS=ON
 cmake --build build --config Release --parallel
 ```
 
-### Run tests
+### Execute C++ tests
 
 ```bash
 ctest --test-dir build -C Release --output-on-failure
+```
+
+### Execute Python tests
+
+```bash
+python -m unittest discover -s tests/tools -p "test_*.py" -v
 ```
 
 ### Build configuration
@@ -619,21 +694,19 @@ ctest --test-dir build -C Release --output-on-failure
 | RECLONE_BUILD_EDITOR | OFF | Reserved editor option |
 | RECLONE_BUILD_RUNTIME | OFF | Reserved runtime option |
 
-The editor and runtime options do not currently provide complete implementations.
+The editor and runtime options do not currently provide
+complete implementations.
 
 ### Dependencies
 
-REClone uses nlohmann/json 3.12.0 for JSON schema ingestion.
+REClone uses nlohmann/json 3.12.0 for JSON ingestion.
 
-CMake prefers an installed matching version.
-
-If unavailable, the build retrieves the pinned dependency archive and verifies its SHA-256 checksum.
+CMake prefers an installed matching version or retrieves
+the pinned dependency archive and verifies its checksum.
 
 ---
 
 ## Command-Line Interface
-
-REClone provides a command-line interface for schema inspection.
 
 ### Display help
 
@@ -655,41 +728,58 @@ Windows with Visual Studio generators:
 reclone --version
 ```
 
-### Inspect an RSZ schema
+### List schema profiles
 
 ```bash
-reclone schema inspect rszre2.json
+reclone schema profiles
 ```
 
-The schema inspector reports:
+### Inspect schema metadata
 
-- Schema loading status.
+```bash
+reclone schema inspect validation/schemas/rszre2.json
+```
+
+### Strict inspection
+
+```bash
+reclone schema inspect validation/schemas/rszre2.json --strict
+```
+
+Strict mode rejects unknown serialized field tokens.
+
+### Explicit schema profile
+
+```bash
+reclone schema inspect validation/schemas/rszre2.json --strict --profile re2-legacy-re-rsz-56f45a8 --resolution-details
+```
+
+This command displays detailed provisional type
+interpretations for the selected RE2 legacy profile.
+
+### Available diagnostic information
+
 - Registered class count.
 - Serialized field count.
-- Recognized field count.
-- Unknown field count.
-- Detailed unknown field metadata.
+- Recognized and unknown field counts.
+- Original field metadata.
+- Reported-only fields.
+- Candidate corrections.
+- Conflicting metadata.
+- Opaque Data fields.
+- Unresolved fields.
+- Detailed resolution diagnostics.
 
-### Strict schema inspection
+The examples using `reclone` assume the executable
+is available through PATH or its full build path.
 
-```bash
-reclone schema inspect rszre2.json --strict
-```
-
-Strict mode rejects unrecognized serialized field tokens.
-
-The pinned legacy RE2 schema contains unknown tokens under the original mapper, so strict inspection on the validated main implementation is expected to reject it.
-
-Strict mode does not certify binary compatibility.
-
-The command examples assume that the REClone executable is available in the system PATH or that its full build path is provided.
+Strict inspection does not certify binary compatibility.
 
 ### Planned CLI functionality
 
-- Schema profile selection.
-- Candidate resolution reporting.
 - RSZ binary inspection.
 - Instance table inspection.
+- Field-level binary decoding.
 - Object graph inspection.
 - Resource dependency analysis.
 - Archive inspection.
@@ -699,77 +789,139 @@ The command examples assume that the REClone executable is available in the syst
 
 ## Research Tools
 
-REClone includes a Python metadata auditing tool.
+The research tools use Python's standard library.
 
-### RSZ schema type audit
+Python is not required by the C++ core library.
+
+### Download pinned schemas
 
 ```bash
-python3 tools/rsz/audit_schema_types.py \
-    rszre2.json \
-    validation/schema-type-audit.csv
+python tools/rsz/download_schemas.py
 ```
 
-The audit groups serialized fields by:
+Schema files are verified against the manifest before
+being published to the local schema directory.
 
-- Reported serialized token.
-- Original engine type.
-- Field size.
-- Alignment.
-- Array flag.
-- Native flag.
+Default output:
 
-The generated CSV includes occurrence counts and representative class and field information.
+```text
+validation/schemas/
+validation/schema-downloads.json
+```
 
-The tool uses only the Python standard library.
+### Audit field types
 
-Python is used for research automation and is not required by the C++ core library.
+```bash
+python tools/rsz/audit_schema_types.py validation/schemas/rszre2.json validation/schema-type-audit.csv
+```
+
+The audit groups fields by serialized token, original
+engine type, size, alignment and serialization flags.
+
+### Compare schemas
+
+```bash
+python tools/rsz/compare_schemas.py
+```
+
+Default report directory:
+
+```text
+validation/comparison/
+```
+
+Generated reports include:
+
+```text
+schema-summary.csv
+token-matrix.csv
+metadata-matrix.csv
+metadata-examples.csv
+original-type-variations.csv
+schema-comparison.json
+```
+
+### Validate native C++ schema loading
+
+```bash
+python tools/rsz/validate_schema_loader.py --cli build/apps/cli/reclone --require-complete-recognition
+```
+
+The validator verifies schema integrity, invokes the
+compiled REClone CLI, checks regression statistics and
+generates per-schema inspection reports.
+
+Default report directory:
+
+```text
+validation/loader/
+```
+
+Individual schemas can be selected using:
+
+```bash
+python tools/rsz/validate_schema_loader.py --cli build/apps/cli/reclone --schema re4
+```
+
+On Windows, provide the appropriate executable path.
 
 ---
 
 ## Testing and Continuous Integration
 
-Testing is a central requirement of REClone development.
+### C++ testing
 
-### Test suites
+The C++ regression suites cover:
 
-| Test suite | Scope |
+- BinaryReader operations.
+- RSZ structural parsing.
+- Schema registry behavior.
+- JSON schema loading.
+- Field type resolution.
+- CLI schema inspection.
+
+### Python testing
+
+| Test suite | Tests |
+|---|---:|
+| Schema downloader | 36 |
+| Schema comparison | 34 |
+| Native loader validation | 39 |
+| **Total** | **109** |
+
+### Continuous integration workflows
+
+| Workflow | Purpose |
 |---|---|
-| reclone_core_tests | BinaryReader |
-| reclone_rsz_tests | Schema registry |
-| reclone_rsz_reader_tests | RSZ structural parsing |
-| reclone_schema_loader_tests | JSON schema ingestion |
-| reclone_cli_schema_tests | CLI integration |
-| reclone_field_type_resolver_tests | Active development |
+| C++ CI | Linux and Windows compilation and testing |
+| RSZ Schema Validation | Pinned RE2 audit and profile validation |
+| Multi-Game RSZ Schema Validation | Eight-schema research and native C++ validation |
 
-The resolver test suite is registered on the active development branch and awaits complete CI validation.
+The multi-game workflow:
 
-### Continuous integration
+1. Executes Python regression tests.
+2. Downloads and verifies pinned schemas.
+3. Generates cross-game metadata comparisons.
+4. Checks comparison invariants.
+5. Builds the native C++ executable.
+6. Inspects all eight pinned schemas.
+7. Enforces manifest regression baselines.
+8. Requires complete serialized token recognition.
+9. Publishes research and validation artifacts.
 
-The C++ CI workflow builds and tests REClone on:
-
-- ubuntu-latest
-- windows-latest
-
-The dedicated schema validation workflow:
-
-1. Configures and builds the CLI.
-2. Downloads the pinned RE2 schema.
-3. Verifies the SHA-256 checksum.
-4. Executes the schema inspector.
-5. Runs the Python metadata audit.
-6. Generates text and CSV reports.
-7. Uploads the reports as GitHub Actions artifacts.
+Unknown token regressions and failed schema loading
+cause validation to fail.
 
 ### Validation principles
 
 - Test malformed and incomplete inputs.
-- Validate binary boundaries before allocating resources.
+- Validate binary boundaries.
 - Preserve unknown metadata.
-- Retain regression tests for previously solved issues.
-- Separate metadata recognition from binary verification.
+- Retain regression tests for resolved issues.
 - Pin external research inputs.
-- Record source revisions and checksums.
-- Avoid unverified game compatibility claims.
+- Verify source revisions and checksums.
+- Separate metadata recognition from binary verification.
+- Avoid unverified compatibility claims.
 
 ---
 
@@ -781,12 +933,12 @@ The dedicated schema validation workflow:
 |---|---|
 | C++20 | Core implementation |
 | CMake | Build configuration |
-| CTest | Automated test execution |
-| nlohmann/json 3.12.0 | JSON schema ingestion |
-| Python 3 | Research and auditing |
+| CTest | C++ regression testing |
+| nlohmann/json 3.12.0 | JSON ingestion |
+| Python | Research automation |
 | Git | Version control |
 | GitHub Actions | Continuous integration |
-| Markdown | Research documentation |
+| Markdown | Documentation |
 | Mermaid | Architecture diagrams |
 
 ### Future technologies and integration targets
@@ -799,61 +951,61 @@ The dedicated schema validation workflow:
 | OpenGL | Potential prototyping backend |
 | glTF | Asset interoperability |
 | FBX | Potential asset conversion |
-| Unreal Engine | Potential external prototype integration |
+| Unreal Engine | External prototype integration |
 | ECS | Independent runtime object composition |
 
-Future dependencies are subject to technical and licensing review.
+Future dependencies remain subject to technical and
+licensing review.
 
 ---
 
 ## Roadmap
 
-### Phase 1 — Core Infrastructure
+### Phase 1 - Core Infrastructure
 
-Status: substantially implemented.
+- [x] C++20 build infrastructure.
+- [x] Cross-platform continuous integration.
+- [x] BinaryReader implementation.
+- [x] Binary bounds validation.
+- [x] Automated regression tests.
+- [ ] BinaryWriter implementation.
+- [ ] Expanded diagnostics and logging.
+- [ ] Shared format version handling.
 
-- [x] Establish project architecture.
-- [x] Establish C++20 build infrastructure.
-- [x] Establish cross-platform continuous integration.
-- [x] Implement BinaryReader.
-- [x] Implement binary bounds validation.
-- [x] Implement automated regression tests.
-- [ ] Implement BinaryWriter.
-- [ ] Expand core diagnostics and logging.
-- [ ] Establish shared version handling.
-
-### Phase 2 — RSZ Metadata and Serialization
-
-Status: active development.
+### Phase 2 - RSZ Metadata and Serialization
 
 - [x] RSZ document data model.
-- [x] Standard RSZ header reader.
-- [x] Object table parsing.
-- [x] Instance information parsing.
+- [x] Standard RSZ structural reader.
+- [x] Object and instance information tables.
 - [x] Class and field metadata.
 - [x] Schema registry.
 - [x] JSON schema loader.
 - [x] CLI schema inspector.
-- [x] Real RE2 metadata validation.
 - [x] Unknown field diagnostics.
-- [x] Automated metadata auditing.
-- [ ] Complete schema source profile integration.
-- [ ] Validate profile-aware field type resolver.
-- [ ] Implement resolution diagnostics.
-- [ ] Implement cross-version schema validation.
-- [ ] Verify primitive binary field representations.
-- [ ] Verify structured binary field representations.
-- [ ] Implement string and array decoding.
-- [ ] Implement object reference decoding.
-- [ ] Implement UserData decoding.
-- [ ] Implement RSZ object deserialization.
-- [ ] Reconstruct logical object graphs.
-- [ ] Implement RSZ serialization.
-- [ ] Establish lossless round-trip tests.
+- [x] Metadata auditing.
+- [x] Explicit schema profiles.
+- [x] Profile-aware field type resolver.
+- [x] Resolution statistics and diagnostics.
+- [x] Multi-game schema manifest.
+- [x] Cross-game metadata comparison.
+- [x] Optimized large-schema loading.
+- [x] Native C++ cross-game validation.
+- [x] Complete token recognition for eight schemas.
+- [x] Strict cross-game regression validation.
+- [ ] Binary field layout research.
+- [ ] Opaque Data semantic research.
+- [ ] Primitive binary field decoding.
+- [ ] Structured binary field decoding.
+- [ ] String and array decoding.
+- [ ] Enum representation verification.
+- [ ] Object and resource reference decoding.
+- [ ] UserData decoding.
+- [ ] RSZ object deserialization.
+- [ ] Logical object graph reconstruction.
+- [ ] RSZ serialization.
+- [ ] Lossless round-trip testing.
 
-### Phase 3 — Resource and Archive Infrastructure
-
-Status: planned.
+### Phase 3 - Resource and Archive Infrastructure
 
 - [ ] PAK archive indexing.
 - [ ] Resource extraction.
@@ -864,9 +1016,7 @@ Status: planned.
 - [ ] Game-specific resource profiles.
 - [ ] Archive inspection tools.
 
-### Phase 4 — Scene and Prefab Infrastructure
-
-Status: planned.
+### Phase 4 - Scene and Prefab Infrastructure
 
 - [ ] USER resource loading.
 - [ ] PFB resource loading.
@@ -878,13 +1028,10 @@ Status: planned.
 - [ ] Scene graph representation.
 - [ ] Scene and prefab serialization.
 
-### Phase 5 — 3D Asset Pipeline
-
-Status: planned.
+### Phase 5 - 3D Asset Pipeline
 
 - [ ] MESH header and version handling.
-- [ ] Vertex buffer processing.
-- [ ] Index buffer processing.
+- [ ] Vertex and index buffer processing.
 - [ ] Normals and tangents.
 - [ ] UV channels.
 - [ ] Skin weights.
@@ -896,9 +1043,7 @@ Status: planned.
 - [ ] External engine integration.
 - [ ] Basic 3D asset viewer.
 
-### Phase 6 — Animation and Rendering
-
-Status: planned.
+### Phase 6 - Animation and Rendering
 
 - [ ] MOT resource parsing.
 - [ ] MOTLIST resource parsing.
@@ -915,9 +1060,7 @@ Status: planned.
 - [ ] Lighting.
 - [ ] Scene visualization.
 
-### Phase 7 — Independent Runtime
-
-Status: planned.
+### Phase 7 - Independent Runtime
 
 - [ ] Entity-component architecture.
 - [ ] Object lifecycle management.
@@ -933,9 +1076,7 @@ Status: planned.
 - [ ] Audio.
 - [ ] Gameplay systems.
 
-### Phase 8 — Development Environment
-
-Status: planned.
+### Phase 8 - Development Environment
 
 - [ ] Graphical editor.
 - [ ] Resource browser.
@@ -954,8 +1095,6 @@ Status: planned.
 
 REClone builds upon publicly available community research.
 
-Existing projects serve as technical references and potential integration points.
-
 | Project | Research area |
 |---|---|
 | [REFramework](https://github.com/praydog/REFramework) | Runtime inspection and scripting |
@@ -970,55 +1109,62 @@ Existing projects serve as technical references and potential integration points
 | [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Binary format inspection |
 | [RszTool](https://github.com/czastack/RszTool) | RSZ tooling |
 
-Research references are not automatically approved dependencies.
+Research references are not automatically approved
+dependencies.
 
-Any integration of third-party code or metadata must consider licensing, attribution, technical compatibility and maintenance requirements.
+Third-party integrations must consider licensing,
+attribution, compatibility and maintenance requirements.
 
 ---
 
 ## Contributing
 
-REClone welcomes researchers, developers, technical artists and members of the modding community.
+REClone welcomes researchers, developers, technical
+artists and members of the modding community.
 
 Current contribution priorities include:
 
 - Binary format documentation.
-- RSZ field representation research.
-- Schema comparison and verification.
+- RSZ binary field representation research.
+- Opaque Data classification.
 - Game-specific metadata analysis.
-- C++ regression tests.
-- Python research tools.
-- Resource structure research.
 - Reproducible binary fixtures.
+- C++ regression testing.
+- Python research tooling.
 - Technical documentation.
 
 ### Development workflow
 
-1. Discuss the proposed change or research.
+1. Establish the research objective.
 2. Create a dedicated feature branch.
 3. Implement an isolated change.
-4. Add appropriate tests.
+4. Add appropriate regression tests.
 5. Document assumptions and limitations.
 6. Open a pull request.
-7. Ensure relevant CI checks pass.
+7. Verify relevant CI checks.
 8. Review and merge into main.
 
-Research contributions should distinguish verified findings from experimental hypotheses.
-
-Unsupported claims should not be presented as confirmed engine behavior.
+Research contributions must distinguish verified
+findings from provisional hypotheses.
 
 ---
 
 ## Legal and Licensing
 
-REClone is an independent open-source research and development project.
+REClone is an independent open-source research and
+development project.
 
 - REClone is not affiliated with or endorsed by Capcom.
-- RE Engine and associated trademarks remain the property of their respective owners.
-- Proprietary RE Engine source code is not required or included.
-- Third-party materials remain subject to their respective licenses.
-- Copyrighted game assets must not be redistributed without appropriate authorization.
-- Contributors must respect applicable licensing and attribution requirements.
+- RE Engine and associated trademarks remain the
+  property of their respective owners.
+- Proprietary RE Engine source code is not required
+  or included.
+- Third-party materials remain subject to their
+  respective licenses.
+- Copyrighted game assets must not be redistributed
+  without appropriate authorization.
+- Contributors must respect licensing and attribution
+  requirements.
 
 REClone is distributed under the [MIT License](./LICENSE).
 
@@ -1026,11 +1172,12 @@ REClone is distributed under the [MIT License](./LICENSE).
 
 ## Long-Term Objective
 
-REClone aims to establish an independent, modular engine and development ecosystem through systematic research and reproducible engineering.
+REClone aims to establish an independent modular engine
+and development ecosystem through systematic research
+and reproducible engineering.
 
-Every implemented subsystem should provide a reliable foundation for the next.
-
-From binary formats and reflection metadata to resources, scenes, animation, rendering and gameplay.
+From binary formats and reflection metadata to resources,
+scenes, animation, rendering and gameplay.
 
 **Research. Reconstruct. Reimplement. Build independently.**
 

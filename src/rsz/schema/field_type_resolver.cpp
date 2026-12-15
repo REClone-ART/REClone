@@ -94,12 +94,18 @@ constexpr ReportedTypeEntry reported_types[]{
     {"DateTime", FieldKind::DateTime},
     {"C8", FieldKind::C8},
 
-    {"Line", FieldKind::Line},
+       {"Line", FieldKind::Line},
     {"LineSegment", FieldKind::LineSegment},
     {"PlaneXZ", FieldKind::PlaneXZ},
-    {"Segment", FieldKind::Segment}
-};
+    {"Segment", FieldKind::Segment},
 
+    // Extended metadata type identifiers.
+    // Binary representations remain unverified.
+
+    {"Enum", FieldKind::Enum},
+    {"Area", FieldKind::Area},
+    {"Cone", FieldKind::Cone}
+};
 
 // Describes a metadata-based candidate correction.
 //

@@ -409,6 +409,15 @@ std::string_view field_kind_name(
 
         case FieldKind::Segment:
             return "Segment";
+
+        case FieldKind::Enum:
+            return "Enum";
+
+        case FieldKind::Area:
+            return "Area";
+
+        case FieldKind::Cone:
+            return "Cone";
     }
 
     return "UnknownFieldKind";

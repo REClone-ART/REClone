@@ -225,7 +225,10 @@ void test_reported_token_recognition()
         {"Line", FieldKind::Line},
         {"LineSegment", FieldKind::LineSegment},
         {"PlaneXZ", FieldKind::PlaneXZ},
-        {"Segment", FieldKind::Segment}
+        {"Segment", FieldKind::Segment},
+        {"Enum", FieldKind::Enum},
+        {"Area", FieldKind::Area},
+        {"Cone", FieldKind::Cone}
     };
 
     for (const auto& entry : cases)
@@ -261,7 +264,6 @@ void test_reported_token_recognition()
     );
 }
 
-
 void test_reported_only_resolution()
 {
     const FieldTypeResolver resolver;
@@ -272,9 +274,6 @@ void test_reported_only_resolution()
         4,
         4
     );
-
-    // A stale cached kind must not override
-    // the preserved original token.
 
     field.kind = FieldKind::S32;
 
@@ -289,8 +288,7 @@ void test_reported_only_resolution()
 
     check(
         result.status ==
-            FieldTypeResolutionStatus::
-                ReportedOnly,
+            FieldTypeResolutionStatus::ReportedOnly,
         "Recognized token remains reported-only"
     );
 
@@ -318,7 +316,109 @@ void test_reported_only_resolution()
         field.kind == FieldKind::S32,
         "Resolver does not modify cached field kind"
     );
+
+    // Extended field type regression tests.
+    // These fixtures are synthetic and do not
+    // represent verified binary layouts.
+
+    const FieldTypeResolver legacy_resolver(
+        SchemaProfile::Re2LegacyReRsz56f45a8
+    );
+
+    struct ExtendedTypeCase
+    {
+        std::string_view token;
+        FieldKind expected;
+    };
+
+    constexpr ExtendedTypeCase cases[]{
+        {"Enum", FieldKind::Enum},
+        {"Area", FieldKind::Area},
+        {"Cone", FieldKind::Cone}
+    };
+
+    for (const auto& entry : cases)
+    {
+        const auto extended_field = make_field(
+            entry.token,
+            "Synthetic.TestType",
+            16,
+            8,
+            true,
+            true
+        );
+
+        const auto original = extended_field;
+
+        const auto generic =
+            resolver.resolve(extended_field);
+
+        const auto legacy =
+            legacy_resolver.resolve(extended_field);
+
+        const std::string label(entry.token);
+
+        check(
+            generic.reported_kind == entry.expected &&
+            legacy.reported_kind == entry.expected,
+            label + ": preserve reported field kind"
+        );
+
+        check(
+            generic.has_recognized_token() &&
+            legacy.has_recognized_token(),
+            label + ": recognize serialized token"
+        );
+
+        check(
+            generic.status ==
+                FieldTypeResolutionStatus::ReportedOnly &&
+            legacy.status ==
+                FieldTypeResolutionStatus::ReportedOnly,
+            label + ": preserve reported-only status"
+        );
+
+        check(
+            !generic.candidate_kind.has_value() &&
+            !legacy.candidate_kind.has_value(),
+            label + ": no speculative correction"
+        );
+
+        check(
+            extended_field.name == original.name &&
+            extended_field.kind == original.kind &&
+            extended_field.type_name ==
+                original.type_name &&
+            extended_field.original_type_name ==
+                original.original_type_name &&
+            extended_field.size == original.size &&
+            extended_field.alignment ==
+                original.alignment &&
+            extended_field.is_array ==
+                original.is_array &&
+            extended_field.is_native ==
+                original.is_native,
+            label + ": preserve original metadata"
+        );
+    }
+
+    check(
+        identify_reported_field_kind("enum") ==
+            FieldKind::Unknown &&
+        identify_reported_field_kind("area") ==
+            FieldKind::Unknown &&
+        identify_reported_field_kind("cone") ==
+            FieldKind::Unknown,
+        "Extended token recognition is case-sensitive"
+    );
+
+    check(
+        FieldKind::Enum != FieldKind::S32 &&
+        FieldKind::Enum != FieldKind::U32,
+        "Enum remains an independent metadata kind"
+    );
 }
+
 
 
 void test_re2_candidate_corrections()

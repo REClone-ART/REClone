@@ -96,7 +96,18 @@ enum class FieldKind : std::uint8_t
     Line,
     LineSegment,
     PlaneXZ,
-    Segment
+    Segment,
+
+    // Extended serialized type identifiers.
+    //
+    // Observed in the verified RE7 legacy
+    // and RE4 Remake schema snapshots.
+    //
+    // Recognition does not imply a verified
+    // underlying binary representation.
+    Enum,
+    Area,
+    Cone
 };
 
 // Describes one serialized field in an RSZ class.

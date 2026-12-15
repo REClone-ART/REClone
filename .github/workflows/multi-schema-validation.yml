@@ -1,0 +1,452 @@
+name: Multi-Game RSZ Schema Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/multi-schema-validation.yml'
+      - 'tools/rsz/**'
+      - 'tests/tools/**'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-schemas:
+    name: Validate and compare pinned RSZ schemas
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout REClone
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Python regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p validation
+
+          python -m unittest discover \
+            -s tests/tools \
+            -p "test_*.py" \
+            -v \
+            2>&1 | tee validation/python-tests.txt
+
+      - name: Download and verify pinned schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python tools/rsz/download_schemas.py \
+            --manifest tools/rsz/schema_manifest.json \
+            --output validation/schemas \
+            --report validation/schema-downloads.json \
+            2>&1 | tee validation/schema-downloads.txt
+
+      - name: Compare verified game schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python tools/rsz/compare_schemas.py \
+            --manifest tools/rsz/schema_manifest.json \
+            --schemas validation/schemas \
+            --output validation/comparison \
+            2>&1 | tee validation/schema-comparison.txt
+
+      - name: Verify multi-game comparison results
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+          from itertools import combinations
+
+          def read_json(path):
+              return Path(path).read_text(
+                  encoding="utf-8"
+              )
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          manifest = json.loads(
+              read_json("tools/rsz/schema_manifest.json")
+          )
+
+          downloads = json.loads(
+              read_json("validation/schema-downloads.json")
+          )
+
+          report = json.loads(
+              read_json(
+                  "validation/comparison/schema-comparison.json"
+              )
+          )
+
+          entries = {
+              entry["id"]: entry
+              for entry in manifest["schemas"]
+          }
+
+          schema_ids = set(entries)
+
+          downloaded = {
+              entry["id"]: entry
+              for entry in downloads["schemas"]
+          }
+
+          inventories = {
+              entry["schema_id"]: entry
+              for entry in report["schemas"]
+          }
+
+          provenance = {
+              entry["schema_id"]: entry
+              for entry in report["provenance"]
+          }
+
+          expected_count = len(entries)
+
+          require(
+              len(schema_ids) == 8,
+              "Expected eight pinned schema variants"
+          )
+
+          require(
+              downloads["schema_count"] == expected_count
+              and len(downloads["schemas"]) == expected_count,
+              "Incomplete download report"
+          )
+
+          require(
+              report["schema_count"] == expected_count
+              and len(report["schemas"]) == expected_count
+              and len(report["provenance"]) == expected_count,
+              "Incomplete comparison report"
+          )
+
+          require(
+              set(downloaded) == schema_ids,
+              "Downloaded schema IDs do not match manifest"
+          )
+
+          require(
+              set(inventories) == schema_ids,
+              "Inventory schema IDs do not match manifest"
+          )
+
+          require(
+              set(provenance) == schema_ids,
+              "Missing schema provenance"
+          )
+
+          for schema_id in sorted(schema_ids):
+              expected = entries[schema_id]
+
+              source = manifest["sources"][
+                  expected["source"]
+              ]
+
+              acquired = downloaded[schema_id]
+              origin = provenance[schema_id]
+              inventory = inventories[schema_id]
+
+              for evidence in (acquired, origin):
+                  require(
+                      evidence["git_blob_verified"] is True,
+                      f"{schema_id}: Blob verification missing"
+                  )
+
+                  require(
+                      evidence["git_blob_sha1"]
+                      == expected["git_blob_sha1"],
+                      f"{schema_id}: Blob hash mismatch"
+                  )
+
+                  require(
+                      evidence["revision"] == source["revision"],
+                      f"{schema_id}: Source revision mismatch"
+                  )
+
+                  require(
+                      evidence["repository"] == source["repository"],
+                      f"{schema_id}: Repository mismatch"
+                  )
+
+                  require(
+                      evidence["filename"] == expected["filename"],
+                      f"{schema_id}: Filename mismatch"
+                  )
+
+                  if expected.get("sha256") is not None:
+                      require(
+                          evidence["sha256"]
+                          == expected["sha256"]
+                          and evidence["sha256_verified"] is True,
+                          f"{schema_id}: SHA-256 mismatch"
+                      )
+
+              require(
+                  acquired["sha256"] == origin["sha256"],
+                  f"{schema_id}: Inconsistent SHA-256"
+              )
+
+              require(
+                  acquired["size_bytes"] == origin["size_bytes"],
+                  f"{schema_id}: Inconsistent file size"
+              )
+
+              require(
+                  inventory["class_count"] > 0,
+                  f"{schema_id}: Empty class inventory"
+              )
+
+              require(
+                  inventory["field_count"] > 0,
+                  f"{schema_id}: Empty field inventory"
+              )
+
+              require(
+                  inventory["named_class_count"]
+                  + inventory["unnamed_class_count"]
+                  == inventory["class_count"],
+                  f"{schema_id}: Invalid class totals"
+              )
+
+              baseline = expected.get(
+                  "expected_statistics"
+              )
+
+              if baseline is not None:
+                  for key in (
+                      "class_count",
+                      "field_count",
+                      "opaque_data_count",
+                  ):
+                      require(
+                          inventory[key] == baseline[key],
+                          f"{schema_id}: Baseline mismatch: {key}"
+                      )
+
+              print(
+                  f"[PASS] {schema_id}: "
+                  f"{inventory['class_count']} classes, "
+                  f"{inventory['field_count']} fields"
+              )
+
+          expected_pairs = {
+              frozenset(pair)
+              for pair in combinations(schema_ids, 2)
+          }
+
+          actual_pairs = {
+              frozenset((
+                  pair["left_schema"],
+                  pair["right_schema"],
+              ))
+              for pair in report["pairwise_comparisons"]
+          }
+
+          require(
+              actual_pairs == expected_pairs,
+              "Missing or unexpected schema comparisons"
+          )
+
+          require(
+              len(report["pairwise_comparisons"])
+              == len(expected_pairs),
+              "Duplicate pairwise comparisons"
+          )
+
+          require(
+              report["pairwise_comparison_count"]
+              == len(expected_pairs),
+              "Invalid reported comparison count"
+          )
+
+          require(
+              report["original_type_variation_count"]
+              == len(report["original_type_variations"]),
+              "Invalid original type variation count"
+          )
+
+          directory = Path("validation/comparison")
+
+          expected_reports = (
+              "schema-summary.csv",
+              "token-matrix.csv",
+              "metadata-matrix.csv",
+              "metadata-examples.csv",
+              "original-type-variations.csv",
+              "schema-comparison.json",
+          )
+
+          for filename in expected_reports:
+              path = directory / filename
+
+              require(
+                  path.is_file() and path.stat().st_size > 0,
+                  f"Missing or empty report: {filename}"
+              )
+
+          for filename in (
+              "token-matrix.csv",
+              "metadata-matrix.csv",
+          ):
+              totals = {
+                  schema_id: 0
+                  for schema_id in schema_ids
+              }
+
+              with (directory / filename).open(
+                  encoding="utf-8",
+                  newline=""
+              ) as stream:
+                  for row in csv.DictReader(stream):
+                      for schema_id in schema_ids:
+                          count = int(row[schema_id])
+
+                          require(
+                              count >= 0,
+                              f"{filename}: Negative count"
+                          )
+
+                          totals[schema_id] += count
+
+              for schema_id in schema_ids:
+                  require(
+                      totals[schema_id]
+                      == inventories[schema_id]["field_count"],
+                      f"{filename}: Incorrect total for {schema_id}"
+                  )
+
+              print(f"[PASS] {filename}: Field totals")
+
+          print(
+              f"\nVerified schemas: {expected_count}"
+          )
+
+          print(
+              f"Pairwise comparisons: {len(expected_pairs)}"
+          )
+
+          print(
+              "Original type variations: "
+              f"{report['original_type_variation_count']}"
+          )
+
+          print(
+              "\nAll multi-game comparison invariants passed."
+          )
+          PY
+
+      - name: Publish research summary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(
+              Path(
+                  "validation/comparison/schema-comparison.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as stream:
+              stream.write(
+                  "## Multi-game RSZ metadata research\n\n"
+              )
+
+              stream.write(
+                  f"Verified schemas: {report['schema_count']}\n\n"
+              )
+
+              stream.write(
+                  "Pairwise comparisons: "
+                  f"{report['pairwise_comparison_count']}\n\n"
+              )
+
+              stream.write(
+                  "Original type variations: "
+                  f"{report['original_type_variation_count']}\n\n"
+              )
+
+              stream.write(
+                  "| Schema | Classes | Fields | Tokens | "
+                  "Opaque Data | Metadata signatures |\n"
+              )
+
+              stream.write(
+                  "|---|---:|---:|---:|---:|---:|\n"
+              )
+
+              for item in report["schemas"]:
+                  stream.write(
+                      f"| {item['schema_id']} "
+                      f"| {item['class_count']:,} "
+                      f"| {item['field_count']:,} "
+                      f"| {item['unique_serialized_tokens']} "
+                      f"| {item['opaque_data_count']:,} "
+                      f"| {item['unique_metadata_signatures']:,} |\n"
+                  )
+
+              stream.write(
+                  "\nMetadata comparison does not establish "
+                  "binary layout compatibility.\n"
+              )
+          PY
+
+      - name: Upload Python test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rsz-python-regression-tests
+          path: validation/python-tests.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload schema provenance reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-schema-provenance
+          path: |
+            validation/schema-downloads.json
+            validation/schema-downloads.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload cross-game comparison reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-schema-comparison
+          path: |
+            validation/comparison/
+            validation/schema-comparison.txt
+          if-no-files-found: warn
+          retention-days: 30

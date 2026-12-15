@@ -1,0 +1,120 @@
+{
+    "manifest_version": 1,
+    "description": "Pinned RSZ metadata sources for reproducible REClone research and validation.",
+    "sources": {
+        "re_rsz_legacy": {
+            "repository": "alphazolam/RE_RSZ",
+            "revision": "56f45a82001a05d6fc9f6c2dc2b97f00a64acf6e",
+            "raw_base_url": "https://raw.githubusercontent.com/alphazolam/RE_RSZ",
+            "metadata_format": "re_rsz_json",
+            "git_blob_hash_algorithm": "sha1"
+        }
+    },
+    "schemas": [
+        {
+            "id": "re2-legacy",
+            "game": "Resident Evil 2 Remake",
+            "variant": "Non-ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre2.json",
+            "git_blob_sha1": "e129af40347328ebdf53355075696a1e2a30b762",
+            "sha256": "62a7daea53b4a47636e024682c903583ba145b447a2ad96b02c51f1d7a4c96b1",
+            "profile": "re2-legacy-re-rsz-56f45a8",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 51747,
+                "field_count": 38045,
+                "unknown_field_count": 0,
+                "reported_only_count": 26155,
+                "candidate_correction_count": 598,
+                "conflicting_metadata_count": 0,
+                "opaque_data_count": 11268,
+                "unresolved_count": 24
+            }
+        },
+        {
+            "id": "re2-rt",
+            "game": "Resident Evil 2 Remake",
+            "variant": "Ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre2rt.json",
+            "git_blob_sha1": "0007cba14944b89ab66acf6b82bc067515db5b8d",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re3-legacy",
+            "game": "Resident Evil 3 Remake",
+            "variant": "Non-ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre3.json",
+            "git_blob_sha1": "c55bb112cd23d3a089f0c98c814a0b0817f60360",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re3-rt",
+            "game": "Resident Evil 3 Remake",
+            "variant": "Ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre3rt.json",
+            "git_blob_sha1": "8762582984b2c0986e22c8004dba0e495babbc9e",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re7-legacy",
+            "game": "Resident Evil 7 Biohazard",
+            "variant": "Non-ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre7.json",
+            "git_blob_sha1": "a47dca573c8373674f4ab7610e1456c5410d312f",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re7-rt",
+            "game": "Resident Evil 7 Biohazard",
+            "variant": "Ray-tracing",
+            "source": "re_rsz_legacy",
+            "filename": "rszre7rt.json",
+            "git_blob_sha1": "2d3bb8a7311f56cd5734f6ecdbb0ab33b857f989",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re8",
+            "game": "Resident Evil Village",
+            "variant": "Upstream schema snapshot",
+            "source": "re_rsz_legacy",
+            "filename": "rszre8.json",
+            "git_blob_sha1": "fc504abfc39c902236ebeae0f2a4556da4df3141",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        },
+        {
+            "id": "re4",
+            "game": "Resident Evil 4 Remake",
+            "variant": "Upstream schema snapshot",
+            "source": "re_rsz_legacy",
+            "filename": "rszre4.json",
+            "git_blob_sha1": "926d6c0e9482c6fc4098ede1f19652448e76235e",
+            "sha256": null,
+            "profile": "unspecified",
+            "validation_status": "pending",
+            "expected_statistics": null
+        }
+    ]
+}

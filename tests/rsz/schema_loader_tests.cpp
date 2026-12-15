@@ -551,6 +551,202 @@ void test_unknown_field_types()
     }
 }
 
+void test_extended_field_types()
+{
+    // Synthetic metadata fixture.
+    // Sizes and alignments are not verified
+    // binary layout definitions.
+
+    constexpr std::string_view extended_schema = R"json(
+    {
+        "4000": {
+            "name": "Synthetic.ExtendedTypes",
+            "crc": "1234",
+            "fields": [
+                {
+                    "name": "EnumValue",
+                    "type": "Enum",
+                    "original_type": "Synthetic.EnumType",
+                    "align": 4,
+                    "size": 4,
+                    "array": false,
+                    "native": false
+                },
+                {
+                    "name": "AreaValue",
+                    "type": "Area",
+                    "original_type": "Synthetic.AreaType",
+                    "align": 8,
+                    "size": 32,
+                    "array": true,
+                    "native": false
+                },
+                {
+                    "name": "ConeValue",
+                    "type": "Cone",
+                    "original_type": "Synthetic.ConeType",
+                    "align": 16,
+                    "size": 48,
+                    "array": false,
+                    "native": true
+                }
+            ]
+        }
+    }
+    )json";
+
+    const SchemaLoader loader;
+
+    constexpr SchemaProfile profiles[]{
+        SchemaProfile::Unspecified,
+        SchemaProfile::Re2LegacyReRsz56f45a8
+    };
+
+    for (const auto profile : profiles)
+    {
+        SchemaLoadOptions options;
+
+        options.profile = profile;
+
+        options.reject_unknown_field_types = true;
+
+        const auto result =
+            loader.load(extended_schema, options);
+
+        check(
+            result.succeeded(),
+            "Accept extended field types in strict mode"
+        );
+
+        if (!result.succeeded())
+        {
+            std::cerr << result.error_message << '\n';
+            continue;
+        }
+
+        check(
+            result.profile == profile,
+            "Preserve selected schema profile"
+        );
+
+        const auto& statistics = result.statistics;
+
+        check(
+            statistics.class_count == 1,
+            "Count extended schema classes"
+        );
+
+        check(
+            statistics.field_count == 3,
+            "Count extended schema fields"
+        );
+
+        check(
+            statistics.unknown_field_count == 0 &&
+            statistics.unknown_fields.empty(),
+            "All extended tokens are recognized"
+        );
+
+        const auto& resolution = statistics.resolution;
+
+        check(
+            resolution.reported_only_count == 3,
+            "Extended fields remain reported-only"
+        );
+
+        check(
+            resolution.candidate_correction_count == 0 &&
+            resolution.conflicting_metadata_count == 0 &&
+            resolution.opaque_data_count == 0 &&
+            resolution.unresolved_count == 0,
+            "No speculative field interpretation"
+        );
+
+        check(
+            resolution.total_count() == 3 &&
+            statistics.resolution_diagnostics.empty(),
+            "Preserve resolution statistics"
+        );
+
+        const auto* definition =
+            result.registry->find_by_id(0x4000u);
+
+        check(
+            definition != nullptr &&
+            definition->fields.size() == 3,
+            "Preserve all extended field definitions"
+        );
+
+        if (
+            definition == nullptr ||
+            definition->fields.size() != 3
+        )
+        {
+            continue;
+        }
+
+        const auto& enum_field =
+            definition->fields[0];
+
+        const auto& area_field =
+            definition->fields[1];
+
+        const auto& cone_field =
+            definition->fields[2];
+
+        check(
+            enum_field.kind == FieldKind::Enum &&
+            enum_field.type_name == "Enum" &&
+            enum_field.name == "EnumValue" &&
+            enum_field.original_type_name ==
+                "Synthetic.EnumType" &&
+            enum_field.size == 4 &&
+            enum_field.alignment == 4 &&
+            !enum_field.is_array &&
+            !enum_field.is_native,
+            "Preserve Enum field metadata"
+        );
+
+        check(
+            area_field.kind == FieldKind::Area &&
+            area_field.type_name == "Area" &&
+            area_field.name == "AreaValue" &&
+            area_field.original_type_name ==
+                "Synthetic.AreaType" &&
+            area_field.size == 32 &&
+            area_field.alignment == 8 &&
+            area_field.is_array &&
+            !area_field.is_native,
+            "Preserve Area field metadata"
+        );
+
+        check(
+            cone_field.kind == FieldKind::Cone &&
+            cone_field.type_name == "Cone" &&
+            cone_field.name == "ConeValue" &&
+            cone_field.original_type_name ==
+                "Synthetic.ConeType" &&
+            cone_field.size == 48 &&
+            cone_field.alignment == 16 &&
+            !cone_field.is_array &&
+            cone_field.is_native,
+            "Preserve Cone field metadata"
+        );
+
+        const auto unknown_result =
+            loader.load(unknown_schema, options);
+
+        check(
+            unknown_result.status ==
+                SchemaLoadStatus::InvalidSchema &&
+            !unknown_result.succeeded() &&
+            !unknown_result.registry.has_value(),
+            "Strict mode still rejects unknown tokens"
+        );
+    }
+}
+
+
 
 void test_invalid_json()
 {
@@ -1583,6 +1779,7 @@ int main()
     {
 test_valid_schema();
 test_unknown_field_types();
+test_extended_field_types();
 test_invalid_json();
 test_invalid_identifiers();
 test_duplicate_definitions();

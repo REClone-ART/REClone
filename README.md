@@ -25,6 +25,15 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 1 baseline
+
+Start with the [GitHub review and validation guide](docs/development/PHASE_1.md).
+It links the complete files for each change and includes a command-line build without an IDE.
+
+- [Source audit](docs/development/PHASE_1_AUDIT.md) and [research evidence](docs/research/RE_ENGINE_RESEARCH.md)
+- [Metadata results and inheritance](docs/research/METADATA_VALIDATION.md) and [RSZ binary observations](docs/research/RSZ_BINARY_FORMAT.md)
+- [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md) and [development roadmap](docs/development/DEVELOPMENT_ROADMAP.md)
+
 ## Table of Contents
 
 - [Project Vision](#project-vision)
@@ -83,19 +92,23 @@ through reproducible engineering.
 | Build system | CMake |
 | CI platforms | Linux and Windows |
 | Research tools | Python |
-| Validated schema snapshots | 8 |
-| Registered class occurrences | 692,218 |
-| Serialized field occurrences | 401,252 |
-| Serialized token recognition | 100% |
-| Unknown serialized field occurrences | 0 |
-| Python regression tests | 109 |
-| Cross-game metadata comparisons | 28 |
+| Strict RE_RSZ snapshots | 8 |
+| RE_RSZ registered class occurrences | 692,218 |
+| RE_RSZ serialized field occurrences | 401,252 |
+| RE_RSZ serialized token recognition | 100% |
+| RE_RSZ unknown serialized field occurrences | 0 |
+| Independently checked REasy snapshots | 8 |
+| REasy declared parent links | 409,035 |
+| REasy unknown token occurrences | 132 |
+| Python regression tests | 119 |
+| RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | Planned |
 | Independent runtime | Planned |
 | Graphical editor | Planned |
 
-The statistics describe the eight pinned upstream schema
-snapshots validated in PR #18.
+The original RE_RSZ results from PR #18 and the REasy results
+use independent catalogs. Unknown tokens remain unresolved.
+Recognition alone cannot verify a binary layout.
 
 ### Implemented infrastructure
 
@@ -138,8 +151,9 @@ snapshots validated in PR #18.
 - [x] Optimized large-schema ingestion.
 - [x] Native C++ cross-game schema validation.
 - [x] Enum, Area and Cone token recognition.
-- [x] Strict validation of eight pinned schemas.
-- [x] Complete token recognition enforcement in CI.
+- [x] Strict validation of eight pinned RE_RSZ schemas in CI.
+- [x] Independent full REasy metadata and parent-link checks.
+- [x] Preserved field order, explicit ancestry and cycle detection.
 - [x] JSON, CSV and text research reports.
 - [x] GitHub Actions report artifacts.
 
@@ -370,7 +384,14 @@ verified binary decoding instructions.
 
 ## Schema Research and Validation
 
-### Pinned upstream source
+### Independent catalogs
+
+Use the [REasy manifest](tools/rsz/reasy_manifest.json) for the full
+REasy dumps. Its default cache lives in `validation/reasy/schemas`.
+[Metadata validation](docs/research/METADATA_VALIDATION.md) explains
+the 132 unresolved token occurrences and how to reproduce both catalogs.
+
+### Pinned RE_RSZ source
 
 Repository:
 
@@ -397,7 +418,7 @@ The manifest records:
 - Validation status.
 - Expected regression statistics.
 
-### Verified cross-game results
+### Verified RE_RSZ cross-game results
 
 | Schema | Classes | Fields | Opaque Data | Unknown |
 |---|---:|---:|---:|---:|
@@ -411,7 +432,7 @@ The manifest records:
 | RE4 Remake | 152,685 | 78,091 | 20,266 | 0 |
 | **Total** | **692,218** | **401,252** | **117,450** | **0** |
 
-All eight pinned schemas pass strict native
+All eight pinned RE_RSZ schemas pass strict native
 C++ metadata validation.
 
 Totals are aggregated occurrences across schema snapshots,
@@ -512,7 +533,7 @@ automatically confirmed schema errors.
 - Additional RE Engine titles and schema versions.
 
 These titles have not yet been validated through the
-current eight-schema regression pipeline.
+current Resident Evil metadata regression pipeline.
 
 ### Reproducible validation evidence
 
@@ -572,7 +593,16 @@ REClone/
 |       `-- main.cpp
 |
 |-- docs/
+|   |-- architecture/
+|   |   `-- ENGINE_ARCHITECTURE.md
+|   |-- development/
+|   |   |-- DEVELOPMENT_ROADMAP.md
+|   |   |-- PHASE_1.md
+|   |   `-- PHASE_1_AUDIT.md
 |   `-- research/
+|       |-- METADATA_VALIDATION.md
+|       |-- RE_ENGINE_RESEARCH.md
+|       |-- RSZ_BINARY_FORMAT.md
 |       |-- rsz-re2-legacy-type-audit.md
 |       `-- rsz-extended-field-types.md
 |
@@ -585,6 +615,7 @@ REClone/
 |           |-- rsz_header.hpp
 |           |-- rsz_instance_info.hpp
 |           |-- rsz_reader.hpp
+|           |-- rsz_writer.hpp
 |           `-- schema/
 |               |-- class_definition.hpp
 |               |-- field_definition.hpp
@@ -601,7 +632,8 @@ REClone/
 |   |   |-- rsz_reader.cpp
 |   |   `-- schema/
 |   |       |-- field_type_resolver.cpp
-|   |       `-- schema_loader.cpp
+|   |       |-- schema_loader.cpp
+|   |       `-- schema_registry.cpp
 |   `-- CMakeLists.txt
 |
 |-- tests/
@@ -610,6 +642,7 @@ REClone/
 |   |-- rsz/
 |   |   |-- rsz_reader_tests.cpp
 |   |   |-- schema_registry_tests.cpp
+|   |   |-- schema_source_tests.cpp
 |   |   |-- schema_loader_tests.cpp
 |   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
@@ -617,6 +650,7 @@ REClone/
 |   |-- tools/
 |   |   |-- test_download_schemas.py
 |   |   |-- test_compare_schemas.py
+|   |   |-- test_metadata_sources.py
 |   |   `-- test_validate_schema_loader.py
 |   `-- CMakeLists.txt
 |
@@ -624,6 +658,9 @@ REClone/
 |   `-- rsz/
 |       |-- audit_schema_types.py
 |       |-- schema_manifest.json
+|       |-- reasy_manifest.json
+|       |-- schema_document.py
+|       |-- compare_parent_links.py
 |       |-- download_schemas.py
 |       |-- compare_schemas.py
 |       `-- validate_schema_loader.py
@@ -716,10 +753,10 @@ Linux:
 ./build/apps/cli/reclone --help
 ```
 
-Windows with Visual Studio generators:
+Windows with a single-configuration Ninja build
 
 ```powershell
-.\build\apps\cli\Release\reclone.exe --help
+.\build\apps\cli\reclone.exe --help
 ```
 
 ### Display version
@@ -740,6 +777,17 @@ reclone schema profiles
 reclone schema inspect validation/schemas/rszre2.json
 ```
 
+### Full REasy inspection
+
+```bash
+python tools/rsz/download_schemas.py --manifest tools/rsz/reasy_manifest.json --schema re3-legacy
+reclone schema inspect validation/reasy/schemas/rszre3.json --format reasy --resolution-details
+```
+
+The default format is `re-rsz`. The REasy adapter accepts the
+`unspecified` profile only. The RE3 example has 14 unknown field
+occurrences. Strict inspection rejects this input as expected.
+
 ### Strict inspection
 
 ```bash
@@ -759,6 +807,7 @@ interpretations for the selected RE2 legacy profile.
 
 ### Available diagnostic information
 
+- Selected document format, declared parent links and missing targets.
 - Registered class count.
 - Serialized field count.
 - Recognized and unknown field counts.
@@ -876,6 +925,7 @@ The C++ regression suites cover:
 - BinaryReader operations.
 - RSZ structural parsing.
 - Schema registry behavior.
+- Schema source isolation, parent resolution and unknown token retention.
 - JSON schema loading.
 - Field type resolution.
 - CLI schema inspection.
@@ -887,7 +937,8 @@ The C++ regression suites cover:
 | Schema downloader | 36 |
 | Schema comparison | 34 |
 | Native loader validation | 39 |
-| **Total** | **109** |
+| Metadata sources and inheritance | 10 |
+| **Total** | **119** |
 
 ### Continuous integration workflows
 
@@ -895,7 +946,7 @@ The C++ regression suites cover:
 |---|---|
 | C++ CI | Linux and Windows compilation and testing |
 | RSZ Schema Validation | Pinned RE2 audit and profile validation |
-| Multi-Game RSZ Schema Validation | Eight-schema research and native C++ validation |
+| Multi-Game RSZ Schema Validation | Strict RE_RSZ validation and independent REasy baselines |
 
 The multi-game workflow:
 
@@ -904,10 +955,11 @@ The multi-game workflow:
 3. Generates cross-game metadata comparisons.
 4. Checks comparison invariants.
 5. Builds the native C++ executable.
-6. Inspects all eight pinned schemas.
+6. Inspects all eight pinned RE_RSZ schemas.
 7. Enforces manifest regression baselines.
-8. Requires complete serialized token recognition.
-9. Publishes research and validation artifacts.
+8. Requires complete serialized token recognition for RE_RSZ.
+9. Verifies the eight REasy pins, exact unknown tokens and parent counts.
+10. Compares parent endpoints and publishes separate validation reports.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -961,6 +1013,10 @@ licensing review.
 
 ## Roadmap
 
+The [development roadmap](docs/development/DEVELOPMENT_ROADMAP.md)
+defines the baseline and the evidence required before each new capability.
+The checklist below tracks the wider project backlog.
+
 ### Phase 1 - Core Infrastructure
 
 - [x] C++20 build infrastructure.
@@ -990,7 +1046,8 @@ licensing review.
 - [x] Cross-game metadata comparison.
 - [x] Optimized large-schema loading.
 - [x] Native C++ cross-game validation.
-- [x] Complete token recognition for eight schemas.
+- [x] Complete token recognition for eight RE_RSZ schemas.
+- [x] Separate REasy metadata ingestion and declared parent relationships.
 - [x] Strict cross-game regression validation.
 - [ ] Binary field layout research.
 - [ ] Opaque Data semantic research.

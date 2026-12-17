@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -428,6 +429,67 @@ void test_userdata_boundaries()
     }
 }
 
+// A one-root document can put the first entry immediately after
+// the root index. Never round a declared table offset up to 8 bytes.
+void test_declared_table_offset()
+{
+    auto data = make_fixture();
+    write_u64(data, 0x18, 0x34);
+    write_u32(data, 0x3c, 0x12345678);
+    write_u32(data, 0x40, 0xabcdef01);
+    write_u32(data, 0x44, 0xa5a5a5a5); // nonzero gap
+
+    const auto result = RszReader{}.read(data);
+    check(
+        result.succeeded() &&
+        result.document->instances.size() == 2 &&
+        result.document->instances[1].type_id == 0x12345678 &&
+        result.document->instances[1].crc == 0xabcdef01 &&
+        result.document->raw_data == data,
+        "Honor RSZ+0x34 and preserve nonzero gap bytes"
+    );
+}
+
+void test_structural_limits()
+{
+    for (const auto version : {8u, 16u})
+    {
+        auto data = make_fixture(version);
+        const auto row_size = version == 8 ? 24u : 16u;
+        write_u32(data, 0x10, 1);
+        write_u64(data, 0x28, 0x48);
+        write_u64(data, 0x20, 0x48 + row_size);
+        data.resize(0x48 + row_size, 0xa5);
+
+        // These are opaque bytes. The structural API checks only
+        // table capacity and can accept an empty field stream.
+        const auto result = RszReader{}.read(data);
+        check(
+            result.succeeded() && result.document->raw_data == data &&
+            result.document->data.empty(),
+            "Accept exact UserData extent with no payload, v" +
+                std::to_string(version)
+        );
+
+        write_u64(data, 0x20, data.size() - 1);
+        expect_failure(
+            data, RszReadStatus::InvalidSection,
+            "Reject one-byte UserData overlap, v" + std::to_string(version)
+        );
+
+        data = make_fixture(version);
+        bool rejected = true;
+        for (std::size_t n = 0; n < 0x50; ++n)
+        {
+            const auto prefix = RszReader{}.read(
+                std::span<const std::uint8_t>(data).first(n)
+            );
+            rejected &= !prefix.succeeded() && !prefix.document.has_value();
+        }
+        check(rejected, "Reject all prefixes before declared payload start");
+    }
+}
+
 void test_layout_hint()
 {
     const auto data = make_fixture();
@@ -521,6 +583,8 @@ int main()
     test_invalid_offsets();
     test_invalid_reference();
     test_userdata_boundaries();
+    test_declared_table_offset();
+    test_structural_limits();
     test_layout_hint();
     test_preservation_option();
 

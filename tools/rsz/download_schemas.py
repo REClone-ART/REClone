@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+from schema_document import reject_duplicate_keys
+
 
 DEFAULT_MANIFEST = (
     Path(__file__).resolve().parent
@@ -46,7 +48,7 @@ def load_manifest(path):
     with path.open(
         encoding="utf-8"
     ) as stream:
-        manifest = json.load(stream)
+        manifest = json.load(stream, object_pairs_hook=reject_duplicate_keys)
 
     if manifest.get("manifest_version") != 1:
         raise ValueError(
@@ -105,14 +107,17 @@ def load_manifest(path):
                 f"{source_id}"
             )
 
-        if (
-            source["metadata_format"]
-            != "re_rsz_json"
-        ):
-            raise ValueError(
-                f"Unsupported metadata format: "
-                f"{source_id}"
-            )
+        metadata_format = source["metadata_format"]
+        if metadata_format == "reasy_json":
+            if source.get("directory") != "resources/data/dumps":
+                raise ValueError("Unsupported REasy dump directory")
+        elif metadata_format != "re_rsz_json" or "directory" in source:
+            raise ValueError(f"Unsupported metadata format or directory: {source_id}")
+
+    # The two producers use identical filenames. Keep each manifest
+    # and its default output namespace dedicated to a single format.
+    if len({s["metadata_format"] for s in sources.values()}) > 1:
+        raise ValueError("Use separate manifests for different metadata formats")
 
     seen_ids = set()
     seen_filenames = set()
@@ -162,6 +167,13 @@ def load_manifest(path):
             f"{schema_id} Git blob SHA-1"
         )
 
+        source = sources[schema["source"]]
+        if source["metadata_format"] == "reasy_json":
+            if schema.get("profile") != "unspecified":
+                raise ValueError(f"{schema_id}: REasy requires the unspecified profile")
+            if not schema.get("sha256"):
+                raise ValueError(f"{schema_id}: missing REasy SHA-256")
+
         if schema.get("sha256") is not None:
             require_hex(
                 schema["sha256"],
@@ -170,6 +182,19 @@ def load_manifest(path):
             )
 
     return manifest
+
+
+def validation_path(manifest, requested, default):
+    """Keep automatic caches and reports separate even for identical IDs."""
+    source = manifest["sources"][manifest["schemas"][0]["source"]]
+    other = Path("validation/reasy") / default.name
+    if source["metadata_format"] == "reasy_json":
+        default, other = other, default
+    if requested is None:
+        return default
+    if requested.resolve() == other.resolve():
+        raise ValueError(f"Path reserved for the other metadata format: {other}")
+    return requested
 
 
 def calculate_hashes(data):
@@ -237,13 +262,11 @@ def verify_schema(data, schema):
 
 
 def build_download_url(source, schema):
-    return (
-        source["raw_base_url"]
-        + "/"
-        + source["revision"]
-        + "/"
-        + schema["filename"]
-    )
+    components = [source["raw_base_url"], source["revision"]]
+    if "directory" in source:
+        components.append(source["directory"])
+    components.append(schema["filename"])
+    return "/".join(components)
 
 
 def download_bytes(url):
@@ -435,6 +458,7 @@ def process_schema(
         "source": schema["source"],
         "repository": source["repository"],
         "revision": source["revision"],
+        "metadata_format": source["metadata_format"],
         "filename": schema["filename"],
         "url": url,
         "local_path": destination.as_posix(),
@@ -467,14 +491,12 @@ def main():
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_OUTPUT,
         help="Schema output directory"
     )
 
     parser.add_argument(
         "--report",
         type=Path,
-        default=DEFAULT_REPORT,
         help="Download verification report"
     )
 
@@ -500,6 +522,8 @@ def main():
             args.manifest
         )
 
+        args.output = validation_path(manifest, args.output, DEFAULT_OUTPUT)
+        args.report = validation_path(manifest, args.report, DEFAULT_REPORT)
         sources = manifest["sources"]
         schemas = manifest["schemas"]
 

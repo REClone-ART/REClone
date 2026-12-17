@@ -21,6 +21,24 @@ enum class RegistrationResult
     DuplicateClassName
 };
 
+// These results describe recorded metadata only. A missing path
+// cannot rule out a runtime interface or an omitted declaration.
+enum class DeclaredRelation
+{
+    Exact,
+    Derived,
+    NoDeclaredPath,
+    Unresolved,
+    Cycle
+};
+
+struct ParentSummary
+{
+    std::size_t declared = 0;
+    std::size_t missing = 0;
+    bool has_cycle = false;
+};
+
 class SchemaRegistry
 {
 public:
@@ -168,6 +186,16 @@ public:
     {
         return classes_by_id_.empty();
     }
+
+    // Resolve against this registry only, after registering all classes.
+    [[nodiscard]]
+    ParentSummary inspect_parents() const;
+
+    [[nodiscard]]
+    DeclaredRelation declared_relation(
+        std::uint32_t actual_id,
+        std::uint32_t expected_id
+    ) const;
 
     void clear() noexcept
     {

@@ -8,12 +8,14 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import Path
 
+from schema_document import parse_class_id, read_classes, reject_duplicate_keys
 from download_schemas import (
     DEFAULT_MANIFEST,
     DEFAULT_OUTPUT,
     load_manifest,
     read_cached_schema,
     verify_schema,
+    validation_path,
     atomic_write,
 )
 
@@ -72,20 +74,6 @@ class SchemaInventory:
     )
 
 
-def reject_duplicate_keys(pairs):
-    result = {}
-
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(
-                f"Duplicate JSON key: {key}"
-            )
-
-        result[key] = value
-
-    return result
-
-
 def require_string(value, label):
     if not isinstance(value, str):
         raise ValueError(
@@ -116,22 +104,6 @@ def require_boolean(value, label):
         )
 
     return value
-
-
-def parse_class_id(value):
-    if (
-        not isinstance(value, str)
-        or not 1 <= len(value) <= 8
-        or any(
-            character not in "0123456789abcdefABCDEF"
-            for character in value
-        )
-    ):
-        raise ValueError(
-            f"Invalid class type ID: {value}"
-        )
-
-    return int(value, 16)
 
 
 def metadata_signature(field_definition):
@@ -314,7 +286,8 @@ def analyze_schema(schema_id, schema):
 
 def load_verified_inventory(
     schema_entry,
-    schema_directory
+    schema_directory,
+    metadata_format="re_rsz_json",
 ):
     path = (
         schema_directory
@@ -328,10 +301,7 @@ def load_verified_inventory(
         schema_entry
     )
 
-    schema = json.loads(
-        data.decode("utf-8-sig"),
-        object_pairs_hook=reject_duplicate_keys
-    )
+    schema = read_classes(data, metadata_format)
 
     inventory = analyze_schema(
         schema_entry["id"],
@@ -836,14 +806,12 @@ def main():
     parser.add_argument(
         "--schemas",
         type=Path,
-        default=DEFAULT_OUTPUT,
         help="Directory containing verified schemas"
     )
 
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_REPORT_DIRECTORY
     )
 
     parser.add_argument(
@@ -859,6 +827,8 @@ def main():
             args.manifest
         )
 
+        args.schemas = validation_path(manifest, args.schemas, DEFAULT_OUTPUT)
+        args.output = validation_path(manifest, args.output, DEFAULT_REPORT_DIRECTORY)
         entries = manifest["schemas"]
 
         if args.schema:
@@ -933,16 +903,10 @@ def main():
         )
 
         for entry in entries:
-            inventory, hashes = (
-                load_verified_inventory(
-                    entry,
-                    args.schemas
-                )
+            source = manifest["sources"][entry["source"]]
+            inventory, hashes = load_verified_inventory(
+                entry, args.schemas, source["metadata_format"]
             )
-
-            source = manifest["sources"][
-                entry["source"]
-            ]
 
             inventories.append(
                 inventory
@@ -952,6 +916,7 @@ def main():
                 "schema_id": entry["id"],
                 "repository": source["repository"],
                 "revision": source["revision"],
+                "metadata_format": source["metadata_format"],
                 "filename": entry["filename"],
                 "git_blob_sha1": hashes["git_blob_sha1"],
                 "git_blob_verified": True,

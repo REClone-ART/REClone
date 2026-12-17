@@ -124,3 +124,9 @@ if(TARGET reclone_cli)
             TIMEOUT 120
     )
 endif()
+
+# Metadata grammar, source isolation and declared parent graph.
+add_executable(reclone_schema_source_tests rsz/schema_source_tests.cpp)
+target_link_libraries(reclone_schema_source_tests PRIVATE reclone_core)
+add_test(NAME reclone_schema_source_tests COMMAND reclone_schema_source_tests)
+set_tests_properties(reclone_schema_source_tests PROPERTIES TIMEOUT 30)

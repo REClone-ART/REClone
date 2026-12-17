@@ -71,13 +71,18 @@ void test_big_endian()
 {
     const std::vector<std::byte> data{
         std::byte{0x12}, std::byte{0x34},
-        std::byte{0x56}, std::byte{0x78}
+        std::byte{0x56}, std::byte{0x78},
+        std::byte{0x9a}, std::byte{0xbc},
+        std::byte{0xde}, std::byte{0xf0}
     };
 
     BinaryReader reader(data, ByteOrder::BigEndian);
 
     check(reader.read_u16() == 0x1234, "Read big-endian u16");
     check(reader.read_u16() == 0x5678, "Read second big-endian u16");
+    check(reader.read_u32() == 0x9abcdef0u, "Read big-endian u32");
+    reader.seek(0);
+    check(reader.read_u64() == 0x123456789abcdef0ull, "Read big-endian u64");
 }
 
 void test_position()

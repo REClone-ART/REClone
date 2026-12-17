@@ -1,0 +1,201 @@
+{
+    "manifest_version": 1,
+    "description": "Full REasy metadata. Each snapshot is independent of the corresponding RE_RSZ input.",
+    "sources": {
+        "reasy_full": {
+            "repository": "seifhassine/REasy",
+            "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+            "raw_base_url": "https://raw.githubusercontent.com/seifhassine/REasy",
+            "directory": "resources/data/dumps",
+            "metadata_format": "reasy_json",
+            "git_blob_hash_algorithm": "sha1"
+        }
+    },
+    "schemas": [
+        {
+            "id": "re2-legacy",
+            "game": "Resident Evil 2 Remake",
+            "variant": "Non-ray-tracing",
+            "filename": "rszre2.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "fb69ba29c7eac3955c091f0eba01d67a11f9cd73",
+            "sha256": "daef10c294d8b1b5957ba9a0b9a7f3a317e486e566e39d238e847c9966359137",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 56763,
+                "field_count": 37863,
+                "unknown_field_count": 6,
+                "opaque_data_count": 0,
+                "declared_parent_count": 38491,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 5
+            }
+        },
+        {
+            "id": "re2-rt",
+            "game": "Resident Evil 2 Remake",
+            "variant": "Ray-tracing",
+            "filename": "rszre2rt.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "b7f475dbd90fe63e16edeae0837b4539d2cd0d6e",
+            "sha256": "69baa4ded0054108b24c8e4058b9c49a2073ab629e20912d0f70ccddd720ee10",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 80239,
+                "field_count": 46612,
+                "unknown_field_count": 1,
+                "opaque_data_count": 550,
+                "declared_parent_count": 42434,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Uint4": 1
+            }
+        },
+        {
+            "id": "re3-legacy",
+            "game": "Resident Evil 3 Remake",
+            "variant": "Non-ray-tracing",
+            "filename": "rszre3.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "72c44aeb4abeebb114805acddccc73f22b00e764",
+            "sha256": "7f4da94514619026e756a1a1313d5f24a0bf92def9d27a28ac5484ff1e402eb2",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 81952,
+                "field_count": 48304,
+                "unknown_field_count": 14,
+                "opaque_data_count": 0,
+                "declared_parent_count": 44262,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Bits": 1,
+                "RawBytes": 12
+            }
+        },
+        {
+            "id": "re3-rt",
+            "game": "Resident Evil 3 Remake",
+            "variant": "Ray-tracing",
+            "filename": "rszre3rt.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "570345b059b8266346745672485498d345b4c7aa",
+            "sha256": "706915ad282cb894d009c2dc126682f751182b6cf5c2ad2deced95a637140e42",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 88437,
+                "field_count": 52833,
+                "unknown_field_count": 8,
+                "opaque_data_count": 1780,
+                "declared_parent_count": 47092,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 7
+            }
+        },
+        {
+            "id": "re7-legacy",
+            "game": "Resident Evil 7 Biohazard",
+            "variant": "Non-ray-tracing",
+            "filename": "rszre7.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "1540ee61161b6dba94b57372cbce9e5a75bee3c1",
+            "sha256": "8248ac45961f09006eca0d62e23c6bfd93da4f11bfa95ab44ac5a55c611d3840",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 48451,
+                "field_count": 40778,
+                "unknown_field_count": 0,
+                "opaque_data_count": 9580,
+                "declared_parent_count": 34975,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {}
+        },
+        {
+            "id": "re7-rt",
+            "game": "Resident Evil 7 Biohazard",
+            "variant": "Ray-tracing",
+            "filename": "rszre7rt.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "58207943a42f3a0ede0cf10c220fee8c0cae5b2c",
+            "sha256": "a56a0dcbd098f6e75d4dec02c22bf642fdb871040eb3a9f077158d8e9aca00b6",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 79447,
+                "field_count": 48471,
+                "unknown_field_count": 19,
+                "opaque_data_count": 3526,
+                "declared_parent_count": 43286,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 17,
+                "Uint4": 1
+            }
+        },
+        {
+            "id": "re8",
+            "game": "Resident Evil Village",
+            "variant": "Upstream schema snapshot",
+            "filename": "rszre8.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "a9869e1397dce4410d05a71f28e723cbc56a6b73",
+            "sha256": "a5b9e182b0135b612b5074da00ff4ca4c37b3c2297f5696d43b5c2782ed29395",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 114898,
+                "field_count": 51684,
+                "unknown_field_count": 12,
+                "opaque_data_count": 2255,
+                "declared_parent_count": 71907,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 11
+            }
+        },
+        {
+            "id": "re4",
+            "game": "Resident Evil 4 Remake",
+            "variant": "Upstream schema snapshot",
+            "filename": "rszre4.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "2de7245b07c4791f8c69312a630f43a4f6338181",
+            "sha256": "7a8195ace3c4dea5d6083b8d095478a5af4f0bb32f107f6fc774c16ceffbab02",
+            "profile": "unspecified",
+            "validation_status": "validated",
+            "expected_statistics": {
+                "class_count": 163462,
+                "field_count": 87500,
+                "unknown_field_count": 72,
+                "opaque_data_count": 0,
+                "declared_parent_count": 86588,
+                "missing_parent_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Bits": 1,
+                "MlShape": 3,
+                "RawBytes": 66,
+                "Uint4": 1
+            }
+        }
+    ]
+}

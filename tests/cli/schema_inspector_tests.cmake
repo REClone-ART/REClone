@@ -970,6 +970,33 @@ run_cli_test(
 )
 
 
+set(REASY_SCHEMA "${TEST_DIRECTORY}/reasy.json")
+file(WRITE "${REASY_SCHEMA}" [=[
+{
+    "metadata": {"complete":false, "resources_identified":true, "fields":[]},
+    "1": {"name":"Child", "crc":1, "fields":[], "parent":"Base"},
+    "2": {"name":"Base", "crc":2, "fields":[], "parent":"Missing"}
+}
+]=])
+
+foreach(label IN ITEMS "Schema format: reasy" "Registered classes: 2"
+        "Declared parent links: 2" "Missing parent targets: 1")
+    run_cli_test("REasy ${label}" 0 "${label}" ""
+        schema inspect "${REASY_SCHEMA}" --strict --format reasy)
+endforeach()
+run_cli_test("Plain class map" 0 "Schema format: re-rsz" ""
+    schema inspect "${VALID_SCHEMA}" --format re-rsz)
+run_cli_test("Header requires explicit opt-in" 1 "" "Schema loading failed"
+    schema inspect "${REASY_SCHEMA}")
+run_cli_test("No format guessing" 2 "" "Unknown schema format"
+    schema inspect "${VALID_SCHEMA}" --format auto)
+run_cli_test("Missing format" 2 "" "Missing format"
+    schema inspect "${VALID_SCHEMA}" --format --strict)
+run_cli_test("Duplicate format" 2 "" "Duplicate option: --format"
+    schema inspect "${VALID_SCHEMA}" --format reasy --format re-rsz)
+run_cli_test("No mixed policy" 2 "" "REasy requires the unspecified profile"
+    schema inspect "${VALID_SCHEMA}" --profile re2-legacy-re-rsz-56f45a8 --format reasy)
+
 message(STATUS
     "All REClone CLI integration tests passed"
 )

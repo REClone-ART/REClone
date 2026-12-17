@@ -1,3 +1,4 @@
+#include "user_inspector.hpp"
 #include "reclone/rsz/schema/schema_loader.hpp"
 
 #include <exception>
@@ -57,6 +58,8 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone user inspect <file> --profile re3-legacy"
+        << " [--catalog <validation-dir>] [--json]\n"
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
@@ -65,6 +68,7 @@ void print_help()
         << " [--resolution-details]\n\n"
 
         << "Commands:\n"
+        << "  user inspect      Read a standalone RE3 USER.2 / RSZ v16 structure\n"
         << "  schema inspect    Inspect RSZ JSON metadata\n"
         << "  schema profiles   List supported schema profiles\n\n"
 
@@ -1072,6 +1076,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "user")
+        {
+            return reclone::cli::handle_user_command(argc, argv);
         }
 
         if (command == "schema")

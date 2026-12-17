@@ -11,3 +11,17 @@ target_compile_features(reclone_cli
 set_target_properties(reclone_cli PROPERTIES
     OUTPUT_NAME "reclone"
 )
+
+target_sources(reclone_cli PRIVATE user_inspector.cpp sha256.cpp)
+target_link_libraries(reclone_cli PRIVATE nlohmann_json::nlohmann_json)
+if(WIN32)
+    target_link_libraries(reclone_cli PRIVATE bcrypt)
+else()
+    find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+    target_link_libraries(reclone_cli PRIVATE OpenSSL::Crypto)
+endif()
+
+# Derive only the four RE3 identities from the same trusted manifests
+# used by the downloader. No schema downloads at configure or build time.
+include(re3_pins.cmake)
+target_include_directories(reclone_cli PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

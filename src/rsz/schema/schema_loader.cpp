@@ -427,6 +427,19 @@ ClassDefinition parse_class(
     definition.is_native =
         value.value("native", false);
 
+    if (value.contains("parent"))
+    {
+        const auto& parent = value.at("parent");
+        if (!parent.is_string() || parent.get_ref<const std::string&>().empty())
+        {
+            throw SchemaError(
+                SchemaLoadStatus::InvalidSchema,
+                "Invalid parent name for type " + std::string(identifier)
+            );
+        }
+        definition.parent_name = parent.get<std::string>();
+    }
+
     // Original RSZ metadata may contain unnamed
     // classes. Preserve numeric identifiers and
     // CRC values without inventing class names.
@@ -548,9 +561,23 @@ SchemaLoadResult SchemaLoader::load(
         );
     }
 
+    if (options.format != SchemaFormat::ReRsz &&
+        options.format != SchemaFormat::Reasy)
+    {
+        return failure(SchemaLoadStatus::InvalidInput, "Unsupported schema format.");
+    }
+    if (options.format == SchemaFormat::Reasy &&
+        options.profile != SchemaProfile::Unspecified)
+    {
+        return failure(
+            SchemaLoadStatus::InvalidInput,
+            "REasy requires the unspecified profile."
+        );
+    }
+
     try
     {
-              // Validate duplicate keys using SAX events.
+        // Validate duplicate keys using SAX events.
         //
         // Avoid callback-based DOM parsing because
         // repeated parent-object scans can become
@@ -628,7 +655,7 @@ SchemaLoadResult SchemaLoader::load(
                 )
                 {
                     throw SchemaError(
-                        object_keys.size() == 1
+                        object_keys.size() == 1 && value != "metadata"
                             ? SchemaLoadStatus::DuplicateTypeId
                             : SchemaLoadStatus::InvalidSchema,
                         "Duplicate JSON key: " + value
@@ -710,6 +737,27 @@ SchemaLoadResult SchemaLoader::load(
             );
         }
 
+        std::optional<ReasyMetadata> metadata;
+        if (options.format == SchemaFormat::Reasy && root.contains("metadata"))
+        {
+            // Support the observed full-dump header. Never skip arbitrary
+            // non-class keys or consume fields from a header as class data.
+            const auto& header = root.at("metadata");
+            if (!header.is_object() || !header.at("complete").is_boolean() ||
+                !header.at("resources_identified").is_boolean() ||
+                !header.at("fields").is_array() || !header.at("fields").empty())
+            {
+                return failure(
+                    SchemaLoadStatus::InvalidSchema,
+                    "Unsupported REasy metadata header."
+                );
+            }
+            metadata = ReasyMetadata{
+                header.at("complete").get<bool>(),
+                header.at("resources_identified").get<bool>()
+            };
+        }
+
         SchemaRegistry registry;
 
         SchemaLoadStatistics statistics;
@@ -727,6 +775,11 @@ SchemaLoadResult SchemaLoader::load(
             ++iterator
         )
         {
+            if (metadata && iterator.key() == "metadata")
+            {
+                continue;
+            }
+
             auto definition = parse_class(
                 iterator.key(),
                 iterator.value(),
@@ -778,6 +831,15 @@ SchemaLoadResult SchemaLoader::load(
             }
         }
 
+        statistics.parents = registry.inspect_parents();
+        if (statistics.parents.has_cycle)
+        {
+            return failure(
+                SchemaLoadStatus::InvalidSchema,
+                "Cycle in declared RSZ parent links."
+            );
+        }
+
         // Every successfully imported field must
         // have exactly one resolution category.
 
@@ -804,8 +866,9 @@ SchemaLoadResult SchemaLoader::load(
         result.statistics =
             std::move(statistics);
 
-        result.profile =
-            options.profile;
+        result.profile = options.profile;
+        result.format = options.format;
+        result.reasy_metadata = metadata;
 
         return result;
     }

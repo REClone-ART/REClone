@@ -31,6 +31,21 @@ enum class SchemaLoadStatus
 };
 
 
+// A document format describes the input grammar. It does not
+// authenticate a repository, version, game or build.
+enum class SchemaFormat
+{
+    ReRsz,
+    Reasy
+};
+
+// Producer flags are assertions from the document, never proof of coverage.
+struct ReasyMetadata
+{
+    bool complete = false;
+    bool resources_identified = false;
+};
+
 // Options controlling schema ingestion.
 
 struct SchemaLoadOptions
@@ -53,6 +68,8 @@ struct SchemaLoadOptions
 
     SchemaProfile profile =
         SchemaProfile::Unspecified;
+
+    SchemaFormat format = SchemaFormat::ReRsz;
 };
 
 
@@ -185,6 +202,8 @@ struct SchemaLoadStatistics
 
     std::vector<FieldResolutionDiagnostic>
         resolution_diagnostics;
+
+    ParentSummary parents;
 };
 
 
@@ -213,6 +232,11 @@ struct SchemaLoadResult
 
     SchemaProfile profile =
         SchemaProfile::Unspecified;
+
+    SchemaFormat format = SchemaFormat::ReRsz;
+
+    // Some REasy revisions have no metadata member.
+    std::optional<ReasyMetadata> reasy_metadata;
 
     [[nodiscard]]
     bool succeeded() const noexcept

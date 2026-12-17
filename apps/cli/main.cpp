@@ -40,6 +40,7 @@ void print_schema_usage(std::ostream& stream)
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
+        << " [--format <re-rsz|reasy>]"
         << " [--profile <name>]"
         << " [--resolution-details]\n";
 }
@@ -59,6 +60,7 @@ void print_help()
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
+        << " [--format <re-rsz|reasy>]"
         << " [--profile <name>]"
         << " [--resolution-details]\n\n"
 
@@ -70,6 +72,7 @@ void print_help()
         << "  --help                Display this help message\n"
         << "  --version             Display REClone version\n"
         << "  --strict              Reject unknown field tokens\n"
+        << "  --format <format>     Select re-rsz (default) or reasy\n"
         << "  --profile <name>      Select a schema source profile\n"
         << "  --resolution-details  Display field resolution diagnostics\n\n"
 
@@ -792,6 +795,12 @@ int inspect_schema(
     std::cout
         << "Status: Success\n"
 
+        << "Schema format: "
+        << (result.format == SchemaFormat::Reasy ? "reasy" : "re-rsz")
+        << '\n'
+        << "Declared parent links: " << statistics.parents.declared << '\n'
+        << "Missing parent targets: " << statistics.parents.missing << '\n'
+
         << "Registered classes: "
         << registry.size()
         << '\n'
@@ -888,6 +897,7 @@ int handle_schema_command(
     SchemaLoadOptions options;
 
     bool profile_selected = false;
+    bool format_selected = false;
 
     bool resolution_details = false;
 
@@ -925,6 +935,31 @@ int handle_schema_command(
             }
 
             resolution_details = true;
+        }
+        else if (option == "--format")
+        {
+            if (format_selected)
+            {
+                std::cerr << "Duplicate option: --format\n";
+                return EXIT_USAGE_CODE;
+            }
+            if (++i == argc || std::string_view(argv[i]).starts_with("--"))
+            {
+                std::cerr << "Missing format after --format\n";
+                return EXIT_USAGE_CODE;
+            }
+
+            const std::string_view format = argv[i];
+            if (format == "reasy")
+            {
+                options.format = SchemaFormat::Reasy;
+            }
+            else if (format != "re-rsz")
+            {
+                std::cerr << "Unknown schema format: " << format << '\n';
+                return EXIT_USAGE_CODE;
+            }
+            format_selected = true;
         }
         else if (option == "--profile")
         {
@@ -980,6 +1015,13 @@ int handle_schema_command(
 
             return EXIT_USAGE_CODE;
         }
+    }
+
+    if (options.format == SchemaFormat::Reasy &&
+        options.profile != SchemaProfile::Unspecified)
+    {
+        std::cerr << "REasy requires the unspecified profile.\n";
+        return EXIT_USAGE_CODE;
     }
 
     return inspect_schema(

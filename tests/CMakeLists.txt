@@ -130,3 +130,7 @@ add_executable(reclone_schema_source_tests rsz/schema_source_tests.cpp)
 target_link_libraries(reclone_schema_source_tests PRIVATE reclone_core)
 add_test(NAME reclone_schema_source_tests COMMAND reclone_schema_source_tests)
 set_tests_properties(reclone_schema_source_tests PROPERTIES TIMEOUT 30)
+
+add_executable(reclone_re3_user_tests user/re3_user_reader_tests.cpp)
+target_link_libraries(reclone_re3_user_tests PRIVATE reclone_core)
+add_test(NAME reclone_re3_user_tests COMMAND reclone_re3_user_tests)

@@ -566,6 +566,10 @@ SchemaLoadResult SchemaLoader::load(
     {
         return failure(SchemaLoadStatus::InvalidInput, "Unsupported schema format.");
     }
+    if (options.reasy_research && options.format != SchemaFormat::Reasy)
+    {
+        return failure(SchemaLoadStatus::InvalidInput, "Research mode requires REasy.");
+    }
     if (options.format == SchemaFormat::Reasy &&
         options.profile != SchemaProfile::Unspecified)
     {
@@ -738,24 +742,36 @@ SchemaLoadResult SchemaLoader::load(
         }
 
         std::optional<ReasyMetadata> metadata;
+        std::optional<std::string> comment;
         if (options.format == SchemaFormat::Reasy && root.contains("metadata"))
         {
             // Support the observed full-dump header. Never skip arbitrary
             // non-class keys or consume fields from a header as class data.
             const auto& header = root.at("metadata");
-            if (!header.is_object() || !header.at("complete").is_boolean() ||
-                !header.at("resources_identified").is_boolean() ||
+            if (!header.is_object() || !header.contains("fields") ||
                 !header.at("fields").is_array() || !header.at("fields").empty())
             {
-                return failure(
-                    SchemaLoadStatus::InvalidSchema,
-                    "Unsupported REasy metadata header."
-                );
+                return failure(SchemaLoadStatus::InvalidSchema, "Invalid REasy header fields.");
             }
-            metadata = ReasyMetadata{
-                header.at("complete").get<bool>(),
-                header.at("resources_identified").get<bool>()
-            };
+            if (options.reasy_research && header.size() == 2 &&
+                header.contains("comment") && header.at("comment").is_string() &&
+                !header.at("comment").get_ref<const std::string&>().empty())
+            {
+                comment = header.at("comment").get<std::string>();
+            }
+            else if (header.contains("complete") && header.at("complete").is_boolean() &&
+                     header.contains("resources_identified") &&
+                     header.at("resources_identified").is_boolean())
+            {
+                metadata = ReasyMetadata{
+                    header.at("complete").get<bool>(),
+                    header.at("resources_identified").get<bool>()
+                };
+            }
+            else
+            {
+                return failure(SchemaLoadStatus::InvalidSchema, "Unsupported REasy metadata header.");
+            }
         }
 
         SchemaRegistry registry;
@@ -775,7 +791,7 @@ SchemaLoadResult SchemaLoader::load(
             ++iterator
         )
         {
-            if (metadata && iterator.key() == "metadata")
+            if ((metadata || comment) && iterator.key() == "metadata")
             {
                 continue;
             }
@@ -791,7 +807,9 @@ SchemaLoadResult SchemaLoader::load(
             const auto registration =
                 registry.register_class(
                     std::move(definition),
-                    true
+                    true,
+                    options.reasy_research ? NamePolicy::PreserveAmbiguous
+                                           : NamePolicy::RequireUnique
                 );
 
             switch (registration)
@@ -869,6 +887,7 @@ SchemaLoadResult SchemaLoader::load(
         result.profile = options.profile;
         result.format = options.format;
         result.reasy_metadata = metadata;
+        result.reasy_comment = std::move(comment);
 
         return result;
     }

@@ -33,6 +33,8 @@ struct RszDocument
 
     // Preserved bytes that have not yet been interpreted.
     std::vector<std::uint8_t> raw_data;
+
+    bool operator==(const RszDocument&) const = default;
 };
 
 } // namespace reclone::rsz

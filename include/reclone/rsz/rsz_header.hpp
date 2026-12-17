@@ -46,6 +46,8 @@ struct RszHeader
     // Preserved header flags or reserved data when understood
     // by a particular game/version profile.
     std::optional<std::uint32_t> flags;
+
+    bool operator==(const RszHeader&) const = default;
 };
 
 } // namespace reclone::rsz

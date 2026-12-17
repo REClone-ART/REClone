@@ -190,10 +190,17 @@ Json entry_info(const Catalog& catalog, std::size_t id)
         row["offset"] = e.offset;
         row["checksum_word"] = hex(e.checksum, 16);
         row["name_candidates"] = catalog.names(e.hash);
+        row["name_evidence"] = catalog.names(e.hash).empty() ? "hash-only" : "list-candidate";
+        if (catalog.names(e.hash).size() == 1)
+        {
+            row["profile_suffix"] = re3_suffix(catalog.names(e.hash).front());
+        }
     }
     else
     {
+        row["name_evidence"] = "loose-file";
         row["spelling"] = e.spelling;
+        row["profile_suffix"] = re3_suffix("natives/stm/" + e.spelling);
         row["key"] = normalize_path("natives/stm/" + e.spelling);
     }
     return row;
@@ -206,6 +213,7 @@ Json describe(const Match& match)
     if (!match.key.empty())
     {
         out["key"] = match.key;
+        out["profile_suffix"] = re3_suffix(match.key);
         out["hash"] = hex(match.hash, 16);
     }
     return out;

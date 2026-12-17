@@ -99,6 +99,7 @@ class Resources(unittest.TestCase):
         second = self.run_cli("list", *args, "--offset", "1")
         self.assertIsNone(second["next_offset"])
         row = second["entries"][0]
+        self.assertEqual(row["name_evidence"], "list-candidate")
         self.assertEqual(row["name_candidates"], ["Sub/File.bin"])
         self.assertEqual((row["hash"], row["offset"]), (f"0x{FILE:016x}", 64))
         self.assertNotIn(str(self.root), json.dumps(second))
@@ -129,6 +130,7 @@ class Resources(unittest.TestCase):
                 self.pak.write_bytes(original)
                 report = self.run_cli("extract", "sub/file.bin", "--pak", self.pak,
                                       "--expect-sha256", sha(raw), "--output", self.output)
+                self.assertEqual(report["entry"]["name_evidence"], "hash-only")
                 self.assertEqual(report["sha256"], sha(raw))
                 self.assertEqual(self.output.read_bytes(), raw)
                 self.assertEqual(self.pak.read_bytes(), original)
@@ -224,6 +226,8 @@ class Resources(unittest.TestCase):
         (self.stm / "test.user.3").write_bytes(user())
         args = ["--stm", self.stm]
         result = self.run_cli("inspect", "TEST.user.2", *args)
+        self.assertEqual(result["match"]["profile_suffix"], "user.2")
+        self.assertEqual(result["entry"]["name_evidence"], "loose-file")
         self.assertEqual(result["inspection"]["rsz"]["version"], 16)
         self.assertNotIn("inspection", self.run_cli("inspect", "test.user.3", *args))
         for options in (["list", "--limit", "0"], ["list", "--limit", "1001"],

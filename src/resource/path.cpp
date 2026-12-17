@@ -10,6 +10,13 @@ namespace
 {
 constexpr std::string_view prefix = "natives/stm/";
 
+// REasy 51336e7, resources/data/lists/RE3_STM.list. These candidates
+// do not select .stm, language variants, streaming siblings or RT.
+constexpr std::pair<std::string_view, std::string_view> versions[] = {
+    {".user", ".2"}, {".pfb", ".17"}, {".scn", ".20"}, {".mesh", ".1902042334"},
+    {".tex", ".190820018"}, {".mdf2", ".13"}, {".rtex", ".4"}
+};
+
 [[noreturn]] void invalid()
 {
     throw std::invalid_argument("Expected a relative ASCII RE3 STM resource path.");
@@ -106,12 +113,6 @@ std::uint64_t path_hash(std::string_view path)
 std::string re3_dependency_key(std::string_view path)
 {
     auto key = normalize_path(path);
-    // REasy 51336e7, resources/data/lists/RE3_STM.list. These candidates
-    // do not select .stm, language variants, streaming siblings or RT.
-    constexpr std::pair<std::string_view, std::string_view> versions[] = {
-        {".user", ".2"}, {".pfb", ".17"}, {".scn", ".20"}, {".mesh", ".1902042334"},
-        {".tex", ".190820018"}, {".mdf2", ".13"}, {".rtex", ".4"}
-    };
     for (const auto& [suffix, version] : versions)
     {
         if (key.ends_with(suffix))
@@ -121,5 +122,19 @@ std::string re3_dependency_key(std::string_view path)
         }
     }
     return normalize_path(key);
+}
+
+std::string re3_suffix(std::string_view path)
+{
+    const auto key = normalize_path(path);
+    for (const auto& [type, version] : versions)
+    {
+        if (key.ends_with(version) &&
+            std::string_view(key).substr(0, key.size() - version.size()).ends_with(type))
+        {
+            return std::string(type.substr(1)).append(version);
+        }
+    }
+    return {};
 }
 } // namespace reclone::resource

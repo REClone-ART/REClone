@@ -14,4 +14,8 @@ namespace reclone::resource
 // One explicit profile. Only unversioned references with an observed
 // suffix get a candidate. Physical lookup never substitutes versions.
 [[nodiscard]] std::string re3_dependency_key(std::string_view path);
+
+// Return a recognized on-disk suffix such as "user.2", or an empty string.
+// The name alone cannot authenticate a file format or originating game.
+[[nodiscard]] std::string re3_suffix(std::string_view path);
 } // namespace reclone::resource

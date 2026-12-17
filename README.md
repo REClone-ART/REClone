@@ -25,6 +25,13 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 2A · Inspect an RE3 USER.2 file
+
+The [read-only inspection guide](docs/development/PHASE_2A.md) covers
+the supported envelope, validation commands, metadata candidates and
+the observations from a private RE3 sample. The inspector reports
+RSZ v16 sections, roots, type IDs and CRCs. Field bytes stay opaque.
+
 ## Phase 1 baseline
 
 Start with the [GitHub review and validation guide](docs/development/PHASE_1.md).
@@ -87,7 +94,7 @@ through reproducible engineering.
 | Property | Status |
 |---|---|
 | Project version | 0.1.0 |
-| Development stage | RSZ metadata infrastructure |
+| Development stage | Read-only RE3 USER.2 and RSZ v16 inspection |
 | Primary language | C++20 |
 | Build system | CMake |
 | CI platforms | Linux and Windows |
@@ -100,7 +107,7 @@ through reproducible engineering.
 | Independently checked REasy snapshots | 8 |
 | REasy declared parent links | 409,035 |
 | REasy unknown token occurrences | 132 |
-| Python regression tests | 119 |
+| Python metadata tool tests | 119 |
 | RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | Planned |
 | Independent runtime | Planned |
@@ -124,6 +131,9 @@ Recognition alone cannot verify a binary layout.
 - [x] UTF-16 code unit reading.
 - [x] RSZ header and document models.
 - [x] Standard RSZ structural reader.
+- [x] Bounded RE3 USER.2 inspection with an explicit profile.
+- [x] Text and JSON structural reports with SHA-256.
+- [x] Optional comparison with four independently pinned RE3 inputs.
 - [x] RSZ object table parsing.
 - [x] RSZ instance information parsing.
 - [x] Serialized payload preservation.
@@ -555,7 +565,7 @@ current Resident Evil metadata regression pipeline.
 | RSZ JSON | Class and field metadata | Implemented |
 | SCN | Scene resources | Planned |
 | PFB | Prefab resources | Planned |
-| USER | Serialized user resources | Planned |
+| USER | Serialized user resources | [Partial RE3 USER.2 structural inspection](docs/development/PHASE_2A.md) |
 | PAK | Resource archives | Planned |
 | MESH | Geometry and skeleton data | Planned |
 | MDF2 | Material definitions | Planned |
@@ -590,7 +600,12 @@ REClone/
 |-- apps/
 |   `-- cli/
 |       |-- CMakeLists.txt
-|       `-- main.cpp
+|       |-- main.cpp
+|       |-- re3_pins.cmake
+|       |-- sha256.cpp
+|       |-- sha256.hpp
+|       |-- user_inspector.cpp
+|       `-- user_inspector.hpp
 |
 |-- docs/
 |   |-- architecture/
@@ -598,7 +613,8 @@ REClone/
 |   |-- development/
 |   |   |-- DEVELOPMENT_ROADMAP.md
 |   |   |-- PHASE_1.md
-|   |   `-- PHASE_1_AUDIT.md
+|   |   |-- PHASE_1_AUDIT.md
+|   |   `-- PHASE_2A.md
 |   `-- research/
 |       |-- METADATA_VALIDATION.md
 |       |-- RE_ENGINE_RESEARCH.md
@@ -610,6 +626,8 @@ REClone/
 |   `-- reclone/
 |       |-- core/
 |       |   `-- binary_reader.hpp
+|       |-- user/
+|       |   `-- re3_user_reader.hpp
 |       `-- rsz/
 |           |-- rsz_document.hpp
 |           |-- rsz_header.hpp
@@ -628,6 +646,8 @@ REClone/
 |-- src/
 |   |-- core/
 |   |   `-- binary_reader.cpp
+|   |-- user/
+|   |   `-- re3_user_reader.cpp
 |   |-- rsz/
 |   |   |-- rsz_reader.cpp
 |   |   `-- schema/
@@ -646,7 +666,10 @@ REClone/
 |   |   |-- schema_loader_tests.cpp
 |   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
-|   |   `-- schema_inspector_tests.cmake
+|   |   |-- schema_inspector_tests.cmake
+|   |   `-- user_inspector_tests.py
+|   |-- user/
+|   |   `-- re3_user_reader_tests.cpp
 |   |-- tools/
 |   |   |-- test_download_schemas.py
 |   |   |-- test_compare_schemas.py
@@ -683,7 +706,10 @@ control through `.gitignore`.
 - C++20-compatible compiler.
 - CMake 3.20 or newer.
 - Git.
-- Python 3 for research tools.
+- Python 3 for research tools and the USER CLI regression suite.
+- For CLI hashing, Windows uses the system CNG library. Other systems
+  require OpenSSL development files (`libssl-dev` on Ubuntu). Building
+  only the core with `-DRECLONE_BUILD_CLI=OFF` avoids this dependency.
 - Internet access for dependency and schema acquisition.
 
 Supported CI environments:
@@ -759,6 +785,16 @@ Windows with a single-configuration Ninja build
 .\build\apps\cli\reclone.exe --help
 ```
 
+### Inspect a standalone USER resource
+
+```bash
+./build/apps/cli/reclone user inspect /path/to/file.user.2 --profile re3-legacy --json
+```
+
+Omit `--json` for text. Add `--catalog validation` after downloading the
+[four RE3 snapshots](docs/development/PHASE_2A.md#compare-the-four-re3-snapshots).
+The profile selects USER.2 explicitly. The tool reads the inner RSZ version from the file.
+
 ### Display version
 
 ```bash
@@ -826,8 +862,7 @@ Strict inspection does not certify binary compatibility.
 
 ### Planned CLI functionality
 
-- RSZ binary inspection.
-- Instance table inspection.
+- Additional RSZ versions and container layouts.
 - Field-level binary decoding.
 - Object graph inspection.
 - Resource dependency analysis.
@@ -929,6 +964,7 @@ The C++ regression suites cover:
 - JSON schema loading.
 - Field type resolution.
 - CLI schema inspection.
+- USER envelope bounds, offset origins, preservation and read-only reports.
 
 ### Python testing
 
@@ -960,6 +996,7 @@ The multi-game workflow:
 8. Requires complete serialized token recognition for RE_RSZ.
 9. Verifies the eight REasy pins, exact unknown tokens and parent counts.
 10. Compares parent endpoints and publishes separate validation reports.
+11. Tests USER.2 inspection on generated tables with matching, ambiguous and mixed metadata.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -1075,7 +1112,8 @@ The checklist below tracks the wider project backlog.
 
 ### Phase 4 - Scene and Prefab Infrastructure
 
-- [ ] USER resource loading.
+- [x] Read-only structural inspection of the selected RE3 USER.2 layout.
+- [ ] USER field decoding and resource loading.
 - [ ] PFB resource loading.
 - [ ] SCN resource loading.
 - [ ] Object construction.

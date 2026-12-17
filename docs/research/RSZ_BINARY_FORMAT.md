@@ -2,6 +2,8 @@
 
 ## What REClone reads today
 
+The [Phase 2A USER inspector](../development/PHASE_2A.md) validates one outer layout before delegating the bounded inner span to this reader. The version and offset table below describe the inner reader alone.
+
 [RszReader](../../src/rsz/rsz_reader.cpp) consumes a bounded span starting at the RSZ signature. The following table describes checks in that implementation for little-endian versions 8 and 16. It is not a general specification for other versions. Offsets in this table are relative to the inner block.
 
 | Position | Current interpretation | Check or retention |

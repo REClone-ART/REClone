@@ -119,6 +119,12 @@ def load_manifest(path):
     if len({s["metadata_format"] for s in sources.values()}) > 1:
         raise ValueError("Use separate manifests for different metadata formats")
 
+    if manifest.get("tier", "baseline") not in ("baseline", "research"):
+        raise ValueError("Unsupported manifest tier")
+    research = manifest.get("tier") == "research"
+    if research and any(s["metadata_format"] != "reasy_json" for s in sources.values()):
+        raise ValueError("Research manifests require REasy inputs")
+
     seen_ids = set()
     seen_filenames = set()
 
@@ -174,6 +180,17 @@ def load_manifest(path):
             if not schema.get("sha256"):
                 raise ValueError(f"{schema_id}: missing REasy SHA-256")
 
+        if research != (schema.get("validation_status") == "experimental"):
+            raise ValueError(f"{schema_id}: experimental pins require a research manifest")
+        if research and type(schema.get("comment_header")) is not bool:
+            raise ValueError(f"{schema_id}: missing research header expectation")
+        if "lfs_size" in schema:
+            size = schema["lfs_size"]
+            if not research or type(size) is not int or not 0 < size <= MAX_SCHEMA_BYTES:
+                raise ValueError(f"{schema_id}: invalid Git LFS size or tier")
+            if lfs_pointer_hash(schema["sha256"], size) != schema["git_blob_sha1"]:
+                raise ValueError(f"{schema_id}: Git LFS pointer identity mismatch")
+
         if schema.get("sha256") is not None:
             require_hex(
                 schema["sha256"],
@@ -187,13 +204,17 @@ def load_manifest(path):
 def validation_path(manifest, requested, default):
     """Keep automatic caches and reports separate even for identical IDs."""
     source = manifest["sources"][manifest["schemas"][0]["source"]]
-    other = Path("validation/reasy") / default.name
-    if source["metadata_format"] == "reasy_json":
-        default, other = other, default
+    paths = {
+        "re_rsz_json": default,
+        "reasy_json": Path("validation/reasy") / default.name,
+        "research": Path("validation/reasy/research") / default.name,
+    }
+    key = "research" if manifest.get("tier") == "research" else source["metadata_format"]
     if requested is None:
-        return default
-    if requested.resolve() == other.resolve():
-        raise ValueError(f"Path reserved for the other metadata format: {other}")
+        return paths[key]
+    for tier, path in paths.items():
+        if tier != key and requested.resolve() == path.resolve():
+            raise ValueError(f"Path reserved for {tier}: {path}")
     return requested
 
 
@@ -222,6 +243,16 @@ def calculate_hashes(data):
     }
 
 
+def lfs_pointer_hash(sha256, size):
+    # The Git tree stores a canonical v1 pointer. Its object ID covers
+    # the exact bytes that we pass to the loader, including line endings.
+    pointer = (
+        "version https://git-lfs.github.com/spec/v1\n"
+        f"oid sha256:{sha256}\nsize {size}\n"
+    ).encode("ascii")
+    return calculate_hashes(pointer)["git_blob_sha1"]
+
+
 def verify_schema(data, schema):
     schema_id = schema["id"]
 
@@ -236,6 +267,11 @@ def verify_schema(data, schema):
         )
 
     hashes = calculate_hashes(data)
+
+    if "lfs_size" in schema:
+        if len(data) != schema["lfs_size"]:
+            raise ValueError(f"{schema_id}: Git LFS object size mismatch")
+        hashes["git_blob_sha1"] = lfs_pointer_hash(hashes["sha256"], len(data))
 
     expected_blob = schema["git_blob_sha1"]
 
@@ -262,7 +298,10 @@ def verify_schema(data, schema):
 
 
 def build_download_url(source, schema):
-    components = [source["raw_base_url"], source["revision"]]
+    base = source["raw_base_url"]
+    if "lfs_size" in schema:
+        base = "https://media.githubusercontent.com/media/" + source["repository"]
+    components = [base, source["revision"]]
     if "directory" in source:
         components.append(source["directory"])
     components.append(schema["filename"])

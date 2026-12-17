@@ -28,7 +28,7 @@ def parse_class_id(value):
     return int(value, 16)
 
 
-def read_classes(data, metadata_format):
+def read_classes(data, metadata_format, *, research=False):
     root = json.loads(
         data.decode("utf-8-sig"),
         object_pairs_hook=reject_duplicate_keys,
@@ -41,6 +41,13 @@ def read_classes(data, metadata_format):
         if metadata_format != "reasy_json":
             raise ValueError("REasy header requires explicit REasy format")
         header = root.pop("metadata")
+        if (
+            research and isinstance(header, dict)
+            and set(header) == {"comment", "fields"}
+            and isinstance(header["comment"], str) and header["comment"]
+            and header["fields"] == []
+        ):
+            return root
         if (
             not isinstance(header, dict)
             or not isinstance(header.get("complete"), bool)

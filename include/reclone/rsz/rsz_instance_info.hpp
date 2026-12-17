@@ -27,6 +27,8 @@ struct RszInstanceInfo
     // Preserved for formats whose complete record structure
     // has not yet been interpreted.
     std::vector<std::uint8_t> raw_data;
+
+    bool operator==(const RszInstanceInfo&) const = default;
 };
 
 } // namespace reclone::rsz

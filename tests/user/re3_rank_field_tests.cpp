@@ -1,3 +1,4 @@
+#include "reclone/user/re3_rank_export.hpp"
 #include "reclone/user/re3_rank_fields.hpp"
 
 #include <algorithm>
@@ -6,6 +7,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -102,12 +104,91 @@ void reject(const Re3UserDocument& doc, const SchemaRegistry& schema, const char
     }
     throw std::runtime_error(std::string("missing rejection: ") + reason);
 }
+
+// Exercise real envelope parsing, offsets and inverse edits with the offline
+// registry. The CLI suite independently checks names against the actual pin.
+void test_exports(const SchemaRegistry& schema)
+{
+    const auto doc = control();
+    std::vector<std::uint8_t> bytes(58 + 86);
+    auto put = [&](std::size_t offset, std::uint32_t value) {
+        for (std::size_t i = 0; i < 4; ++i)
+        {
+            bytes.at(offset + i) = static_cast<std::uint8_t>(value >> (8 * i));
+        }
+    };
+    put(0, 0x00525355);
+    put(32, 58);
+    put(40, 0x76543210);
+    put(58, 0x005a5352);
+    put(62, 16);
+    put(66, 1);
+    put(70, 4);
+    put(82, 52);
+    put(90, 86);
+    put(98, 86);
+    put(106, 3);
+    for (std::size_t i = 0; i < 4; ++i)
+    {
+        const auto& instance = doc.rsz.instances[i];
+        put(110 + 8 * i, *instance.type_id);
+        put(114 + 8 * i, *instance.crc);
+    }
+    bytes.back() = 0xca;
+    bytes.insert(bytes.end(), doc.rsz.data.begin(), doc.rsz.data.end());
+    put(144 + 48, 1); // insert one F32 before the other arrays
+    bytes.insert(bytes.begin() + 144 + 52, {0, 0, 0x80, 0x3f});
+    const auto original = bytes;
+    const auto noop = prepare_rank_export(bytes, schema);
+    check(noop.bytes == original && !noop.changed_bytes && !noop.file_offset, "no-op export");
+    auto round_trip = [&](RankEdit edit, std::size_t offset, std::size_t width) {
+        const auto result = prepare_rank_export(bytes, schema, edit);
+        auto expected = original;
+        for (std::size_t i = 0; i < width; ++i)
+        {
+            expected[offset + i] = static_cast<std::uint8_t>(edit.replacement_bits >> (8 * i));
+        }
+        check(bytes == original && result.bytes == expected && result.file_offset == offset &&
+              result.changed_bytes > 0, "edit escaped its span");
+        std::swap(edit.expected_bits, edit.replacement_bits);
+        check(prepare_rank_export(result.bytes, schema, edit).bytes == original, "inverse edit");
+    };
+    round_trip({1, 0, {}, "", "F32", 0x80000000, 0}, 144, 4);
+    round_trip({2, 0, {}, "", "S32", 0xffffffff, 0x12345678}, 156, 4);
+    round_trip({2, 2, {}, "", "Bool", 1, 0}, 164, 1);
+    round_trip({3, 6, 0, "", "F32", 0x3f800000, 0xbf800000}, 196, 4);
+
+    auto fail = [&](const RankEdit& edit) {
+        try
+        {
+            (void)prepare_rank_export(bytes, schema, edit);
+        }
+        catch (const std::runtime_error&)
+        {
+            check(bytes == original, "failed edit changed source");
+            return;
+        }
+        throw std::runtime_error("invalid edit accepted");
+    };
+    fail({1, 0, {}, "", "F32", 0x80000000, 0x7fc00000});
+    fail({2, 2, {}, "", "Bool", 1, 2});
+    fail({2, 2, {}, "", "Bool", 1, 1});
+    fail({2, 2, {}, "", "Bool", 0, 1});
+    fail({2, 2, {}, "other", "Bool", 1, 0});
+    fail({3, 0, {}, "", "Object", 1, 2});
+    fail({3, 6, {}, "", "count", 1, 0});
+    fail({3, 6, 1, "", "F32", 0x3f800000, 0});
+    fail({3, 6, 0, "", "S32", 0x3f800000, 0});
+    put(144, 0x7fc01234);
+    check(prepare_rank_export(bytes, schema).bytes == bytes, "untouched NaN payload");
+}
 } // namespace
 
 int main()
 try
 {
     const auto schema = fixture_schema();
+    test_exports(schema);
     const auto original = control();
     const auto trace = observe(original, schema);
     const auto& rows = trace.rows;

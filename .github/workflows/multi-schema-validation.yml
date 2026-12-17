@@ -605,6 +605,12 @@ jobs:
           --cli build/apps/cli/reclone
           --schema validation/reasy/schemas/rszre3.json
 
+      - name: Verify unchanged export, targeted rank edits and restoration
+        run: >
+          python tests/cli/rank_export_tests.py
+          --cli build/apps/cli/reclone
+          --schema validation/reasy/schemas/rszre3.json
+
       - name: Verify the additional 14 full REasy dumps in research mode
         shell: bash
         run: |

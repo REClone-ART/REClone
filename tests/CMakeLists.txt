@@ -150,3 +150,16 @@ endif()
 add_executable(reclone_rank_field_tests user/re3_rank_field_tests.cpp)
 target_link_libraries(reclone_rank_field_tests PRIVATE reclone_core)
 add_test(NAME reclone_rank_field_tests COMMAND reclone_rank_field_tests)
+
+add_executable(reclone_rsz_preservation_tests rsz/rsz_preservation_tests.cpp)
+target_link_libraries(reclone_rsz_preservation_tests PRIVATE reclone_core)
+add_test(NAME reclone_rsz_preservation_tests COMMAND reclone_rsz_preservation_tests)
+
+if(TARGET reclone_cli)
+    add_executable(reclone_staged_output_tests
+        cli/staged_output_tests.cpp
+        ${PROJECT_SOURCE_DIR}/apps/cli/staged_output.cpp
+    )
+    target_include_directories(reclone_staged_output_tests PRIVATE ${PROJECT_SOURCE_DIR}/apps/cli)
+    add_test(NAME reclone_staged_output_tests COMMAND reclone_staged_output_tests)
+endif()

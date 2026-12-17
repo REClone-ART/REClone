@@ -47,7 +47,9 @@ struct RszWriteResult
     }
 };
 
-// Interface for writing an RszDocument into binary RSZ data.
+// Phase 2C supports only verbatim preservation of a standard v16 span.
+// All decoded members must agree with the retained bytes. This check
+// cannot authenticate the original bytes. Callers must do that separately.
 class RszWriter
 {
 public:

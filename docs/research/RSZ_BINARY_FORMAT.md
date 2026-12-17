@@ -38,6 +38,10 @@ The separate research walker was relinked against the Phase 1 library and loaded
 
 The two non-RT sources agreed on all six ID/CRC pairs. The RT source differed in CRC even where field descriptions agreed. The older RE_RSZ input supplied exact declared target names for 5 of 84 reference occurrences, while REasy supplied all 84. The [separate damage tool](https://github.com/Moehammered/re3r-tools-da-modifier/blob/4402a6d63ced26729cf290e8cec3f4588e21da4e/RE3R_Tools_DA_Modifier/RE3R_Tools_DA_Library/DADamageParser.cs) corroborated 40 floats in the first two arrays. Fixed offsets failed on rearranged controls. Never hard-code this table as a parser.
 
+### REClone export checks
+
+[Phase 2C](../development/PHASE_2C.md#verification-evidence) tested every scalar occurrence above in isolation. The writer preserves the original header, table positions and gaps. After changing one value the CLI requires all other bytes to match and restores through an inverse operation. This evidence covers byte storage on the studied layout. The game build and acceptable gameplay values remain unknown.
+
 ### Earlier experiments and negative controls
 
 - REasy preserved the entire sample on a no-op rebuild. Each of 540 isolated scalar edits matched a change restricted to its original span, reopened and reverted exactly. REE-Lib moved the instance table to `RSZ+0x38`. The pointer change and relocation accounted for 685 differing bytes with an identical payload. Distinguish original identity from identity after normalization.

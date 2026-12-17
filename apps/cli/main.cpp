@@ -1,3 +1,4 @@
+#include "resource_command.hpp"
 #include "user_inspector.hpp"
 #include "reclone/rsz/schema/schema_loader.hpp"
 
@@ -58,6 +59,11 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone resource list --profile re3-legacy [--stm <dir>] [--pak <file>] [--names <list>]\n"
+        << "    [--offset <index>] [--limit <count>]\n"
+        << "  reclone resource <inspect|extract|deps> <path> --profile re3-legacy\n"
+        << "    [--stm <dir>] [--pak <file>] [--names <list>] [--prefer-last] [--max-bytes <n>]\n"
+        << "    [--rank-fields <reasy-json>] [--output <new-file>] [--expect-sha256 <digest>]\n"
         << "  reclone user inspect <file> --profile re3-legacy"
         << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n"
         << "  reclone user export <file> --profile re3-legacy --rank-fields <reasy-json>\n"
@@ -71,6 +77,7 @@ void print_help()
         << " [--resolution-details]\n\n"
 
         << "Commands:\n"
+        << "  resource          Index local STM or plain PAK 4.0 sources and resolve paths as JSON\n"
         << "  user inspect      Read a standalone RE3 USER.2 / RSZ v16 structure\n"
         << "  user export       Export a verified RE3 rank copy or one reversible scalar edit\n"
         << "  schema inspect    Inspect RSZ JSON metadata\n"
@@ -1098,6 +1105,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "resource")
+        {
+            return reclone::cli::handle_resource_command(argc, argv);
         }
 
         if (command == "user")

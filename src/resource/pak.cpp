@@ -123,7 +123,7 @@ std::uint32_t index_pak(std::ifstream& file, std::uint64_t length, std::size_t m
     if (h.read_u32() != 0x414b504b || h.read_u8() != 4 || h.read_u8() != 0 ||
         h.read_u16() != 0)
     {
-        throw std::runtime_error("Expected KPAK 4.0 with zero feature flags.");
+        throw std::runtime_error("Expected KPKA 4.0 with zero feature flags.");
     }
     const auto count = h.read_u32();
     const auto fingerprint = h.read_u32();

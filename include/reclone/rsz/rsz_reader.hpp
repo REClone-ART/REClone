@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -19,7 +20,8 @@ enum class RszReadStatus
     InvalidHeader,
     InvalidSection,
     TruncatedData,
-    ParseError
+    ParseError,
+    LimitExceeded
 };
 
 // Options controlling RSZ reading.
@@ -32,6 +34,9 @@ struct RszReadOptions
 
     // Preserve unrecognized data where possible.
     bool preserve_unknown_data = true;
+
+    // Per-table allocation budget. Existing callers retain the original limit.
+    std::uint32_t max_table_records = (std::numeric_limits<std::uint32_t>::max)();
 };
 
 // Result returned by an RSZ read operation.

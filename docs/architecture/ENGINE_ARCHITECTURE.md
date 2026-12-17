@@ -4,9 +4,9 @@ REClone is a formats-first C++20 project. Its first useful product is an inspect
 
 ## Current implementation
 
-`reclone_core` builds the binary reader, structural RSZ reader, schema registry, loader and field-type resolver. The JSON dependency is private. The `reclone` CLI inspects schemas. Standard-library Python commands acquire, verify, compare and test metadata. Native tests run without any dumps. The CLI can be omitted. Runtime and editor CMake options reserve future work. The writer header has no linked implementation.
+`reclone_core` builds the binary reader, RE3 USER.2 envelope reader, structural RSZ reader, schema registry, loader and field-type resolver. The JSON dependency is private. The `reclone` CLI inspects schemas and [standalone RE3 USER.2 structures](../development/PHASE_2A.md). It uses the platform SHA-256 provider to identify inputs. Standard-library Python commands acquire, verify, compare and test metadata. Native tests run without any dumps. The CLI can be omitted. Runtime and editor CMake options reserve future work. The writer header has no linked implementation.
 
-The two import paths are independent. `SchemaLoader` builds a registry and diagnostics from JSON. `RszReader` reads a bounded RSZ block and preserves sections. The two paths have **no production field decoder joining them**. Keep this boundary until the [decoder prerequisites](../research/RSZ_BINARY_FORMAT.md#before-implementing-a-decoder) pass.
+The two import paths remain separately usable. `SchemaLoader` builds a registry and diagnostics from JSON. `RszReader` reads a bounded RSZ block and preserves sections. The optional catalog check compares instance IDs and CRCs against one verified registry at a time. The payload remains opaque. Keep this boundary until the [decoder prerequisites](../research/RSZ_BINARY_FORMAT.md#before-implementing-a-decoder) pass.
 
 ## Component contracts
 

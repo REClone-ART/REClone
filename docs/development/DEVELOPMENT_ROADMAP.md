@@ -7,7 +7,7 @@ This roadmap refines the [README milestones](../../README.md#roadmap). Phase 1 h
 | Stage | Deliverable | Evidence required to finish |
 | --- | --- | --- |
 | 1. Research, architecture and metadata | Source audit, recorded evidence, regression suite, independently pinned catalogs, explicit inheritance | Reproduce the original strict gate. Load both catalogs with expected counts, diagnose unknowns, reject invalid parent graphs and keep inputs separate. [Validation](PHASE_1.md#validation) |
-| 2A. Read-only structural inspection | Explicitly selected RE3 non-RT USER.2 envelope and bounded RSZ v16 trace | Synthetic headers, shifted tables, malformed ranges and zero-length cases. Explain absolute and relative origins. No inference from path alone |
+| 2A. Read-only structural inspection | [RE3 non-RT USER.2 envelope and bounded RSZ v16 trace](PHASE_2A.md) | Synthetic headers, shifted tables, malformed ranges and zero-length cases. Explain absolute and relative origins. No inference from path alone |
 | 2B. Field observation | First verified scalar, array and reference rules in one profile | Independent expected spans and values, negative controls and truncation checks. Resolve references separately. Unknown extents stop traversal |
 | 2C. Safe serialization | No-op preservation, then isolated equal-width patches, later variable-size rebuilds | Separate gates for each operation. Exact byte diff, independent reopen, inverse edit and original digest restoration. Reject unsupported cases |
 | 3. Resources and archives | Read-only loose and archived mounts, path catalogs, streaming budgets, version dispatch | Generated archive entries and trusted extraction comparisons, missing targets, duplicate names, collisions, overlays, decompression limits and cancellation |
@@ -19,7 +19,7 @@ This roadmap refines the [README milestones](../../README.md#roadmap). Phase 1 h
 
 ## First task after Phase 1
 
-Start with generated data. The next change should return a validated inner range for one supported USER layout and pass that range to the existing structural reader. Report the container and RSZ versions separately, plus the raw hash, section offsets, object indices, type IDs and CRCs. Do not start with the renderer, an editor rewrite or a broad decoder.
+[Phase 2A](PHASE_2A.md) implements the structural portion of this plan. The selected USER.2 layout and observed RSZ version are reported separately alongside a raw hash, offsets, object indices, type IDs and CRCs. Items 1 and 2 below remain regression requirements. Item 3 is the entry point for Phase 2B.
 
 1. Independently construct a minimal USER envelope, one null record and a known root. Vary the outer base and instance table placement. Check the [observed constraints](../research/RSZ_BINARY_FORMAT.md) against both matched and ambiguous schema candidates.
 2. Reject invalid magic, wrong version, misordered and oversized sections, unexpected reference indices, impossible counts, truncated rows and mixed revisions. Keep the file unchanged. Test a valid structural result with no remaining field bytes.

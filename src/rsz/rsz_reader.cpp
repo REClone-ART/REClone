@@ -156,6 +156,16 @@ RszReadResult RszReader::read(
         header.userdata_count =
             static_cast<std::uint32_t>(userdata_count);
 
+        if (header.object_count > options.max_table_records ||
+            header.instance_count > options.max_table_records ||
+            *header.userdata_count > options.max_table_records)
+        {
+            return failure(
+                RszReadStatus::LimitExceeded,
+                "RSZ table exceeds the configured record budget."
+            );
+        }
+
         // Preserve the reserved header field.
 
         header.flags = reader.read_u32();

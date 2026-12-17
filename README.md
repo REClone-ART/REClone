@@ -25,6 +25,13 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 2C · Export and restore a game-rank copy
+
+The [export guide](docs/development/PHASE_2C.md) walks through unchanged
+export, one scalar change and exact restoration on generated data.
+The RE3 non-RT game-rank command requires a pinned local schema, the source
+SHA-256 and a new output path. Keep the original and the JSON undo receipt.
+
 ## Phase 2B.5 · Use a local metadata catalog
 
 The [catalog guide](docs/development/PHASE_2B5.md) shows how to verify
@@ -109,7 +116,7 @@ through reproducible engineering.
 | Property | Status |
 |---|---|
 | Project version | 0.1.0 |
-| Development stage | Read-only RE3 USER.2 and RSZ v16 inspection |
+| Development stage | RE3 game-rank inspection, export and restoration |
 | Primary language | C++20 |
 | Build system | CMake |
 | CI platforms | Linux and Windows |
@@ -124,7 +131,7 @@ through reproducible engineering.
 | REasy unknown token occurrences | 554 across 11 spellings |
 | Python metadata tool tests | 131 |
 | RE_RSZ cross-game metadata comparisons | 28 |
-| Binary field deserialization | Read-only RE3 game-rank subset |
+| Binary field deserialization | RE3 game-rank subset |
 | Independent runtime | Planned |
 | Graphical editor | Planned |
 
@@ -148,6 +155,7 @@ Recognition alone cannot verify a binary layout.
 - [x] Standard RSZ structural reader.
 - [x] Bounded RE3 USER.2 inspection with an explicit profile.
 - [x] Opt-in RE3 game-rank field and reference inspection.
+- [x] Verified exports to a new file with undo arguments for scalar edits.
 - [x] Text and JSON structural reports with SHA-256.
 - [x] Optional comparison with four independently pinned RE3 inputs.
 - [x] RSZ object table parsing.
@@ -329,9 +337,10 @@ The BinaryReader provides foundational binary operations:
 | UserData section bounds validation | Implemented |
 | Serialized payload preservation | Implemented |
 | Complete UserData decoding | Planned |
-| Binary field deserialization | Read-only RE3 game-rank subset |
+| Binary field deserialization | RE3 game-rank subset |
 | Logical object graph reconstruction | Planned |
-| RSZ writer | Planned |
+| RSZ writer | Unchanged standard v16 spans with retained bytes |
+| USER export | RE3 game-rank copy, one scalar edit and inverse restoration |
 
 Structural parsing does not establish full game
 compatibility.
@@ -581,7 +590,7 @@ current Resident Evil metadata regression pipeline.
 | RSZ JSON | Class and field metadata | Implemented |
 | SCN | Scene resources | Planned |
 | PFB | Prefab resources | Planned |
-| USER | Serialized user resources | [RE3 USER.2 structure and game-rank fields](docs/development/PHASE_2B.md) |
+| USER | Serialized user resources | [RE3 USER.2 inspection and restricted game-rank export](docs/development/PHASE_2C.md) |
 | PAK | Resource archives | Planned |
 | MESH | Geometry and skeleton data | Planned |
 | MDF2 | Material definitions | Planned |
@@ -620,6 +629,11 @@ REClone/
 |       |-- re3_pins.cmake
 |       |-- sha256.cpp
 |       |-- sha256.hpp
+|       |-- staged_output.cpp
+|       |-- staged_output.hpp
+|       |-- user_export.cpp
+|       |-- user_io.cpp
+|       |-- user_io.hpp
 |       |-- user_inspector.cpp
 |       `-- user_inspector.hpp
 |
@@ -631,7 +645,9 @@ REClone/
 |   |   |-- PHASE_1.md
 |   |   |-- PHASE_1_AUDIT.md
 |   |   |-- PHASE_2A.md
-|   |   `-- PHASE_2B.md
+|   |   |-- PHASE_2B.md
+|   |   |-- PHASE_2B5.md
+|   |   `-- PHASE_2C.md
 |   `-- research/
 |       |-- METADATA_VALIDATION.md
 |       |-- RE_ENGINE_RESEARCH.md
@@ -645,6 +661,7 @@ REClone/
 |       |   `-- binary_reader.hpp
 |       |-- user/
 |       |   |-- re3_user_reader.hpp
+|       |   |-- re3_rank_export.hpp
 |       |   `-- re3_rank_fields.hpp
 |       `-- rsz/
 |           |-- rsz_document.hpp
@@ -666,9 +683,11 @@ REClone/
 |   |   `-- binary_reader.cpp
 |   |-- user/
 |   |   |-- re3_user_reader.cpp
+|   |   |-- re3_rank_export.cpp
 |   |   `-- re3_rank_fields.cpp
 |   |-- rsz/
 |   |   |-- rsz_reader.cpp
+|   |   |-- rsz_writer.cpp
 |   |   `-- schema/
 |   |       |-- field_type_resolver.cpp
 |   |       |-- schema_loader.cpp
@@ -680,6 +699,7 @@ REClone/
 |   |   `-- binary_reader_tests.cpp
 |   |-- rsz/
 |   |   |-- rsz_reader_tests.cpp
+|   |   |-- rsz_preservation_tests.cpp
 |   |   |-- schema_registry_tests.cpp
 |   |   |-- schema_source_tests.cpp
 |   |   |-- schema_loader_tests.cpp
@@ -687,6 +707,8 @@ REClone/
 |   |-- cli/
 |   |   |-- schema_inspector_tests.cmake
 |   |   |-- user_inspector_tests.py
+|   |   |-- rank_export_tests.py
+|   |   |-- staged_output_tests.cpp
 |   |   `-- rank_field_tests.py
 |   |-- user/
 |   |   |-- re3_user_reader_tests.cpp
@@ -695,6 +717,8 @@ REClone/
 |   |   |-- test_download_schemas.py
 |   |   |-- test_compare_schemas.py
 |   |   |-- test_metadata_sources.py
+|   |   |-- test_metadata_catalog.py
+|   |   |-- test_reasy_research.py
 |   |   `-- test_validate_schema_loader.py
 |   `-- CMakeLists.txt
 |
@@ -703,6 +727,8 @@ REClone/
 |       |-- audit_schema_types.py
 |       |-- schema_manifest.json
 |       |-- reasy_manifest.json
+|       |-- reasy_research_manifest.json
+|       |-- metadata_catalog.py
 |       |-- schema_document.py
 |       |-- compare_parent_links.py
 |       |-- download_schemas.py
@@ -817,6 +843,9 @@ Omit `--json` for text. Add `--catalog validation` after downloading the
 The profile selects USER.2 explicitly. The tool reads the inner RSZ version from the file.
 For game-rank files, add `--rank-fields validation/reasy/schemas/rszre3.json`
 after [verifying the pinned REasy schema](docs/development/PHASE_2B.md).
+
+For a new output file, use the [separate export and undo workflow](docs/development/PHASE_2C.md).
+The inspect command never edits the resource.
 
 ### Display version
 
@@ -988,6 +1017,7 @@ The C++ regression suites cover:
 - Field type resolution.
 - CLI schema inspection.
 - USER envelope bounds, offset origins, preservation and read-only reports.
+- Unchanged RSZ v16 export, rank field changes, inverse checks and staging failures.
 
 ### Python testing
 
@@ -1023,7 +1053,8 @@ The multi-game workflow:
 10. Compares parent endpoints and publishes separate validation reports.
 11. Tests USER.2 inspection on generated tables with matching, ambiguous and mixed metadata.
 12. Checks a synthetic game-rank trace and rejection of changed field labels and invalid targets.
-13. Validates fourteen additional REasy dumps and discovers all thirty inputs offline.
+13. Verifies unchanged output, isolated scalar edits and restoration against independently packed bytes.
+14. Validates fourteen additional REasy dumps and discovers all thirty inputs offline.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -1125,8 +1156,9 @@ The checklist below tracks the wider project backlog.
 - [ ] UserData decoding.
 - [ ] RSZ object deserialization.
 - [ ] Logical object graph reconstruction.
-- [ ] RSZ serialization.
-- [ ] Lossless round-trip testing.
+- [x] Unchanged v16 preservation and reversible RE3 game-rank scalar edits.
+- [ ] Variable-size RSZ serialization.
+- [ ] Round-trip testing across additional layouts.
 
 ### Phase 3 - Resource and Archive Infrastructure
 
@@ -1143,6 +1175,7 @@ The checklist below tracks the wider project backlog.
 
 - [x] Read-only structural inspection of the selected RE3 USER.2 layout.
 - [x] Read-only field traces for the RE3 game-rank subset.
+- [x] New-file export and recovery for the same subset.
 - [ ] General USER field decoding and resource loading.
 - [ ] PFB resource loading.
 - [ ] SCN resource loading.

@@ -4,7 +4,7 @@ REClone is a formats-first C++20 project. Its first useful product is an inspect
 
 ## Current implementation
 
-`reclone_core` builds the binary reader, RE3 USER.2 envelope reader, structural RSZ reader, schema registry, loader and field-type resolver. The JSON dependency is private. The `reclone` CLI inspects schemas and [standalone RE3 USER.2 structures](../development/PHASE_2A.md). It uses the platform SHA-256 provider to identify inputs. Standard-library Python commands acquire, verify, compare and test metadata. Native tests run without any dumps. The CLI can be omitted. Runtime and editor CMake options reserve future work. The writer header has no linked implementation.
+`reclone_core` builds the binary reader, RE3 USER.2 envelope reader, structural RSZ reader, schema registry, loader and field-type resolver. The JSON dependency is private. The `reclone` CLI inspects schemas and [standalone RE3 USER.2 structures](../development/PHASE_2A.md). It uses the platform SHA-256 provider to identify inputs. Standard-library Python commands acquire, verify, compare and test metadata. Native tests run without any dumps. The CLI can be omitted. Runtime and editor CMake options reserve future work. [Phase 2C](../development/PHASE_2C.md) links the preservation path of `RszWriter` and adds one explicit USER export command.
 
 The two import paths remain separately usable. `SchemaLoader` builds a registry and diagnostics from JSON. `RszReader` reads a bounded RSZ block and preserves sections. The optional catalog check compares instance IDs and CRCs against one verified registry at a time. Structural mode leaves the payload opaque.
 
@@ -44,7 +44,9 @@ Begin with a read-only mount. Check envelope bounds before slicing, then validat
 
 Load dependencies in a second pass with explicit visited and in-progress sets, budgets and cancellation. Report candidate matches and collisions. Keep the original raw path alongside a normalized lookup key. Never infer that empty outer tables imply no inner references. Build and validate an export dependency closure before writing any package.
 
-The first proposed write path is an equal-width change on a copy. Require the original digest and original field bytes to match, verify nonoverlapping ranges, reject any unplanned difference, reopen independently and prove inverse restoration. Variable-size changes require a separate rebuild plan covering all affected lengths, table positions, offsets, hashes, aliases and unrecognized regions. Disable output if relocation safety is unknown. A no-op export must retain the original layout. Publish only validated staging files, retaining the original and a recovery plan.
+The current write path accepts an unchanged copy or one equal-width rank scalar change. The CLI authenticates the source and schema. `RszWriter` checks that the logical v16 document agrees with the preserved span. `prepare_rank_export` reconstructs the original USER, derives the target span from a validated observation, checks the old bits, reopens the candidate and proves whole-file equality after an inverse edit. The CLI rereads the staged file and checks the source again before publishing a new hard link. The original, edited copy and restored copy have separate paths. Independent readers check this implementation in tests.
+
+Variable-size changes require a separate rebuild plan covering all affected lengths, table positions, offsets, hashes, aliases and unrecognized regions. Disable output if relocation safety is unknown. A no-op export must retain the original layout. Publish only validated staging files, retaining the original and a recovery plan.
 
 ## Diagnostics and versioning
 

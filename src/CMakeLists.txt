@@ -2,6 +2,7 @@ add_library(reclone_core
     core/binary_reader.cpp
     user/re3_user_reader.cpp
     user/re3_rank_fields.cpp
+    user/re3_rank_export.cpp
     rsz/rsz_reader.cpp
     rsz/rsz_writer.cpp
     rsz/schema/schema_loader.cpp

@@ -25,12 +25,19 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 2B · Read RE3 game-rank fields
+
+The [field inspection guide](docs/development/PHASE_2B.md) shows how to
+read a standalone RE3 non-RT game-rank USER.2 file with the verified REasy
+schema. Inspect values, original bits, array counts, typed references and
+their exact byte ranges. This mode is read-only and requires explicit selection.
+
 ## Phase 2A · Inspect an RE3 USER.2 file
 
 The [read-only inspection guide](docs/development/PHASE_2A.md) covers
 the supported envelope, validation commands, metadata candidates and
 the observations from a private RE3 sample. The inspector reports
-RSZ v16 sections, roots, type IDs and CRCs. Field bytes stay opaque.
+RSZ v16 sections, roots, type IDs and CRCs. By default the payload stays opaque.
 
 ## Phase 1 baseline
 
@@ -109,7 +116,7 @@ through reproducible engineering.
 | REasy unknown token occurrences | 132 |
 | Python metadata tool tests | 119 |
 | RE_RSZ cross-game metadata comparisons | 28 |
-| Binary field deserialization | Planned |
+| Binary field deserialization | Read-only RE3 game-rank subset |
 | Independent runtime | Planned |
 | Graphical editor | Planned |
 
@@ -132,6 +139,7 @@ Recognition alone cannot verify a binary layout.
 - [x] RSZ header and document models.
 - [x] Standard RSZ structural reader.
 - [x] Bounded RE3 USER.2 inspection with an explicit profile.
+- [x] Opt-in RE3 game-rank field and reference inspection.
 - [x] Text and JSON structural reports with SHA-256.
 - [x] Optional comparison with four independently pinned RE3 inputs.
 - [x] RSZ object table parsing.
@@ -173,7 +181,7 @@ Recognition alone cannot verify a binary layout.
 - Establish version-aware field decoding rules.
 - Investigate opaque Data fields.
 - Verify provisional schema corrections.
-- Implement safe field-level deserialization.
+- Extend verified field layouts beyond the RE3 game-rank subset.
 - Decode object and resource references.
 - Reconstruct logical RSZ object graphs.
 - Establish binary fixture and round-trip tests.
@@ -252,7 +260,7 @@ flowchart TD
     K --> L["RSZ Structural Reader"]
     L --> M["RSZ Document"]
 
-    H --> N["Future Binary Field Decoder"]
+    H --> N["RE3 Game-Rank Field Observer"]
     M --> N
     N --> O["Future RSZ Object Graph"]
 
@@ -263,8 +271,8 @@ flowchart TD
     classDef implemented fill:#166534,color:#ffffff,stroke:#22c55e
     classDef planned fill:#334155,color:#ffffff,stroke:#94a3b8
 
-    class A,B,C,D,E,F,G,H,I,J,K,L,M,P,Q implemented
-    class N,O planned
+    class A,B,C,D,E,F,G,H,I,J,K,L,M,N,P,Q implemented
+    class O planned
 ```
 
 ### Architectural principles
@@ -313,7 +321,7 @@ The BinaryReader provides foundational binary operations:
 | UserData section bounds validation | Implemented |
 | Serialized payload preservation | Implemented |
 | Complete UserData decoding | Planned |
-| Binary field deserialization | Planned |
+| Binary field deserialization | Read-only RE3 game-rank subset |
 | Logical object graph reconstruction | Planned |
 | RSZ writer | Planned |
 
@@ -565,7 +573,7 @@ current Resident Evil metadata regression pipeline.
 | RSZ JSON | Class and field metadata | Implemented |
 | SCN | Scene resources | Planned |
 | PFB | Prefab resources | Planned |
-| USER | Serialized user resources | [Partial RE3 USER.2 structural inspection](docs/development/PHASE_2A.md) |
+| USER | Serialized user resources | [RE3 USER.2 structure and game-rank fields](docs/development/PHASE_2B.md) |
 | PAK | Resource archives | Planned |
 | MESH | Geometry and skeleton data | Planned |
 | MDF2 | Material definitions | Planned |
@@ -614,7 +622,8 @@ REClone/
 |   |   |-- DEVELOPMENT_ROADMAP.md
 |   |   |-- PHASE_1.md
 |   |   |-- PHASE_1_AUDIT.md
-|   |   `-- PHASE_2A.md
+|   |   |-- PHASE_2A.md
+|   |   `-- PHASE_2B.md
 |   `-- research/
 |       |-- METADATA_VALIDATION.md
 |       |-- RE_ENGINE_RESEARCH.md
@@ -627,7 +636,8 @@ REClone/
 |       |-- core/
 |       |   `-- binary_reader.hpp
 |       |-- user/
-|       |   `-- re3_user_reader.hpp
+|       |   |-- re3_user_reader.hpp
+|       |   `-- re3_rank_fields.hpp
 |       `-- rsz/
 |           |-- rsz_document.hpp
 |           |-- rsz_header.hpp
@@ -647,7 +657,8 @@ REClone/
 |   |-- core/
 |   |   `-- binary_reader.cpp
 |   |-- user/
-|   |   `-- re3_user_reader.cpp
+|   |   |-- re3_user_reader.cpp
+|   |   `-- re3_rank_fields.cpp
 |   |-- rsz/
 |   |   |-- rsz_reader.cpp
 |   |   `-- schema/
@@ -667,9 +678,11 @@ REClone/
 |   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
 |   |   |-- schema_inspector_tests.cmake
-|   |   `-- user_inspector_tests.py
+|   |   |-- user_inspector_tests.py
+|   |   `-- rank_field_tests.py
 |   |-- user/
-|   |   `-- re3_user_reader_tests.cpp
+|   |   |-- re3_user_reader_tests.cpp
+|   |   `-- re3_rank_field_tests.cpp
 |   |-- tools/
 |   |   |-- test_download_schemas.py
 |   |   |-- test_compare_schemas.py
@@ -794,6 +807,8 @@ Windows with a single-configuration Ninja build
 Omit `--json` for text. Add `--catalog validation` after downloading the
 [four RE3 snapshots](docs/development/PHASE_2A.md#compare-the-four-re3-snapshots).
 The profile selects USER.2 explicitly. The tool reads the inner RSZ version from the file.
+For game-rank files, add `--rank-fields validation/reasy/schemas/rszre3.json`
+after [verifying the pinned REasy schema](docs/development/PHASE_2B.md).
 
 ### Display version
 
@@ -863,7 +878,7 @@ Strict inspection does not certify binary compatibility.
 ### Planned CLI functionality
 
 - Additional RSZ versions and container layouts.
-- Field-level binary decoding.
+- Field-level binary decoding for additional layouts.
 - Object graph inspection.
 - Resource dependency analysis.
 - Archive inspection.
@@ -997,6 +1012,7 @@ The multi-game workflow:
 9. Verifies the eight REasy pins, exact unknown tokens and parent counts.
 10. Compares parent endpoints and publishes separate validation reports.
 11. Tests USER.2 inspection on generated tables with matching, ambiguous and mixed metadata.
+12. Checks a synthetic game-rank trace and rejection of changed field labels and invalid targets.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -1086,7 +1102,8 @@ The checklist below tracks the wider project backlog.
 - [x] Complete token recognition for eight RE_RSZ schemas.
 - [x] Separate REasy metadata ingestion and declared parent relationships.
 - [x] Strict cross-game regression validation.
-- [ ] Binary field layout research.
+- [x] RE3 game-rank scalar, array and typed reference observations.
+- [ ] Binary field layout research for other profiles.
 - [ ] Opaque Data semantic research.
 - [ ] Primitive binary field decoding.
 - [ ] Structured binary field decoding.
@@ -1113,7 +1130,8 @@ The checklist below tracks the wider project backlog.
 ### Phase 4 - Scene and Prefab Infrastructure
 
 - [x] Read-only structural inspection of the selected RE3 USER.2 layout.
-- [ ] USER field decoding and resource loading.
+- [x] Read-only field traces for the RE3 game-rank subset.
+- [ ] General USER field decoding and resource loading.
 - [ ] PFB resource loading.
 - [ ] SCN resource loading.
 - [ ] Object construction.

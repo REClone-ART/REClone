@@ -13,6 +13,7 @@ from download_schemas import (
     load_manifest,
     read_cached_schema,
     verify_schema,
+    validation_path,
     atomic_write,
 )
 
@@ -48,10 +49,16 @@ def require_equal(actual, expected, label):
         )
 
 
-def parse_statistics(output):
+def parse_statistics(output, *, include_parents=False):
     statistics = {}
+    labels = STATISTIC_LABELS.copy()
+    if include_parents:
+        labels.update(
+            declared_parent_count="Declared parent links",
+            missing_parent_count="Missing parent targets",
+        )
 
-    for key, label in STATISTIC_LABELS.items():
+    for key, label in labels.items():
         matches = re.findall(
             rf"^{re.escape(label)}: ([0-9]+)$",
             output,
@@ -228,7 +235,8 @@ def build_inspection_command(
     executable,
     schema_path,
     profile,
-    strict=False
+    strict=False,
+    metadata_format="re_rsz_json",
 ):
     command = [
         str(executable),
@@ -239,6 +247,11 @@ def build_inspection_command(
         profile,
         "--resolution-details",
     ]
+
+    if metadata_format == "reasy_json":
+        command.extend(["--format", "reasy"])
+    elif metadata_format != "re_rsz_json":
+        raise ValueError(f"Unknown metadata format: {metadata_format}")
 
     if strict:
         command.append("--strict")
@@ -288,6 +301,7 @@ def inspect_schema(
         "profile": entry["profile"],
         "repository": source["repository"],
         "revision": source["revision"],
+        "metadata_format": source["metadata_format"],
         "filename": entry["filename"],
         "status": "failed",
         "statistics": None,
@@ -344,7 +358,8 @@ def inspect_schema(
             executable,
             schema_path,
             entry["profile"],
-            strict
+            strict,
+            source["metadata_format"],
         )
 
         completed = subprocess.run(
@@ -385,9 +400,10 @@ def inspect_schema(
                 "Unexpected schema profile"
             )
 
-        statistics = parse_statistics(
-            output
-        )
+        is_reasy = source["metadata_format"] == "reasy_json"
+        if is_reasy and output.splitlines().count("Schema format: reasy") != 1:
+            raise ValueError("Missing or duplicate REasy format confirmation")
+        statistics = parse_statistics(output, include_parents=is_reasy)
 
         result["statistics"] = statistics
 
@@ -397,6 +413,11 @@ def inspect_schema(
         )
 
         result["unknown_tokens"] = unknown_tokens
+        if "expected_unknown_tokens" in entry:
+            require_equal(
+                unknown_tokens, entry["expected_unknown_tokens"],
+                f"{schema_id}: unknown token histogram",
+            )
 
         validate_statistics(
             statistics,
@@ -553,13 +574,11 @@ def main():
     parser.add_argument(
         "--schemas",
         type=Path,
-        default=DEFAULT_OUTPUT
     )
 
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_REPORT_DIRECTORY
     )
 
     parser.add_argument(
@@ -589,6 +608,8 @@ def main():
             args.manifest
         )
 
+        args.schemas = validation_path(manifest, args.schemas, DEFAULT_OUTPUT)
+        args.output = validation_path(manifest, args.output, DEFAULT_REPORT_DIRECTORY)
         entries = manifest["schemas"]
 
         if args.schema:

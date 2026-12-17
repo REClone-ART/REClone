@@ -1,8 +1,9 @@
 import argparse
 import csv
-import json
 from collections import Counter
 from pathlib import Path
+
+from schema_document import parse_class_id, read_classes
 
 
 def main():
@@ -13,16 +14,22 @@ def main():
     parser.add_argument("schema", type=Path)
     parser.add_argument("report", type=Path)
 
+    parser.add_argument("--format", choices=("re-rsz", "reasy"), default="re-rsz")
     args = parser.parse_args()
 
-    with args.schema.open(encoding="utf-8-sig") as stream:
-        schema = json.load(stream)
+    metadata_format = "reasy_json" if args.format == "reasy" else "re_rsz_json"
+    schema = read_classes(args.schema.read_bytes(), metadata_format)
 
     groups = Counter()
     tokens = Counter()
     examples = {}
 
+    seen = set()
     for class_id, definition in schema.items():
+        numeric_id = parse_class_id(class_id)
+        if numeric_id in seen:
+            raise ValueError(f"Duplicate numeric class ID: {class_id}")
+        seen.add(numeric_id)
         for index, field in enumerate(definition["fields"]):
             token = field["type"]
 

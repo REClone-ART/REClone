@@ -581,6 +581,31 @@ jobs:
               )
           PY
 
+      - name: Verify the independent REasy catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          manifest=tools/rsz/reasy_manifest.json
+          python tools/rsz/download_schemas.py --manifest "$manifest"
+          python tools/rsz/validate_schema_loader.py \
+            --cli build/apps/cli/reclone --manifest "$manifest"
+          python tools/rsz/compare_schemas.py --manifest "$manifest"
+          python tools/rsz/compare_parent_links.py \
+            | tee validation/reasy/parent-links.json
+
+      - name: Upload REasy reports without source dumps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reasy-metadata-validation
+          path: |
+            validation/reasy/schema-downloads.json
+            validation/reasy/loader/loader-validation.json
+            validation/reasy/comparison/schema-comparison.json
+            validation/reasy/parent-links.json
+          if-no-files-found: warn
+
       - name: Upload C++ loader validation reports
         if: always()
         uses: actions/upload-artifact@v4

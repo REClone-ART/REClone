@@ -301,7 +301,10 @@ def load_verified_inventory(
         schema_entry
     )
 
-    schema = read_classes(data, metadata_format)
+    schema = read_classes(
+        data, metadata_format,
+        research=schema_entry.get("validation_status") == "experimental",
+    )
 
     inventory = analyze_schema(
         schema_entry["id"],

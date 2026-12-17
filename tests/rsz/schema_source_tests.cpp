@@ -77,6 +77,70 @@ void test_isolated_sources()
     require(r.declared_relation(1, 4) == Relation::Derived, "Keep first registry");
 }
 
+void test_research_names()
+{
+    const SchemaLoader loader;
+    constexpr auto legacy = R"({
+        "metadata":{"comment":"check arrays","fields":[]},
+        "0":{"name":"Shared","crc":0,"fields":[]},
+        "1":{"name":"Shared","crc":1,"fields":[]},
+        "2":{"name":"Child","parent":"Shared","crc":2,"fields":[]},
+        "3":{"name":"Leaf","parent":"Child","crc":3,"fields":[]},
+        "4":{"name":"Shared","crc":4,"fields":[]},
+        "5":{"name":"Other","parent":"Shared","crc":5,"fields":[]},
+        "6":{"name":"Broken","parent":"Missing","crc":6,"fields":[]}
+    })";
+    auto options = reasy();
+    require(!loader.load(legacy, options).succeeded(), "Legacy header requires opt-in");
+    constexpr auto repeated = R"({
+        "0":{"name":"A","crc":0,"fields":[]},
+        "1":{"name":"A","crc":1,"fields":[]}
+    })";
+    require(loader.load(repeated).status == SchemaLoadStatus::DuplicateClassName &&
+            loader.load(repeated, options).status == SchemaLoadStatus::DuplicateClassName,
+            "Keep both default name checks");
+
+    options.reasy_research = true;
+    auto loaded = loader.load(legacy, options);
+    require(loaded.succeeded() && !loaded.reasy_metadata &&
+            loaded.reasy_comment == "check arrays", "Do not invent producer flags");
+    auto& registry = *loaded.registry;
+    const auto& parents = loaded.statistics.parents;
+    require(registry.size() == 7 && registry.crc_matches(0, 0) &&
+            registry.crc_matches(1, 1) && registry.crc_matches(4, 4) &&
+            registry.ambiguous_name_count() == 1, "Retain each ID including zero");
+    require(registry.contains("Shared") && !registry.find_by_name("Shared") &&
+            registry.find_by_name("Child") && parents.declared == 4 &&
+            parents.ambiguous == 2 && parents.missing == 1, "Classify direct edges");
+    require(registry.declared_relation(3, 2) == Relation::Derived &&
+            registry.declared_relation(3, 0) == Relation::Unresolved &&
+            registry.declared_relation(2, 4) == Relation::Unresolved &&
+            registry.declared_relation(4, 4) == Relation::Exact, "Stop at ambiguous edge");
+    registry.clear();
+    require(registry.empty() && registry.ambiguous_name_count() == 0 &&
+            !registry.contains("Shared"), "Clear name index");
+
+    for (const auto* invalid : {
+        R"({"metadata":{"comment":"","fields":[]}})",
+        R"({"metadata":{"comment":false,"fields":[]}})",
+        R"({"metadata":{"comment":"a","fields":[{}]}})",
+        R"({"metadata":{"comment":"a","fields":[],"complete":false}})",
+        R"({"metadata":{"comment":"a","comment":"b","fields":[]}})",
+        R"({"1":{"name":"A","crc":1,"fields":[]},"01":{"name":"A","crc":1,"fields":[]}})",
+        R"({"1":{"name":"A","parent":"A","crc":1,"fields":[]}})"
+    })
+    {
+        require(!loader.load(invalid, options).succeeded(), "Reject malformed research input");
+    }
+    options.reject_unknown_field_types = true;
+    require(!loader.load(R"({"1":{"name":"A","crc":1,"fields":[
+        {"name":"x","type":"Bits","size":1,"align":1}]}})", options).succeeded(),
+        "Strict applies in research mode");
+    options.format = SchemaFormat::ReRsz;
+    require(loader.load(repeated, options).status == SchemaLoadStatus::InvalidInput,
+            "No RE_RSZ research exception");
+}
+
 void test_full_field_lists()
 {
     const auto result = SchemaLoader{}.load(R"({
@@ -180,6 +244,7 @@ int main()
     try
     {
         test_isolated_sources();
+        test_research_names();
         test_full_field_lists();
         test_failures();
         test_unknown_spellings();

@@ -49,13 +49,19 @@ def require_equal(actual, expected, label):
         )
 
 
-def parse_statistics(output, *, include_parents=False):
+def parse_statistics(output, *, include_parents=False, research=False):
     statistics = {}
     labels = STATISTIC_LABELS.copy()
     if include_parents:
         labels.update(
             declared_parent_count="Declared parent links",
             missing_parent_count="Missing parent targets",
+        )
+
+    if research:
+        labels.update(
+            ambiguous_parent_count="Ambiguous parent targets",
+            ambiguous_name_count="Ambiguous class names",
         )
 
     for key, label in labels.items():
@@ -347,12 +353,14 @@ def inspect_schema(
             or {}
         )
 
+        research = entry["validation_status"] == "experimental"
         strict = (
-            entry["validation_status"] == "validated"
+            (entry["validation_status"] == "validated" or research)
             and baseline.get("unknown_field_count") == 0
         )
 
         result["strict_mode"] = strict
+        result["research_mode"] = research
 
         command = build_inspection_command(
             executable,
@@ -361,6 +369,9 @@ def inspect_schema(
             strict,
             source["metadata_format"],
         )
+
+        if research:
+            command.append("--research")
 
         completed = subprocess.run(
             command,
@@ -403,7 +414,11 @@ def inspect_schema(
         is_reasy = source["metadata_format"] == "reasy_json"
         if is_reasy and output.splitlines().count("Schema format: reasy") != 1:
             raise ValueError("Missing or duplicate REasy format confirmation")
-        statistics = parse_statistics(output, include_parents=is_reasy)
+        if research:
+            header = "yes" if entry["comment_header"] else "no"
+            require_equal(output.splitlines().count(f"REasy comment header: {header}"),
+                          1, "REasy comment header")
+        statistics = parse_statistics(output, include_parents=is_reasy, research=research)
 
         result["statistics"] = statistics
 

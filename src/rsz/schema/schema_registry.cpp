@@ -10,7 +10,7 @@ ParentSummary SchemaRegistry::inspect_parents() const
 {
     // One outgoing edge per class. Walk each edge once, marking the
     // current path separately from earlier paths that end at a root
-    // or a missing name. No recursion on user-supplied chains.
+    // or an unresolved name. No recursion on user-supplied chains.
     enum class Visit { Active, Finished };
     std::unordered_map<const ClassDefinition*, Visit> state;
     std::vector<const ClassDefinition*> path;
@@ -33,10 +33,18 @@ ParentSummary SchemaRegistry::inspect_parents() const
 
             path.push_back(node);
             ++summary.declared;
-            node = find_by_name(node->parent_name);
+            const auto& parent = node->parent_name;
+            node = find_by_name(parent);
             if (!node)
             {
-                ++summary.missing;
+                if (contains(parent))
+                {
+                    ++summary.ambiguous;
+                }
+                else
+                {
+                    ++summary.missing;
+                }
             }
         }
 

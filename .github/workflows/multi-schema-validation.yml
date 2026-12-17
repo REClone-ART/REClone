@@ -605,6 +605,59 @@ jobs:
           --cli build/apps/cli/reclone
           --schema validation/reasy/schemas/rszre3.json
 
+      - name: Verify the additional 14 full REasy dumps in research mode
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          manifest=tools/rsz/reasy_research_manifest.json
+          python tools/rsz/download_schemas.py --manifest "$manifest"
+          python tools/rsz/validate_schema_loader.py \
+            --cli build/apps/cli/reclone --manifest "$manifest"
+
+      - name: Check offline discovery and report all 30 metadata inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python tools/rsz/metadata_catalog.py --require all validation/schemas \
+            validation/reasy/schemas validation/reasy/research/schemas \
+            > validation/metadata-catalog.json
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          def read(path):
+              return json.loads((Path("validation") / path).read_text(encoding="utf-8"))
+
+          if read("metadata-catalog.json")["matched"] != 30:
+              raise SystemExit("Expected 30 distinct schema digests")
+          lines = [
+              "## Phase 2B.5 metadata validation", "",
+              "| Input | Loaded | Strict | Unknown fields | Missing parents | Ambiguous parents |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |",
+          ]
+          for name, folder, count, strict, unknown in (
+              ("RE_RSZ", "", 8, 8, 0),
+              ("REasy baseline", "reasy/", 8, 1, 132),
+              ("REasy research", "reasy/research/", 14, 1, 422),
+          ):
+              rows = read(folder + "loader/loader-validation.json")["schemas"]
+              checks = sum(row["strict_mode"] for row in rows)
+              if len(rows) != count or checks != strict or any(row["status"] == "failed" for row in rows):
+                  raise SystemExit(f"{name} coverage changed")
+              stats = [row["statistics"] for row in rows]
+              if sum(s["unknown_field_count"] for s in stats) != unknown:
+                  raise SystemExit(f"{name} unknown token count changed")
+              missing = sum(s["missing_parent_count"] for s in stats) if folder else "n/a"
+              shared = sum(s.get("ambiguous_parent_count", 0) for s in stats) if folder else "n/a"
+              lines.append(f"| {name} | {count} | {checks} | {unknown} | {missing} | {shared} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("\n".join(lines) + "\n")
+          PY
+
       - name: Upload REasy reports without source dumps
         if: always()
         uses: actions/upload-artifact@v4
@@ -615,6 +668,9 @@ jobs:
             validation/reasy/loader/loader-validation.json
             validation/reasy/comparison/schema-comparison.json
             validation/reasy/parent-links.json
+            validation/reasy/research/schema-downloads.json
+            validation/reasy/research/loader/loader-validation.json
+            validation/metadata-catalog.json
           if-no-files-found: warn
 
       - name: Upload C++ loader validation reports

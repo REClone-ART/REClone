@@ -997,6 +997,24 @@ run_cli_test("Duplicate format" 2 "" "Duplicate option: --format"
 run_cli_test("No mixed policy" 2 "" "REasy requires the unspecified profile"
     schema inspect "${VALID_SCHEMA}" --profile re2-legacy-re-rsz-56f45a8 --format reasy)
 
+set(LEGACY_SCHEMA "${TEST_DIRECTORY}/legacy.json")
+file(WRITE "${LEGACY_SCHEMA}" [=[
+{
+    "metadata":{"comment":"check arrays","fields":[]},
+    "1":{"name":"Shared","crc":1,"fields":[]},
+    "2":{"name":"Shared","crc":2,"fields":[]},
+    "3":{"name":"Child","parent":"Shared","crc":3,"fields":[]}
+}
+]=])
+run_cli_test("Research opt-in" 0 "Ambiguous parent targets: 1" ""
+    schema inspect "${LEGACY_SCHEMA}" --format reasy --research --strict)
+run_cli_test("Reject legacy defaults" 1 "" "Schema loading failed"
+    schema inspect "${LEGACY_SCHEMA}" --format reasy)
+run_cli_test("Reject research on RE_RSZ" 2 "" "requires --format reasy"
+    schema inspect "${VALID_SCHEMA}" --research)
+run_cli_test("Reject duplicate research" 2 "" "Duplicate option: --research"
+    schema inspect "${REASY_SCHEMA}" --format reasy --research --research)
+
 message(STATUS
     "All REClone CLI integration tests passed"
 )

@@ -25,6 +25,14 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 2B.5 · Use a local metadata catalog
+
+The [catalog guide](docs/development/PHASE_2B5.md) shows how to verify
+local dumps by content, import them into separate cache directories and
+run the checks offline. It includes a report for all **22 REasy dumps**
+and the **eight strict RE_RSZ schemas**. Ambiguous parents and unknown
+field types stay unresolved. The RE3 field reader retains its original pin.
+
 ## Phase 2B · Read RE3 game-rank fields
 
 The [field inspection guide](docs/development/PHASE_2B.md) shows how to
@@ -111,10 +119,10 @@ through reproducible engineering.
 | RE_RSZ serialized field occurrences | 401,252 |
 | RE_RSZ serialized token recognition | 100% |
 | RE_RSZ unknown serialized field occurrences | 0 |
-| Independently checked REasy snapshots | 8 |
-| REasy declared parent links | 409,035 |
-| REasy unknown token occurrences | 132 |
-| Python metadata tool tests | 119 |
+| Full REasy snapshots | 22 (8 baseline and 14 research) |
+| REasy declared parent links | 1,754,240 (22,807 ambiguous and 1 missing) |
+| REasy unknown token occurrences | 554 across 11 spellings |
+| Python metadata tool tests | 131 |
 | RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | Read-only RE3 game-rank subset |
 | Independent runtime | Planned |
@@ -404,10 +412,10 @@ verified binary decoding instructions.
 
 ### Independent catalogs
 
-Use the [REasy manifest](tools/rsz/reasy_manifest.json) for the full
-REasy dumps. Its default cache lives in `validation/reasy/schemas`.
-[Metadata validation](docs/research/METADATA_VALIDATION.md) explains
-the 132 unresolved token occurrences and how to reproduce both catalogs.
+The [REasy baseline](tools/rsz/reasy_manifest.json) covers eight full dumps.
+The [research manifest](tools/rsz/reasy_research_manifest.json) adds fourteen
+at the same upstream revision. [Metadata validation](docs/research/METADATA_VALIDATION.md)
+explains the separate caches, raw hashes, Git LFS check and unresolved fields.
 
 ### Pinned RE_RSZ source
 
@@ -989,7 +997,9 @@ The C++ regression suites cover:
 | Schema comparison | 34 |
 | Native loader validation | 39 |
 | Metadata sources and inheritance | 10 |
-| **Total** | **119** |
+| Additional REasy snapshots | 6 |
+| Offline metadata catalog | 6 |
+| **Total** | **131** |
 
 ### Continuous integration workflows
 
@@ -1009,10 +1019,11 @@ The multi-game workflow:
 6. Inspects all eight pinned RE_RSZ schemas.
 7. Enforces manifest regression baselines.
 8. Requires complete serialized token recognition for RE_RSZ.
-9. Verifies the eight REasy pins, exact unknown tokens and parent counts.
+9. Verifies the eight baseline REasy pins, exact unknown tokens and parent counts.
 10. Compares parent endpoints and publishes separate validation reports.
 11. Tests USER.2 inspection on generated tables with matching, ambiguous and mixed metadata.
 12. Checks a synthetic game-rank trace and rejection of changed field labels and invalid targets.
+13. Validates fourteen additional REasy dumps and discovers all thirty inputs offline.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -1102,6 +1113,7 @@ The checklist below tracks the wider project backlog.
 - [x] Complete token recognition for eight RE_RSZ schemas.
 - [x] Separate REasy metadata ingestion and declared parent relationships.
 - [x] Strict cross-game regression validation.
+- [x] Offline schema discovery and separate experimental REasy validation.
 - [x] RE3 game-rank scalar, array and typed reference observations.
 - [ ] Binary field layout research for other profiles.
 - [ ] Opaque Data semantic research.

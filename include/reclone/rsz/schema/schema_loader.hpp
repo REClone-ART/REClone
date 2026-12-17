@@ -70,6 +70,10 @@ struct SchemaLoadOptions
         SchemaProfile::Unspecified;
 
     SchemaFormat format = SchemaFormat::ReRsz;
+
+    // Accept the legacy comment header and keep ambiguous names by ID.
+    // Requires explicit REasy format. Strict token checks remain independent.
+    bool reasy_research = false;
 };
 
 
@@ -237,6 +241,7 @@ struct SchemaLoadResult
 
     // Some REasy revisions have no metadata member.
     std::optional<ReasyMetadata> reasy_metadata;
+    std::optional<std::string> reasy_comment;
 
     [[nodiscard]]
     bool succeeded() const noexcept

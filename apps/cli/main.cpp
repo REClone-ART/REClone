@@ -41,7 +41,7 @@ void print_schema_usage(std::ostream& stream)
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
-        << " [--format <re-rsz|reasy>]"
+        << " [--format <re-rsz|reasy>] [--research]"
         << " [--profile <name>]"
         << " [--resolution-details]\n";
 }
@@ -63,7 +63,7 @@ void print_help()
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
-        << " [--format <re-rsz|reasy>]"
+        << " [--format <re-rsz|reasy>] [--research]"
         << " [--profile <name>]"
         << " [--resolution-details]\n\n"
 
@@ -76,6 +76,7 @@ void print_help()
         << "  --help                Display this help message\n"
         << "  --version             Display REClone version\n"
         << "  --strict              Reject unknown field tokens\n"
+        << "  --research            Allow legacy headers and shared names in REasy\n"
         << "  --format <format>     Select re-rsz (default) or reasy\n"
         << "  --profile <name>      Select a schema source profile\n"
         << "  --resolution-details  Display field resolution diagnostics\n\n"
@@ -805,6 +806,9 @@ int inspect_schema(
         << "Declared parent links: " << statistics.parents.declared << '\n'
         << "Missing parent targets: " << statistics.parents.missing << '\n'
 
+        << "Ambiguous parent targets: " << statistics.parents.ambiguous << '\n'
+        << "Ambiguous class names: " << registry.ambiguous_name_count() << '\n'
+        << "REasy comment header: " << (result.reasy_comment ? "yes" : "no") << '\n'
         << "Registered classes: "
         << registry.size()
         << '\n'
@@ -940,6 +944,15 @@ int handle_schema_command(
 
             resolution_details = true;
         }
+        else if (option == "--research")
+        {
+            if (options.reasy_research)
+            {
+                std::cerr << "Duplicate option: --research\n";
+                return EXIT_USAGE_CODE;
+            }
+            options.reasy_research = true;
+        }
         else if (option == "--format")
         {
             if (format_selected)
@@ -1021,6 +1034,11 @@ int handle_schema_command(
         }
     }
 
+    if (options.reasy_research && options.format != SchemaFormat::Reasy)
+    {
+        std::cerr << "--research requires --format reasy.\n";
+        return EXIT_USAGE_CODE;
+    }
     if (options.format == SchemaFormat::Reasy &&
         options.profile != SchemaProfile::Unspecified)
     {

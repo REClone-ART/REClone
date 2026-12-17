@@ -1,0 +1,390 @@
+{
+    "manifest_version": 1,
+    "tier": "research",
+    "description": "Additional full REasy dumps at the baseline revision. Research loading preserves unknown types and unresolved parent links.",
+    "sources": {
+        "reasy_full": {
+            "repository": "seifhassine/REasy",
+            "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+            "raw_base_url": "https://raw.githubusercontent.com/seifhassine/REasy",
+            "directory": "resources/data/dumps",
+            "metadata_format": "reasy_json",
+            "git_blob_hash_algorithm": "sha1"
+        }
+    },
+    "schemas": [
+        {
+            "id": "dd2",
+            "game": "Dragon's Dogma 2",
+            "variant": "Full dump",
+            "filename": "rszdd2.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "9379598c35fa15a5e77903e3b36f14dfa999e38f",
+            "sha256": "f4569119bc60879c4373d09094f91e3936c6992a8694028c263a479cc0b6fc2d",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 202029,
+                "field_count": 125376,
+                "unknown_field_count": 24,
+                "opaque_data_count": 345,
+                "declared_parent_count": 108788,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "C16": 18,
+                "Ray": 1,
+                "Rect3D": 1,
+                "Uint4": 4
+            }
+        },
+        {
+            "id": "dmc5",
+            "game": "Devil May Cry 5",
+            "variant": "Full dump",
+            "filename": "rszdmc5.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "ddb421f2cc4cd49217366e16fdbbeae71bbc5045",
+            "sha256": "2e47f5a50eeebdfcd785cbee32d0ff9b86ccce4e467cb2390ba8db9265544152",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 62970,
+                "field_count": 67331,
+                "unknown_field_count": 0,
+                "opaque_data_count": 291,
+                "declared_parent_count": 44125,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {}
+        },
+        {
+            "id": "drdr",
+            "game": "Dead Rising Deluxe Remaster",
+            "variant": "Full dump",
+            "filename": "rszdrdr.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "35848fc504309e8b8a83bc1be3eb37689764ff1d",
+            "sha256": "bde7d536f305a45b4e7a2490d3d83d44dada671a180a97d6ef1ecc59f96337d3",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 90048,
+                "field_count": 71621,
+                "unknown_field_count": 1,
+                "opaque_data_count": 769,
+                "declared_parent_count": 50429,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Uint4": 1
+            }
+        },
+        {
+            "id": "kunitsugami",
+            "game": "Kunitsu-Gami",
+            "variant": "Full dump",
+            "filename": "rszkunitsugami.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "cabeb54856e7aaf914dbcd8453f02341e133f3e6",
+            "sha256": "86ca15672826ad2d9de0ab8750f4d0f58e8b1e7b5a3662d5e1390a7ff342e69e",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 103980,
+                "field_count": 51470,
+                "unknown_field_count": 9,
+                "opaque_data_count": 9278,
+                "declared_parent_count": 59220,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 8
+            }
+        },
+        {
+            "id": "mhrise",
+            "game": "Monster Hunter Rise",
+            "variant": "Full dump",
+            "filename": "rszmhrise.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "f1615782296760966c4805ff9ca3620af53f4b14",
+            "sha256": "99fd1f722caa33c7e75375b7ed2b9b9ad05a3142df5ac816fa02c98445f1e3bb",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 250717,
+                "field_count": 177030,
+                "unknown_field_count": 8,
+                "opaque_data_count": 6571,
+                "declared_parent_count": 126777,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 7
+            }
+        },
+        {
+            "id": "mhst3",
+            "game": "Monster Hunter Stories 3",
+            "variant": "Full dump",
+            "filename": "rszmhst3.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "997e9e08c8ded827cb180db89c2b3df4ef45b48f",
+            "sha256": "54f512d761fbf80f151fa61452025ebfc00a12031c8496dfe1d336d969177047",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 159265,
+                "field_count": 55456,
+                "unknown_field_count": 18,
+                "opaque_data_count": 4339,
+                "declared_parent_count": 89803,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Bits": 1,
+                "RawBytes": 13,
+                "Uint4": 3
+            }
+        },
+        {
+            "id": "mhwa",
+            "game": "MHWA",
+            "variant": "Full dump",
+            "filename": "rszmhwa.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "8edacc28b15291dfc93e0c9f557ec1aaf837abf0",
+            "sha256": "35f4646eafb9bce56d62fa6840f72999714edfdea93e21fcd9b141bc6f9c2df9",
+            "lfs_size": 114505384,
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 293637,
+                "field_count": 334674,
+                "unknown_field_count": 2,
+                "opaque_data_count": 579,
+                "declared_parent_count": 201494,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Uint4": 2
+            }
+        },
+        {
+            "id": "mhwilds",
+            "game": "Monster Hunter Wilds",
+            "variant": "Full dump",
+            "filename": "rszmhwilds.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "ed20b5df5ae04cc3d909553ac55e56988e9337ab",
+            "sha256": "0725ebe3ac673805c7fd51d18b18cdc84e4863a01bc6092b1f8897516c24f43e",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 323072,
+                "field_count": 281249,
+                "unknown_field_count": 3,
+                "opaque_data_count": 475,
+                "declared_parent_count": 194337,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Uint4": 2
+            }
+        },
+        {
+            "id": "o2",
+            "game": "O2",
+            "variant": "Full dump",
+            "filename": "rszo2.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "f44c0c47fdf50ab6bea2a34dad1174028a1b6a67",
+            "sha256": "231111ae66b916e1dd0730572b48d77a6b19c078aa18502454ee366929e53337",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 58369,
+                "field_count": 43086,
+                "unknown_field_count": 22,
+                "opaque_data_count": 9018,
+                "declared_parent_count": 32075,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Bits": 1,
+                "C16": 5,
+                "RawBytes": 8,
+                "Uint4": 7
+            }
+        },
+        {
+            "id": "oniwots",
+            "game": "Onimusha Way of the Sword",
+            "variant": "Full dump",
+            "filename": "rszoniwots.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "1045ce75194dc0f88588bb271ea2f595e06faf9c",
+            "sha256": "4555edcff797c5f7f20f5d180a703b46dbd1925742e647a4b28625d8bdcf5953",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 174401,
+                "field_count": 126467,
+                "unknown_field_count": 3,
+                "opaque_data_count": 475,
+                "declared_parent_count": 96876,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "Uint4": 3
+            }
+        },
+        {
+            "id": "pragmata",
+            "game": "Pragmata",
+            "variant": "Full dump",
+            "filename": "rszpragmata.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "c1797d357ef28b2d777755b26ded7c9ee5f261fb",
+            "sha256": "a20a0a9d873004bb71e0f5238a7a7bf7496ecce211ba89c382040972802325af",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 120192,
+                "field_count": 64395,
+                "unknown_field_count": 7,
+                "opaque_data_count": 439,
+                "declared_parent_count": 68460,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "RawBytes": 3,
+                "Uint4": 4
+            }
+        },
+        {
+            "id": "re9",
+            "game": "Resident Evil Requiem",
+            "variant": "Full dump",
+            "filename": "rszre9.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "19cd5ddc57111270d569d97f8867f600f5b06898",
+            "sha256": "4481e9a81b9608236a7ff7fc2eb6d4adca5ed4d89aa577aea1ae9e33b8c08ac9",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 179236,
+                "field_count": 76648,
+                "unknown_field_count": 16,
+                "opaque_data_count": 407,
+                "declared_parent_count": 98760,
+                "missing_parent_count": 1,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                "RawBytes": 13,
+                "Uint4": 3
+            }
+        },
+        {
+            "id": "reresistance",
+            "game": "Resident Evil Resistance",
+            "variant": "Full dump",
+            "filename": "rszreresistance.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "d571ec94fa5acfcff85f245fc39903faf147be4e",
+            "sha256": "65abad239f2f1fa1a1b695b775f511e1078912a06e8d6a9fd772e4dd3b980a97",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": true,
+            "expected_statistics": {
+                "class_count": 97592,
+                "field_count": 48896,
+                "unknown_field_count": 9,
+                "opaque_data_count": 7335,
+                "declared_parent_count": 55217,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 22807,
+                "ambiguous_name_count": 5312
+            },
+            "expected_unknown_tokens": {
+                "Bits": 1,
+                "RawBytes": 6,
+                "Uint4": 2
+            }
+        },
+        {
+            "id": "sf6",
+            "game": "Street Fighter 6",
+            "variant": "Full dump",
+            "filename": "rszsf6.json",
+            "source": "reasy_full",
+            "git_blob_sha1": "e244308331de4f36434783c8ad1d1c961d62bc09",
+            "sha256": "a56bee51069af35112253e505941fc8cbf502b28f08454eb9f8880a43d767c21",
+            "profile": "unspecified",
+            "validation_status": "experimental",
+            "comment_header": false,
+            "expected_statistics": {
+                "class_count": 215957,
+                "field_count": 80756,
+                "unknown_field_count": 300,
+                "opaque_data_count": 553,
+                "declared_parent_count": 118844,
+                "missing_parent_count": 0,
+                "ambiguous_parent_count": 0,
+                "ambiguous_name_count": 0
+            },
+            "expected_unknown_tokens": {
+                " Quaternion": 1,
+                "Bits": 1,
+                "C16": 1,
+                "RawBytes": 64,
+                "Sfix": 168,
+                "Sfix2": 8,
+                "Sfix3": 56,
+                "Uint4": 1
+            }
+        }
+    ]
+}

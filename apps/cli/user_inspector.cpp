@@ -2,10 +2,12 @@
 #include "sha256.hpp"
 
 #include "reclone/rsz/schema/schema_loader.hpp"
+#include "reclone/user/re3_rank_fields.hpp"
 #include "reclone/user/re3_user_reader.hpp"
 
 #include <nlohmann/json.hpp>
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -18,6 +20,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace reclone::cli
@@ -75,18 +78,17 @@ std::string hex(std::uint64_t value, int width = 0)
     return stream.str();
 }
 
-// Compare every non-null record to ONE verified snapshot. Keep the same
-// buffer for both hash and parse, and release the registry before the next.
-Json compare_pin(const Re3UserDocument& doc, const Path& catalog, const Pin& pin)
+// Authenticate the exact bytes used for parsing.
+rsz::schema::SchemaRegistry load_pin(const Path& path, const Pin& pin)
 {
-    const auto bytes = read_file(catalog / pin.relative_path, 128u * 1024u * 1024u);
+    const auto bytes = read_file(path, 128u * 1024u * 1024u);
     if (sha256(bytes) != pin.digest)
     {
         throw std::runtime_error("SHA-256 mismatch.");
     }
     rsz::schema::SchemaLoadOptions options;
     options.format = pin.format;
-    const auto loaded = rsz::schema::SchemaLoader{}.load(
+    auto loaded = rsz::schema::SchemaLoader{}.load(
         {reinterpret_cast<const char*>(bytes.data()), bytes.size()}, options
     );
     if (!loaded.succeeded())
@@ -94,6 +96,12 @@ Json compare_pin(const Re3UserDocument& doc, const Path& catalog, const Pin& pin
         throw std::runtime_error(loaded.error_message);
     }
 
+    return std::move(*loaded.registry);
+}
+
+Json compare_pin(const Re3UserDocument& doc, const Path& catalog, const Pin& pin)
+{
+    const auto registry = load_pin(catalog / pin.relative_path, pin);
     std::size_t missing = 0;
     std::size_t mismatched = 0;
     std::size_t matched = 0;
@@ -101,7 +109,7 @@ Json compare_pin(const Re3UserDocument& doc, const Path& catalog, const Pin& pin
     for (std::size_t i = 1; i < doc.rsz.instances.size(); ++i)
     {
         const auto& row = doc.rsz.instances[i];
-        const auto* definition = loaded.registry->find_by_id(*row.type_id);
+        const auto* definition = registry.find_by_id(*row.type_id);
         if (!definition)
         {
             ++missing;
@@ -222,6 +230,93 @@ Json make_report(const Re3UserDocument& doc, const std::string& digest, Json com
     return report;
 }
 
+void add_rank_trace(Json& report, const Re3UserDocument& doc, const Path& path)
+{
+    // Do not silently adopt new labels or ordering when a manifest advances.
+    constexpr std::string_view validated =
+        "7f4da94514619026e756a1a1313d5f24a0bf92def9d27a28ac5484ff1e402eb2";
+    const Pin* selected = nullptr;
+    for (const auto& pin : pins)
+    {
+        if (pin.format == SchemaFormat::Reasy && pin.variant == "re3-legacy" &&
+            pin.digest == validated)
+        {
+            selected = &pin;
+        }
+    }
+    if (!selected)
+    {
+        throw std::runtime_error("RE3 rank layout requires revalidation for this manifest.");
+    }
+
+    const auto registry = load_pin(path, *selected);
+    const auto trace = user::observe_rank_fields(doc, registry);
+    const auto start = *doc.rsz.header.data_offset;
+    Json rows = Json::array();
+    for (const auto& row : trace.rows)
+    {
+        std::string gap;
+        for (auto i = row.payload_offset - row.gap_before; i < row.payload_offset; ++i)
+        {
+            gap += hex(doc.rsz.data[i], 2).substr(2);
+        }
+        Json item = {
+            {"instance", row.instance}, {"ordinal", row.ordinal}, {"name", row.name},
+            {"element", row.element ? Json(*row.element) : Json(nullptr)},
+            {"kind", row.kind}, {"file_offset", doc.rsz_offset() + start + row.payload_offset},
+            {"rsz_offset", start + row.payload_offset}, {"payload_offset", row.payload_offset},
+            {"alignment", row.alignment}, {"size", row.size}, {"gap_before", gap},
+            {"bits", hex(row.bits, static_cast<int>(2 * row.size))}
+        };
+        std::visit([&](auto value) { item["value"] = value; }, row.value);
+        if (const auto* f = std::get_if<float>(&row.value); f && !std::isfinite(*f))
+        {
+            // JSON has no non-finite numbers. The bits retain NaN payloads.
+            item["value"] = std::isnan(*f) ? "NaN" : (*f < 0 ? "-Infinity" : "+Infinity");
+        }
+        if (!row.target_type.empty())
+        {
+            item["target_type"] = row.target_type;
+        }
+        rows.push_back(std::move(item));
+    }
+    report["scope"] = "re3-rank-fields";
+    report["rsz"]["fields_decoded"] = true;
+    report["trace"] = {
+        {"source", "REasy"}, {"revision", selected->revision}, {"sha256", validated},
+        {"alignment_origin", "payload"}, {"field_count", trace.field_count},
+        {"arrays", trace.arrays}, {"references", trace.references},
+        {"gap_bytes", trace.gap_bytes}
+    };
+    report["trace"]["rows"] = std::move(rows);
+}
+
+void print_rank(const Json& trace)
+{
+    std::cout << "Field schema: REasy " << trace.at("revision").get<std::string>()
+              << " (SHA-256 verified)\n"
+              << "Rank fields: " << trace.at("field_count")
+              << "  arrays: " << trace.at("arrays")
+              << "  references: " << trace.at("references")
+              << "  gap bytes: " << trace.at("gap_bytes") << '\n';
+    for (const auto& row : trace.at("rows"))
+    {
+        std::cout << hex(row.at("file_offset")) << "  #" << row.at("instance")
+                  << '.' << row.at("name").get<std::string>();
+        if (!row.at("element").is_null())
+        {
+            std::cout << '[' << row.at("element") << ']';
+        }
+        std::cout << "  " << row.at("kind").get<std::string>() << " = "
+                  << row.at("value") << "  " << row.at("bits").get<std::string>();
+        if (row.contains("target_type"))
+        {
+            std::cout << " -> " << row.at("target_type").get<std::string>();
+        }
+        std::cout << '\n';
+    }
+}
+
 void print_text(const Json& report)
 {
     const auto& user = report.at("user");
@@ -262,7 +357,8 @@ void print_text(const Json& report)
                   << "  " << instance.at("type_id").get<std::string>()
                   << "  " << instance.at("crc").get<std::string>() << '\n';
     }
-    std::cout << "Opaque payload: " << rsz.at("payload_size") << " bytes\n";
+    std::cout << (report.contains("trace") ? "Rank payload: " : "Opaque payload: ")
+              << rsz.at("payload_size") << " bytes\n";
     for (const auto& pin : catalog.at("snapshots"))
     {
         std::cout << pin.at("source").get<std::string>() << " "
@@ -270,14 +366,22 @@ void print_text(const Json& report)
                   << ", missing " << pin.at("missing_types")
                   << ", CRC differences " << pin.at("crc_mismatches") << '\n';
     }
-    std::cout << "Metadata: " << catalog.at("status").get<std::string>() << '\n'
-              << "Structure only. Field completeness and game build are unverified.\n";
+    std::cout << (report.contains("trace") ? "Catalog comparison: " : "Metadata: ")
+              << catalog.at("status").get<std::string>() << '\n';
+    if (report.contains("trace"))
+    {
+        print_rank(report.at("trace"));
+    }
+    else
+    {
+        std::cout << "Structure only. Field completeness and game build are unverified.\n";
+    }
 }
 
 int usage()
 {
     std::cerr << "Usage: reclone user inspect <file> --profile re3-legacy"
-              << " [--catalog <validation-dir>] [--json]\n";
+              << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n";
     return 2;
 }
 } // namespace
@@ -292,6 +396,7 @@ int handle_user_command(int argc, char* argv[])
     bool profile = false;
     bool json = false;
     std::optional<Path> catalog;
+    std::optional<Path> rank_schema;
     for (int i = 4; i < argc; ++i)
     {
         const std::string_view option = argv[i];
@@ -305,6 +410,11 @@ int handle_user_command(int argc, char* argv[])
                  !std::string_view(argv[i + 1]).starts_with("--") && argv[i + 1][0])
         {
             catalog = Path(argv[++i]);
+        }
+        else if (option == "--rank-fields" && !rank_schema && i + 1 < argc &&
+                 !std::string_view(argv[i + 1]).starts_with("--") && argv[i + 1][0])
+        {
+            rank_schema = Path(argv[++i]);
         }
         else if (option == "--json" && !json)
         {
@@ -330,7 +440,11 @@ int handle_user_command(int argc, char* argv[])
     const auto& doc = *parsed.document;
     auto comparison = compare_catalog(doc, catalog);
     const bool accepted = !catalog || comparison.at("status") == "non-rt-candidate";
-    const auto report = make_report(doc, sha256(bytes), std::move(comparison));
+    auto report = make_report(doc, sha256(bytes), std::move(comparison));
+    if (rank_schema && accepted)
+    {
+        add_rank_trace(report, doc, *rank_schema);
+    }
     if (json)
     {
         std::cout << report.dump(2) << '\n';

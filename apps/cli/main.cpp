@@ -59,7 +59,7 @@ void print_help()
         << "  reclone --help\n"
         << "  reclone --version\n"
         << "  reclone user inspect <file> --profile re3-legacy"
-        << " [--catalog <validation-dir>] [--json]\n"
+        << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n"
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"

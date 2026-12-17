@@ -3,6 +3,7 @@ add_library(reclone_core
     resource/path.cpp
     resource/pak.cpp
     resource/catalog.cpp
+    resource/dependencies.cpp
     user/re3_user_reader.cpp
     user/re3_rank_fields.cpp
     user/re3_rank_export.cpp

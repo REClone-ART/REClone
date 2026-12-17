@@ -298,6 +298,27 @@ int usage()
 }
 } // namespace
 
+nlohmann::json inspect_user_bytes(
+    std::span<const std::uint8_t> bytes,
+    const std::optional<Path>& catalog,
+    const std::optional<Path>& rank_schema)
+{
+    const auto parsed = Re3UserReader{}.read(bytes);
+    if (!parsed.succeeded())
+    {
+        throw std::runtime_error("USER inspection failed: " + parsed.error_message);
+    }
+    const auto& doc = *parsed.document;
+    auto comparison = compare_catalog(doc, catalog);
+    const bool accepted = !catalog || comparison.at("status") == "non-rt-candidate";
+    auto report = make_report(doc, sha256(bytes), std::move(comparison));
+    if (rank_schema && accepted)
+    {
+        add_rank_trace(report, doc, *rank_schema);
+    }
+    return report;
+}
+
 int handle_user_command(int argc, char* argv[])
 {
     if (argc >= 3 && std::string_view(argv[2]) == "export")
@@ -347,20 +368,8 @@ int handle_user_command(int argc, char* argv[])
     }
 
     const auto bytes = read_file(argv[3], Re3UserReader::max_file_bytes);
-    const auto parsed = Re3UserReader{}.read(bytes);
-    if (!parsed.succeeded())
-    {
-        std::cerr << "USER inspection failed: " << parsed.error_message << '\n';
-        return 1;
-    }
-    const auto& doc = *parsed.document;
-    auto comparison = compare_catalog(doc, catalog);
-    const bool accepted = !catalog || comparison.at("status") == "non-rt-candidate";
-    auto report = make_report(doc, sha256(bytes), std::move(comparison));
-    if (rank_schema && accepted)
-    {
-        add_rank_trace(report, doc, *rank_schema);
-    }
+    const auto report = inspect_user_bytes(bytes, catalog, rank_schema);
+    const bool accepted = !catalog || report.at("catalog").at("status") == "non-rt-candidate";
     if (json)
     {
         std::cout << report.dump(2) << '\n';

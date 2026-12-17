@@ -163,3 +163,16 @@ if(TARGET reclone_cli)
     target_include_directories(reclone_staged_output_tests PRIVATE ${PROJECT_SOURCE_DIR}/apps/cli)
     add_test(NAME reclone_staged_output_tests COMMAND reclone_staged_output_tests)
 endif()
+
+add_executable(reclone_resource_tests resource/catalog_tests.cpp)
+target_link_libraries(reclone_resource_tests PRIVATE reclone_core)
+add_test(NAME reclone_resource_tests COMMAND reclone_resource_tests)
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_resource_cli_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/resource_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_resource_cli_tests PROPERTIES TIMEOUT 180)
+endif()

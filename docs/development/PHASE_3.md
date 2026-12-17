@@ -1,0 +1,167 @@
+# Phase 3 · RE3 resource mounts and archive inspection
+
+Index a local `natives/stm` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. There is no package writer, installer or automatic game-directory search.
+
+## Start with an extracted RE3 folder
+
+Use the repository root in an Ubuntu terminal or WSL. The [build instructions](../../README.md#requirements) require no IDE. The CLI writes JSON to standard output. The examples below assume the extracted files are already on a locally accessible drive. Adjust the mount location if necessary.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
+cmake --build build --parallel 3
+ctest --test-dir build --output-on-failure
+cli=./build/apps/cli/reclone
+stm=/mnt/d/RETOOL/re_chunk_000/natives/stm
+rank=escape/userdata/system/gamerankparameterdata.user.2
+"$cli" resource list --profile re3-legacy --stm "$stm" --limit 10
+"$cli" resource inspect "$rank" --profile re3-legacy --stm "$stm"
+"$cli" resource deps "$rank" --profile re3-legacy --stm "$stm"
+```
+
+The path above occurs in the community RE3 STM list. Presence on your machine depends on what you extracted. Select the `stm` folder itself. The scanner adds `natives/stm/` once. It walks the directory for each command. A missing target produces a JSON report with exit code 3.
+
+For a native Windows CLI build, PowerShell uses the same arguments. Point `$cli` at the actual executable, including the `Release` directory for a multi-configuration build.
+
+```powershell
+$cli = '.\build\apps\cli\reclone.exe'
+$stm = 'D:\RETOOL\re_chunk_000\natives\stm'
+$rank = 'escape/userdata/system/gamerankparameterdata.user.2'
+& $cli resource inspect $rank --profile re3-legacy --stm $stm
+```
+
+Listing, SHA-256, structural USER inspection and table dependencies need no RSZ dump. Use a [verified local REasy schema](PHASE_2B5.md#import-a-local-folder) for the optional [game-rank fields](PHASE_2B.md). On a supported input, `inspection` contains the same report as `user inspect` on the standalone bytes.
+
+```bash
+"$cli" resource inspect "$rank" --profile re3-legacy --stm "$stm" \
+  --rank-fields validation/reasy/schemas/rszre3.json
+```
+
+## Inspect a PAK or an overlay
+
+Replace the example paths with a compatible local archive and, optionally, a text list of ASCII paths. A list is useful for inventory. An exact path lookup hashes the supplied name directly.
+
+```bash
+pak=/path/to/plain-v4.pak
+names=/path/to/RE3_STM.list
+"$cli" resource list --profile re3-legacy --pak "$pak" --names "$names" --offset 0 --limit 50
+"$cli" resource inspect "$rank" --profile re3-legacy --pak "$pak"
+"$cli" resource inspect "$rank" --profile re3-legacy --pak "$pak" --stm "$stm" --prefer-last
+"$cli" resource extract "$rank" --profile re3-legacy --pak "$pak" --output ./rank-copy.user.2
+```
+
+- **List.** The default page contains up to 200 rows. Use `next_offset` with `--offset` to continue. `--limit` accepts 1 through 1,000. IDs are local to the current catalog. Mount order follows the command. Loose rows sort by their original relative spelling. Archive rows retain table order. An unknown archive hash is still visible.
+- **Names.** Use one full or STM-relative path per line. A leading UTF-8 BOM and CRLF are accepted. Duplicate normalized keys are counted. The CLI reports names without indexed matches and retains distinct candidate names. `name_evidence` distinguishes `loose-file`, `list-candidate` and `hash-only`. Hash agreement cannot establish unique original spelling. `profile_suffix` is a path hint and is empty for unknown suffixes.
+- **Overlays.** Repeated `--pak` and `--stm` mounts default to ambiguity on a duplicate hit. `--prefer-last` permits selection of one unique entry in the last matching mount. A duplicate in that mount or a known collision between different keys still blocks selection. Inspect `match.candidates` and `match.selected`. The order is an explicit user choice. It does not claim to reproduce game load order.
+- **Inspect.** The SHA-256 covers decoded bytes. Only `.user.2` invokes the existing RE3 USER.2 reader and requires inner RSZ v16. A `.user.3` or `.mesh` entry can be read as bytes without receiving a field interpretation. The CLI never chooses a schema from a path alone.
+- **Extract.** Choose a new file in a trusted directory outside all mounted STM trees. The source remains mounted read-only. The CLI stages the bytes, compares them with a fresh source read and publishes using a no-replacement hard link as in [Phase 2C](PHASE_2C.md#undo-and-failure-handling). The destination filesystem must support hard links. No path inside the archive determines the destination. Use `--expect-sha256 <64-hex-digits>` on inspect or extract for an independent digest check. Without it, `digest_checked` is false. The archive checksum word is reported as opaque metadata.
+- **Exit codes.** 0 means success, 1 means a filesystem, format, verification or budget failure, 2 means invalid command arguments, and 3 returns a report with unresolved or ambiguous lookup results. Keep sensitive paths and field reports local.
+
+## Trace dependencies
+
+`resource deps` takes a resolvable USER.2 root. It uses the structural reader first, then walks three tables. Each edge retains its source entry, table, row ordinal, file-relative record and string offsets, original path and target resolution. Repeated occurrences stay separate. Inner UserData also carries its instance index.
+
+| Table | Record stride | String pointer |
+| --- | ---: | --- |
+| `user.resources` | 8 | At row start relative to file. The validated upper word is zero |
+| `user.userdata` | 16 | At row + 8 relative to file |
+| `rsz.userdata` | 16 | At row + 8 relative to RSZ. The report converts to file coordinates |
+
+Unversioned table paths receive one candidate from this RE3 non-RT profile. Explicit versions are preserved. No locale, RT, DLC or streaming sibling is inferred.
+
+| Extension | USER | PFB | SCN | MESH | TEX | MDF2 | RTEX |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Candidate suffix | 2 | 17 | 20 | 1902042334 | 190820018 | 13 | 4 |
+
+An absent pointer produces `absent`. Non-ASCII UTF-16 paths retain their original code units and stay unresolved. Invalid paths never become filesystem accesses. A selected USER.2 is followed once. `cycle` marks an active ancestor and `shared` marks a previously visited child. Other formats are leaves whose existence is indexed. No mesh, scene or prefab contents are inferred. Empty tables do not establish that the object fields contain no dependencies.
+
+## Read limits and supported layouts
+
+| Item | Policy |
+| --- | --- |
+| Mounts | Up to 32 sources, 500,000 total entries and 1,000,000 directory visits. Depth at most 64 below a root. Reject symlinks, Windows reparse points and special files encountered in a tree |
+| Paths | Relative ASCII, at most 1,024 bytes including prefix. Fold ASCII case and separators. Reject absolute paths, drive names, dot segments, trailing spaces or dots, and invalid characters. Preserve internal leading spaces |
+| Names | Up to 32 MiB, 500,000 lines and 16 distinct candidates per hash |
+| PAK | Little-endian `KPKA` 4.0 only, 16-byte header, zero feature flags, 48-byte records. Require disjoint nonempty spans after the table. Reject unsupported attributes, embedded child footer, negative or out-of-range extents and truncation |
+| Codecs | 0 stored with equal sizes, 1 raw DEFLATE, 2 one standard Zstandard frame. No fallback guessing. Reject extra compressed bytes or output-length mismatch. Zstandard window capped at 8 MiB |
+| Read budget | 64 KiB chunks. Both encoded and decoded sizes must fit `--max-bytes`, default 64 MiB, ceiling 256 MiB. Listing does not decompress or verify all entries |
+| Cache | Per-session FIFO, up to 256 resources and 32 MiB by default. Extraction bypasses the cache. Library callers may keep returned immutable byte buffers after eviction |
+| Graph | 32 active levels, 1,024 USER nodes, 16,384 edges, 65,536 candidate indices, 2,097,152 UTF-16 code units and 128 MiB of decoded USER input. The existing per-USER limit is 64 MiB |
+
+Use stationary, trusted local mounts. The catalog retains open archive streams and checks size and modification time before and after reading. Loose files open on demand. A same-size replacement with a preserved timestamp can escape those checks. Use a trusted digest for identity. Library callers can supply a `std::stop_token` in `Options` for cooperative cancellation between records, chunks and graph steps. A single catalog is for one thread. The code does not interrupt blocked filesystem operations.
+
+CMake prefers installed zlib and Zstandard. The [codec configuration](../../cmake/ResourceCodecs.cmake) pins fallback source archives and SHA-256 values. For an offline build provide installed codecs or set `FETCHCONTENT_SOURCE_DIR_RECLONE_ZLIB` and `FETCHCONTENT_SOURCE_DIR_RECLONE_ZSTD` to their unpacked source roots. The original JSON library's offline override still applies.
+
+## Verification and evidence
+
+- The [REasy header, table and reader](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/pakfile.py), [writer](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/writer.py), [hash construction](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/utils.py) and [seed](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/utils/hash_util.py) informed the supported subset. The lower 32 bits hash the lowercase path, the upper 32 the uppercase path, using MurmurHash3 x86_32 on UTF-16LE with seed `0xffffffff`.
+- All **40,386** names in the [pinned RE3 STM list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list) matched the independent Python mmh3 results. Four names contain significant leading spaces in a component. The list also supplies the seven candidate suffixes above.
+- Local comparison used four resources, including the private RE3 sample, in each of three generated archives. A Python 3.12 harness used REasy's reader, writer and hash functions, adapted import and worker setup, and used Python zlib for raw DEFLATE compression. All **12** extractions matched the originals and reader output. The loose file and all three archives reproduced the earlier **641-row** game-rank inspection. The private file had no rows in the three dependency tables.
+- Additional local checks compared 60 cases across chunk boundaries and read an entry at a sparse offset above 4 GiB. Generated cross-mount USER controls exercise missing paths, aliases and cycles. See [the earlier evidence](../research/RE_ENGINE_RESEARCH.md#dependencies-and-archives) for why empty tables and path lists need cautious interpretation.
+- Local Release, sanitizer and bundled-codec builds each passed 14 tests. The core-only build passed 10. The 131 Python tool tests and 18 existing CLI integration tests passed. Public tests use generated files. No retail PAK was supplied. Encrypted, remapped, chunked, overlapping or other archive layouts, game load order and installation behavior remain unverified. Archive writing stays out of scope.
+
+## Commit guide
+
+Base [1a4acea](https://github.com/REClone-ART/REClone/tree/1a4aceab5e4b34a133ebe6b4d9e05107bbc1d3d6) includes Phase 2C. Branch `phase3/resource-mounts`. Each link opens the complete file at this guide's revision. Use **Raw** to copy it. A file touched by more than one commit appears under each relevant title.
+
+### 1. Index RE3 STM directories and plain KPKA 4.0 with bounded reads
+
+Normalize and hash explicit paths, preserve archive rows and duplicate candidates, and require an explicit overlay preference. Stream stored, raw DEFLATE and Zstandard entries into bounded buffers. Check cache eviction, source changes and stop tokens.
+
+- **update** [`CMakeLists.txt`](../../CMakeLists.txt)
+- **add** [`cmake/ResourceCodecs.cmake`](../../cmake/ResourceCodecs.cmake)
+- **add** [`include/reclone/resource/catalog.hpp`](../../include/reclone/resource/catalog.hpp)
+- **add** [`include/reclone/resource/path.hpp`](../../include/reclone/resource/path.hpp)
+- **update** [`src/CMakeLists.txt`](../../src/CMakeLists.txt)
+- **add** [`src/resource/catalog.cpp`](../../src/resource/catalog.cpp)
+- **add** [`src/resource/pak.cpp`](../../src/resource/pak.cpp)
+- **add** [`src/resource/pak.hpp`](../../src/resource/pak.hpp)
+- **add** [`src/resource/path.cpp`](../../src/resource/path.cpp)
+- **update** [`tests/CMakeLists.txt`](../../tests/CMakeLists.txt)
+- **add** [`tests/resource/catalog_tests.cpp`](../../tests/resource/catalog_tests.cpp)
+
+### 2. Trace RE3 USER resource and UserData paths in a separate bounded pass
+
+Keep table ordinals, both offset origins, UTF-16 spelling and RSZ instance indices. Follow selected USER.2 children once, mark cycles and aliases, and report missing or unsupported targets without guessing field-level dependencies.
+
+- **add** [`include/reclone/resource/dependencies.hpp`](../../include/reclone/resource/dependencies.hpp)
+- **update** [`src/CMakeLists.txt`](../../src/CMakeLists.txt)
+- **add** [`src/resource/dependencies.cpp`](../../src/resource/dependencies.cpp)
+
+### 3. Expose resource listing, verified extraction and USER inspection through the CLI
+
+Reuse the existing USER inspector and schema verification on mounted bytes. Report logical paths, mount IDs, ambiguity and digest evidence. Publish only to a new explicit destination outside loose mounts and compare staged bytes with a fresh read.
+
+- **update** [`apps/cli/CMakeLists.txt`](../../apps/cli/CMakeLists.txt)
+- **update** [`apps/cli/main.cpp`](../../apps/cli/main.cpp)
+- **add** [`apps/cli/resource_command.cpp`](../../apps/cli/resource_command.cpp)
+- **add** [`apps/cli/resource_command.hpp`](../../apps/cli/resource_command.hpp)
+- **update** [`apps/cli/staged_output.cpp`](../../apps/cli/staged_output.cpp)
+- **update** [`apps/cli/user_inspector.cpp`](../../apps/cli/user_inspector.cpp)
+- **update** [`apps/cli/user_inspector.hpp`](../../apps/cli/user_inspector.hpp)
+
+### 4. Exercise codecs, dependency links and failure handling on generated resources
+
+Independently pack KPKA tables and USER records. Cover exact bytes, output refusal, truncation, corrupt streams, unsupported flags, version selection, repeated paths, ambiguous lookups, cycles and bounds on every CLI build with Python.
+
+- **update** [`src/resource/pak.cpp`](../../src/resource/pak.cpp)
+- **update** [`tests/CMakeLists.txt`](../../tests/CMakeLists.txt)
+- **add** [`tests/cli/resource_tests.py`](../../tests/cli/resource_tests.py)
+
+### 5. Distinguish physical names, candidate names and version hints in reports
+
+Identify the seven measured RE3 STM suffixes independently of byte validation. Show when a lookup has only a hash or a candidate name from a list and keep the original spelling of loose files.
+
+- **update** [`apps/cli/resource_command.cpp`](../../apps/cli/resource_command.cpp)
+- **update** [`include/reclone/resource/path.hpp`](../../include/reclone/resource/path.hpp)
+- **update** [`src/resource/path.cpp`](../../src/resource/path.cpp)
+- **update** [`tests/cli/resource_tests.py`](../../tests/cli/resource_tests.py)
+
+### 6. Document RE3 resource commands, archive evidence and coverage limits
+
+Show offline and WSL usage, file identification, candidate resolution, graph traversal and extraction safety. Record the generated archive comparison and the open validation work on shipping files.
+
+- **update** [`README.md`](../../README.md)
+- **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
+- **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
+- **add** [`docs/development/PHASE_3.md`](../../docs/development/PHASE_3.md)
+- **update** [`docs/research/RE_ENGINE_RESEARCH.md`](../../docs/research/RE_ENGINE_RESEARCH.md)

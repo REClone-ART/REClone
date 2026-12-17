@@ -25,6 +25,13 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 3 · Inspect RE3 resources and archives
+
+[Mount an extracted STM directory or a plain KPKA 4.0 archive](docs/development/PHASE_3.md).
+List entries, inspect a USER.2 directly, trace paths in USER tables or extract
+one file to a new destination. Sources remain read-only. No schema dump is
+needed for inventory or dependency tracing.
+
 ## Phase 2C · Export and restore a game-rank copy
 
 The [export guide](docs/development/PHASE_2C.md) walks through unchanged
@@ -116,7 +123,7 @@ through reproducible engineering.
 | Property | Status |
 |---|---|
 | Project version | 0.1.0 |
-| Development stage | RE3 game-rank inspection, export and restoration |
+| Development stage | RE3 resource indexing, inspection and single-file extraction |
 | Primary language | C++20 |
 | Build system | CMake |
 | CI platforms | Linux and Windows |
@@ -151,6 +158,9 @@ Recognition alone cannot verify a binary layout.
 - [x] Binary positioning and alignment.
 - [x] Fixed-length and null-terminated strings.
 - [x] UTF-16 code unit reading.
+- [x] Read-only STM directory and plain PAK 4.0 mounts.
+- [x] Path hashing, explicit overlays and RE3 USER table dependencies.
+- [x] Bounded decoding, single-file extraction and SHA-256 comparison.
 - [x] RSZ header and document models.
 - [x] Standard RSZ structural reader.
 - [x] Bounded RE3 USER.2 inspection with an explicit profile.
@@ -591,7 +601,7 @@ current Resident Evil metadata regression pipeline.
 | SCN | Scene resources | Planned |
 | PFB | Prefab resources | Planned |
 | USER | Serialized user resources | [RE3 USER.2 inspection and restricted game-rank export](docs/development/PHASE_2C.md) |
-| PAK | Resource archives | Planned |
+| PAK | Resource archives | [Plain 4.0 subset, stored, raw DEFLATE and Zstandard](docs/development/PHASE_3.md) |
 | MESH | Geometry and skeleton data | Planned |
 | MDF2 | Material definitions | Planned |
 | TEX | Texture resources | Planned |
@@ -627,6 +637,8 @@ REClone/
 |       |-- CMakeLists.txt
 |       |-- main.cpp
 |       |-- re3_pins.cmake
+|       |-- resource_command.cpp
+|       |-- resource_command.hpp
 |       |-- sha256.cpp
 |       |-- sha256.hpp
 |       |-- staged_output.cpp
@@ -636,6 +648,9 @@ REClone/
 |       |-- user_io.hpp
 |       |-- user_inspector.cpp
 |       `-- user_inspector.hpp
+|
+|-- cmake/
+|   `-- ResourceCodecs.cmake
 |
 |-- docs/
 |   |-- architecture/
@@ -647,7 +662,8 @@ REClone/
 |   |   |-- PHASE_2A.md
 |   |   |-- PHASE_2B.md
 |   |   |-- PHASE_2B5.md
-|   |   `-- PHASE_2C.md
+|   |   |-- PHASE_2C.md
+|   |   `-- PHASE_3.md
 |   `-- research/
 |       |-- METADATA_VALIDATION.md
 |       |-- RE_ENGINE_RESEARCH.md
@@ -659,6 +675,10 @@ REClone/
 |   `-- reclone/
 |       |-- core/
 |       |   `-- binary_reader.hpp
+|       |-- resource/
+|       |   |-- catalog.hpp
+|       |   |-- dependencies.hpp
+|       |   `-- path.hpp
 |       |-- user/
 |       |   |-- re3_user_reader.hpp
 |       |   |-- re3_rank_export.hpp
@@ -681,6 +701,12 @@ REClone/
 |-- src/
 |   |-- core/
 |   |   `-- binary_reader.cpp
+|   |-- resource/
+|   |   |-- catalog.cpp
+|   |   |-- dependencies.cpp
+|   |   |-- pak.cpp
+|   |   |-- pak.hpp
+|   |   `-- path.cpp
 |   |-- user/
 |   |   |-- re3_user_reader.cpp
 |   |   |-- re3_rank_export.cpp
@@ -697,6 +723,8 @@ REClone/
 |-- tests/
 |   |-- core/
 |   |   `-- binary_reader_tests.cpp
+|   |-- resource/
+|   |   `-- catalog_tests.cpp
 |   |-- rsz/
 |   |   |-- rsz_reader_tests.cpp
 |   |   |-- rsz_preservation_tests.cpp
@@ -706,6 +734,7 @@ REClone/
 |   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
 |   |   |-- schema_inspector_tests.cmake
+|   |   |-- resource_tests.py
 |   |   |-- user_inspector_tests.py
 |   |   |-- rank_export_tests.py
 |   |   |-- staged_output_tests.cpp
@@ -750,7 +779,7 @@ control through `.gitignore`.
 
 ### Requirements
 
-- C++20-compatible compiler.
+- C++20-compatible compiler and a C compiler for bundled codecs.
 - CMake 3.20 or newer.
 - Git.
 - Python 3 for research tools and the USER CLI regression suite.
@@ -809,7 +838,8 @@ complete implementations.
 
 ### Dependencies
 
-REClone uses nlohmann/json 3.12.0 for JSON ingestion.
+REClone uses nlohmann/json 3.12.0 for JSON ingestion and zlib and
+Zstandard for bounded [resource reads](docs/development/PHASE_3.md#read-limits-and-supported-layouts).
 
 CMake prefers an installed matching version or retrieves
 the pinned dependency archive and verifies its checksum.
@@ -831,6 +861,16 @@ Windows with a single-configuration Ninja build
 ```powershell
 .\build\apps\cli\reclone.exe --help
 ```
+
+### Inspect a mounted resource
+
+```bash
+./build/apps/cli/reclone resource list --profile re3-legacy --stm /path/to/natives/stm --limit 10
+./build/apps/cli/reclone resource inspect escape/userdata/system/gamerankparameterdata.user.2 --profile re3-legacy --stm /path/to/natives/stm
+```
+
+See the [resource guide](docs/development/PHASE_3.md) for PAK mounting,
+candidate names, digest checks, dependency tracing and output restrictions.
 
 ### Inspect a standalone USER resource
 
@@ -917,8 +957,8 @@ Strict inspection does not certify binary compatibility.
 - Additional RSZ versions and container layouts.
 - Field-level binary decoding for additional layouts.
 - Object graph inspection.
-- Resource dependency analysis.
-- Archive inspection.
+- Dependencies embedded in instance fields, prefabs and scenes.
+- Additional archive layouts and codecs with independent evidence.
 - Asset conversion.
 
 ---
@@ -1017,6 +1057,7 @@ The C++ regression suites cover:
 - Field type resolution.
 - CLI schema inspection.
 - USER envelope bounds, offset origins, preservation and read-only reports.
+- Resource catalogs, archive codecs, source changes, cancellation and dependency cycles.
 - Unchanged RSZ v16 export, rank field changes, inverse checks and staging failures.
 
 ### Python testing
@@ -1082,6 +1123,7 @@ cause validation to fail.
 | CMake | Build configuration |
 | CTest | C++ regression testing |
 | nlohmann/json 3.12.0 | JSON ingestion |
+| zlib and Zstandard | Bounded archive reads |
 | Python | Research automation |
 | Git | Version control |
 | GitHub Actions | Continuous integration |
@@ -1162,14 +1204,17 @@ The checklist below tracks the wider project backlog.
 
 ### Phase 3 - Resource and Archive Infrastructure
 
-- [ ] PAK archive indexing.
-- [ ] Resource extraction.
-- [ ] Resource path handling.
-- [ ] Resource identification.
-- [ ] Dependency tracking.
-- [ ] Resource caching.
-- [ ] Game-specific resource profiles.
-- [ ] Archive inspection tools.
+The [tested RE3 subset](docs/development/PHASE_3.md) includes the following.
+
+- [x] Plain KPKA 4.0 indexing and paged JSON reports.
+- [x] Read-only STM mounts and single-file extraction to a new path.
+- [x] ASCII path normalization, hash lookup and explicit overlay selection.
+- [x] Resource hashes, SHA-256 and RE3 suffix hints.
+- [x] Dependency tracking across the three USER.2 path tables.
+- [x] Per-session bounded cache and cancellation.
+- [x] Explicit RE3 non-RT profile and version dispatch.
+- [ ] Independent checks on build-identified shipping archives.
+- [ ] Additional game profiles and archive layouts.
 
 ### Phase 4 - Scene and Prefab Infrastructure
 

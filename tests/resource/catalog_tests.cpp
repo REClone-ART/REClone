@@ -1,0 +1,123 @@
+#include "reclone/resource/catalog.hpp"
+#include "reclone/resource/path.hpp"
+
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <random>
+#include <stdexcept>
+#include <system_error>
+
+namespace
+{
+using namespace reclone::resource;
+namespace fs = std::filesystem;
+
+void require(bool ok, const char* message)
+{
+    if (!ok)
+    {
+        throw std::runtime_error(message);
+    }
+}
+
+template<class Action>
+void reject(Action action)
+{
+    try
+    {
+        action();
+    }
+    catch (const std::runtime_error&)
+    {
+        return;
+    }
+    throw std::runtime_error("Expected rejection.");
+}
+
+struct Fixture
+{
+    fs::path dir = fs::current_path() / ("resources-" + std::to_string(std::random_device{}()));
+
+    Fixture() { require(fs::create_directory(dir), "Test directory creation failed."); }
+    ~Fixture()
+    {
+        std::error_code error;
+        fs::remove_all(dir, error);
+    }
+};
+
+void paths()
+{
+    // Independent mmh3 vectors, UTF-16LE with seed 0xffffffff.
+    require(path_hash("A.user.2") == 0x0aa13ab0e8117bccULL, "odd hash");
+    require(path_hash("NATIVES\\STM//Sub/File.bin") == 0x25419873149e38baULL, "mixed case");
+    require(path_hash("escape/character/enemy/em9300/animation/list/ em9300_motionlist.motlist.99")
+            == 0x5235a90a5504feb8ULL, "significant space");
+    require(re3_dependency_key("Sub/B.TEX") == "natives/stm/sub/b.tex.190820018", "version");
+    require(re3_dependency_key("Sub/B.TEX.10") == "natives/stm/sub/b.tex.10", "explicit version");
+    for (auto path : {"", "/", "//server/file", "D:\\path", "../a", "a/..", "./x", "a/./b",
+                      "a/../b", "a/", "natives/x64/a", "b:alt", "a/.. /b", "a\x01", "x\xff"})
+    {
+        try
+        {
+            (void)normalize_path(path);
+        }
+        catch (const std::invalid_argument&)
+        {
+            continue;
+        }
+        throw std::runtime_error("Invalid resource name accepted.");
+    }
+}
+
+void session()
+{
+    Fixture temp;
+    const auto stm = temp.dir / "stm";
+    fs::create_directories(stm / "sub");
+    std::ofstream(stm / "a") << "ab";
+    std::ofstream(stm / "sub" / "b") << "cd";
+    std::ofstream(temp.dir / "names.txt") << "A\na\nabsent\n";
+    std::stop_source stop;
+    Options options;
+    options.stop = stop.get_token();
+    options.names = temp.dir / "names.txt";
+    options.cache_bytes = 2;
+    const Mount mount{Source::Stm, stm};
+    Catalog catalog({mount}, options);
+    require(catalog.duplicate_names() == 1 && catalog.unmatched_names() == 1, "list diagnostics");
+    require(catalog.entries().size() == 2 && catalog.resolve("a").selected == 0 &&
+            catalog.resolve("sub/b").selected == 1, "stable order");
+    require(catalog.contains_output(stm / "sub" / "new") &&
+            !catalog.contains_output(temp.dir / "out"), "mount protection");
+    const auto a = catalog.read(0);
+    require(*a == Bytes{'a', 'b'} && a == catalog.read(0), "cache hit");
+    require(*catalog.read(1) == Bytes{'c', 'd'}, "read subdirectory");
+    require(a != catalog.read(0) && a->size() == 2, "eviction and retained owner");
+    std::ofstream(stm / "a") << "changed";
+    reject([&] { (void)catalog.read(0); });
+    stop.request_stop();
+    reject([&] { (void)catalog.read(1); });
+    reject([&] { (void)catalog.resolve("a"); });
+    reject([&] { Catalog cancelled({mount}, options); });
+
+    options.stop = {};
+    options.max_bytes = 1;
+    Catalog bounded({mount}, options);
+    reject([&] { (void)bounded.read(1); });
+}
+} // namespace
+
+int main()
+try
+{
+    paths();
+    session();
+    return 0;
+}
+catch (const std::exception& e)
+{
+    std::cerr << e.what() << '\n';
+    return 1;
+}

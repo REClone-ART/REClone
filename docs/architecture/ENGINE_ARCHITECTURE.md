@@ -10,6 +10,8 @@ The two import paths remain separately usable. `SchemaLoader` builds a registry 
 
 [Phase 2B](../development/PHASE_2B.md) adds one explicit join between these paths. The CLI authenticates the REasy RE3 non-RT schema and passes the resulting registry and validated USER document to `user::observe_rank_fields`. The core first checks the supported type/CRC pairs, then walks the field stream and finally checks typed references. It returns an owned trace only after all checks pass. The CLI derives absolute offsets and gap bytes from the original document. The [decoder prerequisites](../research/RSZ_BINARY_FORMAT.md#before-implementing-a-decoder) still apply to every additional layout.
 
+[Phase 3](../development/PHASE_3.md) adds `resource::Catalog`, a single-threaded read-only session over explicitly ordered STM and plain KPKA 4.0 mounts. Archive handles stay open for the session. Each entry has a mount and stable session index. A candidate list retains ambiguous hashes. Only an unambiguous selection reaches the CLI reader. Reads return immutable buffers with shared ownership, subject to input, output and cache budgets. `trace_user_dependencies` follows table paths separately from field decoding and reports graph cycles, unresolved edges and repeated references. Extracted bytes go through the same new-file publication helper as USER exports.
+
 ## Component contracts
 
 The remaining interfaces describe the target design. Introduce a module only when its first behavior has a fixture and a consumer.

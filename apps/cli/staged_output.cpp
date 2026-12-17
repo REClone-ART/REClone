@@ -54,7 +54,7 @@ void publish_verified(const fs::path& destination, std::span<const std::uint8_t>
         throw std::runtime_error("Cannot create staging file in the output directory.");
     }
     const Cleanup cleanup{temp};
-    const auto written = std::fwrite(bytes.data(), 1, bytes.size(), file);
+    const auto written = bytes.empty() ? 0 : std::fwrite(bytes.data(), 1, bytes.size(), file);
     if (std::fclose(file) != 0 || written != bytes.size())
     {
         throw std::runtime_error("Failed to finish staging the entire resource.");

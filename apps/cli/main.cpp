@@ -60,6 +60,9 @@ void print_help()
         << "  reclone --version\n"
         << "  reclone user inspect <file> --profile re3-legacy"
         << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n"
+        << "  reclone user export <file> --profile re3-legacy --rank-fields <reasy-json>\n"
+        << "    --expect-sha256 <digest> --output <new-file> [--set <instance> <ordinal>\n"
+        << "    <index|-> <name> <kind> <old-bits> <value> | --restore <digest> <selector...>]\n"
         << "  reclone schema profiles\n"
         << "  reclone schema inspect <file>"
         << " [--strict]"
@@ -69,6 +72,7 @@ void print_help()
 
         << "Commands:\n"
         << "  user inspect      Read a standalone RE3 USER.2 / RSZ v16 structure\n"
+        << "  user export       Export a verified RE3 rank copy or one reversible scalar edit\n"
         << "  schema inspect    Inspect RSZ JSON metadata\n"
         << "  schema profiles   List supported schema profiles\n\n"
 

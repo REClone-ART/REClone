@@ -12,7 +12,7 @@ set_target_properties(reclone_cli PROPERTIES
     OUTPUT_NAME "reclone"
 )
 
-target_sources(reclone_cli PRIVATE user_inspector.cpp sha256.cpp)
+target_sources(reclone_cli PRIVATE user_inspector.cpp user_io.cpp user_export.cpp staged_output.cpp sha256.cpp)
 target_link_libraries(reclone_cli PRIVATE nlohmann_json::nlohmann_json)
 if(WIN32)
     target_link_libraries(reclone_cli PRIVATE bcrypt)

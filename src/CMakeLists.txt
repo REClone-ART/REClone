@@ -1,5 +1,8 @@
 add_library(reclone_core
     core/binary_reader.cpp
+    resource/path.cpp
+    resource/pak.cpp
+    resource/catalog.cpp
     user/re3_user_reader.cpp
     user/re3_rank_fields.cpp
     user/re3_rank_export.cpp
@@ -25,4 +28,6 @@ target_compile_features(reclone_core
 target_link_libraries(reclone_core
     PRIVATE
         nlohmann_json::nlohmann_json
+        ${RECLONE_ZLIB}
+        ${RECLONE_ZSTD}
 )

@@ -68,6 +68,8 @@ if(NOT TARGET nlohmann_json::nlohmann_json)
 
 endif()
 
+include(cmake/ResourceCodecs.cmake)
+
 # Core library
 
 add_subdirectory(src)

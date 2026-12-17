@@ -108,16 +108,37 @@ class RankFields(unittest.TestCase):
                 self.assertEqual(row["target_type"], "offline.GameRankSystem." +
                                  ("DifficultyParamClass" if row["value"] == 1 else "RankPointDataClass"))
 
+    def test_one_scalar_at_a_time(self):
+        for index, pattern, value in ((0, 0x7FC01234, "NaN"),
+                                      (1, 0x7F800000, "+Infinity"),
+                                      (2, 0xFF800000, "-Infinity"),
+                                      (3, 0x80000000, -2147483648),
+                                      (5, 0, False)):
+            with self.subTest(index=index):
+                expected = self.expected[index]
+                data = bytearray(self.data)
+                size = expected["size"]
+                start = expected["file_offset"]
+                data[start:start + size] = pattern.to_bytes(size, "little")
+                rows = self.inspect(data, pin)["trace"]["rows"]
+                self.assertEqual(len(rows), len(self.expected))
+                for i, row in enumerate(rows):
+                    want = self.expected[i].copy()
+                    if i == index:
+                        want.update(value=value, bits=f"0x{pattern:0{2 * size}x}")
+                    self.assertEqual({k: row[k] for k in want}, want)
+
     def test_swapped_labels_fail_before_parsing(self):
         # Same class ID, CRC, offsets, total length and shapes. Only a
         # provenance check can distinguish these two interpretations here.
         raw = pin.read_bytes()
         left, right = b"RankPlayerDamageRate", b"RankEnemyDamageRate"
-        self.assertIn(left, raw)
-        self.assertIn(right, raw)
+        self.assertEqual(raw.count(left), 1)
+        self.assertEqual(raw.count(right), 1)
         wrong = self.file.parent / "swapped.json"
         wrong.write_bytes(raw.replace(left, b"__TEMP_RANK__").replace(right, left)
                           .replace(b"__TEMP_RANK__", right))
+        self.assertEqual(wrong.stat().st_size, len(raw))
         self.assertIn("SHA-256", self.inspect(self.data, wrong, False))
 
     def test_wrong_target_same_width(self):

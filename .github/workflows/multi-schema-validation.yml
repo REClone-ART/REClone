@@ -599,6 +599,12 @@ jobs:
           python tests/cli/user_inspector_tests.py
           --cli build/apps/cli/reclone --catalog validation
 
+      - name: Verify the synthetic RE3 rank trace with the pinned schema
+        run: >
+          python tests/cli/rank_field_tests.py
+          --cli build/apps/cli/reclone
+          --schema validation/reasy/schemas/rszre3.json
+
       - name: Upload REasy reports without source dumps
         if: always()
         uses: actions/upload-artifact@v4

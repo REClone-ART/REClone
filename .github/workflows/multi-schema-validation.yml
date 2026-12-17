@@ -594,6 +594,11 @@ jobs:
           python tools/rsz/compare_parent_links.py \
             | tee validation/reasy/parent-links.json
 
+      - name: Check RE3 USER.2 metadata candidates on synthetic inputs
+        run: >
+          python tests/cli/user_inspector_tests.py
+          --cli build/apps/cli/reclone --catalog validation
+
       - name: Upload REasy reports without source dumps
         if: always()
         uses: actions/upload-artifact@v4

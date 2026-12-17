@@ -134,3 +134,15 @@ set_tests_properties(reclone_schema_source_tests PROPERTIES TIMEOUT 30)
 add_executable(reclone_re3_user_tests user/re3_user_reader_tests.cpp)
 target_link_libraries(reclone_re3_user_tests PRIVATE reclone_core)
 add_test(NAME reclone_re3_user_tests COMMAND reclone_re3_user_tests)
+
+if(TARGET reclone_cli)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME reclone_user_cli_tests
+            COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/cli/user_inspector_tests.py"
+                --cli "$<TARGET_FILE:reclone_cli>"
+        )
+        set_tests_properties(reclone_user_cli_tests PROPERTIES TIMEOUT 120)
+    endif()
+endif()

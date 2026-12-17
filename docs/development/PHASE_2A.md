@@ -23,7 +23,7 @@ ctest --test-dir build --output-on-failure
 python3 -m unittest discover -s tests/tools
 ```
 
-With the CLI and Python interpreter available, expect **9 CTest entries** and **119 Python tool tests**. The USER CLI tests generate their own binary inputs. The catalog case runs separately with verified files. A separate build with `-DRECLONE_BUILD_CLI=OFF` has seven CTest entries. For native Windows with a single-configuration generator use `build/apps/cli/reclone.exe`. From WSL, drive D ordinarily appears under `/mnt/d/`.
+At the Phase 2A revision with the CLI and Python interpreter available, expect **9 CTest entries** and **119 Python tool tests**. The USER CLI tests generate their own binary inputs. The catalog case runs separately with verified files. A separate build with `-DRECLONE_BUILD_CLI=OFF` has seven CTest entries at that revision. See [Phase 2B](PHASE_2B.md) for updated counts and opt-in field inspection. For native Windows with a single-configuration generator use `build/apps/cli/reclone.exe`. From WSL, drive D ordinarily appears under `/mnt/d/`.
 
 ### Compare the four RE3 snapshots
 

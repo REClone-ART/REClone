@@ -146,3 +146,7 @@ if(TARGET reclone_cli)
         set_tests_properties(reclone_user_cli_tests PROPERTIES TIMEOUT 120)
     endif()
 endif()
+
+add_executable(reclone_rank_field_tests user/re3_rank_field_tests.cpp)
+target_link_libraries(reclone_rank_field_tests PRIVATE reclone_core)
+add_test(NAME reclone_rank_field_tests COMMAND reclone_rank_field_tests)

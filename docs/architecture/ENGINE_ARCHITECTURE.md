@@ -6,7 +6,9 @@ REClone is a formats-first C++20 project. Its first useful product is an inspect
 
 `reclone_core` builds the binary reader, RE3 USER.2 envelope reader, structural RSZ reader, schema registry, loader and field-type resolver. The JSON dependency is private. The `reclone` CLI inspects schemas and [standalone RE3 USER.2 structures](../development/PHASE_2A.md). It uses the platform SHA-256 provider to identify inputs. Standard-library Python commands acquire, verify, compare and test metadata. Native tests run without any dumps. The CLI can be omitted. Runtime and editor CMake options reserve future work. The writer header has no linked implementation.
 
-The two import paths remain separately usable. `SchemaLoader` builds a registry and diagnostics from JSON. `RszReader` reads a bounded RSZ block and preserves sections. The optional catalog check compares instance IDs and CRCs against one verified registry at a time. The payload remains opaque. Keep this boundary until the [decoder prerequisites](../research/RSZ_BINARY_FORMAT.md#before-implementing-a-decoder) pass.
+The two import paths remain separately usable. `SchemaLoader` builds a registry and diagnostics from JSON. `RszReader` reads a bounded RSZ block and preserves sections. The optional catalog check compares instance IDs and CRCs against one verified registry at a time. Structural mode leaves the payload opaque.
+
+[Phase 2B](../development/PHASE_2B.md) adds one explicit join between these paths. The CLI authenticates the REasy RE3 non-RT schema and passes the resulting registry and validated USER document to `user::observe_rank_fields`. The core first checks the supported type/CRC pairs, then walks the field stream and finally checks typed references. It returns an owned trace only after all checks pass. The CLI derives absolute offsets and gap bytes from the original document. The [decoder prerequisites](../research/RSZ_BINARY_FORMAT.md#before-implementing-a-decoder) still apply to every additional layout.
 
 ## Component contracts
 

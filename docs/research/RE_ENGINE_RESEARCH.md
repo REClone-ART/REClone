@@ -35,6 +35,8 @@ The historical enum comparison joined exact original type names from scalar fiel
 
 ### Dependencies and archives
 
+[Phase 3 evidence](../development/PHASE_3.md#verification-and-evidence) records the current path hash, streaming and extraction tests. The earlier studies below motivated these checks.
+
 - Two normalized RE3 path lists shared 40,357 names. Another 29 occurred only in REasy and 48 only in Ekey. The non-RT and RT lists overlap, including the game-rank filename. File suffix, archive version, container version and inner RSZ version are independent inputs.
 - Four generated resources survived an unencrypted stored v4 test archive and two extraction controls using DEFLATE and Zstandard. The twelve observations cover four distinct inputs. No shipping archive codec, installer behavior, DLC loading or entitlement handling was established.
 - The eight-variant property mapping study found exact class and field name matches with `via.GameObjectRef` in the original type for 319 of 324 entries in RE_RSZ and 324 in REasy. Of 324 entries, 312 were automatically detected. A mapped name cannot establish a property ID, index or destination. Save each occurrence, including unexplained ones.

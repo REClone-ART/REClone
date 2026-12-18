@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -137,6 +138,25 @@ class Scenes(unittest.TestCase):
         for args in (("--profile", "re3-legacy"), ("--json",), ("--catalog",), ("--write",)):
             self.inspect(*args, code=2)
 
+    def audit(self, *args, code=0):
+        tool = Path(__file__).resolve().parents[2] / "tools/rsz/validate_re3_scenes.py"
+        run = subprocess.run([sys.executable, tool, self.root, "--cli", cli, *args],
+                             capture_output=True, timeout=120)
+        self.assertEqual(run.returncode, code, run.stderr)
+        return json.loads(run.stdout)
+
+    def test_folder_audit(self):
+        nested = self.root / "sub"
+        nested.mkdir()
+        (nested / "empty.SCN.20").write_bytes(empty_scene())
+        report = self.audit()
+        self.assertEqual(report["scene_count"], 2)
+        self.assertEqual(report["totals"]["non_null_instances"], 7)
+        self.assertEqual(report["totals"]["game_objects"], 3)
+        self.assertEqual(report["checked_sources"], [])
+        self.file.write_bytes(b"bad")
+        self.assertEqual(self.audit(code=1)["failed"], 1)
+
     def test_catalog(self):
         if not catalog:
             self.skipTest("requires authenticated RE3 catalog")
@@ -147,7 +167,10 @@ class Scenes(unittest.TestCase):
             self.assertEqual(entry["matched"], 7 if legacy else 0)
             self.assertEqual(entry["crc_mismatches"], 0 if legacy else 7)
         self.assertEqual(report["rsz"]["instances"][3]["reasy_name"], "via.Transform")
+        audited = self.audit("--catalog", catalog)
+        self.assertEqual(audited["files"][0]["mismatches"], {"REasy": 0, "RE_RSZ": 0})
         self.file.write_bytes(scene(variant="rt"))
+        self.assertEqual(self.audit("--catalog", catalog, code=1)["failed"], 1)
         report = self.inspect("--catalog", catalog, code=3)
         self.assertEqual(report["catalog"]["status"], "rt-only")
         self.assertNotIn("reasy_name", report["rsz"]["instances"][3])

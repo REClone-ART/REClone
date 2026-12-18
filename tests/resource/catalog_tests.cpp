@@ -56,6 +56,14 @@ void paths()
             == 0x5235a90a5504feb8ULL, "significant space");
     require(re3_dependency_key("Sub/B.TEX") == "natives/stm/sub/b.tex.190820018", "version");
     require(re3_dependency_key("Sub/B.TEX.10") == "natives/stm/sub/b.tex.10", "explicit version");
+    require(re3_dependency_key("motion/run.MOT") == "natives/stm/motion/run.mot.78", "motion");
+    require(re3_dependency_key("A.efx") == "natives/stm/a.efx.2228526", "effect");
+    require(re3_dependency_key("a.MOT.79") == "natives/stm/a.mot.79", "other version");
+    require(re3_dependency_key("a.msg.stm") == "natives/stm/a.msg.stm", "no locale rewriting");
+    require(re3_dependency_key("a.other") == "natives/stm/a.other", "unknown extension");
+    require(re3_suffix("v1.0/x.MOTLIST.99") == "motlist.99", "known physical suffix");
+    require(re3_suffix("a.mot.79").empty() && re3_suffix("a.mot").empty() &&
+            re3_suffix("a.unknown.3").empty() && re3_suffix("a").empty(), "no suffix guess");
     for (auto path : {"", "/", "//server/file", "D:\\path", "../a", "a/..", "./x", "a/./b",
                       "a/../b", "a/", "natives/x64/a", "b:alt", "a/.. /b", "a\x01", "x\xff"})
     {

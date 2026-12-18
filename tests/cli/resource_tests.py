@@ -209,6 +209,18 @@ class Resources(unittest.TestCase):
         (self.stm / "missing.pfb.17").write_bytes(b"resolved")
         self.assertEqual(self.run_cli(*args)["unresolved"], 0)
 
+    def test_reference_versions(self):
+        names = ["run.mot", "sound.bnk", "rope.cdef", "effects.efx", "menu.msg"]
+        files = ["run.mot.78", "sound.bnk.2", "rope.cdef.3", "effects.efx.2228526", "menu.msg.15"]
+        for name in files:
+            (self.stm / name).write_bytes(b"leaf")
+        (self.stm / "root.user.2").write_bytes(user(names + ["run.mot.79"]))
+        report = self.run_cli("deps", "root.user.2", "--stm", self.stm, code=3)
+        self.assertEqual(report["unresolved"], 1)
+        self.assertEqual([edge["target"]["key"] for edge in report["edges"]],
+                         ["natives/stm/" + name for name in files + ["run.mot.79"]])
+        self.assertEqual([edge["traversal"] for edge in report["edges"]], ["leaf"] * 5 + ["skipped"])
+
     def test_dependency_bounds(self):
         args = ["deps", "0.user.2", "--stm", self.stm]
         (self.stm / "0.user.2").write_bytes(user(["../file", "caf\u00e9.tex"]))

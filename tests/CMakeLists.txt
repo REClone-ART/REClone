@@ -176,3 +176,7 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_resource_cli_tests PROPERTIES TIMEOUT 180)
 endif()
+
+add_executable(reclone_binary_writer_tests core/binary_writer_tests.cpp)
+target_link_libraries(reclone_binary_writer_tests PRIVATE reclone_core)
+add_test(NAME reclone_binary_writer_tests COMMAND reclone_binary_writer_tests)

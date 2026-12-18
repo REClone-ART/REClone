@@ -1,6 +1,7 @@
 #include "reclone/user/re3_rank_export.hpp"
 
 #include "reclone/rsz/rsz_writer.hpp"
+#include "reclone/core/binary_writer.hpp"
 #include "reclone/user/re3_rank_fields.hpp"
 
 #include <algorithm>
@@ -107,9 +108,29 @@ void verify_trace(const RankTrace& before, const RankTrace& after,
     }
 }
 
-std::uint8_t byte_at(std::uint32_t bits, std::size_t i)
+void replace_scalar(std::vector<std::uint8_t>& bytes, std::size_t start,
+                    std::size_t width, const RankEdit& edit)
 {
-    return static_cast<std::uint8_t>(bits >> (8 * i));
+    if (start > bytes.size() || width > bytes.size() - start || (width != 1 && width != 4))
+    {
+        throw std::runtime_error("Invalid rank scalar span.");
+    }
+    auto span = std::as_writable_bytes(std::span(bytes)).subspan(start, width);
+    core::BinaryReader reader(span);
+    const auto old = width == 1 ? reader.read_u8() : reader.read_u32();
+    if (old != edit.expected_bits)
+    {
+        throw std::runtime_error("Original scalar bytes mismatch.");
+    }
+    core::BinaryWriter writer(span);
+    if (width == 1)
+    {
+        writer.write_u8(static_cast<std::uint8_t>(edit.replacement_bits));
+    }
+    else
+    {
+        writer.write_u32(edit.replacement_bits);
+    }
 }
 } // namespace
 
@@ -131,13 +152,9 @@ RankExport prepare_rank_export(
             throw std::runtime_error("Scalar outside the original resource.");
         }
         result.file_offset = static_cast<std::size_t>(start);
+        replace_scalar(result.bytes, *result.file_offset, row.size, *edit);
         for (std::size_t i = 0; i < row.size; ++i)
         {
-            if (source[start + i] != byte_at(edit->expected_bits, i))
-            {
-                throw std::runtime_error("Original scalar bytes mismatch.");
-            }
-            result.bytes[start + i] = byte_at(edit->replacement_bits, i);
             result.changed_bytes += result.bytes[start + i] != source[start + i];
         }
     }
@@ -159,10 +176,7 @@ RankExport prepare_rank_export(
             throw std::runtime_error("Rank edit failed span verification.");
         }
         auto restored = result.bytes;
-        for (std::size_t i = 0; i < row.size; ++i)
-        {
-            restored[start + i] = byte_at(inverse.replacement_bits, i);
-        }
+        replace_scalar(restored, *result.file_offset, row.size, inverse);
         if (!std::ranges::equal(restored, source))
         {
             throw std::runtime_error("Inverse edit failed whole-file comparison.");

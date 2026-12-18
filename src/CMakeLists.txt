@@ -1,5 +1,6 @@
 add_library(reclone_core
     core/binary_reader.cpp
+    core/binary_writer.cpp
     resource/path.cpp
     resource/pak.cpp
     resource/catalog.cpp

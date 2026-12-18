@@ -674,7 +674,7 @@ jobs:
           if read("metadata-catalog.json")["matched"] != 30:
               raise SystemExit("Expected 30 distinct schema digests")
           lines = [
-              "## Phase 2B.5 metadata validation", "",
+              "## Validate REasy and RE_RSZ metadata", "",
               "| Input | Loaded | Strict | Unknown fields | Missing parents | Ambiguous parents |",
               "| --- | ---: | ---: | ---: | ---: | ---: |",
           ]

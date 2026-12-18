@@ -56,8 +56,7 @@ void print_help()
     print_version();
 
     std::cout
-        << "Independent RE Engine-inspired format, "
-        << "asset and runtime ecosystem\n\n"
+        << "REClone is a C++20 game engine in development inspired by RE Engine.\n\n"
 
         << "Usage:\n"
         << "  reclone --help\n"

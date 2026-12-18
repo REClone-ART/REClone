@@ -1,8 +1,8 @@
-# Phase 3.5 and 4A · Inspect RE3 scenes
+# Inspect RE3 scenes
 
 **Open an RE3 non-RT SCN.20 and inspect its tables without changing the file.** The inspector reports the original SHA-256, game objects, components, folders, resource paths, prefab references, UserData, object slots, instance IDs and CRCs. The RSZ field payload stays opaque. No scene save command is provided.
 
-This branch reconstructs the earlier unpublished work from Phase 3 and the reported observations. See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the subsequent private sample checks and the evidence needed next.
+This branch reconstructs the earlier unpublished work from the archive reader and the reported observations. See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the subsequent private sample checks and the evidence needed next.
 
 ## Review on GitHub
 
@@ -10,7 +10,7 @@ Open **Checks** on the pull request. The Linux and Windows jobs build and test g
 
 ## Build and run without an IDE
 
-From the repository root under Ubuntu or WSL, use the [build prerequisites](../../README.md#requirements). A C++20 compiler, CMake 3.20+, a build tool, OpenSSL development files and Python 3 are sufficient with network access for missing source dependencies. The [Phase 3 guide](PHASE_3.md#read-limits-and-supported-layouts) covers offline codec configuration.
+From the repository root under Ubuntu or WSL, use the [build prerequisites](../../README.md#requirements). A C++20 compiler, CMake 3.20+, a build tool, OpenSSL development files and Python 3 are sufficient with network access for missing source dependencies. The [resource guide](RESOURCE_MOUNTS.md#read-limits-and-supported-layouts) covers offline codec configuration.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
@@ -35,7 +35,7 @@ PY
 "$cli" resource inspect sample.scn.20 --profile re3-legacy --stm "$demo" --scene
 ```
 
-Expect three game objects, two components, one folder and 21 resource rows. The RSZ base is 2,430 (`0x97e`). The mounted command includes the same report under `inspection`. The explicit `--scene` flag works with `resource inspect` for `.scn.20` paths in [loose files and supported PAK mounts](PHASE_3.md#inspect-a-pak-or-an-overlay). Omit the flag for the original byte-level inspection.
+Expect three game objects, two components, one folder and 21 resource rows. The RSZ base is 2,430 (`0x97e`). The mounted command includes the same report under `inspection`. The explicit `--scene` flag works with `resource inspect` for `.scn.20` paths in [loose files and supported PAK mounts](RESOURCE_MOUNTS.md#inspect-a-pak-or-an-overlay). Omit the flag for the original byte-level inspection.
 
 ### Private collection on Windows
 
@@ -49,9 +49,9 @@ New-Item -ItemType Directory -Force validation | Out-Null
 python tools/rsz/validate_re3_scenes.py "$scenes" --cli "$cli" > validation/scene-audit.json
 ```
 
-For optional type checks use the [offline importer](PHASE_2B5.md#import-a-local-folder). The folder audit with `--catalog validation` requires the REasy and RE_RSZ non-RT RE3 pins. It loads each once. Every non-null instance must match both by ID and CRC. A failed parse, changed file, mismatched instance or empty input set makes the run fail. Check `scene_count`, `failed`, `checked_sources` and each file entry before interpreting totals. Counts cover every structurally successful file, including those with metadata mismatches.
+For optional type checks use the [offline importer](METADATA_CATALOG.md#import-a-local-folder). The folder audit with `--catalog validation` requires the REasy and RE_RSZ non-RT RE3 pins. It loads each once. Every non-null instance must match both by ID and CRC. A failed parse, changed file, mismatched instance or empty input set makes the run fail. Check `scene_count`, `failed`, `checked_sources` and each file entry before interpreting totals. Counts cover every structurally successful file, including those with metadata mismatches.
 
-For the single-file CLI comparison install all four RE3 pins using the [catalog instructions](PHASE_2A.md#compare-the-four-re3-snapshots). The following commands run at the repository root.
+For the single-file CLI comparison install all four RE3 pins using the [catalog instructions](RE3_USER.md#compare-the-four-re3-snapshots). The following commands run at the repository root.
 
 ```bash
 python3 tests/cli/scene_inspector_tests.py --cli "$cli" --catalog validation
@@ -79,11 +79,11 @@ The CLI checks non-RT and RT separately. It supplies `reasy_name` only for an en
 
 The local Release and Debug builds each passed 17 CTest entries. The core-only ASan/UBSan build passed 12. The 132 Python tool tests and 18 existing USER integration tests passed. Six scene CLI tests ran with a verified local catalog. Offline CTest skips the catalog-specific case, which the multi-game workflow runs separately.
 
-The [offline data milestone](PHASE_4A25.md) subsequently verified the structural reader on 48 private scenes. [Phase 4A.5](DEVELOPMENT_ROADMAP.md) should first establish field boundaries, reference semantics and preservation on a small known subset before expanding into full graph reconstruction.
+The [offline data milestone](OFFLINE_METADATA.md) subsequently verified the structural reader on 48 private scenes. [Scene field decoding](DEVELOPMENT_ROADMAP.md) should first establish field boundaries, reference semantics and preservation on a small known subset before expanding into full graph reconstruction.
 
 ## Commit guide
 
-Base [9fbb16f](https://github.com/REClone-ART/REClone/tree/9fbb16f53e99f394bd44ca11d303f0b43fc5f728) includes Phase 3. Branch `phase4a/re3-scene-inspection`. Each link opens the complete file at this guide's revision. Choose **Raw** on GitHub to copy it. Paths that changed in more than one commit appear under each relevant heading.
+Base [9fbb16f](https://github.com/REClone-ART/REClone/tree/9fbb16f53e99f394bd44ca11d303f0b43fc5f728) includes resource mounting. Each link opens the complete file at this guide's revision. Choose **Raw** on GitHub to copy it. Paths that changed in more than one commit appear under each relevant heading.
 
 ### 1. Report repeated RSZ field names without collapsing ordinals
 
@@ -153,12 +153,12 @@ Check scene digests before and after each CLI run, compare header counts indepen
 - **update** [`tests/cli/scene_inspector_tests.py`](../../tests/cli/scene_inspector_tests.py)
 - **add** [`tools/rsz/validate_re3_scenes.py`](../../tools/rsz/validate_re3_scenes.py)
 
-### 7. Record the Phase 3.5 and 4A workflow, format contract and evidence limits
+### 7. Record the scene inspection workflow, format contract and evidence limits
 
 Add the GitHub review guide and local commands, separate historical observations from current tests, and track field decoding and logical graph work independently.
 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_4A.md`](../../docs/development/PHASE_4A.md)
+- **add** [`docs/development/RE3_SCENES.md`](../../docs/development/RE3_SCENES.md)
 - **add** [`docs/research/RE3_SCENE_EVIDENCE.md`](../../docs/research/RE3_SCENE_EVIDENCE.md)

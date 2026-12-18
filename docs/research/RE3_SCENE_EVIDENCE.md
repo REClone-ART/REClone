@@ -2,7 +2,7 @@
 
 ## Scope and reproducibility
 
-The current implementation is a reconstruction from the merged Phase 3 baseline. Earlier research and current tests answer different questions. The earlier account reported unpublished changes, including commits `3c579b9` and `e00c3c0`. Neither commit was available to compare. The implementation here was written independently from the documented file layout, the existing RSZ reader and the observations below. No game files or third-party source files accompany it.
+The current implementation is a reconstruction from the resource mounting baseline. Earlier research and current tests answer different questions. The earlier account reported unpublished changes, including commits `3c579b9` and `e00c3c0`. Neither commit was available to compare. The implementation here was written independently from the documented file layout, the existing RSZ reader and the observations below. No game files or third-party source files accompany it.
 
 ### Reproduced with the replacement implementation
 
@@ -11,7 +11,7 @@ The current implementation is a reconstruction from the merged Phase 3 baseline.
 - The [native controls](../../tests/scene/re3_scene_reader_tests.cpp) test every truncated prefix before a complete structural boundary, nonzero gaps, absent and aliased strings, invalid table extents, negative counts, wrong origins, overlap, broken references and a 20,000-folder chain with and without a cycle.
 - The new [folder audit](../../tools/rsz/validate_re3_scenes.py) checks SHA-256 independently, compares outer header counts and can compare all non-null rows against both local non-RT snapshots. A successful structural read can still contain an incomplete or incorrect opaque payload.
 
-### Private verification during Phase 4A.25
+### Private verification of bundled metadata
 
 The installed CLI read 40 Clocktower and eight system scenes from a private extraction. SHA-256 before and after each read matched the report. The aggregate counts were 1,049 game objects, 4,127 components, 164 folders, 293 prefab entries, 1,062 resource rows and 99 external UserData records. All 11,574 non-null instance records matched the non-RT REasy and RE_RSZ inventories by type and CRC in a separate folder audit. With the two bundled REasy-format schemas, 44 scenes produced a non-RT candidate. The remaining four had no non-null instances and returned `no-evidence`. No retail build identifier was established.
 

@@ -4,7 +4,7 @@ REClone aims to inspect, edit and eventually create resources for explicitly tes
 
 ## Evidence policy
 
-- **Reproduced in Phase 1.** The [starting tree audit](../development/PHASE_1_AUDIT.md), [two metadata catalogs](METADATA_VALIDATION.md), native structural regressions, CLI and Python checks can be repeated from the project. The [validation guide](../development/PHASE_1.md) gives commands. A separate local experiment also reproduced a private sample trace.
+- **Reproduced in the baseline.** The [starting tree audit](../development/BASELINE_AUDIT.md), [two metadata catalogs](METADATA_VALIDATION.md), native structural regressions, CLI and Python checks can be repeated from the project. The [validation guide](../development/VALIDATION.md) gives commands. A separate local experiment also reproduced a private sample trace.
 - **Earlier experiment.** The observations below consolidate recovered logs, external tool revisions and research notes. They retain the conditions and failures that affect design. The scratch programs and private inputs are outside this repository. Historical counts are not automated release criteria.
 - **Proposed.** The [architecture](../architecture/ENGINE_ARCHITECTURE.md) and [roadmap](../development/DEVELOPMENT_ROADMAP.md) describe intended components, experiments and completion criteria. Absent evidence stays unknown.
 
@@ -35,7 +35,7 @@ The historical enum comparison joined exact original type names from scalar fiel
 
 ### Dependencies and archives
 
-[Phase 3 evidence](../development/PHASE_3.md#verification-and-evidence) records the current path hash, streaming and extraction tests. The earlier studies below motivated these checks.
+[resource evidence](../development/RESOURCE_MOUNTS.md#verification-and-evidence) records the current path hash, streaming and extraction tests. The earlier studies below motivated these checks.
 
 - Two normalized RE3 path lists shared 40,357 names. Another 29 occurred only in REasy and 48 only in Ekey. The non-RT and RT lists overlap, including the game-rank filename. File suffix, archive version, container version and inner RSZ version are independent inputs.
 - Four generated resources survived an unencrypted stored v4 test archive and two extraction controls using DEFLATE and Zstandard. The twelve observations cover four distinct inputs. No shipping archive codec, installer behavior, DLC loading or entitlement handling was established.

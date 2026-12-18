@@ -1,12 +1,12 @@
-# Phase 2C · Export and restore an RE3 game-rank copy
+# Export and restore an RE3 game-rank copy
 
 Use `reclone user export` to save an unchanged file, change one scalar or reverse that change. Every operation requires a **new destination**. Keep the original file and save the JSON receipt from each edit. The inspector remains read-only.
 
-This command supports the [Phase 2B subset](PHASE_2B.md) of RE3 non-RT game-rank USER.2 with RSZ v16. A successful export proves the requested byte change on that layout. The exact game build, gameplay limits and in-game acceptance remain unverified.
+This command supports the [game-rank subset](RE3_RANK_FIELDS.md) of RE3 non-RT game-rank USER.2 with RSZ v16. A successful export proves the requested byte change on that layout. The exact game build, gameplay limits and in-game acceptance remain unverified.
 
 ## Build and validate without an IDE
 
-From the repository root in Linux or Ubuntu under WSL, use the [build prerequisites](PHASE_2A.md#build-and-validate-without-an-ide). On GitHub the pull request's **Checks** tab covers Windows and Linux native builds and both metadata workflows. No game installation is needed for those checks.
+From the repository root in Linux or Ubuntu under WSL, use the [build prerequisites](RE3_USER.md#build-and-validate-without-an-ide). On GitHub the pull request's **Checks** tab covers Windows and Linux native builds and both metadata workflows. No game installation is needed for those checks.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
@@ -15,7 +15,7 @@ ctest --test-dir build --output-on-failure
 python3 -m unittest discover -s tests/tools
 ```
 
-Use the [local catalog importer](PHASE_2B5.md#import-a-local-folder) for offline installation. Only the full REasy RE3 legacy pin is needed for this command. If the file is absent, the downloader can acquire it explicitly.
+Use the [local catalog importer](METADATA_CATALOG.md#import-a-local-folder) for offline installation. Only the full REasy RE3 legacy pin is needed for this command. If the file is absent, the downloader can acquire it explicitly.
 
 ```bash
 python3 tools/rsz/download_schemas.py --manifest tools/rsz/reasy_manifest.json --schema re3-legacy
@@ -111,7 +111,7 @@ These checks include no game installation, load test, archive write, variable-si
 
 ## Commit guide
 
-Base [b0c034e](https://github.com/REClone-ART/REClone/tree/b0c034e6dbcca7ae176ad56cd538d70dcaaa83ac) includes the Phase 2B.5 catalog. Review branch `phase2c/re3-rank-preservation`. Each link opens the complete file at this guide's revision. Select **Raw** on GitHub to copy it. A file touched by more than one commit appears under each relevant title.
+Base [b0c034e](https://github.com/REClone-ART/REClone/tree/b0c034e6dbcca7ae176ad56cd538d70dcaaa83ac) includes the local metadata catalog. Each link opens the complete file at this guide's revision. Select **Raw** on GitHub to copy it. A file touched by more than one commit appears under each relevant title.
 
 ### 1. Preserve an unchanged RSZ v16 span after checking every decoded member
 
@@ -165,5 +165,5 @@ Add a runnable synthetic example and the GitHub file guide. Clarify publication 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_2C.md`](../../docs/development/PHASE_2C.md)
+- **add** [`docs/development/RE3_RANK_EXPORT.md`](../../docs/development/RE3_RANK_EXPORT.md)
 - **update** [`docs/research/RSZ_BINARY_FORMAT.md`](../../docs/research/RSZ_BINARY_FORMAT.md)

@@ -10,7 +10,7 @@
 
 Each pin identifies repository, full commit, repository path, Git blob SHA-1 and raw SHA-256. Git hashes the bytes prefixed by `blob `, decimal size and a NUL. Hash the **original bytes**, including whitespace, before parsing. For `rszmhwa.json`, the Git blob is a 134-byte Git LFS pointer. Verify its canonical v1 encoding against the tree, then check the downloaded object's 114,505,384 bytes and SHA-256 against that identity. The downloader checks both digests before publishing the local file. The inspector alone does no authentication. Keep the report, revision, relative path, hashes, game, variant and profile alongside a loaded registry. Never treat a profile name as proof of the selected input. For side-by-side revisions of the same producer, give each revision its own explicit cache and report paths.
 
-[Phase 2B.5](../development/PHASE_2B5.md) covers local discovery, import, independent evidence review and the full 22-file REasy result. The following cross-source comparisons still use just the eight matched variants.
+[The local metadata catalog](../development/METADATA_CATALOG.md) covers local discovery, import, independent evidence review and the full 22-file REasy result. The following cross-source comparisons still use just the eight matched variants.
 
 ## Matched baselines
 
@@ -52,4 +52,4 @@ The full 22-file validation reproduces 554 unknown occurrences across eleven spe
 
 1. Add a new source key or advance one manifest on a review branch. Record the exact upstream revision and path. Compare the tree blob ID to an independent local digest. An LFS pointer requires a separate object identity and size check.
 2. Keep the old manifest and its validation reports accessible. Recompute class and field totals, token histograms, parent counts, resolved targets and pairwise differences. Review changed ordered descriptors and reference targets even if the CRC stays the same.
-3. Run the [validation commands](../development/PHASE_1.md#validation) for both producers. Investigate every difference before updating expectations. Avoid relaxing the original strict gate. A new interpretation needs binary evidence, regression cases and explicit scope.
+3. Run the [validation commands](../development/VALIDATION.md#validation) for both producers. Investigate every difference before updating expectations. Avoid relaxing the original strict gate. A new interpretation needs binary evidence, regression cases and explicit scope.

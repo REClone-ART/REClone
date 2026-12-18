@@ -1,4 +1,4 @@
-# Phase 3 · RE3 resource mounts and archive inspection
+# RE3 resource mounts and archive inspection
 
 Index a local `natives/stm` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. There is no package writer, installer or automatic game-directory search.
 
@@ -29,7 +29,7 @@ $rank = 'escape/userdata/system/gamerankparameterdata.user.2'
 & $cli resource inspect $rank --profile re3-legacy --stm $stm
 ```
 
-Listing, SHA-256, structural USER inspection and table dependencies need no RSZ dump. Use a [verified local REasy schema](PHASE_2B5.md#import-a-local-folder) for the optional [game-rank fields](PHASE_2B.md). On a supported input, `inspection` contains the same report as `user inspect` on the standalone bytes.
+Listing, SHA-256, structural USER inspection and table dependencies need no RSZ dump. Use a [verified local REasy schema](METADATA_CATALOG.md#import-a-local-folder) for the optional [game-rank fields](RE3_RANK_FIELDS.md). On a supported input, `inspection` contains the same report as `user inspect` on the standalone bytes.
 
 ```bash
 "$cli" resource inspect "$rank" --profile re3-legacy --stm "$stm" \
@@ -53,7 +53,7 @@ names=/path/to/RE3_STM.list
 - **Names.** Use one full or STM-relative path per line. A leading UTF-8 BOM and CRLF are accepted. Duplicate normalized keys are counted. The CLI reports names without indexed matches and retains distinct candidate names. `name_evidence` distinguishes `loose-file`, `list-candidate` and `hash-only`. Hash agreement cannot establish unique original spelling. `profile_suffix` is a path hint and is empty for unknown suffixes.
 - **Overlays.** Repeated `--pak` and `--stm` mounts default to ambiguity on a duplicate hit. `--prefer-last` permits selection of one unique entry in the last matching mount. A duplicate in that mount or a known collision between different keys still blocks selection. Inspect `match.candidates` and `match.selected`. The order is an explicit user choice. It does not claim to reproduce game load order.
 - **Inspect.** The SHA-256 covers decoded bytes. Only `.user.2` invokes the existing RE3 USER.2 reader and requires inner RSZ v16. A `.user.3` or `.mesh` entry can be read as bytes without receiving a field interpretation. The CLI never chooses a schema from a path alone.
-- **Extract.** Choose a new file in a trusted directory outside all mounted STM trees. The source remains mounted read-only. The CLI stages the bytes, compares them with a fresh source read and publishes using a no-replacement hard link as in [Phase 2C](PHASE_2C.md#undo-and-failure-handling). The destination filesystem must support hard links. No path inside the archive determines the destination. Use `--expect-sha256 <64-hex-digits>` on inspect or extract for an independent digest check. Without it, `digest_checked` is false. The archive checksum word is reported as opaque metadata.
+- **Extract.** Choose a new file in a trusted directory outside all mounted STM trees. The source remains mounted read-only. The CLI stages the bytes, compares them with a fresh source read and publishes using a no-replacement hard link as in [The export workflow](RE3_RANK_EXPORT.md#undo-and-failure-handling). The destination filesystem must support hard links. No path inside the archive determines the destination. Use `--expect-sha256 <64-hex-digits>` on inspect or extract for an independent digest check. Without it, `digest_checked` is false. The archive checksum word is reported as opaque metadata.
 - **Exit codes.** 0 means success, 1 means a filesystem, format, verification or budget failure, 2 means invalid command arguments, and 3 returns a report with unresolved or ambiguous lookup results. Keep sensitive paths and field reports local.
 
 ## Trace dependencies
@@ -101,7 +101,7 @@ CMake prefers installed zlib and Zstandard. The [codec configuration](../../cmak
 
 ## Commit guide
 
-Base [1a4acea](https://github.com/REClone-ART/REClone/tree/1a4aceab5e4b34a133ebe6b4d9e05107bbc1d3d6) includes Phase 2C. Branch `phase3/resource-mounts`. Each link opens the complete file at this guide's revision. Use **Raw** to copy it. A file touched by more than one commit appears under each relevant title.
+Base [1a4acea](https://github.com/REClone-ART/REClone/tree/1a4aceab5e4b34a133ebe6b4d9e05107bbc1d3d6) includes the export workflow. Each link opens the complete file at this guide's revision. Use **Raw** to copy it. A file touched by more than one commit appears under each relevant title.
 
 ### 1. Index RE3 STM directories and plain KPKA 4.0 with bounded reads
 
@@ -163,5 +163,5 @@ Show offline and WSL usage, file identification, candidate resolution, graph tra
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_3.md`](../../docs/development/PHASE_3.md)
+- **add** [`docs/development/RESOURCE_MOUNTS.md`](../../docs/development/RESOURCE_MOUNTS.md)
 - **update** [`docs/research/RE_ENGINE_RESEARCH.md`](../../docs/research/RE_ENGINE_RESEARCH.md)

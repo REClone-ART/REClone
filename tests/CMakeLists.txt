@@ -180,3 +180,7 @@ endif()
 add_executable(reclone_binary_writer_tests core/binary_writer_tests.cpp)
 target_link_libraries(reclone_binary_writer_tests PRIVATE reclone_core)
 add_test(NAME reclone_binary_writer_tests COMMAND reclone_binary_writer_tests)
+
+add_executable(reclone_scene_tests scene/re3_scene_reader_tests.cpp)
+target_link_libraries(reclone_scene_tests PRIVATE reclone_core)
+add_test(NAME reclone_scene_tests COMMAND reclone_scene_tests)

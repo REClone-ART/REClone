@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "game": "PRAGMATA",
+ "resource_version": 251112995,
+ "unblended": "nearest_part",
+ "blended": "farthest_object_depth",
+ "bias": "TransparentPriorityBias"
+}

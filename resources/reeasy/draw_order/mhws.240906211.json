@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "game": "MHWS",
+ "resource_version": 240906211,
+ "unblended": "nearest_part",
+ "blended": "farthest_object_depth",
+ "bias": "TransparentPriorityBias"
+}

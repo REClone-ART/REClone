@@ -1,0 +1,446 @@
+{
+  "repository": "seifhassine/REasy",
+  "revision": "d0618418a05c03bb94f766570e4a5d73adf67c2a",
+  "directory": "resources/data",
+  "games": {
+    "DD2": {
+      "label": "DD2",
+      "resource_version": 260511270,
+      "draw_order": "draw_order/dd2.260511270.json",
+      "draw_rules": "draw_rules/dd2.260511270.json",
+      "engine_inputs": "engine_inputs/dd2.260511270.json",
+      "enums": "enums/dd2_enums.json"
+    },
+    "DMC5": {
+      "label": "DMC5",
+      "resource_version": 1808168797,
+      "draw_rules": "draw_rules/dmc5.1808168797.json",
+      "engine_inputs": "engine_inputs/dmc5.1808168797.json",
+      "enums": "enums/dmc5_enums.json"
+    },
+    "DRDR": {
+      "label": "DRDR",
+      "resource_version": 240405143,
+      "engine_inputs": "engine_inputs/drdr.240405143.json",
+      "enums": "enums/drdr_enums.json"
+    },
+    "KUNITSUGAMI": {
+      "label": "Kunitsu-Gami",
+      "resource_version": 240312225,
+      "engine_inputs": "engine_inputs/kunitsugami.240312225.json",
+      "enums": "enums/kunitsugami_enums.json"
+    },
+    "MHRISE": {
+      "label": "MH Rise",
+      "resource_version": 220427553,
+      "engine_inputs": "engine_inputs/mhrise.220427553.json",
+      "enums": "enums/mhrise_enums.json"
+    },
+    "MHST3": {
+      "label": "MHST3",
+      "resource_version": 250905804,
+      "engine_inputs": "engine_inputs/mhst3.250905804.json",
+      "enums": "enums/mhst3_enums.json"
+    },
+    "MHWS": {
+      "label": "MH Wilds",
+      "resource_version": 240906211,
+      "draw_order": "draw_order/mhws.240906211.json",
+      "draw_rules": "draw_rules/mhws.240906211.json",
+      "engine_inputs": "engine_inputs/mhws.240906211.json",
+      "enums": "enums/mhws_enums.json"
+    },
+    "O2": {
+      "label": "O2",
+      "resource_version": 240909130,
+      "engine_inputs": "engine_inputs/o2.240909130.json",
+      "enums": "enums/o2_enums.json"
+    },
+    "ONIMUSHAWOTS": {
+      "label": "Onimusha WotS",
+      "resource_version": 260605155,
+      "draw_order": "draw_order/onimushawots.260605155.json",
+      "draw_rules": "draw_rules/onimushawots.260605155.json",
+      "engine_inputs": "engine_inputs/onimushawots.260605155.json",
+      "enums": "enums/oniwots_enums.json"
+    },
+    "PRAGMATA": {
+      "label": "PRAGMATA",
+      "resource_version": 251112995,
+      "draw_order": "draw_order/pragmata.251112995.json",
+      "draw_rules": "draw_rules/pragmata.251112995.json",
+      "engine_inputs": "engine_inputs/pragmata.251112995.json",
+      "enums": "enums/pragmata_enums.json"
+    },
+    "RE2": {
+      "label": "RE2",
+      "resource_version": 1808160001,
+      "draw_rules": "draw_rules/re2.1808160001.json",
+      "engine_inputs": "engine_inputs/re2.1808160001.json",
+      "enums": "enums/re2_enums.json"
+    },
+    "RE2RT": {
+      "label": "RE2 RT",
+      "resource_version": 2109101635,
+      "draw_rules": "draw_rules/re2rt.2109101635.json",
+      "engine_inputs": "engine_inputs/re2rt.2109101635.json",
+      "enums": "enums/re2rt_enums.json"
+    },
+    "RE3": {
+      "label": "RE3",
+      "resource_version": 1905100741,
+      "draw_rules": "draw_rules/re3.1905100741.json",
+      "engine_inputs": "engine_inputs/re3.1905100741.json",
+      "enums": "enums/re3_enums.json"
+    },
+    "RE3RT": {
+      "label": "RE3 RT",
+      "resource_version": 2109101635,
+      "draw_rules": "draw_rules/re3rt.2109101635.json",
+      "engine_inputs": "engine_inputs/re3rt.2109101635.json",
+      "enums": "enums/re3rt_enums.json"
+    },
+    "RE4": {
+      "label": "RE4",
+      "resource_version": 221007879,
+      "draw_order": "draw_order/re4.221007879.json",
+      "draw_rules": "draw_rules/re4.221007879.json",
+      "effect_meshes": "effect_meshes/re4.221007879.json",
+      "engine_inputs": "engine_inputs/re4.221007879.json",
+      "enums": "enums/re4_enums.json"
+    },
+    "RE7": {
+      "label": "RE7",
+      "enums": "enums/re7_enums.json"
+    },
+    "RE7RT": {
+      "label": "RE7 RT",
+      "resource_version": 220128762,
+      "draw_rules": "draw_rules/re7rt.220128762.json",
+      "engine_inputs": "engine_inputs/re7rt.220128762.json",
+      "enums": "enums/re7rt_enums.json"
+    },
+    "RE8": {
+      "label": "RE8",
+      "resource_version": 2102188797,
+      "draw_rules": "draw_rules/re8.2102188797.json",
+      "engine_inputs": "engine_inputs/re8.2102188797.json",
+      "enums": "enums/re8_enums.json"
+    },
+    "RE9": {
+      "label": "RE9",
+      "resource_version": 251112994,
+      "draw_order": "draw_order/re9.251112994.json",
+      "draw_rules": "draw_rules/re9.251112994.json",
+      "engine_inputs": "engine_inputs/re9.251112994.json",
+      "enums": "enums/re9_enums.json"
+    },
+    "RERESISTANCE": {
+      "label": "RE Resistance",
+      "resource_version": 1905100741,
+      "engine_inputs": "engine_inputs/reresistance.1905100741.json",
+      "enums": "enums/reresistance_enums.json"
+    },
+    "SF6": {
+      "label": "SF6",
+      "resource_version": 250109895,
+      "draw_rules": "draw_rules/sf6.250109895.json",
+      "engine_inputs": "engine_inputs/sf6.250109895.json",
+      "enums": "enums/sf6_enums.json"
+    }
+  },
+  "files": {
+    "bhvt/activator_refused.json": {
+      "bytes": 114312,
+      "sha256": "0e381ea66fdf8d74ee6e1a871dea950a2e4d0bb2007d44c69a07eab382e44fe4"
+    },
+    "bhvt/authoring.json": {
+      "bytes": 1044634,
+      "sha256": "57c14ccde24dbba14274ed70faa3aec2b484d95582d7de99fd3986b7fe683a41"
+    },
+    "bhvt/constructors.json": {
+      "bytes": 1982824,
+      "sha256": "948cd5029f553af27674987f62dd82604f35fdbaae7087e4f7ef6701f7e06783"
+    },
+    "bhvt/layouts.json": {
+      "bytes": 23949,
+      "sha256": "8977e8d12172b6e13781ee507da3c1d44b9ab20d431b0ea7c2dc3574d6444af5"
+    },
+    "bhvt/versions.json": {
+      "bytes": 1951,
+      "sha256": "ea955ccf6bf78491381cd71bdcba70d49cfb24b858cee76279acadcc6b2b714a"
+    },
+    "clip/attributes.json": {
+      "bytes": 50446,
+      "sha256": "fdeb05ca46fadf2f09b9393c78b1531e9c02154d6684cda0aafc3081f4b79d96"
+    },
+    "clip/dialogue_tracks.json": {
+      "bytes": 36769,
+      "sha256": "201a1fc1660db52cce3de57bb039ebc877367b4c6c003922e4bd1ab8c8712432"
+    },
+    "clip/interpolations.json": {
+      "bytes": 461,
+      "sha256": "475abbdefb0016049b0bb394e9d64a8318422b1024b963a530eefdfacb8b4e8d"
+    },
+    "clip/layouts.json": {
+      "bytes": 48769,
+      "sha256": "47334311b90d5fe19284664920b64851d99245aaca634cd219e92fa9afda33e9"
+    },
+    "clip/property_types.json": {
+      "bytes": 4171,
+      "sha256": "321cec57e9cc53254168007fc4fe4df897d059aab2223dbb732674a57bcdc2ae"
+    },
+    "clip/versions.json": {
+      "bytes": 22841,
+      "sha256": "147d57cde467a5a58a986c59cad4af0cadd02b3d2da28c95bcea8767fe3cc554"
+    },
+    "draw_order/dd2.260511270.json": {
+      "bytes": 163,
+      "sha256": "03906830cc4839ceeed228c9e3408a9c07bfdd7ea4f6eb810607799269373c3a"
+    },
+    "draw_order/mhws.240906211.json": {
+      "bytes": 169,
+      "sha256": "a13d8b603ee000332d1c2651cc6a858c3c8be3a41b9ee35398075c95de8b84c8"
+    },
+    "draw_order/onimushawots.260605155.json": {
+      "bytes": 172,
+      "sha256": "c40c297073ea178abc7f8130ae2b4a7f46eddcb29a046787ed8163e6392520a9"
+    },
+    "draw_order/pragmata.251112995.json": {
+      "bytes": 173,
+      "sha256": "cb45e0b15c50e4dba1efd8f794c163c0c52f98e19d3ca2292f23db573c28eac5"
+    },
+    "draw_order/re4.221007879.json": {
+      "bytes": 163,
+      "sha256": "32877c10433300a38fd0e21a1d3a80bf916596f81f172f26410232e49c697ecb"
+    },
+    "draw_order/re9.251112994.json": {
+      "bytes": 168,
+      "sha256": "db71073adf612e61e44a8f988734a9836c9af2b8b0406abee4df84369d274661"
+    },
+    "draw_rules/dd2.260511270.json": {
+      "bytes": 1112,
+      "sha256": "a0d2259adc3834a0c3e83dcac05968bdc68aac5b18da34ed812ed365b293d352"
+    },
+    "draw_rules/dmc5.1808168797.json": {
+      "bytes": 976,
+      "sha256": "2431f2c0f2b0b2ed54397c35602e422f5f414d1877ca9d72b162809bc1be3add"
+    },
+    "draw_rules/mhws.240906211.json": {
+      "bytes": 1432,
+      "sha256": "40ec40ff61451650cf2ae8a0d6d1ccc003671658861aeefdc336763b3781fc06"
+    },
+    "draw_rules/onimushawots.260605155.json": {
+      "bytes": 1444,
+      "sha256": "c98dcb263dd006068a2f7b3562712da7b5b0e63a6361a4d6f530eab0a8bcca03"
+    },
+    "draw_rules/pragmata.251112995.json": {
+      "bytes": 1115,
+      "sha256": "c1c31d8829bd8679e41f5804d7e11e1a8cb79c4981cae8c572c3abb17bab7d19"
+    },
+    "draw_rules/re2.1808160001.json": {
+      "bytes": 975,
+      "sha256": "5eb8d9d072b24fe2a825eb01175f95bbe3cfe242f17c192169882bcf83ba9a8b"
+    },
+    "draw_rules/re2rt.2109101635.json": {
+      "bytes": 1113,
+      "sha256": "98ba83bae65edd88c4fcab8e5a4c6a232e7084e75ff25e7956c6e8eb78367e4e"
+    },
+    "draw_rules/re3.1905100741.json": {
+      "bytes": 975,
+      "sha256": "d2b56f248544b228c3e912d96f97e1a541d8cfc1c65c939630907170d2685a29"
+    },
+    "draw_rules/re3rt.2109101635.json": {
+      "bytes": 1113,
+      "sha256": "bda8b2019251829b6b7f2a6b92fa7915406b089351c98c40afc69d8737329073"
+    },
+    "draw_rules/re4.221007879.json": {
+      "bytes": 5195,
+      "sha256": "267ed0761c5dc0294a6e44882d9180497b5da2135659784583a9b2b887f08c57"
+    },
+    "draw_rules/re7rt.220128762.json": {
+      "bytes": 1112,
+      "sha256": "00585b5f51694a9c006294715926d9e317539bde1cde34fa100c069b2c9c654f"
+    },
+    "draw_rules/re8.2102188797.json": {
+      "bytes": 1111,
+      "sha256": "fb0c8f3670d9a6cbad92bd5cf9689a755df343e8ed7edb9f248a7d2d80df3a41"
+    },
+    "draw_rules/re9.251112994.json": {
+      "bytes": 1112,
+      "sha256": "1f661d7763b3e2d6a724bdbb3a77637a3ece22a80eff9769edd60d5d625b0f38"
+    },
+    "draw_rules/sf6.250109895.json": {
+      "bytes": 1429,
+      "sha256": "071514ede825e0c1a4ea8bd8479c8702303827f04c30dc28b686fabeaa14b3de"
+    },
+    "effect_meshes/re4.221007879.json": {
+      "bytes": 383,
+      "sha256": "e684a90494907f6144eea255a8c0416d2a828ddd86d82fa29c7d06a6f52c1600"
+    },
+    "engine_inputs/dd2.260511270.json": {
+      "bytes": 4201099,
+      "sha256": "8fd190d4fbb70c195a0b19282cd15a551dd365261b6c022ee0891ccd8a2fa3fb"
+    },
+    "engine_inputs/dmc5.1808168797.json": {
+      "bytes": 152571,
+      "sha256": "06670850f0d5fb8160b065aa60bcc0d6895023ac7f0b443394f264f28a69c5b1"
+    },
+    "engine_inputs/drdr.240405143.json": {
+      "bytes": 394721,
+      "sha256": "e41e63e7ba8ba75361632d6f0da8726735f9cea53a1bed7494db44041bc073ab"
+    },
+    "engine_inputs/kunitsugami.240312225.json": {
+      "bytes": 546024,
+      "sha256": "3b5c532b718f57aa1385938ad769b4430f2d257281ca33ef43e9883695b476f3"
+    },
+    "engine_inputs/mhrise.220427553.json": {
+      "bytes": 401922,
+      "sha256": "8c0075bc32d6475761c79b46d5984669d39e8e41c6a5b73574d6b645b4eb4904"
+    },
+    "engine_inputs/mhst3.250905804.json": {
+      "bytes": 542880,
+      "sha256": "d36787a63c0bc1addbac4408e116359a0c673c19790c6a8ada8ae14e5d39e9e8"
+    },
+    "engine_inputs/mhws.240906211.json": {
+      "bytes": 4621717,
+      "sha256": "86a53cd62284701253b327c2e91fb18a36a1f66c0acda1f846f5a9f51e4b34e9"
+    },
+    "engine_inputs/o2.240909130.json": {
+      "bytes": 362137,
+      "sha256": "d592b0dd2d8ffbde96fd5044d80a6cab6e5e6882cfe017ed042c1c615b54c617"
+    },
+    "engine_inputs/onimushawots.260605155.json": {
+      "bytes": 2903576,
+      "sha256": "aef52f37453a0c41cb31dfcc9e3fcb4d71c3993778d5dbe17c6ed60e4187d0e7"
+    },
+    "engine_inputs/pragmata.251112995.json": {
+      "bytes": 3594605,
+      "sha256": "55bd2da9f5cc8bbfe03f8bba0034f5bca717a62832b6f96d7d17474bd4545a3d"
+    },
+    "engine_inputs/re2.1808160001.json": {
+      "bytes": 144509,
+      "sha256": "e341d8160acdd40017a1744a00b07cc44489cb19eb020d95ff6abb56fcd095bf"
+    },
+    "engine_inputs/re2rt.2109101635.json": {
+      "bytes": 1144952,
+      "sha256": "cb2fbbe6f4d62433ddb4f40023835c98ba9bfa2f0975ebc4b0a3bdcde6115ca2"
+    },
+    "engine_inputs/re3.1905100741.json": {
+      "bytes": 185043,
+      "sha256": "bc15bd770fda51e150bb4fda8e3b6b5236f7412f618e4a22f82412d1dd09d0fe"
+    },
+    "engine_inputs/re3rt.2109101635.json": {
+      "bytes": 1146334,
+      "sha256": "a51f0f980ab966ea3db25c13788df4e0ecbc419851b43cda3d915a305cda4324"
+    },
+    "engine_inputs/re4.221007879.json": {
+      "bytes": 2907397,
+      "sha256": "b10fc44c02e479ec6ad0a911c5b308eec0d221298e404e36bb94f2947f5add56"
+    },
+    "engine_inputs/re7rt.220128762.json": {
+      "bytes": 1171004,
+      "sha256": "89cba784c59f60926657210cd70493e2c1fdc60a8b375d30752b61cd139a4bba"
+    },
+    "engine_inputs/re8.2102188797.json": {
+      "bytes": 1261484,
+      "sha256": "d2581cf38d2a2cba374f182d170361e9f96892653d3c3fae023d1b79505f66e8"
+    },
+    "engine_inputs/re9.251112994.json": {
+      "bytes": 3064750,
+      "sha256": "4cea33f925947c943ebb3ccef956ef6317af92a32096fe1a7b5c7f9784392f85"
+    },
+    "engine_inputs/reresistance.1905100741.json": {
+      "bytes": 124651,
+      "sha256": "0321918a7126ccf5ee5922f5c4cc6b3ca024003345152a87a529568445fd2b5e"
+    },
+    "engine_inputs/sf6.250109895.json": {
+      "bytes": 1805937,
+      "sha256": "2a6e72b2257f4366c1f7f944f02e4905cc6c7b6e57ef2da8c56ab972b2703dfc"
+    },
+    "enums/dd2_enums.json": {
+      "bytes": 6247148,
+      "sha256": "6f308312ff9e888c31bdae1fe2041a43bd5a2f205aacaf9d0f05e671be177382"
+    },
+    "enums/dmc5_enums.json": {
+      "bytes": 1621266,
+      "sha256": "7e8cafa880334c52bd378c7b8bfcef84b20ef02aff6e5341219e8dc9c8276fd1"
+    },
+    "enums/drdr_enums.json": {
+      "bytes": 3273039,
+      "sha256": "6ee882d7ad93397001e498513721304b0fa36b6eadc168f3fa7a57bffc0fde36"
+    },
+    "enums/kunitsugami_enums.json": {
+      "bytes": 1994573,
+      "sha256": "28a851f5c85422bff733d0d06170b60fad2294c52d525fbeeacaf96510ee0ae4"
+    },
+    "enums/mhrise_enums.json": {
+      "bytes": 7334136,
+      "sha256": "b5a63da2d41b67e52db76217a166c0267bfa8fb1fd5e10eeb22156a05153ea35"
+    },
+    "enums/mhst3_enums.json": {
+      "bytes": 3606820,
+      "sha256": "2a11624ae61737fc74911f7a779e69d0e7b935eb034448c8344ad79a33e6712f"
+    },
+    "enums/mhws_enums.json": {
+      "bytes": 9059434,
+      "sha256": "5c48713cc87084e70754611a120ce802403b33266d4f3aa355eb8842c456887e"
+    },
+    "enums/o2_enums.json": {
+      "bytes": 1006218,
+      "sha256": "b104ddb56bfafc494e7b75b1affe8920ec03448ef932dedbe512576ad4148955"
+    },
+    "enums/oniwots_enums.json": {
+      "bytes": 3607681,
+      "sha256": "32e39f4d31985eaf119e783a67490c654b247aca73fdeac287cac4a3d8ac41b2"
+    },
+    "enums/pragmata_enums.json": {
+      "bytes": 2560295,
+      "sha256": "ba511a0fd815cc1d8a89989aa53cd29578dd10621906ffed1875d59b6d26bafd"
+    },
+    "enums/re2_enums.json": {
+      "bytes": 1252910,
+      "sha256": "3ad38cd62947ea8fa09b3c0d875d6994c64822e6a2bda25c3b49e567810f0c1a"
+    },
+    "enums/re2rt_enums.json": {
+      "bytes": 1687850,
+      "sha256": "93e4301d0a63520142397672125261028038b98a210ccbfef3affeb8d4cecc02"
+    },
+    "enums/re3_enums.json": {
+      "bytes": 1388380,
+      "sha256": "a3639fab68b3f77d434ab351a6f7e501161e1bd65d64ef476ab0930f7037750a"
+    },
+    "enums/re3rt_enums.json": {
+      "bytes": 1690793,
+      "sha256": "ea13eb13eae15e5a7b5d3c406d629f1699c9db58e36702998b62c4838b333b3c"
+    },
+    "enums/re4_enums.json": {
+      "bytes": 2517864,
+      "sha256": "55f1b8b16c688ef4db15fbae5abed02067bee6a65fd7e6f17f3b3285601de9a6"
+    },
+    "enums/re7_enums.json": {
+      "bytes": 949180,
+      "sha256": "5b8eb0a7ac42231cc329ff45d1c496d7087816ca476fb11ac8c062551f382372"
+    },
+    "enums/re7rt_enums.json": {
+      "bytes": 1534534,
+      "sha256": "7cab27909e5a6beb32d45867a2b16814987a27847f388f2b078674d777f8e5b2"
+    },
+    "enums/re8_enums.json": {
+      "bytes": 868793,
+      "sha256": "b6272bc432d3e2f5e1ebc81af6049ba9cf48f5201d945ffb86a4c920ed577ef9"
+    },
+    "enums/re9_enums.json": {
+      "bytes": 2845887,
+      "sha256": "8cc080caf7ef1e30b5757a02868543c4c83094fe52423233e7a9e365d940aa08"
+    },
+    "enums/reresistance_enums.json": {
+      "bytes": 2482202,
+      "sha256": "16ba56fbfa26c10dbd53a4ece83c0b46d57d8574ce9404b8377d51bacc7e829b"
+    },
+    "enums/sf6_enums.json": {
+      "bytes": 3171371,
+      "sha256": "1d68ad635148d75ecc89954f05968b10a98d958797e1a5a7975a7b4c892dacd1"
+    }
+  }
+}

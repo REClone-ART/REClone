@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "game": "DD2",
+ "resource_version": 260511270,
+ "unblended": "objects",
+ "blended": "farthest_object_depth",
+ "bias": "TransparentPriorityBias"
+}

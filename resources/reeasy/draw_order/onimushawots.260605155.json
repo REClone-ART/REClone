@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "game": "ONIMUSHAWOTS",
+ "resource_version": 260605155,
+ "unblended": "objects",
+ "blended": "farthest_object_depth",
+ "bias": "TransparentPriorityBias"
+}

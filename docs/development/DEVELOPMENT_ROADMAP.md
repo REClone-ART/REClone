@@ -11,7 +11,7 @@ The milestones track verified capabilities. The [full checklist](#project-checkl
 | Field observation | [RE3 game-rank scalar, array and reference observations](RE3_RANK_FIELDS.md) | Independent expected spans and values, negative controls and truncation checks. Resolve references separately. Unknown extents stop traversal |
 | Local metadata | [Digest-based import and experimental REasy validation](METADATA_CATALOG.md) | Preserve the eight strict RE_RSZ pins and eight REasy baselines. Reproduce all 22 REasy inventories, record ambiguous and missing parents and verify candidate corrections separately |
 | Safe serialization | [Unchanged export, isolated rank scalar patch and exact restoration](RE3_RANK_EXPORT.md) | Separate gates for each operation. Exact byte diff, independent reopen, inverse edit and original digest restoration. Reject unsupported cases |
-| Resources and archives | [Read-only RE3 STM and KPKA 4.0 mounts, USER table paths and verified extraction](RESOURCE_MOUNTS.md) | Generated archive entries and trusted extraction comparisons, missing targets, duplicate names, collisions, overlays, decompression limits and cancellation |
+| Resources and archives | [Read-only STM, x64 and KPKA 4.0 mounts, USER table paths and verified extraction](RESOURCE_MOUNTS.md) | Generated archive entries and trusted extraction comparisons, missing targets, duplicate names, collisions, overlays, decompression limits and cancellation |
 | Core support | [Bounded writes, shared RSZ v16 validation and repeated field diagnostics](RE3_SCENES.md) | Validate both byte orders, preserve gap bytes and field positions, keep the existing USER export restrictions |
 | Scene structures | [RE3 SCN.20 inspection](RE3_SCENES.md) | Cross-check generated tables, empty scenes, shifted bases, UTF-16 paths, component slots, missing parents and cycles. [48 private scenes checked](../research/RE3_SCENE_EVIDENCE.md) |
 | RE3 reference data | [Version hints, metadata lookup and patch comparison](RE3_REFERENCES.md) | Check five independent file digests, all 81 suffixes and both schema comparisons. Keep field corrections separate from decoding |
@@ -92,7 +92,7 @@ Track game, build, platform, variant, outer format/version, inner layout, regist
 The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 
 - [x] Plain KPKA 4.0 indexing and paged JSON reports.
-- [x] Read-only STM mounts and single-file extraction to a new path.
+- [x] Read-only STM and x64 mounts and single-file extraction to a new path.
 - [x] ASCII path normalization, hash lookup and explicit overlay selection.
 - [x] Resource hashes, SHA-256 and RE3 suffix hints.
 - [x] Dependency tracking across the three USER.2 path tables.
@@ -117,7 +117,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [ ] Component reconstruction.
 - [ ] Resource reference resolution.
 - [ ] Transform hierarchies.
-- [ ] Scene graph representation.
+- [x] RE3 non-RT scene graph with component ownership, instance links, camera data and ordinary transform composition.
+- [ ] Joint-bound and absolute-scale world transforms.
 - [ ] Scene and prefab serialization.
 
 ### 3D Asset Pipeline

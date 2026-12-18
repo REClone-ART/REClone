@@ -2,15 +2,15 @@
 
 **The resource resolver has 81 built-in version hints.** For example, a USER table entry for `run.mot` now looks for `run.mot.78`. An explicit `run.mot.79` stays unchanged. Physical file lookup still requires an exact key. The resolver never invents a platform, locale, streaming sibling or RT variant. Recognizing a file name does not decode its contents.
 
-REClone can also read the five reference files locally. The [manifest](../../resources/ree-lib/manifest.json) stores their byte sizes, SHA-256 digests and the compact extension map. The map comes from `re3/file_extensions.json` in [REE-Lib-Resources at 3f14ace](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1/re3). The per-game and global version numbers agree. Descriptive fields differ, so lookup returns the per-game records. See the [upstream MIT license](../../resources/ree-lib/LICENSE), copyright 2025 shadowcookie, and [upstream credits](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/README.md#credits).
+REClone installs the [five reference files](../../resources/ree-lib/re3/) with the executable. Run `reclone reference inspect --bundled --profile re3-legacy --lookup via.Transform` without a separate download. The [manifest](../../resources/ree-lib/manifest.json) stores their byte sizes, SHA-256 digests and the compact extension map. The map comes from `re3/file_extensions.json` in [REE-Lib-Resources at 3f14ace](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1/re3). The per-game and global version numbers agree. Descriptive fields differ, so lookup returns the per-game records. See the [upstream MIT license](../../resources/ree-lib/LICENSE), copyright 2025 shadowcookie, and [upstream credits](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/README.md#credits).
 
 ### What happens to platform and language endings
 
 The resolver recognizes 22 additional explicit suffixes, including `mov.1.stm` and `bnk.2.stm.en`. These only describe existing names. A logical reference like `sound.bnk` still yields `sound.bnk.2`. A mount containing only `sound.bnk.2.stm.de` will require that exact path. Choosing a language automatically would risk selecting the wrong resource.
 
-In the [pinned REasy RE3 file list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list), 37,024 names end at the version and 3,361 have one of the explicit endings. The remaining `wwisefreearealist.wfa.2` has no entry in the REE-Lib map and stays unclassified. All 81 extension/version pairs occur in the list. BNK, MOV and PCK occur only with extra endings. This measures file names, independently of whether a particular mount contains the files.
+All 40,405 names in the [Ekey RE3 list](../../resources/reeasy/lists/RE3_STM_Release.list) have recognized endings. Of these, 37,044 end at the version and 3,361 use qualified endings. Name recognition cannot prove presence in a particular archive.
 
-## Import a GitHub ZIP on Windows
+## Import an optional external copy on Windows
 
 Run these commands from the REClone repository in PowerShell. Adjust the archive path to match the download. The [pinned ZIP](https://github.com/kagenocookie/REE-Lib-Resources/archive/3f14ace91dff014b3767f124e5c67212e35c02e1.zip) is an alternative if the upstream branch changes. Import needs Python 3 only.
 
@@ -22,7 +22,7 @@ python tools/rsz/ree_resources.py
 
 The first command reads five specific members from the archive and checks each digest and the entire version map before writing. It creates `validation/ree-lib/re3/` and copies the license into `validation/ree-lib/`. The second command rechecks the local data offline. Both commands accept `--root <folder>` to change the cache location. Use a new folder for the first import. A complete matching cache can be reused. An incomplete or modified cache fails without replacing files. An existing extracted upstream folder containing `re3/` can also be checked directly with `--root` and no `--archive`.
 
-No scripts from the archive run. Import follows no external URLs. The ignored `validation/` folder keeps the five inputs out of Git. The C++ build needs only the committed map and ordinary [build prerequisites](../../README.md#requirements).
+No scripts from the archive run. Import follows no external URLs. The ignored `validation/` folder keeps the external copy separate from the installed bundle.
 
 ## Inspect the data with REClone
 

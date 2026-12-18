@@ -27,26 +27,28 @@ On Windows with a configured C++20 toolchain and Ninja, use `-G Ninja` at config
 The example prints the RE3 schema identity, the ordered fields of `via.Transform` and scene metadata. The rotation and scale defaults are suggestions for new instances. To read values stored in an RE3 scene, use the bundled schema with a local file or [generate a sample scene](docs/development/RE3_SCENE_FIELDS.md#try-a-generated-scene).
 
 ```bash
-./build/apps/cli/reclone scene inspect sample.scn.20 --profile re3-legacy --fields
+./build/apps/cli/reclone scene inspect sample.scn.20 --profile re3-legacy --graph
+./build/apps/cli/reclone metadata config --game RE3
+./build/apps/cli/reclone resource profiles
 ```
 
 ## What works
 
 | Task | Scope | Guide |
 | --- | --- | --- |
-| Inspect local metadata | Five bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
-| Inspect a scene | RE3 SCN.20 tables, object slots, paths, transforms, camera settings and other RSZ v16 fields | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
+| Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
 | Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/RE3_RANK_EXPORT.md) |
-| Find and extract resources | STM folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
+| Find and extract resources | Eight Ekey profiles, STM and x64 folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
 
-Use `reclone --help` for all commands. See the [command guide](docs/development/CLI.md), [independent metadata catalogs](docs/development/METADATA_CATALOG.md) and [optional REE-Lib references](docs/development/RE3_REFERENCES.md) for additional workflows.
+Use `reclone --help` for all commands. See the [command guide](docs/development/CLI.md), [independent metadata catalogs](docs/development/METADATA_CATALOG.md) and [bundled REE-Lib references](docs/development/RE3_REFERENCES.md) for additional workflows.
 
 ## Roadmap
 
-Next, verify field values against scenes from an identified game build and use the decoded references to reconstruct objects and components. Scene editing, prefab construction, mesh loading, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
+Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, mesh loading, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
 
 - [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md)
 - [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
@@ -56,4 +58,4 @@ Next, verify field values against scenes from an identified game build and use t
 
 The [research record](docs/research/RE_ENGINE_RESEARCH.md) links to the official and community sources behind the implementation. For contributions, include the tested profile, a reproducible fixture, a negative control and any unresolved assumptions. Keep private assets and extracted game files out of pull requests.
 
-REClone is [MIT licensed](LICENSE) and independent of Capcom. Trademarks belong to their owners. See the notices for [REasy](resources/reeasy/LICENSE.txt) and [REE-Lib-Resources](resources/ree-lib/LICENSE). Only use and share files you have permission to use and share.
+REClone is [MIT licensed](LICENSE) and independent of Capcom. Trademarks belong to their owners. See the notices for [REasy](resources/reeasy/LICENSE.txt) and [REE-Lib-Resources](resources/ree-lib/LICENSE). See the [Ekey path list notice](resources/reeasy/lists/NOTICE.txt) and [upstream source licenses](third_party/references/README.md). Only use and share files you have permission to use and share.

@@ -1,6 +1,17 @@
 # Read RE3 scene field values
 
-Use `--fields` to read stored values from a non-RT RE3 SCN.20 file with an RSZ v16 payload. The C++ reader uses the [bundled REasy metadata](OFFLINE_METADATA.md) offline. It leaves the scene unchanged. Omitting the flag keeps the existing [table inspection](RE3_SCENES.md).
+Use `--fields` to read stored values from a non-RT RE3 SCN.20 file with an RSZ v16 payload. The C++ reader uses the [bundled REasy metadata](OFFLINE_METADATA.md) offline. It leaves the scene unchanged. Omitting both `--fields` and `--graph` keeps the existing [table inspection](RE3_SCENES.md).
+
+## Reconstruct a hierarchy
+
+```bash
+reclone scene inspect sample.scn.20 --profile re3-legacy --graph
+reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm --scene --graph
+```
+
+`--graph` runs the same schema and field checks as `--fields`. Combine them to include the full byte trace. The [native graph](../../include/reclone/scene/scene_graph.hpp) preserves folder and object slots, component instance IDs, camera values, prefab indices and repeated non-null instance edges. Each edge carries the source instance, field ordinal and element. External rows refer to the scene's UserData table. The mounted command also resolves nonempty Resource fields against the open catalog without reading target payloads. Missing paths remain visible.
+
+Transforms use row vectors and normalized XYZW quaternions. Local matrices multiply scale, rotation and translation in that order. Translation occupies indices 12 through 14. Call `update_transforms()` after changing local values. Folders use the scene origin. When an object parent requires a joint binding, absolute scaling or an unavailable parent matrix, the child keeps its local values and reports a null world matrix with a reason. The graph does not instantiate prefabs, run scripts or render frames. Generated scenes exercise this path. Validation against a build-identified game scene remains open.
 
 ## Inspect a local scene
 

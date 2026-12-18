@@ -43,12 +43,12 @@ $cli = ".\build\apps\cli\reclone.exe"
 
 - `--bundled` compares all non-null scene instances against the bundled RE3 and RE3RT inventories. Only a complete, unambiguous non-RT candidate can supply class labels. The alternate RT inventory can veto a match. Exit code 3 includes a structural report when evidence is empty, mixed, ambiguous or RT-only. The optional [four-snapshot check](RE3_SCENES.md) remains separate under `--catalog`.
 - `--fields` includes the bundled scene comparison and reads the ordered field payload for a matching non-RT scene.
-- `--bundled-names` passes verified RE3 name bytes to the existing archive index. Paths remain candidates. Use `--names <file>` separately for another list. [Archive limits](RESOURCE_MOUNTS.md) still apply.
+- `--bundled-names` passes the selected [Ekey profile](RESOURCE_MOUNTS.md#choose-the-native-root) to the existing archive index. Paths remain candidates. Use `--names <file>` separately for another list. [Archive limits](RESOURCE_MOUNTS.md) still apply.
 - `--bundled-rank` uses the same fixed SHA-256 and layout checks as `--rank-fields`. A private game-rank sample yielded `RankLimit` 20 at absolute offset 2,008. The synthetic regression fixture deliberately uses 19. [Export and restoration](RE3_RANK_EXPORT.md) retain their explicit schema and original-digest requirements.
 
 ## Compatibility and provenance
 
-The [inventory](../../resources/reeasy/inventory.json) covers all 348 files in [REasy resources/data at 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data). The [scene and schema manifest](../../resources/reeasy/manifest.json) selects 15 data files. Five are existing schema blobs from [REClone at 690b5e8](https://github.com/REClone-ART/REClone/tree/690b5e8bc38c2d46da2c3d736b32d2dfb44f53d3/resources/reeasy/schemas). Ten are unmodified upstream files. [MIT notice](../../resources/reeasy/LICENSE.txt) © 2025 Battlezone. See [credits](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/readme.md#credits) and [name policy](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/TRADEMARKS.md).
+The [inventory](../../resources/reeasy/inventory.json) covers all 348 files in [REasy resources/data at 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data). The [scene and schema manifest](../../resources/reeasy/manifest.json) selects 16 data files. Five are existing schema blobs from [REClone at 690b5e8](https://github.com/REClone-ART/REClone/tree/690b5e8bc38c2d46da2c3d736b32d2dfb44f53d3/resources/reeasy/schemas). Two additional schemas preserve the RE7 and RE7RT uploads. Nine other files retain upstream bytes. [MIT notice](../../resources/reeasy/LICENSE.txt) © 2025 Battlezone. See [credits](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/readme.md#credits) and [name policy](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/TRADEMARKS.md).
 
 ### Schema comparison
 
@@ -61,10 +61,12 @@ Compare parsed records by class ID after excluding the metadata header. Count ea
 | RE2 | 56,763 | 1,789 | 4 | 0 | Alternate |
 | RE2RT | 80,239 | 310 | 46 | 0 | Alternate |
 | DMC5 | 62,970 | 199 | 4 | 1 | Alternate |
+| RE7 | 48,451 | 0 | 0 | 0 | Alternate, CRLF only |
+| RE7RT | 79,447 | 1,492 | 122 | 0 | Alternate |
 
 Each pair had equal sets of class IDs and equal ordered size, alignment and array declarations. These properties alone cannot establish binary compatibility. For example, RE3RT `offline.OptionManager` has CRC `40cb3143` upstream and `319f47a9` in the bundled file. The independent [research catalog](METADATA_CATALOG.md) still requires its original exact hashes. Neither producer's field corrections are applied.
 
-The [asset table snapshot at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data/dumps) provides an additional provenance check. After converting CRLF to LF, the bundled DMC5, RE2, RE2RT and RE3RT schemas match its Git blob IDs. RE3 differs at this revision. The [regression test](../../tests/tools/test_asset_tables.py) checks those identities. This comparison does not change any original blob, runtime digest, alternate status or decoding permission.
+The [asset table snapshot at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data/dumps) provides an additional provenance check. After converting CRLF to LF, the bundled DMC5, RE2, RE2RT, RE3RT and RE7RT schemas match its Git blob IDs. RE3 differs at this revision. The [regression test](../../tests/tools/test_asset_tables.py) checks those identities. This comparison does not change any original blob, runtime digest, alternate status or decoding permission.
 
 ### Data selection
 
@@ -73,8 +75,8 @@ The [asset table snapshot at d061841](https://github.com/seifhassine/REasy/tree/
 | [Scene fields](../../resources/reeasy/scene_fields.json) | Return the selected game row. RE3 has 29 populated roles and five null entries. Bind six roles to explicit owners. A label occurring anywhere in a dump cannot establish field ownership. |
 | [Default aliases](../../resources/reeasy/rsz_instance_defaults.json) | Keep eight typed suggestions for GameObject, Folder and Transform. Never fill gaps in serialized data. |
 | [Prefab rules](../../resources/reeasy/spawned_prefabs.json) | Resolve same-game `like` records with a shallow overlay. RE3 has 13 rules. PFB loading and instantiation are separate work. |
-| [RE3 enums](../../resources/reeasy/enums/re3_enums.json) and [STM names](../../resources/reeasy/lists/RE3_STM.list) | Keep all 3,350 enum tables separate from the [REE-Lib cache](RE3_REFERENCES.md). Supply 40,386 resource candidates. |
-| [Wrinkle tables](../../resources/reeasy/wrinkle/) | Validate the game, resource version, target and bytes. RE2RT and RE3RT both specify `2109101635` and target 3. RE7RT has a wrinkle table and no bundled RSZ schema. DMC5 has no bundled wrinkle table. Program names describe shader references. No shaders are executed. |
+| [RE3 enums](../../resources/reeasy/enums/re3_enums.json) and [Ekey names](../../resources/reeasy/ekey.json) | Keep all 3,350 enum tables separate from the [REE-Lib cache](RE3_REFERENCES.md). Supply 40,405 RE3 legacy resource candidates. |
+| [Wrinkle tables](../../resources/reeasy/wrinkle/) | Validate the game, resource version, target and bytes. RE2RT and RE3RT both specify `2109101635` and target 3. RE7RT has a wrinkle table. RE7 and DMC5 have no bundled wrinkle table. Program names describe shader references. No shaders are executed. |
 
 The five supplied wrinkle tables match the upstream files after CRLF normalization. Runtime byte verification remains exact. The C++ behavior follows REasy's [scene field generator](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/tools/scene_fields_catalog.py), [default selection](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/rsz/utils/rsz_instance_defaults.py) and [spawner rules](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/rsz/spawn_rules.py). Scene lookup folds ASCII case. REClone refuses to silently choose between repeated labels.
 

@@ -22,6 +22,7 @@ Windows with a single-configuration Ninja build
 
 ```bash
 reclone metadata games
+reclone metadata config --game RE3
 reclone metadata identify --resource-version 1905100741
 reclone metadata identify sample.clip.34
 reclone metadata render --game RE3 --pass ADeferredSkinning
@@ -34,15 +35,16 @@ See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions an
 ```bash
 reclone scene inspect sample.scn.20 --profile re3-legacy --bundled --json
 reclone scene inspect sample.scn.20 --profile re3-legacy --fields
+reclone scene inspect sample.scn.20 --profile re3-legacy --graph
 reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm --scene --fields
 ```
 
 Use `--bundled` for [class and CRC checks](RE3_SCENES.md). Use `--fields` to run those checks and [read the values stored in the scene](RE3_SCENE_FIELDS.md).
 
-### Inspect the optional RE3 reference cache
+### Inspect the bundled RE3 references
 
 ```bash
-./build/apps/cli/reclone reference inspect validation/ree-lib --profile re3-legacy --lookup via.Transform
+./build/apps/cli/reclone reference inspect --bundled --profile re3-legacy --lookup via.Transform
 ```
 
 See the [offline import instructions](RE3_REFERENCES.md) for the ZIP and expected results.
@@ -50,6 +52,7 @@ See the [offline import instructions](RE3_REFERENCES.md) for the ZIP and expecte
 ### Inspect a mounted resource
 
 ```bash
+./build/apps/cli/reclone resource profiles
 ./build/apps/cli/reclone resource list --profile re3-legacy --stm /path/to/natives/stm --limit 10
 ./build/apps/cli/reclone resource inspect escape/userdata/system/gamerankparameterdata.user.2 --profile re3-legacy --stm /path/to/natives/stm
 ```

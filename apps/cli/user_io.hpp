@@ -7,6 +7,9 @@
 #include <string_view>
 #include <vector>
 
+#include <optional>
+#include <nlohmann/json_fwd.hpp>
+#include "reclone/rsz/rsz_document.hpp"
 #include "reclone/rsz/schema/schema_loader.hpp"
 
 namespace reclone::cli::user_io
@@ -27,6 +30,8 @@ inline constexpr Pin pins[] = {
 #include "re3_pins.inc"
 };
 
+nlohmann::json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
+                                std::vector<std::string>* legacy_labels = nullptr);
 const Pin& rank_pin();
 rsz::schema::SchemaRegistry load_pin(const Path& path, const Pin& pin);
 std::vector<std::uint8_t> read_file(const Path& path, std::size_t limit);

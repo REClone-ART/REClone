@@ -10,6 +10,7 @@
 #include <limits>
 #include <stdexcept>
 #include <system_error>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -461,6 +462,7 @@ ClassDefinition parse_class(
     }
 
     definition.fields.reserve(fields.size());
+    std::unordered_map<std::string, std::size_t> first_ordinal;
 
     for (const auto& field_value : fields)
     {
@@ -469,6 +471,16 @@ ClassDefinition parse_class(
 
         const std::size_t field_index =
             definition.fields.size();
+
+        if (!field.name.empty())
+        {
+            const auto [it, inserted] = first_ordinal.emplace(field.name, field_index);
+            if (!inserted)
+            {
+                statistics.repeated_field_names.push_back(
+                    {definition.type_id, it->second, field_index});
+            }
+        }
 
         // Resolve metadata without changing
         // original serialized type information.

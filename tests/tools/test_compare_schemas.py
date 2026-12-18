@@ -52,6 +52,19 @@ def make_class(name, fields):
 
 class SchemaComparisonTests(unittest.TestCase):
 
+    def test_repeated_field_names_preserve_positions(self):
+        field = make_field("EchoPrevRate", "F32")
+        schema = {
+            "a": make_class("Tone", [field, make_field("echoPrevRate", "F32"), field, field]),
+            "b": make_class("Other", [field, make_field("", "U32"), make_field("", "U32")]),
+        }
+        inventory = comparison.analyze_schema("test", schema)
+        self.assertEqual(inventory.field_count, 7)
+        self.assertEqual(inventory.repeated_fields, [{
+            "class_id": "a", "class_name": "Tone", "field_name": "EchoPrevRate",
+            "ordinals": [0, 2, 3],
+        }])
+
     def setUp(self):
         temporary_directory = tempfile.TemporaryDirectory()
 

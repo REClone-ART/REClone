@@ -14,6 +14,7 @@ set_target_properties(reclone_cli PROPERTIES
 
 target_sources(reclone_cli PRIVATE
     resource_command.cpp
+    scene_inspector.cpp
     user_inspector.cpp
     user_io.cpp
     user_export.cpp

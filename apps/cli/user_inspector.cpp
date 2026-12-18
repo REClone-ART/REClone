@@ -27,90 +27,6 @@ using user::Re3UserDocument;
 using user::Re3UserReader;
 using namespace user_io;
 
-Json compare_pin(const Re3UserDocument& doc, const Path& catalog, const Pin& pin)
-{
-    const auto registry = load_pin(catalog / pin.relative_path, pin);
-    std::size_t missing = 0;
-    std::size_t mismatched = 0;
-    std::size_t matched = 0;
-    Json first_conflict = nullptr;
-    for (std::size_t i = 1; i < doc.rsz.instances.size(); ++i)
-    {
-        const auto& row = doc.rsz.instances[i];
-        const auto* definition = registry.find_by_id(*row.type_id);
-        if (!definition)
-        {
-            ++missing;
-        }
-        else if (definition->crc != *row.crc)
-        {
-            ++mismatched;
-        }
-        else
-        {
-            ++matched;
-            continue;
-        }
-        if (first_conflict.is_null())
-        {
-            first_conflict = {{"index", i}, {"reason", definition ? "crc" : "missing-type"}};
-            if (definition)
-            {
-                first_conflict["expected_crc"] = hex(definition->crc, 8);
-            }
-        }
-    }
-
-    const bool candidate = matched > 0 && missing == 0 && mismatched == 0;
-    return {
-        {"source", pin.format == SchemaFormat::Reasy ? "REasy" : "RE_RSZ"},
-        {"variant", pin.variant}, {"revision", pin.revision}, {"sha256", pin.digest},
-        {"matched", matched}, {"missing_types", missing}, {"crc_mismatches", mismatched},
-        {"first_conflict", first_conflict}, {"candidate", candidate}
-    };
-}
-
-Json compare_catalog(const Re3UserDocument& doc, const std::optional<Path>& catalog)
-{
-    Json results = Json::array();
-    if (!catalog)
-    {
-        return {{"status", "unchecked"}, {"snapshots", results}};
-    }
-    bool legacy = false;
-    bool rt = false;
-    for (const auto& pin : pins)
-    {
-        try
-        {
-            auto result = compare_pin(doc, *catalog, pin);
-            if (result.at("candidate").get<bool>())
-            {
-                (pin.variant == "re3-legacy" ? legacy : rt) = true;
-            }
-            results.push_back(std::move(result));
-        }
-        catch (const std::exception& e)
-        {
-            throw std::runtime_error("Catalog " + std::string(pin.relative_path) + " - " + e.what());
-        }
-    }
-    const char* status = "unmatched-or-mixed";
-    if (doc.rsz.instances.size() <= 1)
-    {
-        status = "no-evidence";
-    }
-    else if (legacy)
-    {
-        status = rt ? "ambiguous" : "non-rt-candidate";
-    }
-    else if (rt)
-    {
-        status = "rt-only";
-    }
-    return {{"status", status}, {"snapshots", std::move(results)}};
-}
-
 Json make_report(const Re3UserDocument& doc, const std::string& digest, Json comparison)
 {
     const auto base = doc.rsz_offset();
@@ -309,7 +225,7 @@ nlohmann::json inspect_user_bytes(
         throw std::runtime_error("USER inspection failed: " + parsed.error_message);
     }
     const auto& doc = *parsed.document;
-    auto comparison = compare_catalog(doc, catalog);
+    auto comparison = compare_catalog(doc.rsz, catalog);
     const bool accepted = !catalog || comparison.at("status") == "non-rt-candidate";
     auto report = make_report(doc, sha256(bytes), std::move(comparison));
     if (rank_schema && accepted)

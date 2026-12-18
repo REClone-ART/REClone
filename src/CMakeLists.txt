@@ -1,13 +1,16 @@
 add_library(reclone_core
     core/binary_reader.cpp
+    core/binary_writer.cpp
     resource/path.cpp
     resource/pak.cpp
     resource/catalog.cpp
     resource/dependencies.cpp
+    scene/re3_scene_reader.cpp
     user/re3_user_reader.cpp
     user/re3_rank_fields.cpp
     user/re3_rank_export.cpp
     rsz/rsz_reader.cpp
+    rsz/re3_v16.cpp
     rsz/rsz_writer.cpp
     rsz/schema/schema_loader.cpp
     rsz/schema/schema_registry.cpp

@@ -1,7 +1,7 @@
 #include "reclone/user/re3_user_reader.hpp"
 
 #include "reclone/core/binary_reader.hpp"
-#include "reclone/rsz/rsz_reader.hpp"
+#include "../rsz/utf16_pool.hpp"
 
 #include <utility>
 
@@ -30,55 +30,12 @@ bool fits(UserTable table, std::uint64_t stride, std::uint64_t limit)
            table.count <= (limit - table.file_offset) / stride;
 }
 
-// Check a path's storage without decoding text. Each start must have a
-// two-byte zero terminator on its own code-unit boundary within the pool.
-// Cache the last terminator for each parity to bound work on aliased paths.
-class StringPool
-{
-public:
-    StringPool(Bytes bytes, std::size_t start, std::size_t end)
-        : bytes_(bytes), start_(start), end_(end) {}
-
-    bool accepts(std::uint64_t offset)
-    {
-        if (offset == 0)
-        {
-            return true; // absent path, as handled by REasy
-        }
-        if (offset < start_ || offset >= end_)
-        {
-            return false;
-        }
-        auto& last = last_zero_[offset % 2];
-        if (!last)
-        {
-            last = 0;
-            for (auto cursor = end_; cursor >= start_ + 2; --cursor)
-            {
-                const auto i = cursor - 2;
-                if (i % 2 == offset % 2 && bytes_[i] == 0 && bytes_[i + 1] == 0)
-                {
-                    last = i;
-                    break;
-                }
-            }
-        }
-        return offset <= *last;
-    }
-
-private:
-    Bytes bytes_;
-    std::size_t start_;
-    std::size_t end_;
-    std::optional<std::size_t> last_zero_[2];
-};
-
 bool valid_outer_paths(Bytes input, UserTable resources, UserTable userdata)
 {
     const auto pool_start = userdata.file_offset
         ? userdata.file_offset + 16ull * userdata.count
         : resources.file_offset + 8ull * resources.count;
-    StringPool pool(input, static_cast<std::size_t>(pool_start), input.size());
+    rsz::detail::StringPool pool(input, static_cast<std::size_t>(pool_start), input.size());
     core::BinaryReader reader(std::as_bytes(input));
     reader.seek(static_cast<std::size_t>(resources.file_offset));
     for (std::uint32_t i = 0; i < resources.count; ++i)
@@ -103,26 +60,6 @@ bool valid_outer_paths(Bytes input, UserTable resources, UserTable userdata)
     return true;
 }
 
-bool valid_inner_userdata(Bytes inner, const rsz::RszDocument& document)
-{
-    const auto& header = document.header;
-    const auto count = *header.userdata_count;
-    const auto start = static_cast<std::size_t>(*header.userdata_info_offset);
-    StringPool pool(inner, start + 16ull * count, static_cast<std::size_t>(*header.data_offset));
-    core::BinaryReader reader(std::as_bytes(inner));
-    reader.seek(start);
-    for (std::uint32_t i = 0; i < count; ++i)
-    {
-        const auto instance = reader.read_u32();
-        reader.skip(4); // uninterpreted second word
-        if (instance == 0 || instance >= document.instances.size() ||
-            !pool.accepts(reader.read_u64()))
-        {
-            return false;
-        }
-    }
-    return true;
-}
 } // namespace
 
 UserReadResult Re3UserReader::read(Bytes input) const
@@ -180,47 +117,20 @@ UserReadResult Re3UserReader::read(Bytes input) const
     // One standalone input. Follow the declared base exactly, including
     // unaligned starts. The opaque data region extends to the supplied EOF.
     const auto inner = input.subspan(offset);
-    core::BinaryReader probe(std::as_bytes(inner));
-    if (probe.read_u32() != 0x005a5352)
-    {
-        return failure(Status::InvalidRsz, "Missing RSZ signature at the declared offset.");
-    }
-    if (probe.read_u32() != 16)
-    {
-        return failure(Status::UnsupportedLayout, "This USER.2 profile requires RSZ v16.");
-    }
-    rsz::RszReadOptions options;
-    options.layout_hint = rsz::RszHeaderLayout::Standard;
-    options.max_table_records = max_table_records;
-    auto parsed = rsz::RszReader{}.read(inner, options);
+    auto parsed = rsz::read_re3_v16(inner);
     if (!parsed.succeeded())
     {
-        return failure(parsed.status == rsz::RszReadStatus::LimitExceeded
-            ? Status::LimitExceeded : Status::InvalidRsz, std::move(parsed.error_message));
-    }
-
-    auto& rsz = *parsed.document;
-    for (std::size_t i = 0; i < rsz.instances.size(); ++i)
-    {
-        const auto& row = rsz.instances[i];
-        if (i == 0 ? (*row.type_id != 0 || *row.crc != 0) : *row.type_id == 0)
+        Status status = Status::InvalidRsz;
+        switch (parsed.status)
         {
-            return failure(Status::UnsupportedLayout, "Unexpected RSZ null instance layout.");
+            case rsz::RszReadStatus::LimitExceeded: status = Status::LimitExceeded; break;
+            case rsz::RszReadStatus::UnsupportedLayout: status = Status::UnsupportedLayout; break;
+            case rsz::RszReadStatus::InvalidSection: status = Status::InvalidSection; break;
+            default: break;
         }
+        return failure(status, std::move(parsed.error_message));
     }
-    for (const auto root : rsz.object_table)
-    {
-        if (root == 0)
-        {
-            return failure(Status::UnsupportedLayout, "Unsupported null USER root.");
-        }
-    }
-    if (!valid_inner_userdata(inner, rsz))
-    {
-        return failure(Status::InvalidSection, "Invalid RSZ UserData instance or path span.");
-    }
-
-    document.rsz = std::move(rsz);
+    document.rsz = std::move(*parsed.document);
     document.prefix.assign(prefix.begin(), prefix.end());
     return {Status::Success, std::move(document), {}};
 }

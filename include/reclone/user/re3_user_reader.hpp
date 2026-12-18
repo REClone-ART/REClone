@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "reclone/rsz/rsz_document.hpp"
+#include "reclone/rsz/re3_v16.hpp"
 
 namespace reclone::user
 {
@@ -62,8 +62,8 @@ class Re3UserReader
 {
 public:
     // Operational limits of this inspector, independent of format capacity.
-    static constexpr std::size_t max_file_bytes = 64u * 1024u * 1024u;
-    static constexpr std::uint32_t max_table_records = 65536;
+    static constexpr std::size_t max_file_bytes = rsz::re3_file_limit;
+    static constexpr std::uint32_t max_table_records = rsz::re3_table_limit;
     static constexpr std::size_t header_size = 48;
 
     [[nodiscard]] UserReadResult read(std::span<const std::uint8_t> input) const;

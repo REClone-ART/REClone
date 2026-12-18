@@ -73,9 +73,11 @@ Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optiona
         // Only the exact legacy pin can supply labels. The alternate RT
         // snapshot can veto a match but cannot authorize any decoder.
         auto& snapshots = comparison.at("snapshots");
-        snapshots.at(0)["repository"] = "seifhassine/REasy";
-        snapshots.at(1)["repository"] = "REClone-ART/REClone";
-        snapshots.at(1)["alternate"] = true;
+        for (std::size_t i = 0; i < profiles.size(); ++i)
+        {
+            snapshots.at(i)["repository"] = profiles[i].alternate ? "REClone-ART/REClone" : "seifhassine/REasy";
+            snapshots.at(i)["alternate"] = profiles[i].alternate;
+        }
     }
     else
     {

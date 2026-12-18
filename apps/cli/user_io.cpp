@@ -103,7 +103,7 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
     }
 
     const bool candidate = matched > 0 && missing == 0 && mismatched == 0;
-    if (legacy_labels && candidate && pin.variant == "re3-legacy" &&
+    if (legacy_labels && candidate && !pin.alternate && pin.variant == "re3-legacy" &&
         pin.format == SchemaFormat::Reasy)
     {
         legacy_labels->resize(doc.instances.size());

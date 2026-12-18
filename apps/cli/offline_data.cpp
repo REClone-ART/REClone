@@ -64,7 +64,7 @@ user_io::Pin schema_pin(const std::string& game, std::string_view variant)
     const auto& sha = str(m.at("files").at(path).at("sha256"));
     const bool exact = sha == str(profile.at("upstream_sha256"));
     return {user_io::SchemaFormat::Reasy, variant, path,
-            str(m.at(exact ? "revision" : "schema_baseline")), sha};
+            str(m.at(exact ? "revision" : "schema_baseline")), sha, !exact};
 }
 
 Json class_info(const Registry& registry, const std::string& name)
@@ -147,7 +147,7 @@ Json inspect(const Path& root, const std::string& game, const std::string& selec
     {
         const auto pin = schema_pin(game, game);
         const Registry registry = user_io::load_pin(root / pin.relative_path, pin);
-        const bool exact = pin.digest == str(profile.at("upstream_sha256"));
+        const bool exact = !pin.alternate;
         report["schema"] = {{"sha256", pin.digest}, {"revision", pin.revision},
                             {"source", exact ? "seifhassine/REasy" : "REClone-ART/REClone"},
                             {"upstream_sha256", profile.at("upstream_sha256")},
@@ -218,7 +218,7 @@ Path offline_root()
 std::array<user_io::Pin, 2> bundled_re3_pins()
 {
     auto legacy = schema_pin("RE3", "re3-legacy");
-    if (legacy.digest != user_io::rank_pin().digest)
+    if (legacy.alternate || legacy.digest != user_io::rank_pin().digest)
     {
         throw std::runtime_error("Bundled RE3 profile requires revalidation.");
     }
@@ -245,14 +245,14 @@ int handle_metadata_command(int argc, char* argv[])
     for (int i = 3; i < argc; i += 2)
     {
         const std::string_view option = argv[i];
-        if (i + 1 == argc || !argv[i+1][0] || std::string_view(argv[i+1]).starts_with("--"))
+        if (i + 1 == argc || !argv[i + 1][0] || std::string_view(argv[i + 1]).starts_with("--"))
         {
             return usage();
         }
-        if (option == "--game" && game.empty()) game = argv[i+1];
-        else if (option == "--class" && selected.empty()) selected = argv[i+1];
-        else if (option == "--enum" && enum_name.empty()) enum_name = argv[i+1];
-        else if (option == "--root" && directory.empty()) directory = argv[i+1];
+        if (option == "--game" && game.empty()) game = argv[i + 1];
+        else if (option == "--class" && selected.empty()) selected = argv[i + 1];
+        else if (option == "--enum" && enum_name.empty()) enum_name = argv[i + 1];
+        else if (option == "--root" && directory.empty()) directory = argv[i + 1];
         else return usage();
     }
     if (!manifest().at("games").contains(game))

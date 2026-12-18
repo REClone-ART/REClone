@@ -25,6 +25,7 @@ struct Pin
     std::string_view relative_path;
     std::string_view revision;
     std::string_view digest;
+    bool alternate = false;
 };
 
 inline constexpr Pin pins[] = {

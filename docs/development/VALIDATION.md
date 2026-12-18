@@ -1,6 +1,6 @@
-# Phase 1 review and validation
+# Baseline review and validation
 
-The starting point is [ba834b5](https://github.com/REClone-ART/REClone/tree/ba834b517356606925afd7f556481b872b47e122). The branch is `phase1/verified-baseline`. The scope ends at read-only metadata, regression tests and the plan for future binary work.
+The starting point is [ba834b5](https://github.com/REClone-ART/REClone/tree/ba834b517356606925afd7f556481b872b47e122). The scope ends at read-only metadata, regression tests and the plan for future binary work.
 
 **Start in GitHub.** Open the pull request's **Files changed** view to compare changes, or follow the paths below to read complete files. For Markdown, use **Code** to see source. Use **Raw** to copy any complete file. The commits are already prepared. No manual copying or desktop IDE is required to review them.
 
@@ -12,7 +12,7 @@ The headings and paragraphs below are the commit titles and descriptions. Each p
 
 Record the 44-file audit and earlier coverage at ba834b5. Exercise wide big-endian reads, unaligned table placement, gap preservation, truncated sections and empty payloads using synthetic data.
 
-- **add** [`docs/development/PHASE_1_AUDIT.md`](../../docs/development/PHASE_1_AUDIT.md)
+- **add** [`docs/development/BASELINE_AUDIT.md`](../../docs/development/BASELINE_AUDIT.md)
 - **update** [`tests/core/binary_reader_tests.cpp`](../../tests/core/binary_reader_tests.cpp)
 - **update** [`tests/rsz/rsz_reader_tests.cpp`](../../tests/rsz/rsz_reader_tests.cpp)
 
@@ -49,14 +49,14 @@ Verify the second catalog after the strict RE_RSZ gate, compare declared parent 
 
 - **update** [`.github/workflows/multi-schema-validation.yml`](../../.github/workflows/multi-schema-validation.yml)
 
-### 5. Document the Phase 1 evidence, architecture and development roadmap
+### 5. Document the baseline evidence, architecture and development roadmap
 
 Separate repeatable project checks from historical experiments and open questions. Link every changed file, define component boundaries and record the next read-only milestone with browser and terminal validation instructions.
 
 - **update** [`README.md`](../../README.md)
 - **add** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **add** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_1.md`](../../docs/development/PHASE_1.md)
+- **add** [`docs/development/VALIDATION.md`](../../docs/development/VALIDATION.md)
 - **add** [`docs/research/METADATA_VALIDATION.md`](../../docs/research/METADATA_VALIDATION.md)
 - **add** [`docs/research/RE_ENGINE_RESEARCH.md`](../../docs/research/RE_ENGINE_RESEARCH.md)
 - **add** [`docs/research/RSZ_BINARY_FORMAT.md`](../../docs/research/RSZ_BINARY_FORMAT.md)
@@ -71,10 +71,10 @@ Open the pull request's **Checks** tab. Verify the Linux and Windows jobs under 
 
 Use a Linux terminal or Ubuntu under WSL. Install Git, a C++20 compiler, CMake 3.20 or newer, Make and Python 3. The tested Linux versions were GCC 14.2, CMake 3.31.10 and Python 3.12. CMake can fetch its hash-pinned nlohmann/json 3.12.0 dependency on first configure. With an existing 3.12.0 source tree, pass `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/absolute/path/to/json` instead. Tests require no game installation or schema downloads.
 
-From a new working directory while the review branch is available, run the following. If the branch is already checked out, start at the first CMake command in the repository root.
+Clone the repository or start at the first CMake command in an existing checkout. The counts below record the original baseline.
 
 ```bash
-git clone --branch phase1/verified-baseline https://github.com/REClone-ART/REClone.git
+git clone https://github.com/REClone-ART/REClone.git
 cd REClone
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
 cmake --build build --parallel 3
@@ -82,7 +82,7 @@ ctest --test-dir build --output-on-failure
 python3 -m unittest discover -s tests/tools -p "test_*.py" -v
 ```
 
-Expect **7/7** CTest entries and **119** Python tests on the completed branch. Step 1 alone has 6 entries and 109 Python tests. Step 2 adds the seventh native entry. Step 3 adds ten Python tests. For a core-only build configure a separate `build-core` directory with `-DRECLONE_BUILD_CLI=OFF -DRECLONE_BUILD_TESTS=ON`. Its six CTest entries exclude CLI integration.
+The original baseline passed **7/7** CTest entries and **119** Python tests. Step 1 alone has 6 entries and 109 Python tests. Step 2 adds the seventh native entry. Step 3 adds ten Python tests. For a core-only build configure a separate `build-core` directory with `-DRECLONE_BUILD_CLI=OFF -DRECLONE_BUILD_TESTS=ON`. Its six CTest entries exclude CLI integration.
 
 ### Reproduce the pinned metadata results
 
@@ -117,4 +117,4 @@ Both commands should count 81,952 classes and 48,304 fields. The CLI should show
 
 ## Decision after review
 
-The project can proceed to designing a bounded, read-only USER.2 inspection test. The next [roadmap gate](DEVELOPMENT_ROADMAP.md#first-task-after-phase-1) defines its acceptance criteria. No production field decoder, writer, editor, game assets or runtime compatibility claims are included in Phase 1.
+The project can proceed to designing a bounded, read-only USER.2 inspection test. The next [roadmap gate](DEVELOPMENT_ROADMAP.md#binary-validation-criteria) defines its acceptance criteria. No production field decoder, writer, editor, game assets or runtime compatibility claims are included in the baseline.

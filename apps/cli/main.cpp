@@ -56,8 +56,7 @@ void print_help()
     print_version();
 
     std::cout
-        << "Independent RE Engine-inspired format, "
-        << "asset and runtime ecosystem\n\n"
+        << "REClone is a C++20 game engine in development inspired by RE Engine.\n\n"
 
         << "Usage:\n"
         << "  reclone --help\n"
@@ -68,8 +67,8 @@ void print_help()
         << "    [--offset <index>] [--limit <count>]\n"
         << "  reclone resource <inspect|extract|deps> <path> --profile re3-legacy\n"
         << "    [--stm <dir>] [--pak <file>] [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>]\n"
-        << "    [--scene [--bundled]] [--rank-fields <reasy-json>] [--output <new-file>] [--expect-sha256 <digest>]\n"
-        << "  reclone scene inspect <file> --profile re3-legacy [--catalog <validation-dir> | --bundled] [--json]\n"
+        << "    [--scene [--bundled] [--fields]] [--rank-fields <reasy-json>] [--output <new-file>] [--expect-sha256 <digest>]\n"
+        << "  reclone scene inspect <file> --profile re3-legacy [--catalog <validation-dir> | --bundled [--fields] | --fields] [--json]\n"
         << "  reclone user inspect <file> --profile re3-legacy"
         << " [--catalog <validation-dir>] [--rank-fields <reasy-json> | --bundled-rank] [--json]\n"
         << "  reclone user export <file> --profile re3-legacy --rank-fields <reasy-json>\n"

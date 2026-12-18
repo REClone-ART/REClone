@@ -50,7 +50,7 @@ The CLI verifies every input against its compiled pins before it prints a report
 
 ## Compare proposed field changes
 
-The ZIP's RE3 index refers to an external REasy schema and an external file list. Neither is included. For this optional comparison install the two non-RT RE3 inputs from the [metadata catalog](PHASE_2B5.md) under `validation/schemas/rszre3.json` and `validation/reasy/schemas/rszre3.json`. The tool verifies them independently and leaves both unchanged.
+The ZIP's RE3 index refers to an external REasy schema and an external file list. Neither is included. For this optional comparison install the two non-RT RE3 inputs from the [metadata catalog](METADATA_CATALOG.md) under `validation/schemas/rszre3.json` and `validation/reasy/schemas/rszre3.json`. The tool verifies them independently and leaves both unchanged.
 
 ```powershell
 python tools/rsz/ree_resources.py --catalog validation
@@ -69,7 +69,7 @@ For example, the pinned REasy class `via.motion.MotionJackFsm2` has `UserVariabl
 
 ## What remains
 
-The upstream RE3 index gives paths to `escape/collision/ropewaycollisiondefinition.cdef.3` and `objectroot/dynamics/ropewaydynamicsdefinition.def.5`. The archive supplies neither binary. The resolver can propose those suffixes. It cannot generate the missing data or run physics. [Phase 4A.5](DEVELOPMENT_ROADMAP.md) still needs field boundaries and reference semantics verified against actual bytes before scene reconstruction. Rendering, simulation and an independent runtime remain later milestones.
+The upstream RE3 index gives paths to `escape/collision/ropewaycollisiondefinition.cdef.3` and `objectroot/dynamics/ropewaydynamicsdefinition.def.5`. The archive supplies neither binary. The resolver can propose those suffixes. It cannot generate the missing data or run physics. The [scene field reader](RE3_SCENE_FIELDS.md) reports values and reference targets. Scene reconstruction still needs checks against an identified build. Rendering, simulation and an independent runtime remain later milestones.
 
 ## Review on GitHub
 
@@ -77,7 +77,7 @@ Open **Checks** on the pull request. Linux and Windows compile the version table
 
 ## Commit guide
 
-Base [8c19cac](https://github.com/REClone-ART/REClone/tree/8c19cac1e6b0df5a5f7898a073ebc0d2a2247d08) includes Phase 4A. Branch `resources/re3-reference-data`. Each file link below opens the complete file at this guide's revision. Choose **Raw** to copy it.
+Base [8c19cac](https://github.com/REClone-ART/REClone/tree/8c19cac1e6b0df5a5f7898a073ebc0d2a2247d08) includes scene inspection. Branch `resources/re3-reference-data`. Each file link below opens the complete file at this guide's revision. Choose **Raw** to copy it.
 
 ### 1. Use all 81 pinned RE3 non-RT file versions in resource lookups
 
@@ -122,7 +122,7 @@ Show how to import the ZIP, inspect the five reference categories and audit patc
 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **update** [`docs/development/PHASE_3.md`](../../docs/development/PHASE_3.md)
+- **update** [`docs/development/RESOURCE_MOUNTS.md`](../../docs/development/RESOURCE_MOUNTS.md)
 - **add** [`docs/development/RE3_REFERENCES.md`](../../docs/development/RE3_REFERENCES.md)
 
 ### 6. Recognize explicit STM and language suffixes in existing RE3 names

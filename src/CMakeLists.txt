@@ -6,6 +6,7 @@ add_library(reclone_core
     resource/catalog.cpp
     resource/dependencies.cpp
     scene/re3_scene_reader.cpp
+    scene/re3_scene_fields.cpp
     scene/scene_metadata.cpp
     user/re3_user_reader.cpp
     user/re3_rank_fields.cpp

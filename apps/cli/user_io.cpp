@@ -68,9 +68,9 @@ using Json = nlohmann::json;
 namespace
 {
 Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pin,
-                 std::vector<std::string>* legacy_labels)
+                 std::vector<std::string>* legacy_labels, rsz::schema::SchemaRegistry* legacy_schema)
 {
-    const auto registry = load_pin(catalog / pin.relative_path, pin);
+    auto registry = load_pin(catalog / pin.relative_path, pin);
     std::size_t missing = 0;
     std::size_t mismatched = 0;
     std::size_t matched = 0;
@@ -103,14 +103,20 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
     }
 
     const bool candidate = matched > 0 && missing == 0 && mismatched == 0;
-    if (legacy_labels && candidate && !pin.alternate && pin.variant == "re3-legacy" &&
+    if (candidate && !pin.alternate && pin.variant == "re3-legacy" &&
         pin.format == SchemaFormat::Reasy)
     {
-        legacy_labels->resize(doc.instances.size());
-        for (std::size_t i = 1; i < doc.instances.size(); ++i)
+        if (legacy_labels)
         {
-            (*legacy_labels)[i] = registry.find_by_id(*doc.instances[i].type_id)->name;
+            legacy_labels->resize(doc.instances.size());
+            for (std::size_t i = 1; i < doc.instances.size(); ++i)
+            {
+                (*legacy_labels)[i] = registry.find_by_id(*doc.instances[i].type_id)->name;
+            }
         }
+        // Keep the exact authenticated registry so a decoder never reopens a
+        // different file after checking the IDs and CRCs.
+        if (legacy_schema) *legacy_schema = std::move(registry);
     }
     return {
         {"source", pin.format == SchemaFormat::Reasy ? "REasy" : "RE_RSZ"},
@@ -123,8 +129,10 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
 } // namespace
 
 Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
-                     std::vector<std::string>* legacy_labels, std::span<const Pin> snapshots)
+                     std::vector<std::string>* legacy_labels, std::span<const Pin> snapshots,
+                     rsz::schema::SchemaRegistry* legacy_schema)
 {
+    if (legacy_schema) legacy_schema->clear();
     if (legacy_labels)
     {
         legacy_labels->clear();
@@ -140,7 +148,7 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     {
         try
         {
-            auto result = compare_pin(doc, *catalog, pin, legacy_labels);
+            auto result = compare_pin(doc, *catalog, pin, legacy_labels, legacy_schema);
             if (result.at("candidate").get<bool>())
             {
                 (pin.variant == "re3-legacy" ? legacy : rt) = true;
@@ -165,6 +173,7 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     {
         status = "rt-only";
     }
+    if (legacy_schema && rt) legacy_schema->clear();
     if (legacy_labels && rt)
     {
         legacy_labels->clear();

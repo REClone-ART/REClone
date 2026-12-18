@@ -1,10 +1,10 @@
-# Phase 2B · Read RE3 game-rank fields
+# Read RE3 game-rank fields
 
-REClone can now show where a game-rank value came from in a standalone **RE3 non-RT USER.2 with RSZ v16**. Run the inspector on a local file and compare the reported offsets with a hex viewer. The original file stays untouched. The [structural inspector](PHASE_2A.md) remains the default.
+REClone can now show where a game-rank value came from in a standalone **RE3 non-RT USER.2 with RSZ v16**. Run the inspector on a local file and compare the reported offsets with a hex viewer. The original file stays untouched. The [structural inspector](RE3_USER.md) remains the default.
 
 ## Run without an IDE
 
-From the repository root in Linux or Ubuntu under WSL, use a C++20 compiler, CMake 3.20+, Make, Python 3 and the OpenSSL development package. See the [build notes](PHASE_2A.md#build-and-validate-without-an-ide) for Windows and dependencies. GitHub also runs the synthetic checks without a game installation.
+From the repository root in Linux or Ubuntu under WSL, use a C++20 compiler, CMake 3.20+, Make, Python 3 and the OpenSSL development package. See the [build notes](RE3_USER.md#build-and-validate-without-an-ide) for Windows and dependencies. GitHub also runs the synthetic checks without a game installation.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
@@ -27,7 +27,7 @@ sample="/path/to/gamerankparameterdata.user.2"
 "$cli" user inspect "$sample" --profile re3-legacy --rank-fields "$schema" --json
 ```
 
-Keep the sample and its reports private. JSON includes individual values, the input digest and the complete payload through the original bits and gaps. To compare both producers and variants, download the [four RE3 snapshots](PHASE_2A.md#compare-the-four-re3-snapshots) and add `--catalog validation`. A catalog comparison alone leaves fields opaque.
+Keep the sample and its reports private. JSON includes individual values, the input digest and the complete payload through the original bits and gaps. To compare both producers and variants, download the [four RE3 snapshots](RE3_USER.md#compare-the-four-re3-snapshots) and add `--catalog validation`. A catalog comparison alone leaves fields opaque.
 
 ## Reading the result
 
@@ -80,11 +80,11 @@ Local checks on one private 3,364-byte resource and separate generated controls 
 | Isolation | For each of 540 in-memory single-scalar changes only the intended value changed. Positions, identities and all other bit patterns stayed stable |
 | Relocation | 24 generated controls varied the number of point instances and first-array length. The reader located the following array correctly each time |
 
-The two external tools share related metadata. Their agreement supports this byte interpretation. The exact game patch, in-game behavior, RT variants and other USER classes remain unverified. Phase 2B exposes no writer or editor. [Phase 2C](DEVELOPMENT_ROADMAP.md) begins with a separate byte-preservation check before targeted edits.
+The two external tools share related metadata. Their agreement supports this byte interpretation. The exact game patch, in-game behavior, RT variants and other USER classes remain unverified. The rank reader exposes no writer or editor. [The export workflow](DEVELOPMENT_ROADMAP.md) begins with a separate byte-preservation check before targeted edits.
 
 ## Commit guide
 
-Base [8c235e6](https://github.com/REClone-ART/REClone/tree/8c235e6967b80168466f8ed824fe1581ab4cf9ee) includes Phase 2A. The review branch is `phase2b/re3-rank-fields`. Each link opens the complete file at the revision of this guide. Use **Raw** on GitHub to copy it. A file changed in two commits appears twice.
+Base [8c235e6](https://github.com/REClone-ART/REClone/tree/8c235e6967b80168466f8ed824fe1581ab4cf9ee) includes the USER reader. Each link opens the complete file at the revision of this guide. Use **Raw** on GitHub to copy it. A file changed in two commits appears twice.
 
 ### 1. Specify an independent RE3 rank field trace before decoding
 
@@ -118,6 +118,6 @@ Explain the command-line workflow, schema identity, field locations and private 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **update** [`docs/development/PHASE_2A.md`](../../docs/development/PHASE_2A.md)
-- **add** [`docs/development/PHASE_2B.md`](../../docs/development/PHASE_2B.md)
+- **update** [`docs/development/RE3_USER.md`](../../docs/development/RE3_USER.md)
+- **add** [`docs/development/RE3_RANK_FIELDS.md`](../../docs/development/RE3_RANK_FIELDS.md)
 - **update** [`docs/research/RSZ_BINARY_FORMAT.md`](../../docs/research/RSZ_BINARY_FORMAT.md)

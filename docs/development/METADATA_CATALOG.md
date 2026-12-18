@@ -1,6 +1,6 @@
-# Phase 2B.5 · Local RSZ metadata
+# Local RSZ metadata
 
-**The original JSON is the loader input.** Keep the files on disk. A small manifest in Git identifies each snapshot by producer, revision, path and hashes. No dump download occurs during a build or a local import. The existing [RE3 reader](PHASE_2B.md) still checks the exact non-RT REasy digest before observing game-rank fields. Phase 2C byte preservation and editing remain separate work.
+**The original JSON is the loader input.** Keep the files on disk. A small manifest in Git identifies each snapshot by producer, revision, path and hashes. No dump download occurs during a build or a local import. The existing [RE3 reader](RE3_RANK_FIELDS.md) still checks the exact non-RT REasy digest before observing game-rank fields. The export workflow byte preservation and editing remain separate work.
 
 ## Review on GitHub
 
@@ -46,7 +46,7 @@ python3 tools/rsz/download_schemas.py --manifest tools/rsz/reasy_research_manife
 
 ## Validate without an IDE
 
-Use the [build prerequisites](PHASE_2A.md#build-and-validate-without-an-ide) on Linux or WSL. The first configure may fetch the JSON dependency. For a fully offline build, point CMake's `FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON` at a local dependency source tree.
+Use the [build prerequisites](RE3_USER.md#build-and-validate-without-an-ide) on Linux or WSL. The first configure may fetch the JSON dependency. For a fully offline build, point CMake's `FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON` at a local dependency source tree.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRECLONE_BUILD_TESTS=ON
@@ -110,7 +110,7 @@ The checker rejects stale or duplicate targets and returns matching proposals un
 
 ## Commit guide
 
-Base [bb1ed79](https://github.com/REClone-ART/REClone/tree/bb1ed7954a548e2af1ab79d84ec12dec0b495b14) includes Phase 2B. The review branch is `phase2b5/metadata-catalog`. Each path below opens the complete file at this guide's revision. Choose **Raw** on GitHub to copy the file.
+Base [bb1ed79](https://github.com/REClone-ART/REClone/tree/bb1ed7954a548e2af1ab79d84ec12dec0b495b14) includes the rank reader. Each path below opens the complete file at this guide's revision. Choose **Raw** on GitHub to copy the file.
 
 ### 1. Preserve ambiguous REasy classes by ID in opt-in research mode
 
@@ -148,11 +148,11 @@ Retain the strict and RE3 regression steps. Validate the research manifest and o
 
 - **update** [`.github/workflows/multi-schema-validation.yml`](../../.github/workflows/multi-schema-validation.yml)
 
-### 5. Document the Phase 2B.5 local workflow and per-dump validation results
+### 5. Document the local metadata workflow and per-dump validation results
 
 Link the complete files, describe offline setup and record the remaining metadata uncertainties and read-only boundaries.
 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_2B5.md`](../../docs/development/PHASE_2B5.md)
+- **add** [`docs/development/METADATA_CATALOG.md`](../../docs/development/METADATA_CATALOG.md)
 - **update** [`docs/research/METADATA_VALIDATION.md`](../../docs/research/METADATA_VALIDATION.md)

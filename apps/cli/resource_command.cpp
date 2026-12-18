@@ -39,6 +39,7 @@ struct Request
     std::vector<Mount> mounts;
     Options options;
     bool scene = false;
+    bool fields = false;
     bool bundled = false;
     bool bundled_names = false;
     std::optional<Path> rank;
@@ -55,7 +56,7 @@ struct Request
         "  --profile re3-legacy --stm <natives/stm> or --pak <file> (repeatable)\n"
         "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
-        "  inspect: [--scene [--bundled]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
+        "  inspect: [--scene [--bundled] [--fields]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
         "  extract: --output <new-file> [--expect-sha256 <digest>]");
 }
 
@@ -108,6 +109,10 @@ Request parse(int argc, char* argv[])
         else if (key == "--bundled-names" && !r.bundled_names && !r.options.names)
         {
             r.bundled_names = true;
+        }
+        else if (key == "--fields" && !r.fields)
+        {
+            r.fields = true;
         }
         else if (key == "--bundled" && !r.bundled)
         {
@@ -181,7 +186,7 @@ Request parse(int argc, char* argv[])
             usage();
         }
     }
-    if (!profile || (r.bundled && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
+    if (!profile || ((r.bundled || r.fields) && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
         !r.options.max_bytes || r.options.max_bytes > (256u << 20) ||
         (r.action == "extract" && !r.output))
     {
@@ -348,14 +353,15 @@ int run(Json& out, const Request& request)
     }
     else if (request.scene)
     {
-        auto inspection = inspect_scene_bytes(*bytes, std::nullopt, request.bundled);
+        auto inspection = inspect_scene_bytes(*bytes, std::nullopt, request.bundled, request.fields);
         if (inspection.contains("error"))
         {
             std::cerr << inspection.dump() << '\n';
             return 1;
         }
         out["inspection"] = std::move(inspection);
-        if (request.bundled && out.at("inspection").at("catalog").at("status") != "non-rt-candidate")
+        if ((request.bundled || request.fields) &&
+            out.at("inspection").at("catalog").at("status") != "non-rt-candidate")
         {
             return 3;
         }

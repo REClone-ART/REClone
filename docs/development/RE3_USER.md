@@ -1,4 +1,4 @@
-# Phase 2A · Inspect RE3 USER.2 and RSZ v16
+# Inspect RE3 USER.2 and RSZ v16
 
 Use this command on one extracted, standalone file. It opens the input for reading and prints a report. It does not open a PAK, follow dependencies, decode field values or save changes.
 
@@ -23,11 +23,11 @@ ctest --test-dir build --output-on-failure
 python3 -m unittest discover -s tests/tools
 ```
 
-At the Phase 2A revision with the CLI and Python interpreter available, expect **9 CTest entries** and **119 Python tool tests**. The USER CLI tests generate their own binary inputs. The catalog case runs separately with verified files. A separate build with `-DRECLONE_BUILD_CLI=OFF` has seven CTest entries at that revision. See [Phase 2B](PHASE_2B.md) for updated counts and opt-in field inspection. For native Windows with a single-configuration generator use `build/apps/cli/reclone.exe`. From WSL, drive D ordinarily appears under `/mnt/d/`.
+At the original USER inspection revision with the CLI and Python interpreter available, expect **9 CTest entries** and **119 Python tool tests**. The USER CLI tests generate their own binary inputs. The catalog case runs separately with verified files. A separate build with `-DRECLONE_BUILD_CLI=OFF` has seven CTest entries at that revision. See [The rank reader](RE3_RANK_FIELDS.md) for updated counts and opt-in field inspection. For native Windows with a single-configuration generator use `build/apps/cli/reclone.exe`. From WSL, drive D ordinarily appears under `/mnt/d/`.
 
 ### Compare the four RE3 snapshots
 
-The basic inspector works offline without metadata. For an evidence check, download both RE3 variants from each of the [Phase 1 manifests](../research/METADATA_VALIDATION.md). The downloader verifies the original bytes and reuses matching local cache entries.
+The basic inspector works offline without metadata. For an evidence check, download both RE3 variants from each of the [original manifests](../research/METADATA_VALIDATION.md). The downloader verifies the original bytes and reuses matching local cache entries.
 
 ```bash
 python3 tools/rsz/download_schemas.py --schema re3-legacy --schema re3-rt
@@ -136,16 +136,16 @@ Generate synthetic controls independently with Python struct. Check JSON ranges,
 - **update** [`tests/CMakeLists.txt`](../../tests/CMakeLists.txt)
 - **add** [`tests/cli/user_inspector_tests.py`](../../tests/cli/user_inspector_tests.py)
 
-### 4. Document the Phase 2A inspector, evidence and validation workflow
+### 4. Document the USER inspector, evidence and validation workflow
 
 Explain the supported USER subset, offset origins, metadata outcomes and limits. Record the private structural comparison without distributing input bytes and link every changed file with its validation instructions.
 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/architecture/ENGINE_ARCHITECTURE.md`](../../docs/architecture/ENGINE_ARCHITECTURE.md)
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
-- **add** [`docs/development/PHASE_2A.md`](../../docs/development/PHASE_2A.md)
+- **add** [`docs/development/RE3_USER.md`](../../docs/development/RE3_USER.md)
 - **update** [`docs/research/RSZ_BINARY_FORMAT.md`](../../docs/research/RSZ_BINARY_FORMAT.md)
 
 ## Next gate
 
-Phase 2B starts by specifying an independent field trace for a generated control before adding the first decoding rule. The trace must retain absolute and relative ranges, alignment origin, gap bytes, raw bits, array counts and field identity. Include a same-width label swap that still reaches the final cursor. The [development roadmap](DEVELOPMENT_ROADMAP.md) keeps editing, rebuilding, deployment and game behavior under separate gates.
+The rank reader starts by specifying an independent field trace for a generated control before adding the first decoding rule. The trace must retain absolute and relative ranges, alignment origin, gap bytes, raw bits, array counts and field identity. Include a same-width label swap that still reaches the final cursor. The [development roadmap](DEVELOPMENT_ROADMAP.md) keeps editing, rebuilding, deployment and game behavior under separate gates.

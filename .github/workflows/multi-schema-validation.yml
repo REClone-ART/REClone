@@ -644,6 +644,9 @@ jobs:
           python tests/cli/scene_inspector_tests.py
           --cli build/apps/cli/reclone --catalog validation
 
+      - name: Cross-check generated RE3 scene values against the embedded schema
+        run: python tests/cli/scene_field_inventory.py --cli build/apps/cli/reclone
+
       - name: Verify the additional 14 full REasy dumps in research mode
         shell: bash
         run: |
@@ -674,7 +677,7 @@ jobs:
           if read("metadata-catalog.json")["matched"] != 30:
               raise SystemExit("Expected 30 distinct schema digests")
           lines = [
-              "## Phase 2B.5 metadata validation", "",
+              "## Validate REasy and RE_RSZ metadata", "",
               "| Input | Loaded | Strict | Unknown fields | Missing parents | Ambiguous parents |",
               "| --- | ---: | ---: | ---: | ---: | ---: |",
           ]

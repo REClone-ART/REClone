@@ -10,6 +10,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from check_scene_fields import field_schema, verify_trace
 from compare_parent_links import load_index
 from download_schemas import DEFAULT_MANIFEST, load_manifest
 
@@ -49,17 +50,17 @@ def digest(path):
     return result.hexdigest()
 
 
-def inspect(cli, path, catalog):
+def inspect(cli, path, catalog, schema=None):
     if path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError("File exceeds the inspector budget")
     before = digest(path)
-    result = subprocess.run(
-        [cli, "scene", "inspect", path, "--profile", "re3-legacy", "--json"],
-        capture_output=True, timeout=120,
-    )
+    command = [cli, "scene", "inspect", path, "--profile", "re3-legacy", "--json"]
+    if schema is not None:
+        command.append("--fields")
+    result = subprocess.run(command, capture_output=True, timeout=120)
     if before != digest(path):
         raise ValueError("Scene changed during inspection")
-    if result.returncode:
+    if result.returncode and not (result.returncode == 3 and schema is not None):
         raise ValueError(result.stderr.decode("utf-8", "replace").strip() or "Inspector failed")
     report = json.loads(result.stdout)
     if not report["bytes_preserved"] or report["sha256"] != before:
@@ -77,6 +78,18 @@ def inspect(cli, path, catalog):
 
     rows = report["rsz"]["instances"][1:]
     counts["non_null_instances"] = len(rows)
+    if schema is not None:
+        status = report["catalog"]["status"]
+        if status == "no-evidence" and not rows and report["rsz"]["payload_size"] == 0:
+            counts["empty_scenes"] = 1
+        elif status == "non-rt-candidate" and not result.returncode:
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != before:
+                raise ValueError("Scene changed before field verification")
+            counts.update(verify_trace(data, report, schema))
+            counts["verified_field_traces"] = 1
+        else:
+            raise ValueError(f"Field decoding unavailable for {status}")
     mismatches = {
         source: sum(
             identities.get(int(row["type_id"], 16), (None, None))[1] != int(row["crc"], 16)
@@ -92,6 +105,8 @@ def main():
     parser.add_argument("folder", type=Path)
     parser.add_argument("--cli", required=True, type=Path)
     parser.add_argument("--catalog", type=Path, help="Cache containing both non-RT RE3 pins")
+    parser.add_argument("--fields", action="store_true",
+                        help="Verify bundled RE3 field values against the original scene bytes")
     args = parser.parse_args()
     if not args.folder.is_dir() or not args.cli.is_file():
         parser.error("Provide a scene directory and a built CLI executable")
@@ -100,14 +115,15 @@ def main():
     failed = 0
     try:
         catalog = dict(load_catalog(args.catalog)) if args.catalog else {}
+        schema = field_schema() if args.fields else None
         for path in scenes(args.folder):
             row = {"file": path.relative_to(args.folder).as_posix()}
             try:
-                row.update(inspect(args.cli.resolve(), path, catalog))
+                row.update(inspect(args.cli.resolve(), path, catalog, schema))
                 totals.update(row["counts"])
                 if any(row["mismatches"].values()):
                     failed += 1
-            except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+            except (OSError, ValueError, KeyError, struct.error, subprocess.TimeoutExpired) as error:
                 row["error"] = str(error)
                 failed += 1
             files.append(row)

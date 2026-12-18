@@ -2,16 +2,16 @@
 
 ## Scope and reproducibility
 
-The current implementation is a reconstruction from the merged Phase 3 baseline. Earlier research and current tests answer different questions. The earlier account reported unpublished changes, including commits `3c579b9` and `e00c3c0`. Neither commit was available to compare. The implementation here was written independently from the documented file layout, the existing RSZ reader and the observations below. No game files or third-party source files accompany it.
+The current implementation is a reconstruction from the resource mounting baseline. Earlier research and current tests answer different questions. The earlier account reported unpublished changes, including commits `3c579b9` and `e00c3c0`. Neither commit was available to compare. The implementation here was written independently from the documented file layout, the existing RSZ reader and the observations below. No game files or third-party source files accompany it.
 
 ### Reproduced with the replacement implementation
 
 - [Independent Python controls](../../tests/cli/scene_inspector_tests.py) pack tables with Python `struct`. One control uses the reported camera header counts and offset, with invented relationships, paths and opaque data. The same layout also works at RSZ offsets 513 and 1,024. Structural reading preserves the complete input. Mounted and standalone observations agree.
 - A generated non-RT scene contains seven non-null instance records. Both authenticated non-RT inputs match all seven. Both RT inputs disagree on all seven CRCs. The RT control produces `rt-only`. Matching records establish candidate metadata, never complete field-level compatibility.
 - The [native controls](../../tests/scene/re3_scene_reader_tests.cpp) test every truncated prefix before a complete structural boundary, nonzero gaps, absent and aliased strings, invalid table extents, negative counts, wrong origins, overlap, broken references and a 20,000-folder chain with and without a cycle.
-- The new [folder audit](../../tools/rsz/validate_re3_scenes.py) checks SHA-256 independently, compares outer header counts and can compare all non-null rows against both local non-RT snapshots. A successful structural read can still contain an incomplete or incorrect opaque payload.
+- The [folder audit](../../tools/rsz/validate_re3_scenes.py) checks SHA-256 independently, compares outer header counts and can compare all non-null rows against both local non-RT snapshots. A successful structural read can still contain an incomplete or incorrect opaque payload.
 
-### Private verification during Phase 4A.25
+### Private verification of bundled metadata
 
 The installed CLI read 40 Clocktower and eight system scenes from a private extraction. SHA-256 before and after each read matched the report. The aggregate counts were 1,049 game objects, 4,127 components, 164 folders, 293 prefab entries, 1,062 resource rows and 99 external UserData records. All 11,574 non-null instance records matched the non-RT REasy and RE_RSZ inventories by type and CRC in a separate folder audit. With the two bundled REasy-format schemas, 44 scenes produced a non-RT candidate. The remaining four had no non-null instances and returned `no-evidence`. No retail build identifier was established.
 
@@ -23,9 +23,9 @@ The local and bundled lists have 39,755 and 40,386 distinct paths respectively a
 
 The non-RT REasy RE3 pin contains eight classes with repeated nonempty field names and twelve occurrences after each first occurrence. The C++ inspector prints every later ordinal alongside the first one with `--resolution-details`. The Python comparison JSON groups all positions under `repeated_field_names`. The checks are case-sensitive within one type ID.
 
-In `via.render.ToneMapping` (`d0742287`, CRC `43607f87`), `EchoPrevRate` occurs at zero-based positions 20 and 24, both F32. The RE_RSZ input has the same ID, name and CRC but opaque `Data` at those positions. A camera experiment previously reported a byte difference at `0x10db`. The duplicate descriptors are reproducible. The field values and specific edit have yet to be verified by a general decoder.
+In `via.render.ToneMapping` (`d0742287`, CRC `43607f87`), `EchoPrevRate` occurs at zero-based positions 20 and 24, both F32. The RE_RSZ input has the same ID, name and CRC but opaque `Data` at those positions. A camera experiment previously reported a byte difference at `0x10db`. The duplicate descriptors are reproducible. In a [hand-packed control](../../tests/cli/scene_field_tests.py), the decoder reads 0.125 at payload byte 236 and 0.875 at byte 252. The reported retail edit remains unverified.
 
-Keep the schema digest, instance index, type ID, CRC, field ordinal and element index together. Names are labels. A name-keyed map would overwrite one value. A future decoder must prove the span of every earlier field, including alignment and array lengths, before attributing a byte to either occurrence.
+Keep the schema digest, instance index, type ID, CRC, field ordinal and element index together. Names are labels. A name-keyed map would overwrite one value. The [field verifier](../../tools/rsz/check_scene_fields.py) independently walks earlier fields, alignment and array counts before checking each occurrence. The earlier 48-scene results cover structural inspection only.
 
 ## Layout contract
 

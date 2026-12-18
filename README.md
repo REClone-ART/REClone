@@ -4,7 +4,7 @@
 [![Multi-game validation](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-REClone is an independent C++20 toolkit for inspecting RE Engine resources. Its long-term goal is a 3D editor and runtime for modding. Today it runs from a terminal. The best-tested binary profile is **Resident Evil 3 Remake, non-RT**.
+REClone is an independent **C++20 game engine in development** inspired by RE Engine. The goal is to load, edit, render and run 3D scenes. Today the engine core reads resources and scene data through a command-line interface. **Resident Evil 3 Remake, non-RT** is the best-tested format profile.
 
 ## Try it without a game installation
 
@@ -24,26 +24,30 @@ python3 -m unittest discover -s tests/tools
 
 On Windows with a configured C++20 toolchain and Ninja, use `-G Ninja` at configuration and run `.\build\apps\cli\reclone.exe`. A multi-configuration build places it under `Release` when built with `--config Release`.
 
-The example prints the RE3 schema identity, the ordered fields of `via.Transform` and scene metadata. The rotation and scale defaults are suggestions for new instances. Reading a specific object from a scene still requires field decoding.
+The example prints the RE3 schema identity, the ordered fields of `via.Transform` and scene metadata. The rotation and scale defaults are suggestions for new instances. To read values stored in an RE3 scene, use the bundled schema with a local file or [generate a sample scene](docs/development/RE3_SCENE_FIELDS.md#try-a-generated-scene).
+
+```bash
+./build/apps/cli/reclone scene inspect sample.scn.20 --profile re3-legacy --fields
+```
 
 ## What works
 
 | Task | Scope | Guide |
 | --- | --- | --- |
-| Inspect local metadata | Five bundled schemas, scene field labels, prefab hints, RE3 enums and versioned wrinkle references | [Offline resources](docs/development/PHASE_4A25.md) |
-| Inspect a scene | RE3 SCN.20 tables, object slots, paths and RSZ v16 type and CRC checks | [Scene inspection](docs/development/PHASE_4A.md) |
-| Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/PHASE_2A.md) · [Field trace](docs/development/PHASE_2B.md) |
-| Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/PHASE_2C.md) |
-| Find and extract resources | STM folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/PHASE_3.md) |
+| Inspect local metadata | Five bundled schemas, scene field labels, prefab hints, RE3 enums and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Inspect a scene | RE3 SCN.20 tables, object slots, paths, transforms, camera settings and other RSZ v16 fields | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
+| Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
+| Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/RE3_RANK_EXPORT.md) |
+| Find and extract resources | STM folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
 
-Use `reclone --help` for all commands. See the [command guide](docs/development/CLI.md), [independent metadata catalogs](docs/development/PHASE_2B5.md) and [optional REE-Lib references](docs/development/RE3_REFERENCES.md) for additional workflows.
+Use `reclone --help` for all commands. See the [command guide](docs/development/CLI.md), [independent metadata catalogs](docs/development/METADATA_CATALOG.md) and [optional REE-Lib references](docs/development/RE3_REFERENCES.md) for additional workflows.
 
 ## Roadmap
 
-The next step is a bounded RSZ field reader. Scene editing, prefab construction, mesh loading, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
+Next, verify field values against scenes from an identified game build and use the decoded references to reconstruct objects and components. Scene editing, prefab construction, mesh loading, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
 
 - [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md)
-- [Technical baseline](docs/development/PHASE_1.md) and [source audit](docs/development/PHASE_1_AUDIT.md)
+- [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
 - [RSZ binary observations](docs/research/RSZ_BINARY_FORMAT.md), [metadata validation](docs/research/METADATA_VALIDATION.md) and [scene evidence](docs/research/RE3_SCENE_EVIDENCE.md)
 
 ## Research references

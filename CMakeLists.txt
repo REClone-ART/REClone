@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(REClone
     VERSION 0.1.0
-    DESCRIPTION "Independent RE Engine-inspired format, asset and runtime ecosystem"
+    DESCRIPTION "Independent C++20 game engine in development inspired by RE Engine"
     LANGUAGES CXX
 )
 

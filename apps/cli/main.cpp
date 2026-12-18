@@ -1,3 +1,4 @@
+#include "offline_data.hpp"
 #include "scene_inspector.hpp"
 #include "resource_command.hpp"
 #include "reference_command.hpp"
@@ -61,6 +62,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone metadata inspect --game <game> [--root <dir>] [--class <name>] [--enum <name>]\n"
         << "  reclone reference inspect <root> --profile re3-legacy [--lookup <name>]\n"
         << "  reclone resource list --profile re3-legacy [--stm <dir>] [--pak <file>] [--names <list>]\n"
         << "    [--offset <index>] [--limit <count>]\n"
@@ -81,6 +83,7 @@ void print_help()
         << " [--resolution-details]\n\n"
 
         << "Commands:\n"
+        << "  metadata inspect  Inspect offline schemas, scene hints and game-specific resources\n"
         << "  reference inspect Verify RE3 reference files and look up exact metadata names\n"
         << "  resource          Index local STM or plain PAK 4.0 sources and resolve paths as JSON\n"
         << "  scene inspect     Inspect RE3 SCN.20 scene tables and RSZ v16 as JSON\n"
@@ -1120,6 +1123,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "metadata")
+        {
+            return reclone::cli::handle_metadata_command(argc, argv);
         }
 
         if (command == "reference")

@@ -15,6 +15,7 @@ set_target_properties(reclone_cli PROPERTIES
 target_sources(reclone_cli PRIVATE
     resource_command.cpp
     reference_command.cpp
+    offline_data.cpp
     scene_inspector.cpp
     user_inspector.cpp
     user_io.cpp
@@ -34,3 +35,4 @@ endif()
 # used by the downloader. No schema downloads at configure or build time.
 include(re3_pins.cmake)
 target_include_directories(reclone_cli PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+include(offline_data.cmake)

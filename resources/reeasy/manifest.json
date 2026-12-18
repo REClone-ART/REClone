@@ -2,6 +2,7 @@
   "version": 1,
   "repository": "seifhassine/REasy",
   "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+  "schema_baseline": "690b5e8bc38c2d46da2c3d736b32d2dfb44f53d3",
   "games": {
     "DMC5": {
       "schema": "schemas/rszdmc5.json",

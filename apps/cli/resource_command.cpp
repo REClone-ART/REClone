@@ -1,3 +1,4 @@
+#include "scene_inspector.hpp"
 #include "resource_command.hpp"
 #include "sha256.hpp"
 #include "staged_output.hpp"
@@ -36,6 +37,7 @@ struct Request
     std::string path;
     std::vector<Mount> mounts;
     Options options;
+    bool scene = false;
     std::optional<Path> rank;
     std::optional<Path> output;
     std::optional<std::string> expected;
@@ -50,7 +52,7 @@ struct Request
         "  --profile re3-legacy --stm <natives/stm> or --pak <file> (repeatable)\n"
         "  [--names <list>] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
-        "  inspect: [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
+        "  inspect: [--scene] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
         "  extract: --output <new-file> [--expect-sha256 <digest>]");
 }
 
@@ -128,6 +130,11 @@ Request parse(int argc, char* argv[])
             {
                 usage();
             }
+        }
+        else if (key == "--scene" && !r.scene && r.action == "inspect" &&
+                 r.path.ends_with(".scn.20"))
+        {
+            r.scene = true;
         }
         else if (key == "--rank-fields" && !r.rank && r.action == "inspect" &&
                  r.path.ends_with(".user.2"))
@@ -323,6 +330,16 @@ int run(Json& out, const Request& request)
             }
         });
     }
+    else if (request.scene)
+    {
+        auto inspection = inspect_scene_bytes(*bytes);
+        if (inspection.contains("error"))
+        {
+            std::cerr << inspection.dump() << '\n';
+            return 1;
+        }
+        out["inspection"] = std::move(inspection);
+    }
     else if (match.key.ends_with(".user.2"))
     {
         out["inspection"] = inspect_user_bytes(*bytes, std::nullopt, request.rank);
@@ -345,6 +362,7 @@ int handle_resource_command(int argc, char* argv[])
     }
     Json report;
     const auto code = run(report, request);
+    if (code == 1) { return code; }
     std::cout << report.dump(2) << '\n';
     return code;
 }

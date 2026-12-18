@@ -30,7 +30,8 @@ inline constexpr Pin pins[] = {
 #include "re3_pins.inc"
 };
 
-nlohmann::json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog);
+nlohmann::json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
+                                std::vector<std::string>* legacy_labels = nullptr);
 const Pin& rank_pin();
 rsz::schema::SchemaRegistry load_pin(const Path& path, const Pin& pin);
 std::vector<std::uint8_t> read_file(const Path& path, std::size_t limit);

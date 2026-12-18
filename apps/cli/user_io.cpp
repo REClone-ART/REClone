@@ -67,7 +67,8 @@ using Json = nlohmann::json;
 
 namespace
 {
-Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pin)
+Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pin,
+                 std::vector<std::string>* legacy_labels)
 {
     const auto registry = load_pin(catalog / pin.relative_path, pin);
     std::size_t missing = 0;
@@ -102,6 +103,15 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
     }
 
     const bool candidate = matched > 0 && missing == 0 && mismatched == 0;
+    if (legacy_labels && candidate && pin.variant == "re3-legacy" &&
+        pin.format == SchemaFormat::Reasy)
+    {
+        legacy_labels->resize(doc.instances.size());
+        for (std::size_t i = 1; i < doc.instances.size(); ++i)
+        {
+            (*legacy_labels)[i] = registry.find_by_id(*doc.instances[i].type_id)->name;
+        }
+    }
     return {
         {"source", pin.format == SchemaFormat::Reasy ? "REasy" : "RE_RSZ"},
         {"variant", pin.variant}, {"revision", pin.revision}, {"sha256", pin.digest},
@@ -112,8 +122,13 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
 
 } // namespace
 
-Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog)
+Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
+                     std::vector<std::string>* legacy_labels)
 {
+    if (legacy_labels)
+    {
+        legacy_labels->clear();
+    }
     Json results = Json::array();
     if (!catalog)
     {
@@ -125,7 +140,7 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     {
         try
         {
-            auto result = compare_pin(doc, *catalog, pin);
+            auto result = compare_pin(doc, *catalog, pin, legacy_labels);
             if (result.at("candidate").get<bool>())
             {
                 (pin.variant == "re3-legacy" ? legacy : rt) = true;
@@ -149,6 +164,10 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     else if (rt)
     {
         status = "rt-only";
+    }
+    if (legacy_labels && rt)
+    {
+        legacy_labels->clear();
     }
     return {{"status", status}, {"snapshots", std::move(results)}};
 }

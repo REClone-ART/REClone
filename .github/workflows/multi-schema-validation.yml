@@ -611,6 +611,11 @@ jobs:
           --cli build/apps/cli/reclone
           --schema validation/reasy/schemas/rszre3.json
 
+      - name: Check synthetic SCN.20 controls against the four RE3 snapshots
+        run: >
+          python tests/cli/scene_inspector_tests.py
+          --cli build/apps/cli/reclone --catalog validation
+
       - name: Verify the additional 14 full REasy dumps in research mode
         shell: bash
         run: |

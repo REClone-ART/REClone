@@ -9,6 +9,7 @@ add_library(reclone_core
     user/re3_rank_fields.cpp
     user/re3_rank_export.cpp
     rsz/rsz_reader.cpp
+    rsz/re3_v16.cpp
     rsz/rsz_writer.cpp
     rsz/schema/schema_loader.cpp
     rsz/schema/schema_registry.cpp

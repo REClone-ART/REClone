@@ -1,5 +1,6 @@
 #include "reclone/scene/re3_scene_reader.hpp"
 #include "reclone/core/binary_reader.hpp"
+#include "utf16.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -16,22 +17,6 @@ using Reader = Re3SceneReader;
                        std::string message)
 {
     throw SceneError{code, section, offset, std::move(message)};
-}
-
-void append_utf8(std::string& value, std::uint32_t cp)
-{
-    if (cp < 0x80)
-    {
-        value.push_back(static_cast<char>(cp));
-        return;
-    }
-    const unsigned tail = cp < 0x800 ? 1 : cp < 0x10000 ? 2 : 3;
-    const unsigned lead = tail == 1 ? 0xc0 : tail == 2 ? 0xe0 : 0xf0;
-    value.push_back(static_cast<char>(lead | (cp >> (6 * tail))));
-    for (auto i = tail; i > 0; --i)
-    {
-        value.push_back(static_cast<char>(0x80 | ((cp >> (6 * (i - 1))) & 0x3f)));
-    }
 }
 
 // Read only within the indicated string pool. Charge aliased paths again
@@ -67,26 +52,9 @@ public:
             --remaining_;
             return text.read_u16();
         };
-        while (const auto high = unit())
-        {
-            if (high >= 0xd800 && high <= 0xdbff)
-            {
-                const auto low = unit();
-                if (low < 0xdc00 || low > 0xdfff)
-                {
-                    fail("utf16", "strings", start, "Invalid UTF-16 surrogate pair.");
-                }
-                append_utf8(result.utf8, 0x10000u + (high - 0xd800u) * 1024 + (low - 0xdc00u));
-            }
-            else if (high >= 0xdc00 && high <= 0xdfff)
-            {
-                fail("utf16", "strings", start, "Unexpected low surrogate.");
-            }
-            else
-            {
-                append_utf8(result.utf8, high);
-            }
-        }
+        result.utf8 = detail::read_utf16_z(unit, [&](const char* message) {
+            fail("utf16", "strings", start, message);
+        });
         return result;
     }
 

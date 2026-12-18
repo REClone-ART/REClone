@@ -25,6 +25,14 @@ and does not claim complete binary compatibility.
 
 ---
 
+## RE3 reference data
+
+[Import and inspect five verified REE-Lib resource files](docs/development/RE3_REFERENCES.md).
+REClone uses 81 built-in file version hints for RE3 non-RT. With a local
+cache you can look up enums, subclass lists, effect descriptions, prefab
+properties and proposed RSZ field changes. The comparison tool checks
+field names against both pinned RE3 schemas without editing either one.
+
 ## Phase 3.5 and 4A · Inspect RE3 scenes
 
 [Inspect an SCN.20 file or a mounted scene](docs/development/PHASE_4A.md)
@@ -144,7 +152,7 @@ through reproducible engineering.
 | Full REasy snapshots | 22 (8 baseline and 14 research) |
 | REasy declared parent links | 1,754,240 (22,807 ambiguous and 1 missing) |
 | REasy unknown token occurrences | 554 across 11 spellings |
-| Python metadata tool tests | 132 |
+| Python metadata tool tests | 141 |
 | RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | RE3 game-rank subset |
 | Independent runtime | Planned |
@@ -898,6 +906,14 @@ reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm -
 
 See the [scene guide](docs/development/PHASE_4A.md) for a generated example and offline catalog checks.
 
+### Inspect the optional RE3 reference cache
+
+```bash
+./build/apps/cli/reclone reference inspect validation/ree-lib --profile re3-legacy --lookup via.Transform
+```
+
+See the [offline import instructions](docs/development/RE3_REFERENCES.md) for the ZIP and expected results.
+
 ### Inspect a mounted resource
 
 ```bash
@@ -1107,7 +1123,8 @@ The C++ regression suites cover:
 | Metadata sources and inheritance | 10 |
 | Additional REasy snapshots | 6 |
 | Offline metadata catalog | 6 |
-| **Total** | **132** |
+| RE3 resource import and patch comparison | 9 |
+| **Total** | **141** |
 
 ### Continuous integration workflows
 
@@ -1409,6 +1426,8 @@ development project.
   requirements.
 
 REClone is distributed under the [MIT License](./LICENSE).
+The RE3 version map derives from [REE-Lib-Resources](resources/ree-lib/LICENSE),
+copyright 2025 shadowcookie, under its MIT license.
 
 ---
 

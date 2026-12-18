@@ -66,7 +66,7 @@ names=/path/to/RE3_STM.list
 | `user.userdata` | 16 | At row + 8 relative to file |
 | `rsz.userdata` | 16 | At row + 8 relative to RSZ. The report converts to file coordinates |
 
-Unversioned table paths receive one candidate from this RE3 non-RT profile. Explicit versions are preserved. No locale, RT, DLC or streaming sibling is inferred.
+Unversioned table paths receive one candidate from the [81-entry RE3 non-RT profile](RE3_REFERENCES.md). The seven original examples are shown below. Explicit versions are preserved. No locale, RT, DLC or streaming sibling is inferred.
 
 | Extension | USER | PFB | SCN | MESH | TEX | MDF2 | RTEX |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

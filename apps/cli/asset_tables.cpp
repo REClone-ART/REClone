@@ -1,6 +1,7 @@
 #include "asset_tables.hpp"
 #include "game_resources.hpp"
 #include "offline_data.hpp"
+#include "reclone/render/re3_render_profile.hpp"
 #include "reclone/resource/game_profile.hpp"
 #include "reclone/resource/sound_index.hpp"
 
@@ -58,6 +59,7 @@ Json lookup(const Path& root, const std::string& game, const std::string& name,
             throw std::runtime_error("Asset table profile mismatch.");
     }
     return {{"path", path}, {"sha256", pin.at("sha256")}, {"pointer", pointer},
+            {"revision", pin.value("revision", str(asset_catalog().at("revision")))},
             {"value", data.at(Json::json_pointer(pointer))}};
 }
 
@@ -145,6 +147,76 @@ Json sound(const Path& root, const std::string& game, const std::string& source)
     return report;
 }
 
+std::array<std::uint8_t, 3> parse_rgb(std::string_view text)
+{
+    std::array<std::uint8_t, 3> result{};
+    for (std::size_t i = 0; i < result.size(); ++i)
+    {
+        const auto comma = text.find(',');
+        const auto part = text.substr(0, comma);
+        const auto end = part.data() + part.size();
+        const auto parsed = std::from_chars(part.data(), end, result[i]);
+        if (parsed.ec != std::errc{} || parsed.ptr != end ||
+            (comma == text.npos) != (i == result.size() - 1))
+            throw std::runtime_error("Expected three RGB bytes separated by commas.");
+        if (comma != text.npos) text.remove_prefix(comma + 1);
+    }
+    return result;
+}
+
+void add_re3_render_profile(Json& report, const Path& root, const std::string& texture,
+                            const std::string& rgb)
+{
+    const auto& catalog = asset_catalog();
+    auto load = [&](const char* key) {
+        const auto path = game_tables("RE3").at(key).get<std::string>();
+        report["render_table_revisions"][key] = catalog.at("files").at(path).at("revision");
+        return read_offline_table(root, path, catalog);
+    };
+    const auto profile = render::Re3RenderProfile::parse(load("texture_kinds"), load("surface_outputs"),
+                                                         load("display_response"), load("sss_profiles"));
+    report["texture_kind_count"] = profile.kinds.size();
+    report["surface_target_count"] = profile.targets.size();
+    report["sss_profile"] = {{"path", profile.sss.path}, {"record_bytes", profile.sss.record_bytes},
+                             {"bake_slots", profile.sss.bake_slots}, {"record_count", profile.sss.record_count}};
+    if (!texture.empty())
+    {
+        const auto found = profile.kinds.find(texture);
+        if (found == profile.kinds.end()) throw std::runtime_error("Unknown RE3 texture kind.");
+        const auto& kind = found->second;
+        report["texture"] = {{"code", texture}, {"type", kind.type},
+                             {"lanes", kind.lanes.empty() ? Json(nullptr) : Json(kind.lanes)}};
+    }
+    if (!rgb.empty())
+    {
+        const auto input = parse_rgb(rgb);
+        report["display_response"] = {{"rgb", input}, {"levels", profile.response(input)}};
+    }
+    if (!report.contains("light_passes")) return;
+    for (auto& pass : report.at("light_passes"))
+    {
+        if (!pass.contains("reads")) continue;
+        for (auto& read : pass.at("reads"))
+        {
+            const auto& source = read.at("source");
+            if (source.at("kind") != "gbuffer") continue;
+            const auto& value = str(source.at("value"));
+            unsigned index{};
+            const auto end = value.data() + value.size();
+            const auto parsed = std::from_chars(value.data(), end, index);
+            if (parsed.ec != std::errc{} || parsed.ptr != end)
+                throw std::runtime_error("Invalid G-buffer index.");
+            const auto* target = profile.surface("gbuffer", index);
+            if (!target || std::find(target->read_as.begin(), target->read_as.end(), str(read.at("name"))) ==
+                           target->read_as.end())
+                throw std::runtime_error("Inconsistent RE3 surface binding.");
+            read["surface"] = {{"slot", target->slot},
+                               {"unblended_format", target->unblended_format ? Json(*target->unblended_format) : Json(nullptr)},
+                               {"blended_format", target->blended_format ? Json(*target->blended_format) : Json(nullptr)}};
+        }
+    }
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone metadata tables [--game <key>]\n"
@@ -189,7 +261,8 @@ Json identify_asset(const Path& root, const std::string& kind, std::uint32_t ver
             {"candidates", match.candidates}, {"evidence", "header-only"}, {"fields", std::move(fields)}};
 }
 
-void add_render_tables(Json& report, const Path& root, const std::string& game, const std::string& pass)
+void add_render_tables(Json& report, const Path& root, const std::string& game, const std::string& pass,
+                       const std::string& texture, const std::string& rgb)
 {
     if (!asset_catalog().at("games").contains(game)) return;
     const auto& files = game_tables(game);
@@ -204,6 +277,7 @@ void add_render_tables(Json& report, const Path& root, const std::string& game, 
                 report["light_passes"].push_back(entry);
         }
     }
+    if (game == "RE3") add_re3_render_profile(report, root, texture, rgb);
     if (!files.contains("sampler_states")) return;
     const auto samplers = lookup(root, game, "sampler_states", "/states");
     const auto& states = samplers.at("value");
@@ -241,6 +315,11 @@ int handle_asset_tables(int argc, char* argv[])
     if (command == "tables")
     {
         report["tables"] = game.empty() ? asset_catalog().at("shared") : game_tables(game);
+        for (const auto& [key, path] : report.at("tables").items())
+        {
+            const auto& pin = asset_catalog().at("files").at(str(path));
+            if (pin.contains("revision")) report["revision_overrides"][key] = pin.at("revision");
+        }
     }
     else
     {
@@ -252,7 +331,7 @@ int handle_asset_tables(int argc, char* argv[])
         else return usage();
     }
     if (!game.empty()) report["game"] = game;
-    report["revision"] = asset_catalog().at("revision");
+    if (command != "table") report["revision"] = asset_catalog().at("revision");
     std::cout << report.dump(2) << '\n';
     return 0;
 }

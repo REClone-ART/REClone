@@ -86,7 +86,8 @@ Json version_candidates(std::uint32_t version)
     return {{"resource_version", version}, {"candidates", names}, {"evidence", "resource-version"}};
 }
 
-Json render(const Path& root, const std::string& game, const Json& profile, const std::string& pass)
+Json render(const Path& root, const std::string& game, const Json& profile, const std::string& pass,
+            const std::string& texture, const std::string& rgb)
 {
     Json result = Json::object();
     for (const auto key : {"draw_rules", "draw_order", "effect_meshes", "engine_inputs"})
@@ -133,7 +134,7 @@ Json render(const Path& root, const std::string& game, const Json& profile, cons
         result["pass"] = pass;
     }
     if (!result.contains("layout_count")) throw std::runtime_error("No render inputs for " + game);
-    add_render_tables(result, root, game, pass);
+    add_render_tables(result, root, game, pass, texture, rgb);
     if (!pass.empty() && !result.contains("stages") && !result.contains("light_passes"))
         throw std::runtime_error("Unknown render pass: " + pass);
     return result;
@@ -189,7 +190,7 @@ int usage()
                  "  metadata inspect --game <game> [--enum <name>] [--class <name>] [--root <dir>]\n"
                  "  metadata identify <file.type.version> [--root <dir>]\n"
                  "  metadata identify --resource-version <number>\n"
-                 "  metadata render --game <game> [--pass <name>] [--root <dir>]\n"
+                 "  metadata render --game <game> [--pass <name>] [--texture <code>] [--rgb R,G,B] [--root <dir>]\n"
                  "  metadata behavior --game <game> --class <name> [--root <dir>]\n"
                  "  metadata clip --game <game> [--class <name>] [--root <dir>]\n";
     return 2;
@@ -213,7 +214,7 @@ int handle_game_resources(int argc, char* argv[])
         report = identify(argc == 6 ? Path(argv[5]) : offline_root(), argv[3]);
     else
     {
-        std::string game, selected, root;
+        std::string game, selected, root, texture, rgb;
         for (int i = 3; i < argc; i += 2)
         {
             const std::string_view key = argv[i];
@@ -221,6 +222,8 @@ int handle_game_resources(int argc, char* argv[])
                 return usage();
             if (key == "--game" && game.empty()) game = argv[i+1];
             else if (key == "--root" && root.empty()) root = argv[i+1];
+            else if (command == "render" && key == "--texture" && texture.empty()) texture = argv[i+1];
+            else if (command == "render" && key == "--rgb" && rgb.empty()) rgb = argv[i+1];
             else if (key == (command == "render" ? "--pass" : "--class") && selected.empty())
                 selected = argv[i+1];
             else return usage();
@@ -229,7 +232,8 @@ int handle_game_resources(int argc, char* argv[])
         const auto& profile = games.at(game);
         const auto& label = str(profile.at("label"));
         const Path directory = root.empty() ? offline_root() : Path(root);
-        if (command == "render") report = render(directory, game, profile, selected);
+        if (game != "RE3" && (!texture.empty() || !rgb.empty())) return usage();
+        if (command == "render") report = render(directory, game, profile, selected, texture, rgb);
         else if (command == "behavior" && !selected.empty()) report = behavior(directory, label, selected);
         else if (command == "clip") report = timeline(directory, label, selected);
         else return usage();

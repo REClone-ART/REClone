@@ -20,8 +20,8 @@ class AssetTables(unittest.TestCase):
         known = read("game_resources.json")
         self.assertEqual(manifest["revision"], known["revision"])
         self.assertEqual(manifest["repository"], known["repository"])
-        self.assertEqual(len(manifest["files"]), 100)
-        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 25)
+        self.assertEqual(len(manifest["files"]), 104)
+        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 29)
         self.assertFalse(manifest["files"].keys() & (known["files"].keys() | read("manifest.json")["files"].keys()))
         paths = []
         for key, path in manifest["shared"].items():
@@ -40,6 +40,21 @@ class AssetTables(unittest.TestCase):
                 self.assertEqual(data["resource_version"], known["games"][game]["resource_version"])
                 self.assertEqual(data["format"], manifest["files"][path]["format"])
         self.assertCountEqual(paths, manifest["files"].keys())
+
+    def test_re3_render_pins(self):
+        manifest = read("asset_tables.json")
+        inventory = read("inventory.json")
+        names = {"texture_kinds", "surface_outputs", "display_response", "sss_profiles"}
+        paths = {f"{name}/re3.1905100741.json" for name in names}
+        self.assertEqual({p for p, pin in manifest["files"].items() if "revision" in pin}, paths)
+        for path in paths:
+            pin = manifest["files"][path]
+            self.assertEqual(pin["revision"], inventory["revision"])
+            self.assertEqual({k: pin[k] for k in ("bytes", "sha256")}, inventory["files"][path])
+            self.assertEqual(manifest["games"]["RE3"][path.split("/")[0]], path)
+        for game, tables in manifest["games"].items():
+            if game != "RE3":
+                self.assertFalse(names.intersection(tables))
 
     def test_all_pins_and_gzip_lengths(self):
         sound = 0

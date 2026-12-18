@@ -35,3 +35,6 @@ target_link_libraries(reclone_core
         ${RECLONE_ZLIB}
         ${RECLONE_ZSTD}
 )
+
+include(re3_versions.cmake)
+target_include_directories(reclone_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

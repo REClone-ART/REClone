@@ -1,6 +1,8 @@
 #include "reclone/resource/path.hpp"
 
+#include <algorithm>
 #include <bit>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -9,13 +11,26 @@ namespace reclone::resource
 namespace
 {
 constexpr std::string_view prefix = "natives/stm/";
+constexpr std::size_t max_key_bytes = 1024;
 
-// REasy 51336e7, resources/data/lists/RE3_STM.list. These candidates
-// do not select .stm, language variants, streaming siblings or RT.
+// REE-Lib-Resources, MIT (see resources/ree-lib/LICENSE). These are
+// candidates only. Do not select platform, locale, streaming siblings or RT.
 constexpr std::pair<std::string_view, std::string_view> versions[] = {
-    {".user", ".2"}, {".pfb", ".17"}, {".scn", ".20"}, {".mesh", ".1902042334"},
-    {".tex", ".190820018"}, {".mdf2", ".13"}, {".rtex", ".4"}
+#include "re3_versions.inc"
 };
+static_assert(std::ranges::is_sorted(versions));
+
+// Only classify an explicit physical spelling. These never create candidates.
+constexpr std::string_view qualified_suffixes[] = {
+#include "re3_qualified.inc"
+};
+
+std::string_view version_for(std::string_view suffix)
+{
+    const auto it = std::lower_bound(std::begin(versions), std::end(versions), suffix,
+        [](const auto& entry, std::string_view key) { return entry.first < key; });
+    return it != std::end(versions) && it->first == suffix ? it->second : std::string_view{};
+}
 
 [[noreturn]] void invalid()
 {
@@ -52,7 +67,7 @@ std::uint32_t hash_case(std::string_view key, bool upper)
 
 std::string normalize_path(std::string_view path)
 {
-    if (path.empty() || path.size() > 1024 || path.front() == '/' || path.front() == '\\')
+    if (path.empty() || path.size() > max_key_bytes || path.front() == '/' || path.front() == '\\')
     {
         invalid();
     }
@@ -97,7 +112,7 @@ std::string normalize_path(std::string_view path)
     {
         key.insert(0, prefix);
     }
-    if (key.size() > 1024)
+    if (key.size() > max_key_bytes)
     {
         invalid();
     }
@@ -113,27 +128,46 @@ std::uint64_t path_hash(std::string_view path)
 std::string re3_dependency_key(std::string_view path)
 {
     auto key = normalize_path(path);
-    for (const auto& [suffix, version] : versions)
+    const auto dot = key.rfind('.');
+    if (dot != std::string::npos)
     {
-        if (key.ends_with(suffix))
+        const auto version = version_for(std::string_view(key).substr(dot));
+        if (!version.empty())
         {
+            if (key.size() + version.size() > max_key_bytes)
+            {
+                invalid();
+            }
             key += version;
-            break;
         }
     }
-    return normalize_path(key);
+    return key;
 }
 
 std::string re3_suffix(std::string_view path)
 {
     const auto key = normalize_path(path);
-    for (const auto& [type, version] : versions)
+    const auto dot = key.rfind('.');
+    if (dot == std::string::npos)
     {
-        if (key.ends_with(version) &&
-            std::string_view(key).substr(0, key.size() - version.size()).ends_with(type))
+        return {};
+    }
+    if (key.back() < '0' || key.back() > '9')
+    {
+        for (const auto suffix : qualified_suffixes)
         {
-            return std::string(type.substr(1)).append(version);
+            if (key.ends_with(suffix))
+            {
+                return std::string(suffix.substr(1));
+            }
         }
+        return {};
+    }
+    const auto type = key.rfind('.', dot - 1);
+    if (type != std::string::npos &&
+        version_for(std::string_view(key).substr(type, dot - type)) == std::string_view(key).substr(dot))
+    {
+        return key.substr(type + 1);
     }
     return {};
 }

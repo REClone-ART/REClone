@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/multi-schema-validation.yml'
       - 'tools/rsz/**'
+      - 'resources/ree-lib/**'
       - 'tests/**'
       - 'include/reclone/**'
       - 'src/**'
@@ -594,6 +595,33 @@ jobs:
           python tools/rsz/compare_parent_links.py \
             | tee validation/reasy/parent-links.json
 
+      - name: Verify the five pinned RE3 references and compare patch names
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          revision=$(python -c 'import json; print(json.load(open("resources/ree-lib/manifest.json"))["revision"])')
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          base="https://raw.githubusercontent.com/kagenocookie/REE-Lib-Resources/$revision/re3"
+          mkdir -p validation/ree-lib/re3
+          for name in efx_structs file_extensions il2cpp_cache pfb_ref_props rsz_patch; do
+            curl --fail --silent --show-error --retry 3 --max-time 60 --max-filesize 4194304 \
+              "$base/$name.json" -o "validation/ree-lib/re3/$name.json"
+          done
+          python tools/rsz/ree_resources.py --catalog validation | tee validation/ree-references.json
+          python tests/cli/reference_tests.py --cli build/apps/cli/reclone --root validation/ree-lib
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("validation/ree-references.json").read_bytes())
+          actual = {k: v["counts"] for k, v in report["name_comparison"].items()}
+          if actual != {
+              "RE_RSZ": dict(unique_name=997, repeated_name=10, replacement_only=6, missing_name=111),
+              "REasy": dict(unique_name=157, repeated_name=2, replacement_only=22, missing_name=943),
+          }:
+              raise SystemExit("RE3 patch name comparison changed")
+          PYTHON
+
       - name: Check RE3 USER.2 metadata candidates on synthetic inputs
         run: >
           python tests/cli/user_inspector_tests.py
@@ -682,6 +710,7 @@ jobs:
             validation/reasy/research/schema-downloads.json
             validation/reasy/research/loader/loader-validation.json
             validation/metadata-catalog.json
+            validation/ree-references.json
           if-no-files-found: warn
 
       - name: Upload C++ loader validation reports

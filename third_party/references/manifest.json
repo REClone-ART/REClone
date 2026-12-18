@@ -731,5 +731,17 @@
       "shared/sdk/types/REGameObject.hpp": "653cff710b43c3cd930d1fa6d0a9022deb872ade",
       "shared/sdk/types/RETransform.hpp": "9268bb921064abba2a6288d3eab6fbac583c3103"
     }
+  },
+  "neptuwunium/GDeflateNet": {
+    "root": "compression",
+    "revision": "4e3918f6f6b508210d812b87684528a2c83b93a9",
+    "files": {
+      "GDeflateNet/GDeflate.cs": "a26e8c4ce8a2c0230932a2395c8c861c645599b5",
+      "GDeflateNet/GDeflateNet.csproj": "66bddb60302f0de9489b6733731112d0408b85bf",
+      "GDeflateNet/NativeMethods.cs": "a94ecba7fcbd68d6b1dc747368a5e5e9d10490d5",
+      "GDeflateNet/TileStreamCompressor.cs": "0000cb34d0e834a43d7d4e9d730759ed16e8d95d",
+      "GDeflateNet/TileStreamHeader.cs": "e8064be3905c94cd15e879ce13718dbb52ac72e6",
+      "LICENSE": "c13f99117e366fd54b4c097b67ca34dfb1fb8ba1"
+    }
   }
 }

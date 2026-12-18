@@ -55,14 +55,33 @@ MOT 78 and MOTLIST 99 both list RE3 and RE Resistance. MOTTREE, JNTEXPRGRAPH and
 
 These commands inspect metadata. They do not play motion or sound, execute shaders or instantiate a GUI.
 
+## Inspect RE3 rendering inputs
+
+The [C++ render profile](../../include/reclone/render/re3_render_profile.hpp) reads the four offline tables for RE3 non-RT resource version `1905100741`. The two additional render options are specific to `RE3`.
+
+```powershell
+& $cli metadata render --game RE3 --pass DeferredLight --texture NRMR --rgb 3,20,127
+& $cli metadata table --game RE3 --name texture_kinds --pointer /kinds/ALBM
+& $cli metadata table --game RE3 --name surface_outputs --pointer /targets/2
+& $cli metadata table --game RE3 --name display_response --pointer /levels/b/127
+& $cli metadata table --game RE3 --name sss_profiles --pointer /bake
+```
+
+- `--texture` selects one of 28 exact codes. `NRMR` stores normal data in RGB and roughness in alpha. The report leaves unknown channel layouts null.
+- `--rgb` takes three decimal bytes. It indexes the red, green and blue response curves separately. The example returns `[0.001630178, 0.012214785, 0.384178705]`. Values may exceed 1.
+- `DeferredLight` links three G-buffer reads to their named surface slots. G-buffer and forward targets can reuse indices. The reader matches purpose, index and read alias and leaves missing blend formats null.
+- The subsurface scattering table describes 32-byte records and 16 bake slots. Its record map is empty. The CLI reports zero records and leaves the referenced binary unopened.
+
+These lookups provide metadata for rendering. They do not execute a shader or draw a frame.
+
 ## Data and review
 
-The [asset catalog](../../resources/reeasy/asset_tables.json) pins **100 distinct files** in 25 directories to [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
+The [asset catalog](../../resources/reeasy/asset_tables.json) pins **104 files in 29 directories**. Four RE3 render tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
 
 | Scope | Content |
 | --- | --- |
 | 15 shared JSON tables | GUI, JCNS, joint expression graphs, motion, RTEX, skeleton roles and UVAR expression nodes |
-| 70 game-specific JSON tables | Frame clocks and constants, G-buffer order, GUI authoring and passes, lighting, meshlets, pretransform, primitives, collision names, samplers, shallow water, shell fur, render targets, view fields, decals and water meshes |
+| 74 game-specific JSON tables | Texture kinds, surface outputs, display response, subsurface profiles, frame clocks and constants, G-buffer order, GUI authoring and passes, lighting, meshlets, pretransform, primitives, collision names, samplers, shallow water, shell fur, render targets, view fields, decals and water meshes |
 | 15 compressed JSON indexes | Sound source and event metadata for 15 profiles |
 
 The [packaging rules](../../apps/cli/offline_data.cmake) combine independently pinned catalogs and preserve category paths. The executable verifies the selected bytes with compiled SHA-256 values before parsing. A replacement manifest under `--root` cannot update those values. The [CLI implementation](../../apps/cli/asset_tables.cpp) uses the existing profile keys, including `MHWS` for the MH Wilds tables.

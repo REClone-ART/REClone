@@ -27,7 +27,7 @@ class AssetTables(unittest.TestCase):
 
     def test_package(self):
         manifest = json.loads((tables / "asset_tables.json").read_bytes())
-        self.assertEqual(len(manifest["files"]), 100)
+        self.assertEqual(len(manifest["files"]), 104)
         for name, pin in manifest["files"].items():
             data = (tables / name).read_bytes()
             self.assertEqual(len(data), pin["bytes"], name)
@@ -99,6 +99,45 @@ class AssetTables(unittest.TestCase):
         light = self.invoke("render", "--game", "RE3", "--pass", "DeferredLight")
         self.assertEqual(light["light_passes"][0]["role"], "deferred_light")
         self.assertNotIn("stages", light)
+
+    def test_re3_render_profile(self):
+        args = ["render", "--game", "RE3"]
+        report = self.invoke(*args, "--pass", "DeferredLight", "--texture", "NRMR", "--rgb", "3,20,127")
+        self.assertEqual(report["texture_kind_count"], 28)
+        self.assertEqual(report["texture"], {"code": "NRMR", "type": "NormalRoughness",
+                                             "lanes": "rgb:normal a:roughness"})
+        self.assertEqual(report["surface_target_count"], 6)
+        self.assertEqual(report["display_response"]["levels"], [0.001630178, 0.012214785, 0.384178705])
+        self.assertEqual(report["sss_profile"]["bake_slots"], 16)
+        self.assertEqual(report["sss_profile"]["record_count"], 0)
+        reads = report["light_passes"][0]["reads"]
+        surfaces = {r["name"]: r["surface"] for r in reads if "surface" in r}
+        self.assertEqual(len(surfaces), 3)
+        self.assertEqual(surfaces["BaseColorMetallicSRV"]["unblended_format"], 29)
+        self.assertEqual(surfaces["NormalXNormalYRoughnessMiscSRV"]["blended_format"], 24)
+        self.assertIsNone(surfaces["OcclusionVelocityXVelocityYSubSurfaceSRV"]["blended_format"])
+        edge = self.invoke(*args, "--rgb", "0,128,255", "--texture", "IAM")
+        self.assertEqual(edge["display_response"]["levels"], [0, 0.389646867, 21.116784486])
+        self.assertIsNone(edge["texture"]["lanes"])
+        for value in ("256,0,0", "-1,1,1", "1,2", "1,2,3,4", "0,,2", "0,1,2x"):
+            self.invoke(*args, "--rgb", value, code=1)
+        self.invoke(*args, "--texture", "unknown", code=1)
+        self.invoke("render", "--game", "RE3RT", "--rgb", "0,0,0", code=2)
+        self.invoke("render", "--game", "RERESISTANCE", "--texture", "NRMR", code=2)
+
+    def test_render_table_sources(self):
+        for name in ("texture_kinds", "surface_outputs", "display_response", "sss_profiles"):
+            args = ["table", "--game", "RE3", "--name", name]
+            result = self.invoke(*args)
+            self.assertEqual(result["revision"], "51336e71740970d350af1a2827ce82d8bdfaf2da")
+            path = result["path"]
+            data = (tables / path).read_bytes()
+            self.assertEqual(result["value"], json.loads(data))
+            target = self.root / path
+            target.parent.mkdir()
+            target.write_bytes(data[:-1] + b"!")
+            self.assertIn(b"SHA-256", self.invoke(*args, "--root", self.root, code=1))
+            self.invoke("table", "--game", "RE3RT", "--name", name, code=1)
 
     def test_headers(self):
         # Expected sizes are explicit, independent of the installed manifests.

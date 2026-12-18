@@ -152,7 +152,7 @@ through reproducible engineering.
 | Full REasy snapshots | 22 (8 baseline and 14 research) |
 | REasy declared parent links | 1,754,240 (22,807 ambiguous and 1 missing) |
 | REasy unknown token occurrences | 554 across 11 spellings |
-| Python metadata tool tests | 141 |
+| Python metadata tool tests | 142 |
 | RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | RE3 game-rank subset |
 | Independent runtime | Planned |
@@ -1123,8 +1123,8 @@ The C++ regression suites cover:
 | Metadata sources and inheritance | 10 |
 | Additional REasy snapshots | 6 |
 | Offline metadata catalog | 6 |
-| RE3 resource import and patch comparison | 9 |
-| **Total** | **141** |
+| RE3 resource import and patch comparison | 10 |
+| **Total** | **142** |
 
 ### Continuous integration workflows
 

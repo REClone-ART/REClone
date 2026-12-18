@@ -4,6 +4,12 @@
 
 REClone can also read the five reference files locally. The [manifest](../../resources/ree-lib/manifest.json) stores their byte sizes, SHA-256 digests and the compact extension map. The map comes from `re3/file_extensions.json` in [REE-Lib-Resources at 3f14ace](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1/re3). The per-game and global version numbers agree. Descriptive fields differ, so lookup returns the per-game records. See the [upstream MIT license](../../resources/ree-lib/LICENSE), copyright 2025 shadowcookie, and [upstream credits](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/README.md#credits).
 
+### What happens to platform and language endings
+
+The resolver recognizes 22 additional explicit suffixes, including `mov.1.stm` and `bnk.2.stm.en`. These only describe existing names. A logical reference like `sound.bnk` still yields `sound.bnk.2`. A mount containing only `sound.bnk.2.stm.de` will require that exact path. Choosing a language automatically would risk selecting the wrong resource.
+
+In the [pinned REasy RE3 file list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list), 37,024 names end at the version and 3,361 have one of the explicit endings. The remaining `wwisefreearealist.wfa.2` has no entry in the REE-Lib map and stays unclassified. All 81 extension/version pairs occur in the list. BNK, MOV and PCK occur only with extra endings. This measures file names, independently of whether a particular mount contains the files.
+
 ## Import a GitHub ZIP on Windows
 
 Run these commands from the REClone repository in PowerShell. Adjust the archive path to match the download. The [pinned ZIP](https://github.com/kagenocookie/REE-Lib-Resources/archive/3f14ace91dff014b3767f124e5c67212e35c02e1.zip) is an alternative if the upstream branch changes. Import needs Python 3 only.
@@ -67,7 +73,7 @@ The upstream RE3 index gives paths to `escape/collision/ropewaycollisiondefiniti
 
 ## Review on GitHub
 
-Open **Checks** on the pull request. Linux and Windows compile the version table and check all 81 physical suffixes without a local cache. The multi-game job retrieves the five files from the exact upstream revision, exercises the native lookups and checks both columns of the comparison. The `reasy-metadata-validation` artifact includes `ree-references.json` with counts and digests. Source JSON files and private inputs stay out of the report artifact.
+Open **Checks** on the pull request. Linux and Windows compile the version table and check all 81 base suffixes and 22 explicit endings without a local cache. The multi-game job retrieves the five files from the exact upstream revision, exercises the native lookups and checks both columns of the comparison. The `reasy-metadata-validation` artifact includes `ree-references.json` with counts and digests. Source JSON files and private inputs stay out of the report artifact.
 
 ## Commit guide
 
@@ -118,3 +124,17 @@ Show how to import the ZIP, inspect the five reference categories and audit patc
 - **update** [`docs/development/DEVELOPMENT_ROADMAP.md`](../../docs/development/DEVELOPMENT_ROADMAP.md)
 - **update** [`docs/development/PHASE_3.md`](../../docs/development/PHASE_3.md)
 - **add** [`docs/development/RE3_REFERENCES.md`](../../docs/development/RE3_REFERENCES.md)
+
+### 6. Recognize explicit STM and language suffixes in existing RE3 names
+
+Cross-check qualified names against the REasy file list and the pinned extension metadata. Keep physical classification separate from the generation of dependency candidates.
+
+- **update** [`README.md`](../../README.md)
+- **update** [`docs/development/RE3_REFERENCES.md`](../../docs/development/RE3_REFERENCES.md)
+- **update** [`resources/ree-lib/manifest.json`](../../resources/ree-lib/manifest.json)
+- **update** [`src/re3_versions.cmake`](../../src/re3_versions.cmake)
+- **update** [`src/resource/path.cpp`](../../src/resource/path.cpp)
+- **update** [`tests/cli/reference_tests.py`](../../tests/cli/reference_tests.py)
+- **update** [`tests/resource/catalog_tests.cpp`](../../tests/resource/catalog_tests.cpp)
+- **update** [`tests/tools/test_ree_resources.py`](../../tests/tools/test_ree_resources.py)
+- **update** [`tools/rsz/ree_resources.py`](../../tools/rsz/ree_resources.py)

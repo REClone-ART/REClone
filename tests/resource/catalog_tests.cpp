@@ -62,6 +62,13 @@ void paths()
     require(re3_dependency_key("a.msg.stm") == "natives/stm/a.msg.stm", "no locale rewriting");
     require(re3_dependency_key("a.other") == "natives/stm/a.other", "unknown extension");
     require(re3_suffix("v1.0/x.MOTLIST.99") == "motlist.99", "known physical suffix");
+    require(re3_suffix("intro.MOV.1.STM") == "mov.1.stm", "explicit platform");
+    require(re3_suffix("a.bnk.2.stm.EN") == "bnk.2.stm.en", "explicit language");
+    require(re3_suffix("a.bnk.2.en").empty() && re3_suffix("a.bnk.2.stm.xx").empty() &&
+            re3_suffix("a.user.2.stm").empty() && re3_suffix("a.pck.4.stm.de").empty(),
+            "unsupported platform, language or version");
+    require(re3_dependency_key("a.bnk.2.stm.de") == "natives/stm/a.bnk.2.stm.de",
+            "preserve explicit platform and language");
     require(re3_suffix("a.mot.79").empty() && re3_suffix("a.mot").empty() &&
             re3_suffix("a.unknown.3").empty() && re3_suffix("a").empty(), "no suffix guess");
     for (auto path : {"", "/", "//server/file", "D:\\path", "../a", "a/..", "./x", "a/./b",

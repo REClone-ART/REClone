@@ -106,5 +106,29 @@
     "wss": 2,
     "wtos": 1,
     "wtot": 3
-  }
+  },
+  "qualified_suffixes": [
+    "bnk.2.stm",
+    "bnk.2.stm.de",
+    "bnk.2.stm.en",
+    "bnk.2.stm.es",
+    "bnk.2.stm.fr",
+    "bnk.2.stm.it",
+    "bnk.2.stm.ja",
+    "bnk.2.stm.zhcn",
+    "gui.340020.stm",
+    "mov.1.stm",
+    "oft.1.stm",
+    "pck.3.stm",
+    "pck.3.stm.de",
+    "pck.3.stm.en",
+    "pck.3.stm.es",
+    "pck.3.stm.fr",
+    "pck.3.stm.it",
+    "pck.3.stm.ja",
+    "pck.3.stm.zhcn",
+    "pfb.17.stm",
+    "sdf.1905100741.stm",
+    "tex.190820018.stm"
+  ]
 }

@@ -29,12 +29,13 @@ class References(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_physical_suffixes(self):
-        versions = json.loads(MANIFEST.read_bytes())["versions"]
-        suffixes = {f"{ext}.{version}" for ext, version in versions.items()}
+        pins = json.loads(MANIFEST.read_bytes())
+        suffixes = {f"{ext}.{version}" for ext, version in pins["versions"].items()}
+        suffixes.update(pins["qualified_suffixes"])
         for suffix in suffixes:
             (self.directory / ("asset." + suffix)).touch()
         result = self.cli("resource", "list", *PROFILE, "--stm", self.directory)
-        self.assertEqual(result["entry_count"], 81)
+        self.assertEqual(result["entry_count"], 103)
         self.assertEqual({row["profile_suffix"] for row in result["entries"]}, suffixes)
 
     def test_bad_arguments(self):

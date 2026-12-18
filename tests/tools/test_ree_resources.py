@@ -21,8 +21,11 @@ class ReferenceTests(unittest.TestCase):
         self.pins = ree.load_pins()
         self.data = {name: b"{}" for name in ree.FILES}
         versions = self.pins["versions"]
+        self.pins["qualified_suffixes"] = ["bnk.2.stm", "bnk.2.stm.en"]
+        info = {k: {"Version": v, "Locales": []} for k, v in versions.items()}
+        info["bnk"]["Locales"] = ["en", "stm"]
         self.data["file_extensions.json"] = json.dumps({
-            "Versions": versions, "Info": {k: {"Version": v} for k, v in versions.items()}
+            "Versions": versions, "Info": info
         }).encode()
         self.pins["files"] = {
             k: {"size": len(v), "sha256": hashlib.sha256(v).hexdigest()} for k, v in self.data.items()
@@ -91,6 +94,13 @@ class ReferenceTests(unittest.TestCase):
         self.pack()
         self.pins["versions"]["scn"] = 99
         with self.assertRaisesRegex(ValueError, "version map"):
+            self.install()
+        self.assertFalse(self.root.exists())
+
+    def test_unknown_qualifier_rejected(self):
+        self.pack()
+        self.pins["qualified_suffixes"].append("user.2.stm")
+        with self.assertRaisesRegex(ValueError, "qualified suffixes"):
             self.install()
         self.assertFalse(self.root.exists())
 

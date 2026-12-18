@@ -74,6 +74,14 @@ def import_references(root, pins, archive=None):
     versions = {k: v["Version"] for k, v in extensions["Info"].items()}
     if extensions["Versions"] != versions or versions != pins["versions"]:
         raise ValueError("RE3 version map disagrees with the compiled profile")
+    # In this specific snapshot the listed locales occur after .stm.
+    # Retain exact physical spellings separately from version candidates.
+    qualified = sorted(
+        f"{ext}.{info['Version']}.stm" + ("" if tag == "stm" else "." + tag)
+        for ext, info in extensions["Info"].items() for tag in info["Locales"]
+    )
+    if qualified != pins["qualified_suffixes"]:
+        raise ValueError("RE3 qualified suffixes disagree with the compiled profile")
     if archive is not None:
         if root.exists():
             # A complete matching cache may be reused. Never repair in place.
@@ -155,6 +163,7 @@ def main():
         patches = import_references(args.root, pins, args.archive)
         report = {"profile": pins["profile"], "revision": pins["revision"],
                   "verified_files": list(FILES), "versions": len(pins["versions"]),
+                  "qualified_suffixes": len(pins["qualified_suffixes"]),
                   "patch_classes": len(patches), "patches_applied": 0}
         if args.catalog:
             report["name_comparison"] = dict(audit(args.catalog, patches, args.details))

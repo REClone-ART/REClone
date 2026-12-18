@@ -20,6 +20,11 @@ constexpr std::pair<std::string_view, std::string_view> versions[] = {
 };
 static_assert(std::ranges::is_sorted(versions));
 
+// Only classify an explicit physical spelling. These never create candidates.
+constexpr std::string_view qualified_suffixes[] = {
+#include "re3_qualified.inc"
+};
+
 std::string_view version_for(std::string_view suffix)
 {
     const auto it = std::lower_bound(std::begin(versions), std::end(versions), suffix,
@@ -145,6 +150,17 @@ std::string re3_suffix(std::string_view path)
     const auto dot = key.rfind('.');
     if (dot == std::string::npos)
     {
+        return {};
+    }
+    if (key.back() < '0' || key.back() > '9')
+    {
+        for (const auto suffix : qualified_suffixes)
+        {
+            if (key.ends_with(suffix))
+            {
+                return std::string(suffix.substr(1));
+            }
+        }
         return {};
     }
     const auto type = key.rfind('.', dot - 1);

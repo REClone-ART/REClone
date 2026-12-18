@@ -25,6 +25,14 @@ and does not claim complete binary compatibility.
 
 ---
 
+## Phase 3.5 and 4A · Inspect RE3 scenes
+
+[Inspect an SCN.20 file or a mounted scene](docs/development/PHASE_4A.md)
+and review its objects, component slots, folders, prefab references,
+resource paths and external UserData. The inspector retains the original
+bytes. [Scene evidence](docs/research/RE3_SCENE_EVIDENCE.md) explains
+the generated tests and the limits of the current structural reader.
+
 ## Phase 3 · Inspect RE3 resources and archives
 
 [Mount an extracted STM directory or a plain KPKA 4.0 archive](docs/development/PHASE_3.md).
@@ -123,7 +131,7 @@ through reproducible engineering.
 | Property | Status |
 |---|---|
 | Project version | 0.1.0 |
-| Development stage | RE3 resource indexing, inspection and single-file extraction |
+| Development stage | RE3 resource mounts and read-only SCN.20 structural inspection |
 | Primary language | C++20 |
 | Build system | CMake |
 | CI platforms | Linux and Windows |
@@ -136,7 +144,7 @@ through reproducible engineering.
 | Full REasy snapshots | 22 (8 baseline and 14 research) |
 | REasy declared parent links | 1,754,240 (22,807 ambiguous and 1 missing) |
 | REasy unknown token occurrences | 554 across 11 spellings |
-| Python metadata tool tests | 131 |
+| Python metadata tool tests | 132 |
 | RE_RSZ cross-game metadata comparisons | 28 |
 | Binary field deserialization | RE3 game-rank subset |
 | Independent runtime | Planned |
@@ -174,7 +182,8 @@ Recognition alone cannot verify a binary layout.
 - [x] RSZ class and field metadata.
 - [x] Schema registry.
 - [x] JSON schema loader.
-- [x] Duplicate identifier and name detection.
+- [x] Duplicate identifier and class name detection.
+- [x] Repeated field labels reported with distinct ordinals.
 - [x] Duplicate JSON key detection.
 - [x] Unnamed class support.
 - [x] Unknown field diagnostics.
@@ -598,7 +607,7 @@ current Resident Evil metadata regression pipeline.
 |---|---|---|
 | RSZ binary | Serialized objects | Partial structural reader |
 | RSZ JSON | Class and field metadata | Implemented |
-| SCN | Scene resources | Planned |
+| SCN | Scene resources | [Read-only RE3 SCN.20 tables](docs/development/PHASE_4A.md) |
 | PFB | Prefab resources | Planned |
 | USER | Serialized user resources | [RE3 USER.2 inspection and restricted game-rank export](docs/development/PHASE_2C.md) |
 | PAK | Resource archives | [Plain 4.0 subset, stored, raw DEFLATE and Zstandard](docs/development/PHASE_3.md) |
@@ -639,6 +648,8 @@ REClone/
 |       |-- re3_pins.cmake
 |       |-- resource_command.cpp
 |       |-- resource_command.hpp
+|       |-- scene_inspector.cpp
+|       |-- scene_inspector.hpp
 |       |-- sha256.cpp
 |       |-- sha256.hpp
 |       |-- staged_output.cpp
@@ -663,9 +674,11 @@ REClone/
 |   |   |-- PHASE_2B.md
 |   |   |-- PHASE_2B5.md
 |   |   |-- PHASE_2C.md
-|   |   `-- PHASE_3.md
+|   |   |-- PHASE_3.md
+|   |   `-- PHASE_4A.md
 |   `-- research/
 |       |-- METADATA_VALIDATION.md
+|       |-- RE3_SCENE_EVIDENCE.md
 |       |-- RE_ENGINE_RESEARCH.md
 |       |-- RSZ_BINARY_FORMAT.md
 |       |-- rsz-re2-legacy-type-audit.md
@@ -674,7 +687,10 @@ REClone/
 |-- include/
 |   `-- reclone/
 |       |-- core/
-|       |   `-- binary_reader.hpp
+|       |   |-- binary_reader.hpp
+|       |   `-- binary_writer.hpp
+|       |-- scene/
+|       |   `-- re3_scene_reader.hpp
 |       |-- resource/
 |       |   |-- catalog.hpp
 |       |   |-- dependencies.hpp
@@ -684,6 +700,7 @@ REClone/
 |       |   |-- re3_rank_export.hpp
 |       |   `-- re3_rank_fields.hpp
 |       `-- rsz/
+|           |-- re3_v16.hpp
 |           |-- rsz_document.hpp
 |           |-- rsz_header.hpp
 |           |-- rsz_instance_info.hpp
@@ -700,7 +717,10 @@ REClone/
 |
 |-- src/
 |   |-- core/
-|   |   `-- binary_reader.cpp
+|   |   |-- binary_reader.cpp
+|   |   `-- binary_writer.cpp
+|   |-- scene/
+|   |   `-- re3_scene_reader.cpp
 |   |-- resource/
 |   |   |-- catalog.cpp
 |   |   |-- dependencies.cpp
@@ -712,6 +732,8 @@ REClone/
 |   |   |-- re3_rank_export.cpp
 |   |   `-- re3_rank_fields.cpp
 |   |-- rsz/
+|   |   |-- re3_v16.cpp
+|   |   |-- utf16_pool.hpp
 |   |   |-- rsz_reader.cpp
 |   |   |-- rsz_writer.cpp
 |   |   `-- schema/
@@ -722,7 +744,10 @@ REClone/
 |
 |-- tests/
 |   |-- core/
-|   |   `-- binary_reader_tests.cpp
+|   |   |-- binary_reader_tests.cpp
+|   |   `-- binary_writer_tests.cpp
+|   |-- scene/
+|   |   `-- re3_scene_reader_tests.cpp
 |   |-- resource/
 |   |   `-- catalog_tests.cpp
 |   |-- rsz/
@@ -733,6 +758,7 @@ REClone/
 |   |   |-- schema_loader_tests.cpp
 |   |   `-- field_type_resolver_tests.cpp
 |   |-- cli/
+|   |   |-- scene_inspector_tests.py
 |   |   |-- schema_inspector_tests.cmake
 |   |   |-- resource_tests.py
 |   |   |-- user_inspector_tests.py
@@ -762,6 +788,7 @@ REClone/
 |       |-- compare_parent_links.py
 |       |-- download_schemas.py
 |       |-- compare_schemas.py
+|       |-- validate_re3_scenes.py
 |       `-- validate_schema_loader.py
 |
 |-- .gitignore
@@ -861,6 +888,15 @@ Windows with a single-configuration Ninja build
 ```powershell
 .\build\apps\cli\reclone.exe --help
 ```
+
+### Inspect a scene
+
+```bash
+reclone scene inspect sample.scn.20 --profile re3-legacy --json
+reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm --scene
+```
+
+See the [scene guide](docs/development/PHASE_4A.md) for a generated example and offline catalog checks.
 
 ### Inspect a mounted resource
 
@@ -1049,7 +1085,8 @@ On Windows, provide the appropriate executable path.
 
 The C++ regression suites cover:
 
-- BinaryReader operations.
+- BinaryReader and bounded BinaryWriter operations.
+- SCN.20 tables, path origins, slot ownership, cycles and byte preservation.
 - RSZ structural parsing.
 - Schema registry behavior.
 - Schema source isolation, parent resolution and unknown token retention.
@@ -1065,12 +1102,12 @@ The C++ regression suites cover:
 | Test suite | Tests |
 |---|---:|
 | Schema downloader | 36 |
-| Schema comparison | 34 |
+| Schema comparison | 35 |
 | Native loader validation | 39 |
 | Metadata sources and inheritance | 10 |
 | Additional REasy snapshots | 6 |
 | Offline metadata catalog | 6 |
-| **Total** | **131** |
+| **Total** | **132** |
 
 ### Continuous integration workflows
 
@@ -1095,7 +1132,8 @@ The multi-game workflow:
 11. Tests USER.2 inspection on generated tables with matching, ambiguous and mixed metadata.
 12. Checks a synthetic game-rank trace and rejection of changed field labels and invalid targets.
 13. Verifies unchanged output, isolated scalar edits and restoration against independently packed bytes.
-14. Validates fourteen additional REasy dumps and discovers all thirty inputs offline.
+14. Checks synthetic SCN.20 controls and the local folder audit against verified RE3 metadata.
+15. Validates fourteen additional REasy dumps and discovers all thirty inputs offline.
 
 Unknown token regressions and failed schema loading
 cause validation to fail.
@@ -1161,7 +1199,7 @@ The checklist below tracks the wider project backlog.
 - [x] BinaryReader implementation.
 - [x] Binary bounds validation.
 - [x] Automated regression tests.
-- [ ] BinaryWriter implementation.
+- [x] Bounded BinaryWriter with both byte orders.
 - [ ] Expanded diagnostics and logging.
 - [ ] Shared format version handling.
 
@@ -1223,7 +1261,8 @@ The [tested RE3 subset](docs/development/PHASE_3.md) includes the following.
 - [x] New-file export and recovery for the same subset.
 - [ ] General USER field decoding and resource loading.
 - [ ] PFB resource loading.
-- [ ] SCN resource loading.
+- [x] RE3 SCN.20 structural inspection and direct parent checks.
+- [ ] General SCN field decoding and additional scene profiles.
 - [ ] Object construction.
 - [ ] Component reconstruction.
 - [ ] Resource reference resolution.

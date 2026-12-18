@@ -12,6 +12,8 @@ The two import paths remain separately usable. `SchemaLoader` builds a registry 
 
 [Phase 3](../development/PHASE_3.md) adds `resource::Catalog`, a single-threaded read-only session over explicitly ordered STM and plain KPKA 4.0 mounts. Archive handles stay open for the session. Each entry has a mount and stable session index. A candidate list retains ambiguous hashes. Only an unambiguous selection reaches the CLI reader. Reads return immutable buffers with shared ownership, subject to input, output and cache budgets. `trace_user_dependencies` follows table paths separately from field decoding and reports graph cycles, unresolved edges and repeated references. Extracted bytes go through the same new-file publication helper as USER exports.
 
+[Phase 3.5 and 4A](../development/PHASE_4A.md) add a bounded, caller-owned `BinaryWriter` and an explicit `read_re3_v16` entry shared by the USER and SCN envelopes. The rank export command gives the writer only a proven scalar span. The scene reader retains the original prefix and complete inner span. It indexes game objects and folders by object-table slot, verifies component runs and parent chains, and records external path spellings without following them. Both CLI paths share the authenticated four-snapshot catalog comparison. Repeated field names retain separate ordinals.
+
 ## Component contracts
 
 The remaining interfaces describe the target design. Introduce a module only when its first behavior has a fixture and a consumer.

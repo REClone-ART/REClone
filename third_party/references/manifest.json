@@ -796,5 +796,19 @@
       "GDeflateNet/TileStreamHeader.cs": "e8064be3905c94cd15e879ce13718dbb52ac72e6",
       "LICENSE": "c13f99117e366fd54b4c097b67ca34dfb1fb8ba1"
     }
+  },
+  "cursey/kananlib": {
+    "root": "sdk_support",
+    "revision": "2fa8346776be7117e9530ba88d3a6e474e18c0f6",
+    "files": {
+      "LICENSE": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+      "include/utility/Address.hpp": "edbac2d8db7a6617900fbd27aab22582c298d877",
+      "include/utility/Benchmark.hpp": "da3117b1922795b4a0b1a44baf89f2e58cd05e76",
+      "include/utility/Logging.hpp": "d819b3150e50f79f5c162c94b8d9f35ce5b6d21b",
+      "include/utility/Module.hpp": "4c0dd783a746e0e0bce0075b060f2547d9305977",
+      "include/utility/Scan.hpp": "3b5cb4a9525826881f1c4f4b5f8f10a10fb9d34a",
+      "include/utility/Seh.hpp": "0f37d91f2de9f50f422fb5002f100e47b54cd56d",
+      "include/utility/String.hpp": "56a1219c72cc940d634d8bbb33bf586b3dd7ef18"
+    }
   }
 }

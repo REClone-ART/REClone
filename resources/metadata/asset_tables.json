@@ -5,6 +5,7 @@
   "shared": {
     "character_catalogs": "character_catalogs.json",
     "clip.box_keys": "clip/box_keys.json",
+    "efx.editor": "efx/editor.json",
     "efx.enums": "efx/enums.json",
     "efx.game_files": "efx/game_files.json",
     "efx.gpu_motion": "efx/gpu_motion.json",
@@ -13,8 +14,10 @@
     "efx.motion": "efx/motion.json",
     "efx.playback": "efx/playback.json",
     "efx.versions": "efx/versions.json",
+    "gcp.names": "gcp/names.json",
     "gui.layouts": "gui/layouts.json",
     "gui.versions": "gui/versions.json",
+    "htex.versions": "htex/versions.json",
     "jcns.joint_view": "jcns/joint_view.json",
     "jcns.layouts": "jcns/layouts.json",
     "jcns.versions": "jcns/versions.json",
@@ -22,6 +25,7 @@
     "joint_constraints": "joint_constraints.json",
     "joint_setters": "joint_setters.json",
     "language_suffixes": "language_suffixes.json",
+    "maba.rules": "maba/rules.json",
     "material_variations": "material_variations.json",
     "model_conditions": "model_conditions.json",
     "motion.controllers": "motion/controllers.json",
@@ -30,8 +34,11 @@
     "motion.tracks": "motion/tracks.json",
     "motion.tree_classes": "motion/tree_classes.json",
     "motion.versions": "motion/versions.json",
+    "pak_compression": "pak_compression.json",
+    "play": "play.json",
     "rtex.layouts": "rtex/layouts.json",
     "scene_folder_options": "scene_folder_options.json",
+    "skeletons.editor": "skeletons/editor.json",
     "skeletons.layouts": "skeletons/layouts.json",
     "skeletons.roles": "skeletons/roles.json",
     "startup_draw_requests": "startup_draw_requests.json",
@@ -71,6 +78,9 @@
       "sampler_states": "sampler_states/mhrise.220427553.json",
       "sound": "sound/mhrise.json.gz",
       "surface_outputs": "surface_outputs/mhrise.220427553.json"
+    },
+    "MHWA": {
+      "enums": "enums/mhwa_enums.json"
     },
     "MHWS": {
       "display_response": "display_response/mhws.240906211.json",
@@ -212,6 +222,7 @@
     },
     "SF6": {
       "display_response": "display_response/sf6.250109895.json",
+      "fchar": "fchar/sf6.json",
       "frame_clock": "frame_clock/sf6.250109895.json",
       "gui": "gui/sf6.250109895.json",
       "gui_authoring": "gui_authoring/sf6.250109895.json",
@@ -320,6 +331,11 @@
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
       "format": 1
     },
+    "efx/editor.json": {
+      "bytes": 8499,
+      "sha256": "d691580e3da078dcfd2e405648687d4ef9f48a2875004066b47db8699950df12",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "efx/enums.json": {
       "bytes": 34492,
       "sha256": "63159a78463974e791d1c6774acea02ed36d8e553c0b90ac5352cb9c8f75196a",
@@ -359,6 +375,18 @@
       "bytes": 21311,
       "sha256": "6691dffbd28d5b102f74c52ff3c92df019e345064b2a779880634ab30b43636a",
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "enums/mhwa_enums.json": {
+      "bytes": 12575289,
+      "sha256": "fcee746603a1f41bad761364d04f4170008425b6498bdb3030f8f253575d821a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "game": "MHWA"
+    },
+    "fchar/sf6.json": {
+      "bytes": 6993,
+      "sha256": "98b8cd7d4274ef336f3bcf8205db34e5bb3c474b798101239abe59c71d431d96",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "game": "SF6"
     },
     "frame_clock/dd2.260511270.json": {
       "bytes": 515,
@@ -418,6 +446,11 @@
       "sha256": "fd5213f42c5f9b2c9b496aedd6cec4c869047a48525dc14552f2b62f1b874a0d",
       "format": 8
     },
+    "gcp/names.json": {
+      "bytes": 6547,
+      "sha256": "2ca37f5dd12d31557f21c156161f4e5054e623e8f6247d70fc3c7ae41d1088a9",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "gui/dmc5.1808168797.json": {
       "bytes": 51656,
       "sha256": "42c90e2fceaece02ea69699a68b1e16f5b2dd4469decaec6eed9b9d4563ad909",
@@ -458,6 +491,11 @@
       "sha256": "eda566f0a595d0066ac672e734c4ebc423c034d047a495ea683538e865029c73",
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
       "format": 2
+    },
+    "htex/versions.json": {
+      "bytes": 117,
+      "sha256": "66a53fb63825b37a9e82c527c5a1bdf2924d7c1805f01ef8960ad941a3235af8",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "jcns/joint_view.json": {
       "bytes": 4166,
@@ -560,6 +598,11 @@
       "sha256": "3e87ec29f0e367ef944dc5792341f3ec4275c5c934983269bee7a28403deb8cd",
       "format": 7
     },
+    "maba/rules.json": {
+      "bytes": 766,
+      "sha256": "b22e231a29bb6aba2b2a0558a59862ce51f811877efb12e9a4d6ea1f0ebe6fe7",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "material_variations.json": {
       "bytes": 4831,
       "sha256": "ab36441fd67390224cbfe98cbf5713721faa7596a9e5a396fa9e076aa79e5f6a",
@@ -618,6 +661,16 @@
     "motion/versions.json": {
       "bytes": 3160,
       "sha256": "b8849d104680b4d13ed4262ce182f570c9a2da1b0744ba5f884c4b7ba9139a11"
+    },
+    "pak_compression.json": {
+      "bytes": 112,
+      "sha256": "22f235143af9215f88244ab14fcc87493e102d487ea00ed2d393e619476907de",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "play.json": {
+      "bytes": 680,
+      "sha256": "0128ac9265cabafb9b6264afafbeefddfbefbea177bda540942b6e245101d860",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "pretransform/dd2.260511270.json": {
       "bytes": 1525,
@@ -805,6 +858,11 @@
       "bytes": 4905,
       "sha256": "2a8f1d73a1182adef194c9422d27e4d8764862b6508da131eef04288d6e1cbbc",
       "format": 1
+    },
+    "skeletons/editor.json": {
+      "bytes": 179,
+      "sha256": "f11e2dd14bd0db505a9f68c76cfeb91351ada8dec2fd274b5e53b40c73d3a749",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "skeletons/layouts.json": {
       "bytes": 1104,

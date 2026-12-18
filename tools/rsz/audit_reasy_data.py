@@ -18,7 +18,7 @@ def digest(path):
 def audit(root, expected):
     if not root.is_dir():
         raise ValueError(f"Missing directory {root}")
-    result = {"matched": 0, "missing": [], "different": [], "extra": []}
+    result = {"matched": 0, "pointers": [], "missing": [], "different": [], "extra": []}
     seen = set()
     for path in sorted(root.rglob("*")):
         name = path.relative_to(root).as_posix()
@@ -31,10 +31,14 @@ def audit(root, expected):
             continue
         seen.add(name)
         pin = expected[name]
-        if path.stat().st_size != pin["bytes"] or digest(path) != pin["sha256"]:
-            result["different"].append(name)
-        else:
+        content = pin.get("lfs_object", pin)
+        size = path.stat().st_size
+        if size == content["bytes"] and digest(path) == content["sha256"]:
             result["matched"] += 1
+        elif "lfs_object" in pin and size == pin["bytes"] and digest(path) == pin["sha256"]:
+            result["pointers"].append(name)
+        else:
+            result["different"].append(name)
     result["missing"] = sorted(set(expected) - seen)
     return result
 

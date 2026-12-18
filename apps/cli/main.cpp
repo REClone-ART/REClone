@@ -1,5 +1,6 @@
 #include "scene_inspector.hpp"
 #include "resource_command.hpp"
+#include "reference_command.hpp"
 #include "user_inspector.hpp"
 #include "reclone/rsz/schema/schema_loader.hpp"
 
@@ -60,6 +61,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone reference inspect <root> --profile re3-legacy [--lookup <name>]\n"
         << "  reclone resource list --profile re3-legacy [--stm <dir>] [--pak <file>] [--names <list>]\n"
         << "    [--offset <index>] [--limit <count>]\n"
         << "  reclone resource <inspect|extract|deps> <path> --profile re3-legacy\n"
@@ -79,6 +81,7 @@ void print_help()
         << " [--resolution-details]\n\n"
 
         << "Commands:\n"
+        << "  reference inspect Verify RE3 reference files and look up exact metadata names\n"
         << "  resource          Index local STM or plain PAK 4.0 sources and resolve paths as JSON\n"
         << "  scene inspect     Inspect RE3 SCN.20 scene tables and RSZ v16 as JSON\n"
         << "  user inspect      Read a standalone RE3 USER.2 / RSZ v16 structure\n"
@@ -1117,6 +1120,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "reference")
+        {
+            return reclone::cli::handle_reference_command(argc, argv);
         }
 
         if (command == "resource")

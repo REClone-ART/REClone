@@ -175,6 +175,12 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
             --cli "$<TARGET_FILE:reclone_cli>"
     )
     set_tests_properties(reclone_resource_cli_tests PROPERTIES TIMEOUT 180)
+    add_test(NAME reclone_reference_cli_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/reference_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_reference_cli_tests PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(reclone_binary_writer_tests core/binary_writer_tests.cpp)

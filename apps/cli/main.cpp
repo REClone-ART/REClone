@@ -824,6 +824,7 @@ int inspect_schema(
         << registry.size()
         << '\n'
 
+        << "Repeated field occurrences: " << statistics.repeated_field_names.size() << '\n'
         << "Serialized fields: "
         << statistics.field_count
         << '\n'
@@ -855,6 +856,14 @@ int inspect_schema(
 
     if (resolution_details)
     {
+        for (const auto& repeat : statistics.repeated_field_names)
+        {
+            const auto& cls = *registry.find_by_id(repeat.class_type_id);
+            std::cout << "Repeated name in " << std::quoted(cls.name) << " (0x"
+                      << std::hex << cls.type_id << std::dec << "): "
+                      << std::quoted(cls.fields[repeat.first].name)
+                      << " at ordinals " << repeat.first << " and " << repeat.repeated << '\n';
+        }
         print_resolution_diagnostics(
             registry,
             statistics

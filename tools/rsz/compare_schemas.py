@@ -61,6 +61,9 @@ class SchemaInventory:
         default_factory=set
     )
 
+    # A name only has meaning within a class. Never collapse its ordinals.
+    repeated_fields: list = field(default_factory=list)
+
     duplicate_class_names: set = field(
         default_factory=set
     )
@@ -219,6 +222,7 @@ def analyze_schema(schema_id, schema):
         else:
             inventory.unnamed_class_count += 1
 
+        positions = {}
         for field_index, definition_field in enumerate(
             fields
         ):
@@ -233,6 +237,8 @@ def analyze_schema(schema_id, schema):
                 "Field name"
             )
 
+            if field_name:
+                positions.setdefault(field_name, []).append(field_index)
             signature = metadata_signature(
                 definition_field
             )
@@ -280,6 +286,13 @@ def analyze_schema(schema_id, schema):
                 inventory.original_type_tokens[
                     original_type
                 ][token] += 1
+
+        for name, ordinals in positions.items():
+            if len(ordinals) > 1:
+                inventory.repeated_fields.append({
+                    "class_id": raw_id, "class_name": class_name,
+                    "field_name": name, "ordinals": ordinals,
+                })
 
     return inventory
 
@@ -743,6 +756,10 @@ def generate_reports(
             inventory_summary(inventory)
             for inventory in inventories
         ],
+
+        "repeated_field_names": {
+            item.schema_id: item.repeated_fields for item in inventories
+        },
 
         "pairwise_comparisons": comparisons,
 

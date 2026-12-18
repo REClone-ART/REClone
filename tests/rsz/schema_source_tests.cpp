@@ -141,6 +141,25 @@ void test_research_names()
             "No RE_RSZ research exception");
 }
 
+void test_repeated_labels()
+{
+    const auto loaded = SchemaLoader{}.load(R"({
+        "d0742287":{"name":"Tone","crc":1,"fields":[
+            {"name":"EchoPrevRate","type":"F32","size":4,"align":4},
+            {"name":"echoPrevRate","type":"F32","size":4,"align":4},
+            {"name":"EchoPrevRate","type":"U8","size":1,"align":1}
+        ]}
+    })", reasy());
+    const auto& repeats = loaded.statistics.repeated_field_names;
+    require(loaded.succeeded() && repeats.size() == 1 &&
+            repeats[0].class_type_id == 0xd0742287 &&
+            repeats[0].first == 0 && repeats[0].repeated == 2,
+            "Report both ordinals without replacing either field");
+    const auto& fields = loaded.registry->find_by_name("Tone")->fields;
+    require(fields.size() == 3 && fields[0].size == 4 && fields[2].size == 1,
+            "Distinct descriptors survive repeated names");
+}
+
 void test_full_field_lists()
 {
     const auto result = SchemaLoader{}.load(R"({
@@ -245,6 +264,7 @@ int main()
     {
         test_isolated_sources();
         test_research_names();
+        test_repeated_labels();
         test_full_field_lists();
         test_failures();
         test_unknown_spellings();

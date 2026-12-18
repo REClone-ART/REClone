@@ -175,6 +175,14 @@ struct FieldResolutionStatistics
 };
 
 
+// A repeated label is diagnostic only. Field identity includes the ordinal.
+struct RepeatedFieldName
+{
+    std::uint32_t class_type_id;
+    std::size_t first;
+    std::size_t repeated;
+};
+
 // Statistics collected during schema ingestion.
 
 struct SchemaLoadStatistics
@@ -208,6 +216,7 @@ struct SchemaLoadStatistics
         resolution_diagnostics;
 
     ParentSummary parents;
+    std::vector<RepeatedFieldName> repeated_field_names;
 };
 
 

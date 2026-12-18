@@ -10,7 +10,6 @@ namespace reclone::resource
 {
 namespace
 {
-constexpr std::string_view prefix = "natives/stm/";
 constexpr std::size_t max_key_bytes = 1024;
 
 // REE-Lib-Resources, MIT (see resources/ree-lib/LICENSE). These are
@@ -34,7 +33,7 @@ std::string_view version_for(std::string_view suffix)
 
 [[noreturn]] void invalid()
 {
-    throw std::invalid_argument("Expected a relative ASCII RE3 STM resource path.");
+    throw std::invalid_argument("Expected a relative ASCII path under the selected native root.");
 }
 
 // MurmurHash3 x86_32 of ASCII characters encoded as UTF-16LE. Two
@@ -65,8 +64,9 @@ std::uint32_t hash_case(std::string_view key, bool upper)
 }
 } // namespace
 
-std::string normalize_path(std::string_view path)
+std::string normalize_path(std::string_view path, PathRoot root)
 {
+    const auto prefix = native_prefix(root);
     if (path.empty() || path.size() > max_key_bytes || path.front() == '/' || path.front() == '\\')
     {
         invalid();
@@ -119,9 +119,9 @@ std::string normalize_path(std::string_view path)
     return key;
 }
 
-std::uint64_t path_hash(std::string_view path)
+std::uint64_t path_hash(std::string_view path, PathRoot root)
 {
-    const auto key = normalize_path(path);
+    const auto key = normalize_path(path, root);
     return (static_cast<std::uint64_t>(hash_case(key, true)) << 32) | hash_case(key, false);
 }
 

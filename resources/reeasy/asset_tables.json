@@ -3,12 +3,27 @@
   "revision": "d0618418a05c03bb94f766570e4a5d73adf67c2a",
   "directory": "resources/data",
   "shared": {
+    "character_catalogs": "character_catalogs.json",
+    "clip.box_keys": "clip/box_keys.json",
+    "efx.enums": "efx/enums.json",
+    "efx.game_files": "efx/game_files.json",
+    "efx.gpu_motion": "efx/gpu_motion.json",
+    "efx.items": "efx/items.json",
+    "efx.layouts": "efx/layouts.json",
+    "efx.motion": "efx/motion.json",
+    "efx.playback": "efx/playback.json",
+    "efx.versions": "efx/versions.json",
     "gui.layouts": "gui/layouts.json",
     "gui.versions": "gui/versions.json",
     "jcns.joint_view": "jcns/joint_view.json",
     "jcns.layouts": "jcns/layouts.json",
     "jcns.versions": "jcns/versions.json",
     "jntexprgraph.layouts": "jntexprgraph/layouts.json",
+    "joint_constraints": "joint_constraints.json",
+    "joint_setters": "joint_setters.json",
+    "language_suffixes": "language_suffixes.json",
+    "material_variations": "material_variations.json",
+    "model_conditions": "model_conditions.json",
     "motion.controllers": "motion/controllers.json",
     "motion.layouts": "motion/layouts.json",
     "motion.sequence_tracks": "motion/sequence_tracks.json",
@@ -16,7 +31,10 @@
     "motion.tree_classes": "motion/tree_classes.json",
     "motion.versions": "motion/versions.json",
     "rtex.layouts": "rtex/layouts.json",
+    "scene_folder_options": "scene_folder_options.json",
+    "skeletons.layouts": "skeletons/layouts.json",
     "skeletons.roles": "skeletons/roles.json",
+    "startup_draw_requests": "startup_draw_requests.json",
     "uvar.expression_nodes": "uvar/expression_nodes.json"
   },
   "games": {
@@ -677,6 +695,96 @@
       "bytes": 969,
       "sha256": "1d24486ca420951e5df2f5c64cace3a17392705f1710290e29c7bcff0870e061",
       "format": 2
+    },
+    "character_catalogs.json": {
+      "bytes": 28224,
+      "sha256": "1b976023edc1146c7e59475e4bb2679b96521a8f59534d6aff3abe02869e8354",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "joint_constraints.json": {
+      "bytes": 4667,
+      "sha256": "698087db42bb9f3ae6d4616c3bc631675a62f1158f6317c433ef462febfc4fa4",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "material_variations.json": {
+      "bytes": 4831,
+      "sha256": "ab36441fd67390224cbfe98cbf5713721faa7596a9e5a396fa9e076aa79e5f6a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "model_conditions.json": {
+      "bytes": 3607,
+      "sha256": "febb7f5ec502f7a36bf46b6d5a32fc5db7686e889771f808081087854427d434",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "scene_folder_options.json": {
+      "bytes": 222,
+      "sha256": "37005719390f682fd1810d599eb417de915f5eb7f65bfa720f6592e8e201e9f0",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "startup_draw_requests.json": {
+      "bytes": 79431,
+      "sha256": "72f34bc2f56abd7be6c874343ef1e7040c5fbfa235a333d4aacc2620bc8ad5dc",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "joint_setters.json": {
+      "bytes": 442,
+      "sha256": "f51b9399f9391a9e5112739e32b93ead5a91b6e34fee362e4342f14a310ee096",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "skeletons/layouts.json": {
+      "bytes": 1104,
+      "sha256": "05e2400c4265cf663c307eb2eac1a210e533deb8002a5e1608aadca689fe6a9d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "clip/box_keys.json": {
+      "bytes": 44993,
+      "sha256": "c04e2f2326ca6ef68b2ff4f833d5d846a50ae336e78ab17fb23440f88df4362b",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "language_suffixes.json": {
+      "bytes": 208,
+      "sha256": "301c80e8bdab1632178fbeebee3e7ef49c7ce01588db866ccd47c94876c38a2b",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/versions.json": {
+      "bytes": 21311,
+      "sha256": "6691dffbd28d5b102f74c52ff3c92df019e345064b2a779880634ab30b43636a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/layouts.json": {
+      "bytes": 43032,
+      "sha256": "89cd440dc07675666f51697aebdbf288a39bdf3fe9ce2653a5b4962f8fb19dda",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/enums.json": {
+      "bytes": 34492,
+      "sha256": "63159a78463974e791d1c6774acea02ed36d8e553c0b90ac5352cb9c8f75196a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/items.json": {
+      "bytes": 2843810,
+      "sha256": "031c7173e9da24437225b876dd74a66bedd5eedfb61bacd62fbba5f1b5a75d6d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/game_files.json": {
+      "bytes": 2146,
+      "sha256": "68354dda0da8d25c87b89a89ebdd737002cbdf012ce4d1075e651e5a2b95f296",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/motion.json": {
+      "bytes": 309483,
+      "sha256": "f0c5489009e703da329a0590c3eb4cc00783d5d8720379dd528e5efe2b673ea9",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/gpu_motion.json": {
+      "bytes": 79526,
+      "sha256": "86fee08fdd77126f8a53cebc796fb862bbfcf799499f63c3c4d59abd25bd97ee",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/playback.json": {
+      "bytes": 181659,
+      "sha256": "c30d4cbc409e1e8c722f57ed50650aa387d0b8c621da7da354d2d13378c163d6",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     }
   }
 }

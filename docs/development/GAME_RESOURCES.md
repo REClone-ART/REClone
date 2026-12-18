@@ -36,7 +36,7 @@ Supported suffix families are `clip`, `bhvt`, `fsmv2`, `fsm`, `motfsm`, `motfsm2
 
 | Tables | C++ use |
 | --- | --- |
-| 21 enum files | `metadata inspect --game <key> --enum <name>` returns named values. The files contain 106,714 enum definitions counted across profiles. Only five profiles also have [bundled RSZ schemas](OFFLINE_METADATA.md). |
+| 21 enum files | `metadata inspect --game <key> --enum <name>` returns named values. The files contain 106,714 enum definitions counted across profiles. Seven profiles also have [bundled RSZ schemas](OFFLINE_METADATA.md). |
 | 20 engine input files | `metadata render --game <key>` reports layout and pass counts. Add `--pass <name>` for stage-specific buffer layouts, resource bindings and material names under each backend. |
 | 14 draw rule files, six draw order files and one RE4 effect mesh file | The rendering report includes the available rules for that exact game and resource version. The engine does not execute shaders or draw a frame here. |
 | Five behavior files | Header layouts and versions, class-specific constructor defaults and static or refused listings. A missing constructor row yields `null`. Absence from the refusal list cannot prove that a class can be constructed. |

@@ -2,6 +2,16 @@
 
 Use the [terminal build instructions](../../README.md#requirements). After building, the CLI reads the installed tables beside the executable. It needs no network connection or original game files for the lookup examples.
 
+## Inspect game settings
+
+```bash
+reclone metadata config --game RE3
+reclone metadata table --name skeletons.layouts --pointer /versions/3
+reclone metadata table --name efx.playback --pointer /versions/2228526
+```
+
+`config` selects the game's character catalogs, joint rules, clip box keys, model and material options, startup settings and effect mappings when present. For RE3 it also checks the six character catalog paths and two effect paths against the legacy Ekey list using the RE3 version hints. A listed path can still be absent from a local mount. The selected effect container and family names describe file layouts. Effect playback and simulation remain open.
+
 ## Find a table
 
 In PowerShell with a single-configuration Ninja build, run these commands from the repository root. For a multi-configuration build use `.\build\apps\cli\Release\reclone.exe`. In Linux or WSL replace `& $cli` with `./build/apps/cli/reclone`.
@@ -76,7 +86,7 @@ These lookups provide metadata for rendering. They do not execute a shader or dr
 
 ## Data and review
 
-The [asset catalog](../../resources/reeasy/asset_tables.json) pins **104 files in 29 directories**. Four RE3 render tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
+The [asset catalog](../../resources/reeasy/asset_tables.json) pins **122 files**. Four RE3 render tables and 18 shared tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
 
 | Scope | Content |
 | --- | --- |

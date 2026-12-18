@@ -6,10 +6,17 @@
 
 namespace reclone::resource
 {
-// RE3 STM logical keys are relative to natives/stm or include that prefix.
+enum class PathRoot { Stm, X64 };
+
+[[nodiscard]] constexpr std::string_view native_prefix(PathRoot root)
+{
+    return root == PathRoot::X64 ? "natives/x64/" : "natives/stm/";
+}
+
+// Keys are relative to the selected root or include its full prefix.
 // Invalid, absolute and unrepresentable names throw std::invalid_argument.
-[[nodiscard]] std::string normalize_path(std::string_view path);
-[[nodiscard]] std::uint64_t path_hash(std::string_view path);
+[[nodiscard]] std::string normalize_path(std::string_view path, PathRoot root = PathRoot::Stm);
+[[nodiscard]] std::uint64_t path_hash(std::string_view path, PathRoot root = PathRoot::Stm);
 
 // One explicit profile. Only unversioned references with an observed
 // suffix get a candidate. Physical lookup never substitutes versions.

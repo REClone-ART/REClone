@@ -35,10 +35,12 @@ class GameResources(unittest.TestCase):
             self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(),
                              pin["sha256"], name)
         report = self.invoke("inspect", "--game", "RE7", "--enum", "System.AttributeTargets")
-        self.assertIsNone(report["schema"])
+        self.assertEqual(report["schema"]["class_count"], 48451)
+        self.assertEqual(report["name_profile"], "re7-legacy")
         self.assertEqual(report["enum"]["values"][0], {"name": "Assembly", "value": 1})
         self.assertEqual(report["enum_count"], 2520)
-        self.invoke("inspect", "--game", "RE7", "--class", "via.Transform", code=1)
+        self.assertEqual(self.invoke("inspect", "--game", "RE7", "--class", "via.Transform")["class"]["name"],
+                         "via.Transform")
 
     def test_header_candidates(self):
         self.assertEqual(self.invoke("identify", "--resource-version", "1905100741")["candidates"],
@@ -127,9 +129,9 @@ class GameResources(unittest.TestCase):
         self.invoke("clip", "--game", "RE3", "--game", "RE3RT", code=2)
 
     def test_wrong_profile(self):
-        folder = self.root / "enums"
+        folder = self.root / "schemas"
         folder.mkdir()
-        (folder / "re7_enums.json").write_bytes(b"{}")
+        (folder / "rszre7.json").write_bytes(b"{}")
         (self.root / "game_resources.json").write_bytes(b"{}")
         error = self.invoke("inspect", "--game", "RE7", "--root", self.root, code=1)
         self.assertIn(b"SHA-256", error)

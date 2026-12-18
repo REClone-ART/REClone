@@ -1,6 +1,23 @@
-# RE3 resource mounts and archive inspection
+# Resource mounts and archive inspection
 
-Index a local `natives/stm` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. There is no package writer, installer or automatic game-directory search.
+Index a local `natives/stm` or `natives/x64` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. There is no package writer, installer or automatic game-directory search.
+
+## Choose the native root
+
+Run `reclone resource profiles` to see the compiled list paths, counts, Git revision and SHA-256 digests. With `--bundled-names`, REClone uses exactly one [Ekey list](../../resources/reeasy/ekey.json) for the chosen profile. See the [source notice](../../resources/reeasy/lists/NOTICE.txt). The older REasy list stays outside the package. An explicit `--names <file>` selects a separate custom list.
+
+| Loose mount | Profiles | Paths in profile order |
+| --- | --- | --- |
+| `--x64 <dir>` | `re2-legacy`, `re7-legacy` | 43,219 and 60,043 |
+| `--stm <dir>` | `re3-legacy`, `re3-rt`, `re3z-rt` | 40,405, 40,475 and 38,942 |
+| `--stm <dir>` | `re2-rt`, `re2z-rt`, `re7-rt` | 42,237, 37,609 and 56,792 |
+
+```bash
+reclone resource list --profile re7-legacy --x64 /path/to/natives/x64 --limit 5
+reclone resource list --profile re3-legacy --pak /path/to/plain-v4.pak --bundled-names
+```
+
+All eight profiles support listing, byte inspection and extraction within the archive limits below. A profile identifies a path namespace. It cannot authenticate a game build or add support for another archive layout. Only `re3-legacy` enables suffix hints, USER parsing, dependencies, game-rank inspection and scene decoding. Z lists retain independent identities.
 
 ## Start with an extracted RE3 folder
 
@@ -42,7 +59,7 @@ Replace the example paths with a compatible local archive and, optionally, a tex
 
 ```bash
 pak=/path/to/plain-v4.pak
-names=/path/to/RE3_STM.list
+names=/path/to/RE3_STM_Release.list
 "$cli" resource list --profile re3-legacy --pak "$pak" --names "$names" --offset 0 --limit 50
 "$cli" resource inspect "$rank" --profile re3-legacy --pak "$pak"
 "$cli" resource inspect "$rank" --profile re3-legacy --pak "$pak" --stm "$stm" --prefer-last
@@ -50,10 +67,10 @@ names=/path/to/RE3_STM.list
 ```
 
 - **List.** The default page contains up to 200 rows. Use `next_offset` with `--offset` to continue. `--limit` accepts 1 through 1,000. IDs are local to the current catalog. Mount order follows the command. Loose rows sort by their original relative spelling. Archive rows retain table order. An unknown archive hash is still visible.
-- **Names.** Use one full or STM-relative path per line. A leading UTF-8 BOM and CRLF are accepted. Duplicate normalized keys are counted. The CLI reports names without indexed matches and retains distinct candidate names. `name_evidence` distinguishes `loose-file`, `list-candidate` and `hash-only`. Hash agreement cannot establish unique original spelling. `profile_suffix` is a path hint and is empty for unknown suffixes.
+- **Names.** Use one full or root-relative path per line. A leading UTF-8 BOM and CRLF are accepted. Duplicate normalized keys are counted. The CLI reports names without indexed matches and retains distinct candidate names. `name_evidence` distinguishes `loose-file`, `list-candidate` and `hash-only`. Hash agreement cannot establish unique original spelling. `profile_suffix` is a path hint and is empty for unknown suffixes.
 - **Overlays.** Repeated `--pak` and `--stm` mounts default to ambiguity on a duplicate hit. `--prefer-last` permits selection of one unique entry in the last matching mount. A duplicate in that mount or a known collision between different keys still blocks selection. Inspect `match.candidates` and `match.selected`. The order is an explicit user choice. It does not claim to reproduce game load order.
 - **Inspect.** The SHA-256 covers decoded bytes. Only `.user.2` invokes the existing RE3 USER.2 reader and requires inner RSZ v16. A `.user.3` or `.mesh` entry can be read as bytes without receiving a field interpretation. The CLI never chooses a schema from a path alone.
-- **Extract.** Choose a new file in a trusted directory outside all mounted STM trees. The source remains mounted read-only. The CLI stages the bytes, compares them with a fresh source read and publishes using a no-replacement hard link as in [The export workflow](RE3_RANK_EXPORT.md#undo-and-failure-handling). The destination filesystem must support hard links. No path inside the archive determines the destination. Use `--expect-sha256 <64-hex-digits>` on inspect or extract for an independent digest check. Without it, `digest_checked` is false. The archive checksum word is reported as opaque metadata.
+- **Extract.** Choose a new file in a trusted directory outside all mounted loose trees. The source remains mounted read-only. The CLI stages the bytes, compares them with a fresh source read and publishes using a no-replacement hard link as in [The export workflow](RE3_RANK_EXPORT.md#undo-and-failure-handling). The destination filesystem must support hard links. No path inside the archive determines the destination. Use `--expect-sha256 <64-hex-digits>` on inspect or extract for an independent digest check. Without it, `digest_checked` is false. The archive checksum word is reported as opaque metadata.
 - **Exit codes.** 0 means success, 1 means a filesystem, format, verification or budget failure, 2 means invalid command arguments, and 3 returns a report with unresolved or ambiguous lookup results. Keep sensitive paths and field reports local.
 
 ## Trace dependencies
@@ -94,7 +111,8 @@ CMake prefers installed zlib and Zstandard. The [codec configuration](../../cmak
 ## Verification and evidence
 
 - The [REasy header, table and reader](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/pakfile.py), [writer](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/writer.py), [hash construction](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/utils.py) and [seed](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/utils/hash_util.py) informed the supported subset. The lower 32 bits hash the lowercase path, the upper 32 the uppercase path, using MurmurHash3 x86_32 on UTF-16LE with seed `0xffffffff`.
-- All **40,386** names in the [pinned RE3 STM list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list) matched the independent Python mmh3 results. Four names contain significant leading spaces in a component. The list also supplies the seven candidate suffixes above.
+- The Ekey profiles contain 359,722 entries in total. Independently hashing each list into a synthetic plain KPKA 4.0 archive produced zero unmatched names and zero duplicate keys within each profile. This exercise checked name lookup only.
+- In an earlier comparison, all **40,386** names in the [pinned RE3 STM list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list) matched the independent Python mmh3 results. Four names contain significant leading spaces in a component. The list also supplies the seven candidate suffixes above.
 - Local comparison used four resources, including the private RE3 sample, in each of three generated archives. A Python 3.12 harness used REasy's reader, writer and hash functions, adapted import and worker setup, and used Python zlib for raw DEFLATE compression. All **12** extractions matched the originals and reader output. The loose file and all three archives reproduced the earlier **641-row** game-rank inspection. The private file had no rows in the three dependency tables.
 - Additional local checks compared 60 cases across chunk boundaries and read an entry at a sparse offset above 4 GiB. Generated cross-mount USER controls exercise missing paths, aliases and cycles. See [the earlier evidence](../research/RE_ENGINE_RESEARCH.md#dependencies-and-archives) for why empty tables and path lists need cautious interpretation.
 - Local Release, sanitizer and bundled-codec builds each passed 14 tests. The core-only build passed 10. The 131 Python tool tests and 18 existing CLI integration tests passed. Public tests use generated files. No retail PAK was supplied. Encrypted, remapped, chunked, overlapping or other archive layouts, game load order and installation behavior remain unverified. Archive writing stays out of scope.

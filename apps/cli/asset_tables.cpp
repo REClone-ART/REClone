@@ -4,6 +4,7 @@
 #include "reclone/render/re3_render_profile.hpp"
 #include "reclone/resource/game_profile.hpp"
 #include "reclone/resource/sound_index.hpp"
+#include "reclone/resource/path.hpp"
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -14,6 +15,8 @@
 #include <map>
 #include <optional>
 #include <stdexcept>
+#include <sstream>
+#include <unordered_set>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -61,6 +64,82 @@ Json lookup(const Path& root, const std::string& game, const std::string& name,
     return {{"path", path}, {"sha256", pin.at("sha256")}, {"pointer", pointer},
             {"revision", pin.value("revision", str(asset_catalog().at("revision")))},
             {"value", data.at(Json::json_pointer(pointer))}};
+}
+
+// REasy uses mixed case in the clip and EFX tables, uppercase in the
+// character tables and display labels in the EFX version map.
+Json configuration(const Path& root, const std::string& game)
+{
+    const auto& label = game_catalog().at("games").at(game).at("label");
+    const auto& shared_files = asset_catalog().at("shared");
+    const auto& pins = asset_catalog().at("files");
+    const auto& revision = pins.at(str(shared_files.at("character_catalogs"))).at("revision");
+    auto load = [&](const std::string& name) {
+        if (pins.at(str(shared_files.at(name))).at("revision") != revision)
+            throw std::runtime_error("Configuration table revisions disagree.");
+        return Json::parse(shared(root, name));
+    };
+    Json out = {{"revision", revision}, {"settings", Json::object()}, {"effects", Json::object()}};
+    auto& settings = out["settings"];
+    const auto owner = game == "MHWS" ? "MHWILDS" : game;
+    for (const auto key : {"character_catalogs", "joint_constraints", "joint_setters",
+                           "material_variations", "model_conditions", "scene_folder_options",
+                           "startup_draw_requests", "clip.box_keys", "efx.game_files"})
+    {
+        const auto data = load(key);
+        const auto& rows = data.contains("games") ? data.at("games") : data;
+        for (const auto& [name, row] : rows.items())
+        {
+            auto canonical = name;
+            for (auto& c : canonical)
+                if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+            if (canonical == owner) settings[key] = row;
+        }
+    }
+
+    const auto versions = load("efx.versions");
+    for (const auto& [version, spec] : versions.at("versions").items())
+    {
+        const auto& games = spec.at("games");
+        if (std::find(games.begin(), games.end(), label) == games.end()) continue;
+        auto& effect = out["effects"][version];
+        const auto& container = str(spec.at("container"));
+        effect["container"] = container;
+        effect["enums"] = spec.at("enums");
+        effect["header"] = load("efx.layouts").at("containers").at(container).at("header");
+        for (const auto key : {"playback", "motion", "gpu_motion"})
+        {
+            const auto table = load(std::string("efx.") + key);
+            if (!table.at("versions").contains(version)) continue;
+            const auto& family = table.at("versions").at(version);
+            if (!table.at("families").contains(str(family)))
+                throw std::runtime_error("Unknown effect family.");
+            effect[key] = family;
+        }
+    }
+    if (game == "RE3")
+    {
+        const auto& catalog = ekey_catalog();
+        const auto& spec = catalog.at("profiles").at("re3-legacy");
+        std::istringstream input(read_offline_table(root, str(spec.at("list")), catalog));
+        std::unordered_set<std::string> names;
+        std::string line;
+        while (std::getline(input, line))
+        {
+            if (line.ends_with('\r')) line.pop_back();
+            if (!line.empty()) names.insert(resource::normalize_path(line));
+        }
+        out["name_revision"] = catalog.at("revision");
+        auto resolve = [&](const std::string& path) {
+            const auto key = resource::re3_dependency_key(path);
+            out["candidates"].push_back({{"path", path}, {"key", key},
+                {"hash", user_io::hex(resource::path_hash(key), 16)}, {"listed", names.contains(key)}});
+        };
+        for (const auto& group : settings.at("character_catalogs"))
+            for (const auto& path : group.at("files")) resolve(str(path));
+        for (const auto& path : settings.at("efx.game_files")) resolve(str(path));
+    }
+    return out;
 }
 
 // Each derived family replaces the rules as a unit. Key entries override
@@ -221,6 +300,7 @@ int usage()
 {
     std::cerr << "Usage: reclone metadata tables [--game <key>]\n"
                  "  metadata table --name <table> [--game <key>] [--pointer <JSON pointer>] [--root <dir>]\n"
+                 "  metadata config --game <key> [--root <dir>]\n"
                  "  metadata motion --game <key> [--root <dir>]\n"
                  "  metadata sound --game <key> [--source <id>] [--root <dir>]\n";
     return 2;
@@ -326,12 +406,13 @@ int handle_asset_tables(int argc, char* argv[])
         const auto root = options.contains("--root") ? Path(options.at("--root")) : offline_root();
         if (command == "table" && options.contains("--name"))
             report = lookup(root, game, options.at("--name"), options["--pointer"]);
+        else if (command == "config" && !game.empty()) report = configuration(root, game);
         else if (command == "motion" && !game.empty()) report = motion(root, game);
         else if (command == "sound" && !game.empty()) report = sound(root, game, options["--source"]);
         else return usage();
     }
     if (!game.empty()) report["game"] = game;
-    if (command != "table") report["revision"] = asset_catalog().at("revision");
+    if (command != "table" && command != "config") report["revision"] = asset_catalog().at("revision");
     std::cout << report.dump(2) << '\n';
     return 0;
 }

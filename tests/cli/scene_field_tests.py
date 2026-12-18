@@ -190,6 +190,39 @@ class Fields(unittest.TestCase):
         self.assertEqual(packed["inspection"], plain)
         self.run_cli(*args, self.file.name, "--stm", self.root, "--fields", code=2)
 
+    def test_graph(self):
+        data = field_scene()
+        self.file.write_bytes(data)
+        report = self.run_cli("scene", "inspect", self.file, "--graph")
+        graph = report["graph"]
+        self.assertEqual(graph["roots"], [4])
+        folder, node = graph["nodes"]
+        self.assertEqual((folder["name"], folder["children"]), ("Lab", [0]))
+        self.assertEqual((node["name"], node["slot"], node["instance"]), ("C📷", 0, 2))
+        self.assertEqual((node["update"], node["draw"], node["time_scale"]), (False, True, 2.5))
+        self.assertEqual([c["instance"] for c in node["components"]], [3, 4, 5])
+        self.assertEqual(node["components"][1]["camera"]["fov"], 63.5)
+        self.assertEqual(node["transform"]["world"],
+                         [-2, 0, 0, 0, 0, 3, 0, 0, 0, 0, -4, 0, 4, -7, 1.5, 1])
+        self.assertEqual([r["element"] for r in graph["references"] if r["instance"] == 11], [0, 2])
+        self.assertEqual(graph["references"][0]["external_row"], 0)
+        self.assertEqual(graph["resources"][0]["path"], "A.B")
+        self.assertNotIn("fields", report["rsz"]["instances"][2])
+        (self.root / "a.b").write_bytes(b"resource")
+        mounted = self.run_cli("resource", "inspect", self.file.name, "--stm", self.root,
+                               "--scene", "--fields", "--graph")["inspection"]
+        self.assertEqual(mounted["graph"]["resources"][0]["match"]["status"], "unique")
+        self.assertEqual(mounted["rsz"]["instances"][2]["fields"][0]["value"], node["name"])
+        self.assertEqual(self.file.read_bytes(), data)
+        self.run_cli("scene", "inspect", self.file, "--graph", "--catalog", self.root, code=2)
+        bad = bytearray(data)
+        struct.pack_into("<4f", bad, len(data) - 420 + 80, 0, 0, 0, 0)
+        self.file.write_bytes(bad)
+        error = self.run_cli("scene", "inspect", self.file, "--graph", code=1)
+        self.assertEqual(error["section"], "graph")
+        self.file.write_bytes(scene(variant="rt"))
+        self.assertNotIn("graph", self.run_cli("scene", "inspect", self.file, "--graph", code=3))
+
     def test_gate(self):
         self.decode(field_scene(), "--catalog", self.root, code=2)
         self.decode(field_scene(), "--fields", code=2)

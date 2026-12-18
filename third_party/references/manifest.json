@@ -1,0 +1,81 @@
+{
+  "kagenocookie/RE-Engine-Lib": {
+    "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+    "files": {
+      "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
+      "REE-Lib/Data/Workspace.cs": "81313d2017c8cc2e4542fc239c7ae391eec56efb",
+      "REE-Lib/OtherFiles/ChainFile.cs": "9d2c01bf56588e188084381a1703d47f6a5a3da5",
+      "REE-Lib/OtherFiles/EfxFile.cs": "9c818e92f95c0469764763c9a8fad46830304d9e",
+      "REE-Lib/OtherFiles/MdfFile.cs": "d82407a72ef3998130025a215adefa53d0c709fa",
+      "REE-Lib/OtherFiles/MeshFile.cs": "8b2d0083182b632c2e29adc93640c314094f896b",
+      "REE-Lib/OtherFiles/TexFile.cs": "e43fb687e59775fb65970e9f42229eba101f8b50",
+      "REE-Lib/RszFile/MotFile.cs": "6b40664cf3d7957d838eac6a131ba79e3c567a02",
+      "REE-Lib/RszFile/MotlistFile.cs": "60937e906f9d005e795c2b76e2feb8f01547d9a3",
+      "REE-Lib/RszFile/PfbFile.cs": "6c4ed841a0f1003dc34c8cdfd893ba1489f7d9c7",
+      "REE-Lib/RszFile/RSZFile.cs": "9bd0b2a19e566714d3c20c6afa385fa48000f76e",
+      "REE-Lib/RszFile/RcolFile.cs": "f8d4a86f0f2950a394597f911d96eb4e68e1afbc",
+      "REE-Lib/RszFile/RszInstance.cs": "f395e748583197c941127d1fec82069c7f3e50c0",
+      "REE-Lib/RszFile/ScnFile.cs": "d4bb30c7a4695b357d8527d68ad53cfea1986990"
+    }
+  },
+  "kagenocookie/REE-Content-Editor": {
+    "revision": "cf63f539f79663825e94812d216860080e4d9ea6",
+    "files": {
+      "ContentEditor.App/Core/SceneManager.cs": "4b283247b68584123a3ef5e7a2319ab8031e90de",
+      "ContentEditor.App/CustomizedFileLoaders/MeshLoader.cs": "4f66374a085ef6a90a6e3fbd742d58acb010b9f6",
+      "ContentEditor.App/CustomizedFileLoaders/PrefabLoader.cs": "8333930d8898277bc20e00bc77b4d2c3cb56b606",
+      "ContentEditor.App/CustomizedFileLoaders/SceneLoader.cs": "cc33fed3940f032aa3ca6c58858731edaddc8924",
+      "ContentEditor.App/CustomizedFileLoaders/TextureLoader.cs": "ea486e513a579153e66f819ff63fc936d819f01e",
+      "ContentEditor.App/EngineObjects/Component.cs": "36321b4dce112b0edd48404beb9ab37d4299098a",
+      "ContentEditor.App/EngineObjects/Components/Camera.cs": "52757901506fb43f4de081144aae91aad8859814",
+      "ContentEditor.App/EngineObjects/Components/MeshComponent.cs": "68f42dfa9a4135e9adf9c1a57b28b62eee8d0a62",
+      "ContentEditor.App/EngineObjects/Components/Motion.cs": "db5c6c3a89ce8161b9f3c24f84a187763a60a3e0",
+      "ContentEditor.App/EngineObjects/Components/Transform.cs": "628ad4fea085a251a2404f0ef8bc0574508224e5",
+      "ContentEditor.App/EngineObjects/GameObject.cs": "955e3d92a53ec9f5893e4d6b1a3db9d56b05f956",
+      "ContentEditor.App/EngineObjects/Scene.cs": "86ba20ef5703e5db536507b023da93385ba4a103",
+      "ContentEditor.App/Graphics/Animator.cs": "c89b4671f9971a26b216eb50ede614b418fb4d83",
+      "ContentEditor.App/Graphics/Material.cs": "a137933c3f2c971438c605c9f3a3476a33f2c993",
+      "ContentEditor.App/Graphics/OpenGLRenderContext.cs": "19c3e65fefe941f9849f1f7391d8612428b83657",
+      "ContentEditor.App/Graphics/Shader.cs": "1b1d22f4e2845f4814e8ebc2e04661f973bbc3ea",
+      "ContentEditor.App/Graphics/Texture.cs": "53dd5ba94763994d9033256dbf4983fadc03636a",
+      "ContentEditor.App/MainLoop.cs": "77312b8d71794dbe3c01e415eea1918eb7c4d504",
+      "ContentEditor.App/Shaders/GLSL/gizmo-vertex-color.glsl": "8949d081ac088ce6677712cb49a6a9525ec2e30c",
+      "ContentEditor.App/Shaders/GLSL/imgui-frag.glsl": "85e5ee98100dcaf528744a173b7d96103aab5bca",
+      "ContentEditor.App/Shaders/GLSL/imgui-vertex.glsl": "997ce0d1e3882e382b7cc9b3bd7049249c886d7c",
+      "ContentEditor.App/Shaders/GLSL/includes/anim_headers.glsl": "419ede983d9bd5b39a063a0892d9db21b026feba",
+      "ContentEditor.App/Shaders/GLSL/includes/anim_vert.glsl": "3098d37809a17c8a62f4be9c681040a4428cbf33",
+      "ContentEditor.App/Shaders/GLSL/includes/global.glsl": "23d672fb7c2a326e0a09caa5ee592d13010e7cb1",
+      "ContentEditor.App/Shaders/GLSL/includes/instance_transform.glsl": "2be82c92e9efb20d2e482f59eb7cf6c20bb688b9",
+      "ContentEditor.App/Shaders/GLSL/includes/vertex_attr.glsl": "17047a117ed9ac1d57deca173a1b6bb05bd60074",
+      "ContentEditor.App/Shaders/GLSL/solid.glsl": "dfd8d31912e13fe721075f11ea8269927226a79e",
+      "ContentEditor.App/Shaders/GLSL/standard3D.glsl": "d65d2ae5c41ae4566093fa25596458af1d720209",
+      "ContentEditor.App/Shaders/GLSL/unshaded-color.glsl": "1ef3f968f4a95e2f724f73f3304ec91e609cfc72",
+      "ContentEditor.App/Shaders/GLSL/viewShaded.glsl": "251c4cbfcfa1ea61adce26410a71f9c7fd7140c5",
+      "ContentEditor.App/Shaders/GLSL/wireframe-uv.glsl": "9d013481a127c322fef24ffeaa24c38fdfe6de0f",
+      "ContentEditor.App/Shaders/GLSL/wireframe.glsl": "bc477970c210776af2728bf35941020215616b1c",
+      "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+    }
+  },
+  "praydog/REFramework": {
+    "revision": "19a0010086fe5a9d03288cfa69e88e1ccfe96ef5",
+    "files": {
+      "LICENSE": "9f81dbf17de2e32d9bd85f6def2cde42f2a908af",
+      "include/reframework/API.hpp": "fdeed74071e1895295c68ed8487b03fe4969e6f6",
+      "shared/sdk/REGameObject.cpp": "24c29d7262250e2483d95db0e8a0ca39e5e71e92",
+      "shared/sdk/REGameObject.hpp": "e6c900ef60907daa13f8c3d21ab9cf893b2c9b96",
+      "shared/sdk/RETransform.cpp": "0991fc0477617f263167a594855e9e5cdbd2665d",
+      "shared/sdk/RETransform.hpp": "7a1fa1bc4f5fc534ef25014ae6e1ee6170ecc213",
+      "shared/sdk/RETypeDB.cpp": "c7597484df8a156844ddbde84f4f42201f66011c",
+      "shared/sdk/RETypeDB.hpp": "de8d32ca0057d43d9daf0ae2957ceaad8afb1cab",
+      "shared/sdk/RETypeDefinition.cpp": "ee276bedfec895e7f7fcc7c20fc61f72fa64d11b",
+      "shared/sdk/RETypeDefinition.hpp": "559bf935db44725e48f501a89f35df56b3dc13a2",
+      "shared/sdk/ResourceManager.cpp": "2f09b47341d74c29a634454b87fd8b537452fa8a",
+      "shared/sdk/ResourceManager.hpp": "4d243e5e64aa93a6e31197199446dff9be05b41f",
+      "shared/sdk/SceneManager.cpp": "133417d57767b295fc68b37f11bf083bd01975de",
+      "shared/sdk/SceneManager.hpp": "d15252da2c32b6c4a73416b017ab58bb86a27533",
+      "shared/sdk/resources/MasterMaterialResource.hpp": "ed4cd155832ab6730597b683e3c35ecaa3205661",
+      "shared/sdk/types/REGameObject.hpp": "653cff710b43c3cd930d1fa6d0a9022deb872ade",
+      "shared/sdk/types/RETransform.hpp": "9268bb921064abba2a6288d3eab6fbac583c3103"
+    }
+  }
+}

@@ -213,6 +213,10 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     set_tests_properties(reclone_offline_data_tests PROPERTIES TIMEOUT 300)
 endif()
 
+add_executable(reclone_scene_graph_tests scene/scene_graph_tests.cpp)
+target_link_libraries(reclone_scene_graph_tests PRIVATE reclone_core)
+add_test(NAME reclone_scene_graph_tests COMMAND reclone_scene_graph_tests)
+
 add_executable(reclone_scene_field_tests scene/re3_scene_fields_tests.cpp)
 target_link_libraries(reclone_scene_field_tests PRIVATE reclone_core)
 add_test(NAME reclone_scene_field_tests COMMAND reclone_scene_field_tests)

@@ -28,8 +28,7 @@
       "wrinkle": "wrinkle/re3.1905100741.json",
       "resource_version": 1905100741,
       "target": 0,
-      "enums": "enums/re3_enums.json",
-      "names": "lists/RE3_STM.list"
+      "enums": "enums/re3_enums.json"
     },
     "RE3RT": {
       "schema": "schemas/rszre3rt.json",
@@ -38,7 +37,15 @@
       "resource_version": 2109101635,
       "target": 3
     },
+    "RE7": {
+      "schema": "schemas/rszre7.json",
+      "schema_revision": "c378907d6d7c3df1b96b26137f4146d253cb1056",
+      "upstream_sha256": "8248ac45961f09006eca0d62e23c6bfd93da4f11bfa95ab44ac5a55c611d3840"
+    },
     "RE7RT": {
+      "schema": "schemas/rszre7rt.json",
+      "schema_revision": "1902e609ff1a8114bbd9616c6d55fcb73db33ae1",
+      "upstream_sha256": "a56a0dcbd098f6e75d4dec02c22bf642fdb871040eb3a9f077158d8e9aca00b6",
       "wrinkle": "wrinkle/re7rt.220128762.json",
       "resource_version": 220128762,
       "target": 3
@@ -48,10 +55,6 @@
     "enums/re3_enums.json": {
       "bytes": 1388380,
       "sha256": "a3639fab68b3f77d434ab351a6f7e501161e1bd65d64ef476ab0930f7037750a"
-    },
-    "lists/RE3_STM.list": {
-      "bytes": 3662904,
-      "sha256": "2869e91be2081f64dfe3f7e92f2bae377bf470998f5ad2f0b422d97942d5c285"
     },
     "rsz_instance_defaults.json": {
       "bytes": 614,
@@ -104,6 +107,14 @@
     "schemas/rszre3rt.json": {
       "bytes": 24698565,
       "sha256": "9b12d0951232b6d81abc24436a98f4019615e5ec559f2736125ee6e9fb235269"
+    },
+    "schemas/rszre7.json": {
+      "bytes": 14900410,
+      "sha256": "108e416f9285924117fd75fac931b680b61435d69a4006ba73a866497d9eaf6f"
+    },
+    "schemas/rszre7rt.json": {
+      "bytes": 21249274,
+      "sha256": "0c7a611e1cf14f12151d107ae0b4ab2e2a65b3e860f0011379f14d4c5b2a6b0e"
     }
   }
 }

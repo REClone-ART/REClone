@@ -27,13 +27,34 @@ class AssetTables(unittest.TestCase):
 
     def test_package(self):
         manifest = json.loads((tables / "asset_tables.json").read_bytes())
-        self.assertEqual(len(manifest["files"]), 104)
+        self.assertEqual(len(manifest["files"]), 122)
         for name, pin in manifest["files"].items():
             data = (tables / name).read_bytes()
             self.assertEqual(len(data), pin["bytes"], name)
             self.assertEqual(hashlib.sha256(data).hexdigest(), pin["sha256"], name)
         self.assertEqual(self.invoke("tables")["tables"], manifest["shared"])
         self.assertEqual(self.invoke("tables", "--game", "RE3")["tables"], manifest["games"]["RE3"])
+
+    def test_configuration_scope(self):
+        def config(game):
+            return self.invoke("config", "--game", game)
+
+        report = config("RE3")
+        self.assertEqual(len(report["candidates"]), 8)
+        self.assertTrue(all(c["listed"] for c in report["candidates"]))
+        self.assertTrue(all(c["key"].startswith("natives/stm/") for c in report["candidates"]))
+        self.assertEqual(report["effects"]["2228526"]["playback"], "re3")
+        self.assertNotIn("gpu_motion", report["effects"]["2228526"])
+        self.assertIn("via.render.Mesh", report["settings"]["joint_setters"])
+        self.assertNotIn("startup_draw_requests", report["settings"])
+        self.assertIn("startup_draw_requests", config("RE4")["settings"])
+        self.assertIn("model_conditions", config("MHWS")["settings"])
+        self.assertIn("material_variations", config("SF6")["settings"])
+        self.assertEqual(config("RE3RT")["effects"]["2818689"]["playback"], "rt")
+        self.assertEqual(config("DD2")["effects"]["5965310"]["gpu_motion"], "dd2")
+        self.assertNotIn("candidates", config("RE7RT"))
+        self.assertEqual(config("RE7")["settings"], {})
+        self.invoke("config", "--game", "RE3", "--root", self.root, code=1)
 
     def test_table_scope(self):
         result = self.invoke("table", "--name", "sampler_states", "--game", "RE3",

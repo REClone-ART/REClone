@@ -201,7 +201,8 @@ int handle_game_resources(int argc, char* argv[])
 {
     if (argc < 3) return usage();
     const std::string_view command = argv[2];
-    if (command == "tables" || command == "table" || command == "sound" || command == "motion")
+    if (command == "tables" || command == "table" || command == "sound" ||
+        command == "config" || command == "motion")
         return handle_asset_tables(argc, argv);
     const auto& catalog = game_catalog();
     const auto& games = catalog.at("games");

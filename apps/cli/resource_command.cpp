@@ -1,4 +1,5 @@
 #include "scene_inspector.hpp"
+#include "offline_data.hpp"
 #include "resource_command.hpp"
 #include "sha256.hpp"
 #include "staged_output.hpp"
@@ -38,6 +39,8 @@ struct Request
     std::vector<Mount> mounts;
     Options options;
     bool scene = false;
+    bool bundled = false;
+    bool bundled_names = false;
     std::optional<Path> rank;
     std::optional<Path> output;
     std::optional<std::string> expected;
@@ -50,9 +53,9 @@ struct Request
     throw std::invalid_argument(
         "Usage: reclone resource list | inspect <path> | extract <path> | deps <path>\n"
         "  --profile re3-legacy --stm <natives/stm> or --pak <file> (repeatable)\n"
-        "  [--names <list>] [--prefer-last] [--max-bytes <n>] [--json]\n"
+        "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
-        "  inspect: [--scene] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
+        "  inspect: [--scene [--bundled]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
         "  extract: --output <new-file> [--expect-sha256 <digest>]");
 }
 
@@ -102,7 +105,15 @@ Request parse(int argc, char* argv[])
         {
             r.mounts.push_back({key == "--stm" ? Source::Stm : Source::Pak, Path(take())});
         }
-        else if (key == "--names" && !r.options.names)
+        else if (key == "--bundled-names" && !r.bundled_names && !r.options.names)
+        {
+            r.bundled_names = true;
+        }
+        else if (key == "--bundled" && !r.bundled)
+        {
+            r.bundled = true;
+        }
+        else if (key == "--names" && !r.options.names && !r.bundled_names)
         {
             r.options.names = take();
         }
@@ -170,7 +181,7 @@ Request parse(int argc, char* argv[])
             usage();
         }
     }
-    if (!profile || r.mounts.empty() || r.mounts.size() > 32 ||
+    if (!profile || (r.bundled && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
         !r.options.max_bytes || r.options.max_bytes > (256u << 20) ||
         (r.action == "extract" && !r.output))
     {
@@ -275,10 +286,15 @@ int dependencies(Json& out, Catalog& catalog, const Request& request)
 
 int run(Json& out, const Request& request)
 {
-    Catalog catalog(request.mounts, request.options);
+    Catalog catalog(request.mounts, request.options,
+                    request.bundled_names ? bundled_re3_names() : std::string{});
     out = {{"report_version", 1}, {"action", request.action}, {"profile", "re3-legacy"},
            {"entry_count", catalog.entries().size()}, {"duplicate_names", catalog.duplicate_names()},
            {"unmatched_names", catalog.unmatched_names()}, {"prefer_last", request.options.prefer_last}};
+    if (request.bundled_names)
+    {
+        out["name_source"] = "bundled-re3";
+    }
     out["mounts"] = Json::array();
     for (std::size_t i = 0; i < request.mounts.size(); ++i)
     {
@@ -332,13 +348,17 @@ int run(Json& out, const Request& request)
     }
     else if (request.scene)
     {
-        auto inspection = inspect_scene_bytes(*bytes);
+        auto inspection = inspect_scene_bytes(*bytes, std::nullopt, request.bundled);
         if (inspection.contains("error"))
         {
             std::cerr << inspection.dump() << '\n';
             return 1;
         }
         out["inspection"] = std::move(inspection);
+        if (request.bundled && out.at("inspection").at("catalog").at("status") != "non-rt-candidate")
+        {
+            return 3;
+        }
     }
     else if (match.key.ends_with(".user.2"))
     {

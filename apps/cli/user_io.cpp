@@ -123,7 +123,7 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
 } // namespace
 
 Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
-                     std::vector<std::string>* legacy_labels)
+                     std::vector<std::string>* legacy_labels, std::span<const Pin> snapshots)
 {
     if (legacy_labels)
     {
@@ -136,7 +136,7 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     }
     bool legacy = false;
     bool rt = false;
-    for (const auto& pin : pins)
+    for (const auto& pin : snapshots)
     {
         try
         {

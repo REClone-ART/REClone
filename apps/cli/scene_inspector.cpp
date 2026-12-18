@@ -1,4 +1,5 @@
 #include "scene_inspector.hpp"
+#include "offline_data.hpp"
 #include "sha256.hpp"
 #include "user_io.hpp"
 #include "reclone/scene/re3_scene_reader.hpp"
@@ -36,12 +37,13 @@ Json error_report(const scene::SceneError& error)
 int usage()
 {
     std::cerr << "Usage: reclone scene inspect <file> --profile re3-legacy"
-              << " [--catalog <validation-dir>] [--json]\n";
+              << " [--catalog <validation-dir> | --bundled] [--json]\n";
     return 2;
 }
 } // namespace
 
-Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optional<Path>& catalog)
+Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optional<Path>& catalog,
+                         bool bundled)
 {
     const auto parsed = scene::Re3SceneReader{}.read(bytes);
     if (!parsed.succeeded())
@@ -58,7 +60,27 @@ Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optiona
     }
 
     std::vector<std::string> labels;
-    auto comparison = user_io::compare_catalog(rsz, catalog, &labels);
+    Json comparison;
+    if (bundled)
+    {
+        if (catalog)
+        {
+            throw std::invalid_argument("Select only one scene catalog.");
+        }
+        const auto profiles = bundled_re3_pins();
+        comparison = user_io::compare_catalog(rsz, offline_root(), &labels, profiles);
+        comparison["mode"] = "bundled";
+        // Only the exact legacy pin can supply labels. The alternate RT
+        // snapshot can veto a match but cannot authorize any decoder.
+        auto& snapshots = comparison.at("snapshots");
+        snapshots.at(0)["repository"] = "seifhassine/REasy";
+        snapshots.at(1)["repository"] = "REClone-ART/REClone";
+        snapshots.at(1)["alternate"] = true;
+    }
+    else
+    {
+        comparison = user_io::compare_catalog(rsz, catalog, &labels);
+    }
     const auto& h = rsz.header;
     Json report = {
         {"report_version", 1}, {"profile", "re3-legacy"}, {"layout", "SCN.20"},
@@ -146,6 +168,7 @@ int handle_scene_command(int argc, char* argv[])
         return usage();
     }
     std::optional<Path> catalog;
+    bool bundled = false;
     bool profile = false;
     bool json = false;
     for (int i = 4; i < argc; ++i)
@@ -156,7 +179,11 @@ int handle_scene_command(int argc, char* argv[])
         {
             profile = true;
         }
-        else if (arg == "--catalog" && !catalog && i + 1 < argc &&
+        else if (arg == "--bundled" && !bundled && !catalog)
+        {
+            bundled = true;
+        }
+        else if (arg == "--catalog" && !catalog && !bundled && i + 1 < argc &&
                  argv[i + 1][0] && !std::string_view(argv[i + 1]).starts_with("--"))
         {
             catalog = Path(argv[++i]);
@@ -177,14 +204,14 @@ int handle_scene_command(int argc, char* argv[])
     try
     {
         const auto bytes = user_io::read_file(argv[3], scene::Re3SceneReader::max_file_bytes);
-        const auto report = inspect_scene_bytes(bytes, catalog);
+        const auto report = inspect_scene_bytes(bytes, catalog, bundled);
         if (report.contains("error"))
         {
             std::cerr << report.dump() << '\n';
             return 1;
         }
         std::cout << report.dump(2) << '\n';
-        return catalog && report.at("catalog").at("status") != "non-rt-candidate" ? 3 : 0;
+        return (catalog || bundled) && report.at("catalog").at("status") != "non-rt-candidate" ? 3 : 0;
     }
     catch (const std::exception& e)
     {

@@ -40,12 +40,15 @@
   "games": {
     "DD2": {
       "display_response": "display_response/dd2.260511270.json",
+      "frame_clock": "frame_clock/dd2.260511270.json",
+      "game_light": "game_light/dd2.260511270.json",
       "light_passes": "light_passes/dd2.260511270.json",
       "meshlets": "meshlets/dd2.260511270.json",
       "pretransform": "pretransform/dd2.260511270.json",
       "sampler_states": "sampler_states/dd2.260511270.json",
       "shell_fur": "shell_fur/dd2.260511270.json",
       "sound": "sound/dd2.json.gz",
+      "speedtree": "speedtree/dd2.260511270.json",
       "sss_profiles": "sss_profiles/dd2.260511270.json",
       "surface_outputs": "surface_outputs/dd2.260511270.json",
       "texture_kinds": "texture_kinds/dd2.260511270.json"
@@ -79,6 +82,7 @@
       "sampler_states": "sampler_states/mhws.240906211.json",
       "shell_fur": "shell_fur/mhws.240906211.json",
       "sound": "sound/mhwilds.json.gz",
+      "speedtree": "speedtree/mhws.240906211.json",
       "sss_profiles": "sss_profiles/mhws.240906211.json",
       "surface_outputs": "surface_outputs/mhws.240906211.json",
       "texture_kinds": "texture_kinds/mhws.240906211.json"
@@ -92,6 +96,7 @@
       "rcol_names": "rcol_names/onimushawots.json",
       "sampler_states": "sampler_states/onimushawots.260605155.json",
       "sound": "sound/oniwots.json.gz",
+      "speedtree": "speedtree/onimushawots.260605155.json",
       "sss_profiles": "sss_profiles/onimushawots.260605155.json",
       "surface_outputs": "surface_outputs/onimushawots.260605155.json",
       "texture_kinds": "texture_kinds/onimushawots.260605155.json"
@@ -104,7 +109,9 @@
       "pretransform": "pretransform/pragmata.251112995.json",
       "sampler_states": "sampler_states/pragmata.251112995.json",
       "sound": "sound/pragmata.json.gz",
+      "speedtree": "speedtree/pragmata.251112995.json",
       "sss_profiles": "sss_profiles/pragmata.251112995.json",
+      "strands": "strands/pragmata.251112995.json",
       "surface_outputs": "surface_outputs/pragmata.251112995.json",
       "texture_kinds": "texture_kinds/pragmata.251112995.json"
     },
@@ -160,7 +167,9 @@
       "shallow_water": "shallow_water/re4.221007879.json",
       "shell_fur": "shell_fur/re4.221007879.json",
       "sound": "sound/re4.json.gz",
+      "speedtree": "speedtree/re4.221007879.json",
       "sss_profiles": "sss_profiles/re4.221007879.json",
+      "strands": "strands/re4.221007879.json",
       "surface_outputs": "surface_outputs/re4.221007879.json",
       "texture_kinds": "texture_kinds/re4.221007879.json",
       "user_render_targets": "user_render_targets/re4.221007879.json",
@@ -197,11 +206,16 @@
       "shell_fur": "shell_fur/re9.251112994.json",
       "sound": "sound/re9.json.gz",
       "sss_profiles": "sss_profiles/re9.251112994.json",
+      "strands": "strands/re9.251112994.json",
       "surface_outputs": "surface_outputs/re9.251112994.json",
       "texture_kinds": "texture_kinds/re9.251112994.json"
     },
     "SF6": {
       "display_response": "display_response/sf6.250109895.json",
+      "frame_clock": "frame_clock/sf6.250109895.json",
+      "gui": "gui/sf6.250109895.json",
+      "gui_authoring": "gui_authoring/sf6.250109895.json",
+      "gui_passes": "gui_passes/sf6.250109895.json",
       "light_passes": "light_passes/sf6.250109895.json",
       "pretransform": "pretransform/sf6.250109895.json",
       "sampler_states": "sampler_states/sf6.250109895.json",
@@ -346,6 +360,12 @@
       "sha256": "6691dffbd28d5b102f74c52ff3c92df019e345064b2a779880634ab30b43636a",
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
+    "frame_clock/dd2.260511270.json": {
+      "bytes": 515,
+      "sha256": "981dbee024f34ca304574601f3d09b72fda9fe0965f52a22f02dd4d445da00fe",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "frame_clock/dmc5.1808168797.json": {
       "bytes": 446,
       "sha256": "82066a0dd20eaa21b30ac58477fdee4b9efea2e2b8c181763ef8b9fab4188af2",
@@ -354,6 +374,12 @@
     "frame_clock/re4.221007879.json": {
       "bytes": 548,
       "sha256": "fdf3914a9dcd45680d9f92dd2e9994507a140204fad2c3a2bb6e708f7a497143",
+      "format": 1
+    },
+    "frame_clock/sf6.250109895.json": {
+      "bytes": 575,
+      "sha256": "724741c44d62030373ebcd09fdd5494fee0dfe2b53b7ff4a5679a139eec85ae3",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
       "format": 1
     },
     "frame_constants/mhws.240906211.json": {
@@ -381,6 +407,12 @@
       "sha256": "e35c027d07e977afdbf243df137028fbf8ab3cae04b9b4c954054efc60b2f776",
       "format": 1
     },
+    "game_light/dd2.260511270.json": {
+      "bytes": 2049,
+      "sha256": "bb55fbd578d44a0a49a96ecf6c7e73df86021f3e70b3de28933688ee7efcd589",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "gbuffer_order/re4.221007879.json": {
       "bytes": 4195,
       "sha256": "fd5213f42c5f9b2c9b496aedd6cec4c869047a48525dc14552f2b62f1b874a0d",
@@ -395,6 +427,12 @@
       "bytes": 3111,
       "sha256": "45218c92d04c1fdc82f02b8ad7e20f0e0d016c735027adf30cca1228ebc23a05"
     },
+    "gui/sf6.250109895.json": {
+      "bytes": 135926,
+      "sha256": "cf3639d76c87136d727b703d4e21d326aac59d5d196c2075c58bf29d75672bf6",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "gui/versions.json": {
       "bytes": 115,
       "sha256": "18bf4c4a859b632e42c0349bd7120cea512c5986b0653a34755e3dba864dd66e"
@@ -404,10 +442,22 @@
       "sha256": "bfd00f4b12121616ce81d0df4b64ee7031481bd5c48e4dbb6ff5126fd5b9d7b8",
       "format": 1
     },
+    "gui_authoring/sf6.250109895.json": {
+      "bytes": 33332,
+      "sha256": "d4cc767ced9d8fdda39f43c92d6d315a50e5d618b3a07f91d214896fd187b492",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "gui_passes/dmc5.1808168797.json": {
       "bytes": 9382,
       "sha256": "e5f55c25dc6b9568ebd2378d2e076d7144fafe9fcfb00b19531bc5bc227e64d9",
       "format": 1
+    },
+    "gui_passes/sf6.250109895.json": {
+      "bytes": 33328,
+      "sha256": "eda566f0a595d0066ac672e734c4ebc423c034d047a495ea683538e865029c73",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
     },
     "jcns/joint_view.json": {
       "bytes": 4166,
@@ -870,6 +920,36 @@
       "schema": 11,
       "game": "SF6"
     },
+    "speedtree/dd2.260511270.json": {
+      "bytes": 7157,
+      "sha256": "303d4cbea8b778222806a2957b49f64b67c33004c0cfebf96958a636f358154e",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 4
+    },
+    "speedtree/mhws.240906211.json": {
+      "bytes": 1707,
+      "sha256": "aadbe9dcb35cf7f133a96d4784399948295e13eefdd59088867e2bb8b1973130",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 4
+    },
+    "speedtree/onimushawots.260605155.json": {
+      "bytes": 1004,
+      "sha256": "7d6cb42231b80ee81000627995e72953e1423c282ba860599da65dcd30cb1838",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 4
+    },
+    "speedtree/pragmata.251112995.json": {
+      "bytes": 1867,
+      "sha256": "2002c636081c8f58bf5e8ef7c6f091e5d6fe7eb00e195d61ab6d4eb5aa3e5c74",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 4
+    },
+    "speedtree/re4.221007879.json": {
+      "bytes": 2552,
+      "sha256": "a40be1b39b9efd6f22b7e3b6a48cc53a9d0b66b83569c48e94a361b41a562fc4",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 4
+    },
     "sss_profiles/dd2.260511270.json": {
       "bytes": 1433,
       "sha256": "8c4f3e80405cead5fb98ac33b2ee587ad30a9550c70c5a4225e0e10b218eeb19",
@@ -958,6 +1038,24 @@
       "bytes": 79431,
       "sha256": "72f34bc2f56abd7be6c874343ef1e7040c5fbfa235a333d4aacc2620bc8ad5dc",
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "strands/pragmata.251112995.json": {
+      "bytes": 59149,
+      "sha256": "ce1b7980502e03fc40cb97cf1e4e49c501cd22289e60fef1c28a4aa75851320f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 18
+    },
+    "strands/re4.221007879.json": {
+      "bytes": 23160,
+      "sha256": "4e820fb8b88f959236f596178223984343a7bc24084b8dccf1d8c3465fdfae6e",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 18
+    },
+    "strands/re9.251112994.json": {
+      "bytes": 61198,
+      "sha256": "61d5de7dd19436d2bf46789c9bc3a0087bdc126afcab4bb7f39ff20b8e675fd1",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 18
     },
     "surface_outputs/dd2.260511270.json": {
       "bytes": 37235,

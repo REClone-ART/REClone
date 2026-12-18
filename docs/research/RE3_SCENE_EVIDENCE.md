@@ -11,19 +11,19 @@ The current implementation is a reconstruction from the merged Phase 3 baseline.
 - The [native controls](../../tests/scene/re3_scene_reader_tests.cpp) test every truncated prefix before a complete structural boundary, nonzero gaps, absent and aliased strings, invalid table extents, negative counts, wrong origins, overlap, broken references and a 20,000-folder chain with and without a cycle.
 - The new [folder audit](../../tools/rsz/validate_re3_scenes.py) checks SHA-256 independently, compares outer header counts and can compare all non-null rows against both local non-RT snapshots. A successful structural read can still contain an incomplete or incorrect opaque payload.
 
-### Earlier private observations awaiting a rerun
+### Private verification during Phase 4A.25
 
-The previous research transcript reported 40 Clocktower scenes and eight system scenes, with 1,049 game objects, 4,127 components, 164 folders, 293 prefab table entries and 11,574 matching non-null instances across the collection. It reported two PFB.17 samples with empty GameObject reference tables and two USER.2 samples. No build identifier or full file set was available for this reconstruction. These totals are comparison targets. Never tune the parser to force them.
+The installed CLI read 40 Clocktower and eight system scenes from a private extraction. SHA-256 before and after each read matched the report. The aggregate counts were 1,049 game objects, 4,127 components, 164 folders, 293 prefab entries, 1,062 resource rows and 99 external UserData records. All 11,574 non-null instance records matched the non-RT REasy and RE_RSZ inventories by type and CRC in a separate folder audit. With the two bundled REasy-format schemas, 44 scenes produced a non-RT candidate. The remaining four had no non-null instances and returned `no-evidence`. No retail build identifier was established.
 
-The reported camera header had `53 43 4e 00` at zero, three game objects, 21 resources and `0x97e` at `0x38`. A previous adapted research reader reportedly rebuilt 48 files identically after resolving repeated field names. This earlier experiment and REClone's in-memory byte retention are separate claims. Independent scene serialization remains open.
+The camera header contains `53 43 4e 00` at zero, three game objects, 21 resources and `0x97e` at `0x38`. An earlier experimental reader reportedly rebuilt 48 scenes identically. The new checks cover structural reading and byte retention. Independent scene serialization remains open.
 
-The earlier list comparison reported 39,755 names in a local list, 40,386 in the pinned community list, 38,973 shared and 41,168 in the union. One system scene reportedly referenced a name present only in the community list. Preserve missing and ambiguous dependency edges. No list alone proves a particular archive contains the resource.
+The local and bundled lists have 39,755 and 40,386 distinct paths respectively after lowercasing and slash normalization. Their intersection contains 38,973 names and their union 41,168. List membership cannot prove presence in a particular archive.
 
 ## Field identity
 
 The non-RT REasy RE3 pin contains eight classes with repeated nonempty field names and twelve occurrences after each first occurrence. The C++ inspector prints every later ordinal alongside the first one with `--resolution-details`. The Python comparison JSON groups all positions under `repeated_field_names`. The checks are case-sensitive within one type ID.
 
-In `via.render.ToneMapping` (`d0742287`, CRC `43607f87`), `EchoPrevRate` occurs at zero-based positions 20 and 24, both F32. The RE_RSZ input has the same ID, name and CRC but opaque `Data` at those positions. A camera experiment previously reported a byte difference at `0x10db`. The duplicate descriptors are reproducible. The specific byte change and original field values were unavailable for a fresh test.
+In `via.render.ToneMapping` (`d0742287`, CRC `43607f87`), `EchoPrevRate` occurs at zero-based positions 20 and 24, both F32. The RE_RSZ input has the same ID, name and CRC but opaque `Data` at those positions. A camera experiment previously reported a byte difference at `0x10db`. The duplicate descriptors are reproducible. The field values and specific edit have yet to be verified by a general decoder.
 
 Keep the schema digest, instance index, type ID, CRC, field ordinal and element index together. Names are labels. A name-keyed map would overwrite one value. A future decoder must prove the span of every earlier field, including alignment and array lengths, before attributing a byte to either occurrence.
 

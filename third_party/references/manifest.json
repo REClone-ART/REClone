@@ -714,6 +714,7 @@
     "revision": "19a0010086fe5a9d03288cfa69e88e1ccfe96ef5",
     "files": {
       "LICENSE": "9f81dbf17de2e32d9bd85f6def2cde42f2a908af",
+      "include/reframework/API.h": "4a6afacc9f38bd9a80c377a9b8ba14cb04d0b16f",
       "include/reframework/API.hpp": "fdeed74071e1895295c68ed8487b03fe4969e6f6",
       "shared/sdk/REGameObject.cpp": "24c29d7262250e2483d95db0e8a0ca39e5e71e92",
       "shared/sdk/REGameObject.hpp": "e6c900ef60907daa13f8c3d21ab9cf893b2c9b96",

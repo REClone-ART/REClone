@@ -216,3 +216,12 @@ endif()
 add_executable(reclone_scene_field_tests scene/re3_scene_fields_tests.cpp)
 target_link_libraries(reclone_scene_field_tests PRIVATE reclone_core)
 add_test(NAME reclone_scene_field_tests COMMAND reclone_scene_field_tests)
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_scene_field_cli_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/scene_field_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_scene_field_cli_tests PROPERTIES TIMEOUT 360)
+endif()

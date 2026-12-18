@@ -1,4 +1,5 @@
 #include "scene_inspector.hpp"
+#include "scene_field_report.hpp"
 #include "offline_data.hpp"
 #include "sha256.hpp"
 #include "user_io.hpp"
@@ -37,13 +38,13 @@ Json error_report(const scene::SceneError& error)
 int usage()
 {
     std::cerr << "Usage: reclone scene inspect <file> --profile re3-legacy"
-              << " [--catalog <validation-dir> | --bundled] [--json]\n";
+              << " [--catalog <validation-dir> | --bundled [--fields] | --fields] [--json]\n";
     return 2;
 }
 } // namespace
 
 Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optional<Path>& catalog,
-                         bool bundled)
+                         bool bundled, bool fields)
 {
     const auto parsed = scene::Re3SceneReader{}.read(bytes);
     if (!parsed.succeeded())
@@ -61,14 +62,16 @@ Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optiona
 
     std::vector<std::string> labels;
     Json comparison;
-    if (bundled)
+    rsz::schema::SchemaRegistry registry;
+    if (bundled || fields)
     {
         if (catalog)
         {
             throw std::invalid_argument("Select only one scene catalog.");
         }
         const auto profiles = bundled_re3_pins();
-        comparison = user_io::compare_catalog(rsz, offline_root(), &labels, profiles);
+        comparison = user_io::compare_catalog(rsz, offline_root(), &labels, profiles,
+                                              fields ? &registry : nullptr);
         comparison["mode"] = "bundled";
         // Only the exact legacy pin can supply labels. The alternate RT
         // snapshot can veto a match but cannot authorize any decoder.
@@ -159,6 +162,14 @@ Json inspect_scene_bytes(std::span<const std::uint8_t> bytes, const std::optiona
             {"instance", row.instance}, {"hash", hex(row.hash, 8)}, {"path", path_info(row.path)}
         });
     }
+    if (fields && report.at("catalog").at("status") == "non-rt-candidate")
+    {
+        if (registry.empty())
+        {
+            throw std::runtime_error("No verified non-RT REasy registry for field decoding.");
+        }
+        add_scene_fields(report, d, registry);
+    }
     return report;
 }
 
@@ -171,6 +182,7 @@ int handle_scene_command(int argc, char* argv[])
     }
     std::optional<Path> catalog;
     bool bundled = false;
+    bool fields = false;
     bool profile = false;
     bool json = false;
     for (int i = 4; i < argc; ++i)
@@ -185,7 +197,11 @@ int handle_scene_command(int argc, char* argv[])
         {
             bundled = true;
         }
-        else if (arg == "--catalog" && !catalog && !bundled && i + 1 < argc &&
+        else if (arg == "--fields" && !fields && !catalog)
+        {
+            fields = true;
+        }
+        else if (arg == "--catalog" && !catalog && !bundled && !fields && i + 1 < argc &&
                  argv[i + 1][0] && !std::string_view(argv[i + 1]).starts_with("--"))
         {
             catalog = Path(argv[++i]);
@@ -206,14 +222,14 @@ int handle_scene_command(int argc, char* argv[])
     try
     {
         const auto bytes = user_io::read_file(argv[3], scene::Re3SceneReader::max_file_bytes);
-        const auto report = inspect_scene_bytes(bytes, catalog, bundled);
+        const auto report = inspect_scene_bytes(bytes, catalog, bundled, fields);
         if (report.contains("error"))
         {
             std::cerr << report.dump() << '\n';
             return 1;
         }
         std::cout << report.dump(2) << '\n';
-        return (catalog || bundled) && report.at("catalog").at("status") != "non-rt-candidate" ? 3 : 0;
+        return (catalog || bundled || fields) && report.at("catalog").at("status") != "non-rt-candidate" ? 3 : 0;
     }
     catch (const std::exception& e)
     {

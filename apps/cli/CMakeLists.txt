@@ -16,6 +16,7 @@ target_sources(reclone_cli PRIVATE
     resource_command.cpp
     reference_command.cpp
     offline_data.cpp
+    game_resources.cpp
     scene_inspector.cpp
     scene_field_report.cpp
     user_inspector.cpp

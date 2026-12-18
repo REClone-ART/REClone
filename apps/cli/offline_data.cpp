@@ -1,4 +1,5 @@
 #include "offline_data.hpp"
+#include "game_resources.hpp"
 #include "sha256.hpp"
 #include "reclone/scene/scene_metadata.hpp"
 
@@ -28,7 +29,7 @@ using Registry = rsz::schema::SchemaRegistry;
 const Json& manifest()
 {
     static const auto data = Json::parse(
-#include "offline_data.inc"
+#include "manifest.inc"
     );
     return data;
 }
@@ -38,10 +39,20 @@ const std::string& str(const Json& value)
     return value.get_ref<const std::string&>();
 }
 
-// Only compiled manifest entries supply paths and expected digests.
-std::string read_data(const Path& root, const std::string& name)
+} // namespace
+
+const Json& game_catalog()
 {
-    const auto& file = manifest().at("files").at(name);
+    static const auto data = Json::parse(
+#include "game_resources.inc"
+    );
+    return data;
+}
+
+// Only compiled manifest entries supply paths and expected digests.
+std::string read_offline_table(const Path& root, const std::string& name, const Json& catalog)
+{
+    const auto& file = catalog.at("files").at(name);
     const auto size = file.at("bytes").get<std::size_t>();
     const Path path = root / name;
     if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path)))
@@ -54,6 +65,13 @@ std::string read_data(const Path& root, const std::string& name)
         throw std::runtime_error("Offline SHA-256 or size mismatch: " + name);
     }
     return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+}
+
+namespace
+{
+std::string read_data(const Path& root, const std::string& name)
+{
+    return read_offline_table(root, name, manifest());
 }
 
 user_io::Pin schema_pin(const std::string& game, std::string_view variant)
@@ -129,9 +147,13 @@ Json inspect(const Path& root, const std::string& game, const std::string& selec
              const std::string& enum_name)
 {
     const auto& m = manifest();
-    const auto& profile = m.at("games").at(game);
-    Json report = {{"report_version", 1}, {"game", game}, {"resource_revision", m.at("revision")},
+    const auto& tables = game_catalog();
+    const auto& resources = tables.at("games").at(game);
+    const auto& profile = m.at("games").contains(game) ? m.at("games").at(game) : Json::object();
+    Json report = {{"report_version", 1}, {"game", game}, {"game_resource_revision", tables.at("revision")},
+                   {"resources", resources},
                    {"schema", nullptr}, {"wrinkle", nullptr}};
+    if (!profile.empty()) report["resource_revision"] = m.at("revision");
     if (profile.contains("wrinkle"))
     {
         const auto w = Json::parse(read_data(root, str(profile.at("wrinkle"))));
@@ -164,18 +186,11 @@ Json inspect(const Path& root, const std::string& game, const std::string& selec
     {
         throw std::runtime_error("No bundled schema for " + game);
     }
-    if (profile.contains("enums"))
+    const auto enums = Json::parse(read_offline_table(root, str(resources.at("enums")), tables));
+    report["enum_count"] = enums.size();
+    if (!enum_name.empty())
     {
-        const auto enums = Json::parse(read_data(root, str(profile.at("enums"))));
-        report["enum_count"] = enums.size();
-        if (!enum_name.empty())
-        {
-            report["enum"] = {{"name", enum_name}, {"values", enums.at(enum_name)}};
-        }
-    }
-    else if (!enum_name.empty())
-    {
-        throw std::runtime_error("No bundled enums for " + game);
+        report["enum"] = {{"name", enum_name}, {"values", enums.at(enum_name)}};
     }
     if (profile.contains("names"))
     {
@@ -232,12 +247,16 @@ std::string bundled_re3_names()
 
 int handle_metadata_command(int argc, char* argv[])
 {
+    if (argc < 3 || std::string_view(argv[2]) != "inspect")
+    {
+        return handle_game_resources(argc, argv);
+    }
     const auto usage = []() {
-        std::cerr << "Usage: reclone metadata inspect --game <DMC5|RE2|RE2RT|RE3|RE3RT|RE7RT>"
+        std::cerr << "Usage: reclone metadata inspect --game <game>"
                      " [--root <dir>] [--class <name>] [--enum <name>]\n";
         return 2;
     };
-    if (argc < 5 || std::string_view(argv[2]) != "inspect")
+    if (argc < 5)
     {
         return usage();
     }
@@ -255,7 +274,7 @@ int handle_metadata_command(int argc, char* argv[])
         else if (option == "--root" && directory.empty()) directory = argv[i + 1];
         else return usage();
     }
-    if (!manifest().at("games").contains(game))
+    if (!game_catalog().at("games").contains(game))
     {
         return usage();
     }

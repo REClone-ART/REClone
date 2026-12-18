@@ -1,21 +1,29 @@
-# Pin the manifest into the executable. Ship only its explicit data files.
+# Keep the scene pins independent of the additional game tables. The same
+# RE3 enum file occurs in both snapshots and is packaged only once.
 set(data_root "${PROJECT_SOURCE_DIR}/resources/reeasy")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${data_root}/manifest.json")
-file(READ "${data_root}/manifest.json" data_manifest)
-file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/offline_data.inc"
-    CONTENT "R\"pins(@data_manifest@)pins\"\n" @ONLY)
+set(data_files LICENSE.txt)
+foreach(catalog IN ITEMS manifest game_resources)
+    set(path "${data_root}/${catalog}.json")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")
+    file(READ "${path}" data_manifest)
+    # Keep individual literals short on MSVC.
+    string(REPLACE "\n" ")pins\"\nR\"pins(" literals "${data_manifest}")
+    file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${catalog}.inc"
+        CONTENT "R\"pins(@literals@)pins\"\n" @ONLY)
 
-set(data_files LICENSE.txt manifest.json)
-string(JSON data_count LENGTH "${data_manifest}" files)
-math(EXPR last "${data_count} - 1")
-foreach(i RANGE 0 ${last})
-    string(JSON entry MEMBER "${data_manifest}" files ${i})
-    if(NOT entry MATCHES "^([a-z]+/)?[a-zA-Z0-9_]+([.][0-9]+)?[.](json|list)$")
-        message(FATAL_ERROR "Unexpected offline resource path: ${entry}")
-    endif()
-    list(APPEND data_files "${entry}")
+    list(APPEND data_files "${catalog}.json")
+    string(JSON data_count LENGTH "${data_manifest}" files)
+    math(EXPR last "${data_count} - 1")
+    foreach(i RANGE 0 ${last})
+        string(JSON entry MEMBER "${data_manifest}" files ${i})
+        if(NOT entry MATCHES "^([a-z_]+/)?[a-zA-Z0-9_]+([.][0-9]+)?[.](json|list)$")
+            message(FATAL_ERROR "Unexpected offline resource path: ${entry}")
+        endif()
+        list(APPEND data_files "${entry}")
+    endforeach()
 endforeach()
 
+list(REMOVE_DUPLICATES data_files)
 set(copy_commands "")
 foreach(entry IN LISTS data_files)
     get_filename_component(folder "${entry}" DIRECTORY)

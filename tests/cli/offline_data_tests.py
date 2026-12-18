@@ -65,7 +65,7 @@ class Offline(unittest.TestCase):
                 self.assertEqual(r["schema"]["status"], "alternate")
                 self.assertEqual(r["schema"]["class_count"], count)
                 self.assertNotEqual(r["schema"]["sha256"], r["schema"]["upstream_sha256"])
-                self.assertNotIn("enum_count", r)
+                self.assertGreater(r["enum_count"], 0)
                 if game == "DMC5":
                     self.assertIsNone(r["wrinkle"])
                 else:

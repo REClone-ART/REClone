@@ -28,8 +28,7 @@
       "wrinkle": "wrinkle/re3.1905100741.json",
       "resource_version": 1905100741,
       "target": 0,
-      "enums": "enums/re3_enums.json",
-      "names": "lists/RE3_STM.list"
+      "enums": "enums/re3_enums.json"
     },
     "RE3RT": {
       "schema": "schemas/rszre3rt.json",
@@ -48,10 +47,6 @@
     "enums/re3_enums.json": {
       "bytes": 1388380,
       "sha256": "a3639fab68b3f77d434ab351a6f7e501161e1bd65d64ef476ab0930f7037750a"
-    },
-    "lists/RE3_STM.list": {
-      "bytes": 3662904,
-      "sha256": "2869e91be2081f64dfe3f7e92f2bae377bf470998f5ad2f0b422d97942d5c285"
     },
     "rsz_instance_defaults.json": {
       "bytes": 614,

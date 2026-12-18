@@ -37,7 +37,7 @@ class Offline(unittest.TestCase):
         report = self.inspect("RE3", "--class", "via.render.ToneMapping", "--enum", name)
         self.assertEqual(report["schema"]["status"], "exact")
         self.assertEqual(report["schema"]["class_count"], 81952)
-        self.assertEqual(report["name_count"], 40386)
+        self.assertEqual(report["name_count"], 40405)
         self.assertEqual(report["enum_count"], 3350)
         self.assertEqual(report["enum"]["values"][0], {"name": "Default", "value": 0})
         self.assertEqual([f["ordinal"] for f in report["class"]["fields"]
@@ -125,6 +125,51 @@ class Offline(unittest.TestCase):
         self.invoke("resource", "list", *opts, "--bundled", code=2)
         inspected = self.invoke("resource", "inspect", key, *opts, "--scene", "--bundled")
         self.assertEqual(inspected["inspection"]["rsz"]["instances"][3]["reasy_name"], "via.Transform")
+
+    def test_ekey_profiles(self):
+        profiles = self.invoke("resource", "profiles")
+        self.assertEqual(profiles["repository"], "Ekey/REE.PAK.Tool")
+        # Independent UTF-16LE Murmur3 vectors. The RE3 legacy name is absent
+        # from the older REasy list. Several releases share an identical key.
+        cases = [
+            ("re2z-rt", 0x07F4801B5BC7293F, "natives/stm/vfx/collision.fxct.4"),
+            ("re2-rt", 0xD40E251BD4B24E8C, "natives/stm/gen/psopatch.psop.1"),
+            ("re2-legacy", 0x494B52C7548D2A3F, "natives/x64/vfx/collision.fxct.1"),
+            ("re3z-rt", 0xD40E251BD4B24E8C, "natives/stm/gen/psopatch.psop.1"),
+            ("re3-rt", 0xD40E251BD4B24E8C, "natives/stm/gen/psopatch.psop.1"),
+            ("re3-legacy", 0xFD12BC89FD18956A, "natives/stm/escape/ui/ui0600/tex/ui0601_00_02.uvs.7"),
+            ("re7-rt", 0xD40E251BD4B24E8C, "natives/stm/gen/psopatch.psop.1"),
+            ("re7-legacy", 0x9BC30F99ACF85FC6, "natives/x64/ui/config.gcf.12"),
+        ]
+        self.assertCountEqual(profiles["profiles"], [c[0] for c in cases])
+        path = self.root / "example.pak"
+        for profile, key, name in cases:
+            with self.subTest(profile=profile):
+                path.write_bytes(pak((key, 0, b"example", 7)))
+                args = ["--profile", profile, "--pak", path, "--bundled-names"]
+                report = self.invoke("resource", "inspect", name[12:].upper(), *args)
+                spec = profiles["profiles"][profile]
+                self.assertEqual(report["name_list"], spec["list"])
+                self.assertEqual(report["unmatched_names"], spec["count"] - 1)
+                self.assertEqual(report["duplicate_names"], 0)
+                self.assertEqual(report["entry"]["name_candidates"], [name])
+                self.assertEqual(report["match"]["key"], name)
+                self.assertEqual("profile_suffix" in report["match"], profile == "re3-legacy")
+
+    def test_native_root_and_decoder_isolation(self):
+        (self.root / "Example.user.2").write_bytes(b"not a RE3 user file")
+        args = ["--profile", "re7-legacy", "--x64", self.root]
+        result = self.invoke("resource", "inspect", "example.user.2", *args)
+        self.assertEqual(result["entry"]["key"], "natives/x64/example.user.2")
+        self.assertEqual(result["mounts"][0]["source"], "x64")
+        self.assertNotIn("inspection", result)
+        self.invoke("resource", "inspect", "natives/stm/example.user.2", *args, code=2)
+        self.invoke("resource", "inspect", "../secret", *args, code=2)
+        self.invoke("resource", "deps", "example.user.2", *args, code=2)
+        self.invoke("resource", "list", "--profile", "re2-legacy", "--stm", self.root, code=2)
+        self.invoke("resource", "list", "--profile", "re3-legacy", "--x64", self.root, code=2)
+        self.invoke("resource", "inspect", "item.scn.20", "--profile", "re3-rt",
+                    "--stm", self.root, "--scene", code=2)
 
     def test_rank(self):
         path = self.root / "example.user.2"

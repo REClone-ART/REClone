@@ -1,5 +1,7 @@
 #pragma once
 
+#include "reclone/resource/path.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -12,7 +14,7 @@
 
 namespace reclone::resource
 {
-enum class Source { Stm, Pak };
+enum class Source { Stm, Pak, X64 };
 enum class Codec { Stored, Deflate, Zstd };
 
 struct Mount
@@ -28,13 +30,14 @@ struct Options
     std::size_t max_bytes = 64u << 20;
     std::size_t cache_bytes = 32u << 20;
     std::stop_token stop;
+    PathRoot root = PathRoot::Stm;
 };
 
 struct Entry
 {
     std::size_t mount;
     std::uint64_t hash;
-    std::string spelling; // loose files only, relative to the STM directory
+    std::string spelling; // loose files only, relative to the selected native root
     std::uint64_t offset;
     std::uint64_t stored_size;
     std::uint64_t size;

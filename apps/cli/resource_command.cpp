@@ -35,6 +35,7 @@ using Path = std::filesystem::path;
 struct Request
 {
     std::string action;
+    std::string profile;
     std::string path;
     std::vector<Mount> mounts;
     Options options;
@@ -52,8 +53,8 @@ struct Request
 [[noreturn]] void usage()
 {
     throw std::invalid_argument(
-        "Usage: reclone resource list | inspect <path> | extract <path> | deps <path>\n"
-        "  --profile re3-legacy --stm <natives/stm> or --pak <file> (repeatable)\n"
+        "Usage: reclone resource profiles | list | inspect <path> | extract <path> | deps <path>\n"
+        "  --profile <id> --stm <dir> or --x64 <dir> or --pak <file> (repeatable)\n"
         "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
         "  inspect: [--scene [--bundled] [--fields]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
@@ -90,21 +91,21 @@ Request parse(int argc, char* argv[])
         {
             usage();
         }
-        r.path = normalize_path(take());
+        r.path = take();
     }
-    bool profile = false;
     bool json = false;
     bool bounded = false;
     while (cursor < argc)
     {
         const std::string_view key = argv[cursor++];
-        if (key == "--profile" && !profile && take() == "re3-legacy")
+        if (key == "--profile" && r.profile.empty())
         {
-            profile = true;
+            r.profile = take();
         }
-        else if (key == "--stm" || key == "--pak")
+        else if (key == "--stm" || key == "--x64" || key == "--pak")
         {
-            r.mounts.push_back({key == "--stm" ? Source::Stm : Source::Pak, Path(take())});
+            const auto source = key == "--pak" ? Source::Pak : key == "--stm" ? Source::Stm : Source::X64;
+            r.mounts.push_back({source, Path(take())});
         }
         else if (key == "--bundled-names" && !r.bundled_names && !r.options.names)
         {
@@ -147,13 +148,11 @@ Request parse(int argc, char* argv[])
                 usage();
             }
         }
-        else if (key == "--scene" && !r.scene && r.action == "inspect" &&
-                 r.path.ends_with(".scn.20"))
+        else if (key == "--scene" && !r.scene && r.action == "inspect")
         {
             r.scene = true;
         }
-        else if (key == "--rank-fields" && !r.rank && r.action == "inspect" &&
-                 r.path.ends_with(".user.2"))
+        else if (key == "--rank-fields" && !r.rank && r.action == "inspect")
         {
             r.rank = take();
         }
@@ -186,7 +185,18 @@ Request parse(int argc, char* argv[])
             usage();
         }
     }
-    if (!profile || ((r.bundled || r.fields) && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
+    const auto& profiles = ekey_catalog().at("profiles");
+    if (!profiles.contains(r.profile)) usage();
+    const bool x64 = profiles.at(r.profile).at("root") == "x64";
+    r.options.root = x64 ? PathRoot::X64 : PathRoot::Stm;
+    for (const auto& mount : r.mounts)
+    {
+        if (mount.source != Source::Pak && (mount.source == Source::X64) != x64) usage();
+    }
+    if (!r.path.empty()) r.path = normalize_path(r.path, r.options.root);
+    if ((r.profile != "re3-legacy" && (r.action == "deps" || r.scene || r.rank)) ||
+        (r.scene && !r.path.ends_with(".scn.20")) || (r.rank && !r.path.ends_with(".user.2")) ||
+        ((r.bundled || r.fields) && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
         !r.options.max_bytes || r.options.max_bytes > (256u << 20) ||
         (r.action == "extract" && !r.output))
     {
@@ -199,7 +209,7 @@ Request parse(int argc, char* argv[])
     return r;
 }
 
-Json entry_info(const Catalog& catalog, std::size_t id)
+Json entry_info(const Catalog& catalog, std::size_t id, const Request& r)
 {
     const auto& e = catalog.entries()[id];
     Json row = {
@@ -214,7 +224,7 @@ Json entry_info(const Catalog& catalog, std::size_t id)
         row["checksum_word"] = hex(e.checksum, 16);
         row["name_candidates"] = catalog.names(e.hash);
         row["name_evidence"] = catalog.names(e.hash).empty() ? "hash-only" : "list-candidate";
-        if (catalog.names(e.hash).size() == 1)
+        if (r.profile == "re3-legacy" && catalog.names(e.hash).size() == 1)
         {
             row["profile_suffix"] = re3_suffix(catalog.names(e.hash).front());
         }
@@ -223,20 +233,21 @@ Json entry_info(const Catalog& catalog, std::size_t id)
     {
         row["name_evidence"] = "loose-file";
         row["spelling"] = e.spelling;
-        row["profile_suffix"] = re3_suffix("natives/stm/" + e.spelling);
-        row["key"] = normalize_path("natives/stm/" + e.spelling);
+        const auto key = normalize_path(std::string(native_prefix(r.options.root)) + e.spelling, r.options.root);
+        if (r.profile == "re3-legacy") row["profile_suffix"] = re3_suffix(key);
+        row["key"] = key;
     }
     return row;
 }
 
-Json describe(const Match& match)
+Json describe(const Match& match, bool legacy_re3)
 {
     Json out = {{"status", match.status}, {"candidates", match.candidates},
                 {"selected", match.selected ? Json(*match.selected) : Json(nullptr)}};
     if (!match.key.empty())
     {
         out["key"] = match.key;
-        out["profile_suffix"] = re3_suffix(match.key);
+        if (legacy_re3) out["profile_suffix"] = re3_suffix(match.key);
         out["hash"] = hex(match.hash, 16);
     }
     return out;
@@ -250,7 +261,7 @@ void list(Json& out, const Catalog& catalog, const Request& r)
     auto rows = Json::array();
     for (auto i = start; i < end; ++i)
     {
-        rows.push_back(entry_info(catalog, i));
+        rows.push_back(entry_info(catalog, i, r));
     }
     out["offset"] = start;
     out["next_offset"] = end == count ? Json(nullptr) : Json(end);
@@ -269,7 +280,7 @@ int dependencies(Json& out, Catalog& catalog, const Request& request)
     {
         Json row = {{"source", e.source}, {"table", e.table}, {"ordinal", e.ordinal},
                     {"record_offset", e.record_offset}, {"traversal", e.traversal},
-                    {"target", describe(e.target)}};
+                    {"target", describe(e.target, true)}};
         row["string_offset"] = e.string_offset ? Json(*e.string_offset) : Json(nullptr);
         if (e.instance)
         {
@@ -292,18 +303,20 @@ int dependencies(Json& out, Catalog& catalog, const Request& request)
 int run(Json& out, const Request& request)
 {
     Catalog catalog(request.mounts, request.options,
-                    request.bundled_names ? bundled_re3_names() : std::string{});
-    out = {{"report_version", 1}, {"action", request.action}, {"profile", "re3-legacy"},
+                    request.bundled_names ? bundled_names(request.profile) : std::string{});
+    out = {{"report_version", 1}, {"action", request.action}, {"profile", request.profile},
            {"entry_count", catalog.entries().size()}, {"duplicate_names", catalog.duplicate_names()},
            {"unmatched_names", catalog.unmatched_names()}, {"prefer_last", request.options.prefer_last}};
     if (request.bundled_names)
     {
-        out["name_source"] = "bundled-re3";
+        out["name_source"] = ekey_catalog().at("repository");
+        out["name_revision"] = ekey_catalog().at("revision");
+        out["name_list"] = ekey_catalog().at("profiles").at(request.profile).at("list");
     }
     out["mounts"] = Json::array();
     for (std::size_t i = 0; i < request.mounts.size(); ++i)
     {
-        Json mount = {{"id", i}, {"source", "stm"}};
+        Json mount = {{"id", i}, {"source", request.options.root == PathRoot::X64 ? "x64" : "stm"}};
         if (request.mounts[i].source == Source::Pak)
         {
             mount["source"] = "pak";
@@ -318,13 +331,13 @@ int run(Json& out, const Request& request)
         return 0;
     }
     const auto match = catalog.resolve(request.path);
-    out["match"] = describe(match);
+    out["match"] = describe(match, request.profile == "re3-legacy");
     if (!match.selected)
     {
         return 3;
     }
     const auto id = *match.selected;
-    out["entry"] = entry_info(catalog, id);
+    out["entry"] = entry_info(catalog, id, request);
     if (request.action == "deps")
     {
         return dependencies(out, catalog, request);
@@ -341,7 +354,7 @@ int run(Json& out, const Request& request)
     {
         if (catalog.contains_output(*request.output))
         {
-            throw std::runtime_error("Extraction inside an STM mount is disabled.");
+            throw std::runtime_error("Extraction inside a loose mount is disabled.");
         }
         publish_verified(*request.output, *bytes, [&](const Path& staged) {
             if (user_io::read_file(staged, request.options.max_bytes) != *bytes ||
@@ -366,7 +379,7 @@ int run(Json& out, const Request& request)
             return 3;
         }
     }
-    else if (match.key.ends_with(".user.2"))
+    else if (request.profile == "re3-legacy" && match.key.ends_with(".user.2"))
     {
         out["inspection"] = inspect_user_bytes(*bytes, std::nullopt, request.rank);
     }
@@ -376,6 +389,11 @@ int run(Json& out, const Request& request)
 
 int handle_resource_command(int argc, char* argv[])
 {
+    if (argc == 3 && std::string_view(argv[2]) == "profiles")
+    {
+        std::cout << ekey_catalog().dump(2) << '\n';
+        return 0;
+    }
     Request request;
     try
     {

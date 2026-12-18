@@ -49,7 +49,7 @@ class OfflineData(unittest.TestCase):
 
     def test_resource_bytes_and_scope(self):
         files = self.manifest["files"]
-        self.assertEqual(len(files), 15)
+        self.assertEqual(len(files), 14)
         for name, pin in files.items():
             path = offline.ROOT / name
             self.assertEqual(offline.digest(path), pin["sha256"], name)
@@ -57,6 +57,27 @@ class OfflineData(unittest.TestCase):
             if not name.startswith("schemas/"):
                 self.assertEqual(pin, self.inventory["files"][name])
         self.assertNotIn("scene_folder_options.json", files)  # RE4 only at this revision
+
+    def test_ekey_lists(self):
+        catalog = json.loads((offline.ROOT / "ekey.json").read_bytes())
+        self.assertEqual(len(catalog["profiles"]), 8)
+        self.assertEqual({row["list"] for row in catalog["profiles"].values()}, set(catalog["files"]))
+        self.assertNotIn("lists/RE3_STM.list", self.manifest["files"])
+        total = 0
+        for row in catalog["profiles"].values():
+            path = row["list"]
+            pin = catalog["files"][path]
+            data = (offline.ROOT / path).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), pin["sha256"])
+            self.assertEqual(len(data), pin["bytes"])
+            oid = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+            self.assertEqual(oid, pin["git_blob"])
+            names = data.decode("utf-8-sig").splitlines()
+            self.assertEqual(len(names), row["count"])
+            self.assertEqual(len(set(n.lower() for n in names)), len(names))
+            self.assertTrue(all(n.startswith("natives/" + row["root"] + "/") for n in names))
+            total += len(names)
+        self.assertEqual(total, 359722)
 
     def test_local_differences(self):
         pin = {"bytes": 1, "sha256": hashlib.sha256(b"a").hexdigest()}

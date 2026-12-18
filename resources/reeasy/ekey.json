@@ -1,0 +1,95 @@
+{
+  "repository": "Ekey/REE.PAK.Tool",
+  "revision": "d22c15314e84eecd31480acfe692092c48043ac0",
+  "directory": "Projects",
+  "profiles": {
+    "re2z-rt": {
+      "root": "stm",
+      "list": "lists/RE2Z_RT_STM_Release.list",
+      "count": 37609
+    },
+    "re2-rt": {
+      "root": "stm",
+      "list": "lists/RE2_RT_STM_Release.list",
+      "count": 42237,
+      "game": "RE2RT"
+    },
+    "re2-legacy": {
+      "root": "x64",
+      "list": "lists/RE2_STM_Release.list",
+      "count": 43219,
+      "game": "RE2"
+    },
+    "re3z-rt": {
+      "root": "stm",
+      "list": "lists/RE3Z_RT_STM_Release.list",
+      "count": 38942
+    },
+    "re3-rt": {
+      "root": "stm",
+      "list": "lists/RE3_RT_STM_Release.list",
+      "count": 40475,
+      "game": "RE3RT"
+    },
+    "re3-legacy": {
+      "root": "stm",
+      "list": "lists/RE3_STM_Release.list",
+      "count": 40405,
+      "game": "RE3"
+    },
+    "re7-rt": {
+      "root": "stm",
+      "list": "lists/RE7_RT_STM_Release.list",
+      "count": 56792,
+      "game": "RE7RT"
+    },
+    "re7-legacy": {
+      "root": "x64",
+      "list": "lists/RE7_STM_Release.list",
+      "count": 60043,
+      "game": "RE7"
+    }
+  },
+  "files": {
+    "lists/RE2Z_RT_STM_Release.list": {
+      "bytes": 3457072,
+      "sha256": "973ecd8b39282cda917a69902318d512d53a88a416e6959e354da33e63bbbea2",
+      "git_blob": "34507a80c1e735bdfd019c51dd51ec5b479fdd8f"
+    },
+    "lists/RE2_RT_STM_Release.list": {
+      "bytes": 3808804,
+      "sha256": "4f5c2608990a29f1e543a3686320246c5aa68851dc0d28e259f392053f959690",
+      "git_blob": "f5356accd8ebe79bf170a78cbafca3c8c04be06b"
+    },
+    "lists/RE2_STM_Release.list": {
+      "bytes": 3942642,
+      "sha256": "dc253c0f1cb989436fd17dd205a8c15263900f0d0f62c8de41bd2d6028e05955",
+      "git_blob": "8c846e3a0d8970606f9039d8494d987da961e692"
+    },
+    "lists/RE3Z_RT_STM_Release.list": {
+      "bytes": 3433692,
+      "sha256": "1c068d8d710a4c0a104f63248b2180d9f631dbe557d3495bf67471812b2b6a81",
+      "git_blob": "f666e173b8faa4dd8f423aafd3a3359baa471a92"
+    },
+    "lists/RE3_RT_STM_Release.list": {
+      "bytes": 3560641,
+      "sha256": "7cd764b63df7880f5d5b9b247a3346ec9a1fecfc24cc7dc4e7efde7e9318ba1e",
+      "git_blob": "35d048dbe7744e953a21bf0ea35ae7ebdc172dc7"
+    },
+    "lists/RE3_STM_Release.list": {
+      "bytes": 3664006,
+      "sha256": "c176cdce96feea0a313adbc2b097925a0d8a954c62091d80216bc9dd63ac606d",
+      "git_blob": "62b71dac10cd747e58bf10815ff79afa87fe8dc1"
+    },
+    "lists/RE7_RT_STM_Release.list": {
+      "bytes": 4109981,
+      "sha256": "cfa7ebfd26db78bf8213eddf055daf23a67f3f019a8abdec827583776000034d",
+      "git_blob": "b38f3b095689f10340d80538675c5bdea9343b79"
+    },
+    "lists/RE7_STM_Release.list": {
+      "bytes": 4282924,
+      "sha256": "b397dd8ccb0d00c4a709e1742b3817833dcf80564ab44445068eedd7eca7e367",
+      "git_blob": "d024d7f16132fabb195bb06e945600e26ddb59e4"
+    }
+  }
+}

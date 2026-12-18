@@ -95,7 +95,7 @@ struct Catalog::Impl
             detail::checkpoint(options.stop);
             if (++visits > 1000000 || it.depth() > 64)
             {
-                throw std::runtime_error("STM directory traversal budget exceeded.");
+                throw std::runtime_error("Native directory traversal budget exceeded.");
             }
             reject_link(it->path());
             if (it->is_directory())
@@ -104,15 +104,15 @@ struct Catalog::Impl
             }
             if (!it->is_regular_file() || entries.size() + files.size() >= detail::max_entries)
             {
-                throw std::runtime_error("Unsupported STM entry or excessive resource count.");
+                throw std::runtime_error("Unsupported loose entry or excessive resource count.");
             }
             auto spelling = it->path().lexically_relative(root).generic_string();
             if (spelling.find('\\') != std::string::npos || spelling.size() > path_budget)
             {
-                throw std::runtime_error("Invalid STM name or total path budget exceeded.");
+                throw std::runtime_error("Invalid loose name or total path budget exceeded.");
             }
             path_budget -= spelling.size();
-            const auto hash = path_hash("natives/stm/" + spelling);
+            const auto hash = path_hash(std::string(native_prefix(options.root)) + spelling, options.root);
             const auto size = it->file_size();
             files.push_back({{id, hash, std::move(spelling), 0, size, size, Codec::Stored, 0},
                              it->last_write_time()});
@@ -162,10 +162,10 @@ struct Catalog::Impl
             {
                 continue;
             }
-            const auto key = normalize_path(line);
-            auto& bucket = index[path_hash(key)];
+            const auto key = normalize_path(line, options.root);
+            auto& bucket = index[path_hash(key, options.root)];
             if (std::ranges::any_of(bucket.names, [&](const auto& n) {
-                    return normalize_path(n) == key;
+                    return normalize_path(n, options.root) == key;
                 }))
             {
                 ++duplicates;
@@ -190,7 +190,7 @@ struct Catalog::Impl
         const auto& e = entries.at(id);
         const auto& mount = mounts[e.mount];
         const auto& archive = archives[e.mount];
-        const bool loose = mount.source == Source::Stm;
+        const bool loose = mount.source != Source::Pak;
         auto path = mount.path;
         reject_link(path);
         if (loose)
@@ -232,8 +232,12 @@ Catalog::Catalog(std::vector<Mount> mounts, Options options, std::string name_li
         auto& m = p.mounts[id];
         reject_link(m.path);
         m.path = fs::canonical(m.path);
-        if (m.source == Source::Stm)
+        if (m.source != Source::Pak)
         {
+            if ((m.source == Source::X64) != (p.options.root == PathRoot::X64))
+            {
+                throw std::invalid_argument("Mount does not match the selected native root.");
+            }
             p.scan(id);
         }
         else
@@ -263,7 +267,8 @@ Catalog::Catalog(std::vector<Mount> mounts, Options options, std::string name_li
         bucket.indices.push_back(i);
         if (!entry.spelling.empty())
         {
-            bucket.record(normalize_path("natives/stm/" + entry.spelling));
+            bucket.record(normalize_path(std::string(native_prefix(p.options.root)) + entry.spelling,
+                                         p.options.root));
         }
     }
     if (p.options.names)
@@ -295,8 +300,8 @@ Match Catalog::resolve(std::string_view path) const
 {
     checkpoint();
     Match match;
-    match.key = normalize_path(path);
-    match.hash = path_hash(match.key);
+    match.key = normalize_path(path, impl_->options.root);
+    match.hash = path_hash(match.key, impl_->options.root);
     const auto found = impl_->index.find(match.hash);
     if (found == impl_->index.end() || found->second.indices.empty())
     {
@@ -334,7 +339,7 @@ std::shared_ptr<const Bytes> Catalog::read(std::size_t id)
     }
     const auto& entry = p.entries.at(id);
     std::ifstream loose;
-    if (p.mounts[entry.mount].source == Source::Stm)
+    if (p.mounts[entry.mount].source != Source::Pak)
     {
         loose.open(path, std::ios::binary);
         if (!loose)
@@ -368,7 +373,7 @@ bool Catalog::contains_output(const fs::path& output) const
     {
         for (const auto& m : impl_->mounts)
         {
-            if (m.source == Source::Stm && fs::equivalent(parent, m.path))
+            if (m.source != Source::Pak && fs::equivalent(parent, m.path))
             {
                 return true;
             }

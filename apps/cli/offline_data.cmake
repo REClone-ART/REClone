@@ -1,8 +1,8 @@
 # Keep the scene pins independent of the additional game tables. The same
 # RE3 enum file occurs in both snapshots and is packaged only once.
 set(data_root "${PROJECT_SOURCE_DIR}/resources/reeasy")
-set(data_files LICENSE.txt)
-foreach(catalog IN ITEMS manifest game_resources asset_tables)
+set(data_files LICENSE.txt lists/NOTICE.txt)
+foreach(catalog IN ITEMS manifest game_resources asset_tables ekey)
     set(path "${data_root}/${catalog}.json")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")
     file(READ "${path}" data_manifest)

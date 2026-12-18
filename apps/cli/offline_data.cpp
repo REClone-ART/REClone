@@ -192,10 +192,13 @@ Json inspect(const Path& root, const std::string& game, const std::string& selec
     {
         report["enum"] = {{"name", enum_name}, {"values", enums.at(enum_name)}};
     }
-    if (profile.contains("names"))
+    for (const auto& [id, info] : ekey_catalog().at("profiles").items())
     {
-        const auto names = read_data(root, str(profile.at("names")));
-        report["name_count"] = std::ranges::count(names, '\n');
+        if (info.value("game", "") != game) continue;
+        const auto names = read_offline_table(root, str(info.at("list")), ekey_catalog());
+        report["name_count"] = std::ranges::count(names, '\n') + !names.ends_with('\n');
+        report["name_profile"] = id;
+        report["name_source"] = ekey_catalog().at("repository");
     }
     return report;
 }
@@ -240,9 +243,18 @@ std::array<user_io::Pin, 2> bundled_re3_pins()
     return {legacy, schema_pin("RE3RT", "re3-rt")};
 }
 
-std::string bundled_re3_names()
+const Json& ekey_catalog()
 {
-    return read_data(offline_root(), str(manifest().at("games").at("RE3").at("names")));
+    static const auto data = Json::parse(
+#include "ekey.inc"
+    );
+    return data;
+}
+
+std::string bundled_names(const std::string& profile)
+{
+    const auto& catalog = ekey_catalog();
+    return read_offline_table(offline_root(), str(catalog.at("profiles").at(profile).at("list")), catalog);
 }
 
 int handle_metadata_command(int argc, char* argv[])

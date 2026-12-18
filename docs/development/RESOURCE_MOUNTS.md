@@ -1,6 +1,6 @@
 # Resource mounts and archive inspection
 
-Index a local `natives/stm` or `natives/x64` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. There is no package writer, installer or automatic game-directory search.
+Index a local `natives/stm` or `natives/x64` directory or a plain `KPKA` 4.0 archive. Search by virtual path, read a resource directly from its mount, trace declared USER dependencies or extract a single verified copy. All sources are opened read-only. The CLI does not write archives or search game directories.
 
 ## Choose the native root
 
@@ -17,7 +17,34 @@ reclone resource list --profile re7-legacy --x64 /path/to/natives/x64 --limit 5
 reclone resource list --profile re3-legacy --pak /path/to/plain-v4.pak --bundled-names
 ```
 
-All eight profiles support listing, byte inspection and extraction within the archive limits below. A profile identifies a path namespace. It cannot authenticate a game build or add support for another archive layout. Only `re3-legacy` enables suffix hints, USER parsing, dependencies, game-rank inspection and scene decoding. Z lists retain independent identities.
+These eight bundled profiles support listing, byte inspection and extraction within the archive limits below. A profile identifies a path namespace. It cannot authenticate a game build or add support for another archive layout. Only `re3-legacy` enables suffix hints, USER parsing, dependencies, game-rank inspection and scene decoding. Z lists retain independent identities.
+
+## Optional Steam dictionaries
+
+The [catalog](../../resources/metadata/ekey.json) also defines 17 profiles with 2,148,368 paths. They use the same archive limits as the bundled profiles. The CLI works offline. An optional list is needed only for resolving archive names with `--bundled-names`. The build and tests never fetch these dictionaries.
+
+| Root | Additional profile IDs |
+| --- | --- |
+| `x64` | `dmc5` |
+| `stm` | `re4`, `re7z-rt`, `re8`, `re8z`, `re9`, `reresistance`, `reverse` |
+| `stm` | `dd2`, `drdr`, `kunitsugami`, `mhrise`, `mhws`, `o2`, `onimushawots`, `pragmata`, `sf6` |
+
+Use `reresistance` for Ekey's `RER` and `reverse` for Re:Verse (`RERE`). Z releases and Re:Verse have independent dictionaries without an automatic schema association.
+
+From the repository root in PowerShell, select one of these approaches. Point `$cli` to your installed executable. Adjust the example drive and folder to match your local copy.
+
+```powershell
+$cli = "./out/reclone/bin/reclone.exe"
+# Use your own Ekey Projects directory
+python tools/install_path_lists.py --cli $cli --source "D:\REE.PAK.Tool\Projects" --profile re4
+# Or fetch the same file at the catalog revision
+python tools/install_path_lists.py --cli $cli --download --profile re4
+& $cli resource profiles
+```
+
+Repeat `--profile` or substitute `--all` for every registered profile. All optional files total 180,414,530 bytes. Use only lists you have permission to use. The installer checks the executable's catalog, file size, Git blob ID and SHA-256. It publishes verified files beside the CLI using a hard link on the same filesystem. It requires a filesystem that supports hard links, such as NTFS. Existing mismatches stop installation without overwriting the file. The CLI verifies the selected dictionary again. After installing to another location, rerun the installer there.
+
+To reproduce the offline hash check, install the optional Python `mmh3` package and run `python tools/verify_path_lists.py --cli $cli` after staging all lists. Limit the check with `--profile re4` for one installed dictionary. The script creates temporary KPKA 4.0 indexes using independently computed UTF-16LE keys. All 2,508,090 names across 25 profiles matched with zero duplicate hashes within each profile. This checks name resolution only. Retail game builds can contain other entries and archive versions.
 
 ## Start with an extracted RE3 folder
 
@@ -111,7 +138,7 @@ CMake prefers installed zlib and Zstandard. The [codec configuration](../../cmak
 ## Verification and evidence
 
 - The [REasy header, table and reader](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/pakfile.py), [writer](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/writer.py), [hash construction](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/pak/utils.py) and [seed](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/utils/hash_util.py) informed the supported subset. The lower 32 bits hash the lowercase path, the upper 32 the uppercase path, using MurmurHash3 x86_32 on UTF-16LE with seed `0xffffffff`.
-- The Ekey profiles contain 359,722 entries in total. Independently hashing each list into a synthetic plain KPKA 4.0 archive produced zero unmatched names and zero duplicate keys within each profile. This exercise checked name lookup only.
+- The eight bundled Ekey profiles contain 359,722 entries in total. Independently hashing each list into a synthetic plain KPKA 4.0 archive produced zero unmatched names and zero duplicate keys within each profile. This exercise checked name lookup only.
 - In an earlier comparison, all **40,386** names in the [pinned RE3 STM list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list) matched the independent Python mmh3 results. Four names contain significant leading spaces in a component. The list also supplies the seven candidate suffixes above.
 - Local comparison used four resources, including the private RE3 sample, in each of three generated archives. A Python 3.12 harness used REasy's reader, writer and hash functions, adapted import and worker setup, and used Python zlib for raw DEFLATE compression. All **12** extractions matched the originals and reader output. The loose file and all three archives reproduced the earlier **641-row** game-rank inspection. The private file had no rows in the three dependency tables.
 - Additional local checks compared 60 cases across chunk boundaries and read an entry at a sparse offset above 4 GiB. Generated cross-mount USER controls exercise missing paths, aliases and cycles. See [the earlier evidence](../research/RE_ENGINE_RESEARCH.md#dependencies-and-archives) for why empty tables and path lists need cautious interpretation.

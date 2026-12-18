@@ -86,13 +86,24 @@ These lookups provide metadata for rendering. They do not execute a shader or dr
 
 ## Data and review
 
-The [asset catalog](../../resources/metadata/asset_tables.json) pins **122 files**. Four RE3 render tables and 18 shared tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/metadata/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
+The [asset catalog](../../resources/metadata/asset_tables.json) pins **198 files**. 73 game-specific tables and 25 shared tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/metadata/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
 
 | Scope | Content |
 | --- | --- |
-| 15 shared JSON tables | GUI, JCNS, joint expression graphs, motion, RTEX, skeleton roles and UVAR expression nodes |
-| 74 game-specific JSON tables | Texture kinds, surface outputs, display response, subsurface profiles, frame clocks and constants, G-buffer order, GUI authoring and passes, lighting, meshlets, pretransform, primitives, collision names, samplers, shallow water, shell fur, render targets, view fields, decals and water meshes |
+| 40 shared JSON tables | Configuration, effects, GUI, HTEX, JCNS, joint expression graphs, motion, RTEX, skeleton settings and UVAR expression nodes |
+| 143 game-specific JSON tables | MHWA enums, SF6 FCHAR, SpeedTree, hair strands, texture kinds, surface outputs, display response, subsurface profiles, frame clocks and constants, G-buffer order, GUI authoring and passes, lighting, meshlets, pretransform, primitives, collision names, samplers, shallow water, shell fur, render targets, view fields, decals and water meshes |
 | 15 compressed JSON indexes | Sound source and event metadata for 15 profiles |
+
+Each non-dump, non-list JSON path in the [348-file inventory](../../resources/metadata/inventory.json) is represented across the offline catalogs. File revisions remain independent. This count excludes the Vorbis codebook binary, which is outside the scope of sound index inspection. The seven bundled RSZ schemas retain their existing identities.
+
+```bash
+reclone metadata table --game RE4 --name strands --pointer /generation
+reclone metadata table --game SF6 --name fchar --pointer /action_names
+reclone metadata table --name skeletons.editor --pointer /mirror/tolerance
+reclone metadata table --game MHWA --name enums --pointer /BigIntegerLibrary.Sign/0/name
+```
+
+The expected values are `spring`, `nBattle.ACT_ID`, `0.001` and `Positive`. MHWA is an enum-only table scope. No RSZ profile is inferred. Additional rendering tables are available for inspection. The specialized texture and display calculations remain limited to RE3 non-RT.
 
 The [packaging rules](../../apps/cli/offline_data.cmake) combine independently pinned catalogs and preserve category paths. The executable verifies the selected bytes with compiled SHA-256 values before parsing. A replacement manifest under `--root` cannot update those values. The [CLI implementation](../../apps/cli/asset_tables.cpp) uses the existing profile keys, including `MHWS` for the MH Wilds tables.
 

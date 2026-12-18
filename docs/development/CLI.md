@@ -16,6 +16,17 @@ Windows with a single-configuration Ninja build
 .\build\apps\cli\reclone.exe --help
 ```
 
+### Identify game candidates and inspect rendering inputs
+
+```bash
+reclone metadata games
+reclone metadata identify --resource-version 1905100741
+reclone metadata identify sample.clip.34
+reclone metadata render --game RE3 --pass ADeferredSkinning
+```
+
+See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions and game-specific behavior, enum and timeline lookups.
+
 ### Inspect a scene
 
 ```bash

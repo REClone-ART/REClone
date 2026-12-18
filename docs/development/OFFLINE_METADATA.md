@@ -2,6 +2,8 @@
 
 REClone can inspect a class and match scene type IDs without downloading a catalog or running REasy. The C++ core resolves scene roles, the first available default alias and a single level of prefab rule inheritance. These are inspection hints. The [scene field reader](RE3_SCENE_FIELDS.md) and [game-rank reader](RE3_RANK_FIELDS.md) use the verified RE3 schema to read stored values.
 
+The separate [game resource catalog](GAME_RESOURCES.md) adds header identification, rendering inputs, behavior and timeline rules and enum lookups for 21 game profiles.
+
 ## Quick check
 
 Follow the [terminal build steps](../../README.md#requirements). Run from the repository root in Linux or WSL.
@@ -46,7 +48,7 @@ $cli = ".\build\apps\cli\reclone.exe"
 
 ## Compatibility and provenance
 
-The [inventory](../../resources/reeasy/inventory.json) covers all 348 files in [REasy resources/data at 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data). The [runtime manifest](../../resources/reeasy/manifest.json) selects 15 data files. Five are existing schema blobs from [REClone at 690b5e8](https://github.com/REClone-ART/REClone/tree/690b5e8bc38c2d46da2c3d736b32d2dfb44f53d3/resources/reeasy/schemas). Ten are unmodified upstream files. [MIT notice](../../resources/reeasy/LICENSE.txt) © 2025 Battlezone. See [credits](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/readme.md#credits) and [name policy](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/TRADEMARKS.md).
+The [inventory](../../resources/reeasy/inventory.json) covers all 348 files in [REasy resources/data at 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data). The [scene and schema manifest](../../resources/reeasy/manifest.json) selects 15 data files. Five are existing schema blobs from [REClone at 690b5e8](https://github.com/REClone-ART/REClone/tree/690b5e8bc38c2d46da2c3d736b32d2dfb44f53d3/resources/reeasy/schemas). Ten are unmodified upstream files. [MIT notice](../../resources/reeasy/LICENSE.txt) © 2025 Battlezone. See [credits](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/readme.md#credits) and [name policy](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/TRADEMARKS.md).
 
 ### Schema comparison
 
@@ -70,7 +72,7 @@ Each pair had equal sets of class IDs and equal ordered size, alignment and arra
 | [Default aliases](../../resources/reeasy/rsz_instance_defaults.json) | Keep eight typed suggestions for GameObject, Folder and Transform. Never fill gaps in serialized data. |
 | [Prefab rules](../../resources/reeasy/spawned_prefabs.json) | Resolve same-game `like` records with a shallow overlay. RE3 has 13 rules. PFB loading and instantiation are separate work. |
 | [RE3 enums](../../resources/reeasy/enums/re3_enums.json) and [STM names](../../resources/reeasy/lists/RE3_STM.list) | Keep all 3,350 enum tables separate from the [REE-Lib cache](RE3_REFERENCES.md). Supply 40,386 resource candidates. |
-| [Wrinkle tables](../../resources/reeasy/wrinkle/) | Validate the game, resource version, target and bytes. RE2RT and RE3RT both specify `2109101635` and target 3. RE7RT has only a wrinkle table here. DMC5 has no bundled wrinkle table. Program names describe shader references. No shaders are executed. |
+| [Wrinkle tables](../../resources/reeasy/wrinkle/) | Validate the game, resource version, target and bytes. RE2RT and RE3RT both specify `2109101635` and target 3. RE7RT has a wrinkle table and no bundled RSZ schema. DMC5 has no bundled wrinkle table. Program names describe shader references. No shaders are executed. |
 
 The five supplied wrinkle tables match the upstream files after CRLF normalization. Runtime byte verification remains exact. The C++ behavior follows REasy's [scene field generator](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/tools/scene_fields_catalog.py), [default selection](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/rsz/utils/rsz_instance_defaults.py) and [spawner rules](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/rsz/spawn_rules.py). Scene lookup folds ASCII case. REClone refuses to silently choose between repeated labels.
 

@@ -34,7 +34,8 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 
 | Task | Scope | Guide |
 | --- | --- | --- |
-| Inspect local metadata | Five bundled schemas, scene field labels, prefab hints, RE3 enums and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Inspect local metadata | Five bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect a scene | RE3 SCN.20 tables, object slots, paths, transforms, camera settings and other RSZ v16 fields | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
 | Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/RE3_RANK_EXPORT.md) |

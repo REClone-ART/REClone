@@ -1,5 +1,6 @@
 {
   "kagenocookie/RE-Engine-Lib": {
+    "root": "serialization",
     "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
     "files": {
       "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
@@ -19,6 +20,7 @@
     }
   },
   "kagenocookie/REE-Content-Editor": {
+    "root": "editor",
     "revision": "cf63f539f79663825e94812d216860080e4d9ea6",
     "files": {
       "ContentEditor.App/Core/SceneManager.cs": "4b283247b68584123a3ef5e7a2319ab8031e90de",
@@ -57,6 +59,7 @@
     }
   },
   "praydog/REFramework": {
+    "root": "runtime_sdk",
     "revision": "19a0010086fe5a9d03288cfa69e88e1ccfe96ef5",
     "files": {
       "LICENSE": "9f81dbf17de2e32d9bd85f6def2cde42f2a908af",

@@ -11,7 +11,7 @@ class EngineReferences(unittest.TestCase):
         root = Path(__file__).resolve().parents[2] / "third_party/references"
         sources = json.loads((root / "manifest.json").read_bytes())
         for repo, source in sources.items():
-            folder = root / repo.split("/")[1]
+            folder = root / source["root"]
             self.assertRegex(source["revision"], r"^[a-f0-9]{40}$")
             self.assertIn("LICENSE", source["files"])
             files = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}

@@ -1,0 +1,4 @@
+# Exact fingerprints cover Git blob bytes, including pre-existing CRLF dumps.
+*.json -text
+*.list -text
+LICENSE.txt -text

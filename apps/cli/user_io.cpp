@@ -103,7 +103,7 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
     }
 
     const bool candidate = matched > 0 && missing == 0 && mismatched == 0;
-    if (legacy_labels && candidate && pin.variant == "re3-legacy" &&
+    if (legacy_labels && candidate && !pin.alternate && pin.variant == "re3-legacy" &&
         pin.format == SchemaFormat::Reasy)
     {
         legacy_labels->resize(doc.instances.size());
@@ -123,7 +123,7 @@ Json compare_pin(const rsz::RszDocument& doc, const Path& catalog, const Pin& pi
 } // namespace
 
 Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& catalog,
-                     std::vector<std::string>* legacy_labels)
+                     std::vector<std::string>* legacy_labels, std::span<const Pin> snapshots)
 {
     if (legacy_labels)
     {
@@ -136,7 +136,7 @@ Json compare_catalog(const rsz::RszDocument& doc, const std::optional<Path>& cat
     }
     bool legacy = false;
     bool rt = false;
-    for (const auto& pin : pins)
+    for (const auto& pin : snapshots)
     {
         try
         {

@@ -1,6 +1,6 @@
 # Development roadmap and release criteria
 
-This roadmap refines the [README milestones](../../README.md#roadmap). Phase 1 here is the verified baseline for subsequent work. The README's long-term core backlog includes a general writer, logging and shared version handling that remain open. Research ahead of a milestone does not grant that capability.
+The milestones track verified capabilities. The [full checklist](#project-checklist) includes the broader backlog. A successful research experiment alone does not close an implementation item.
 
 ## Milestones
 
@@ -13,8 +13,9 @@ This roadmap refines the [README milestones](../../README.md#roadmap). Phase 1 h
 | 2C. Safe serialization | [Unchanged export, isolated rank scalar patch and exact restoration](PHASE_2C.md) | Separate gates for each operation. Exact byte diff, independent reopen, inverse edit and original digest restoration. Reject unsupported cases |
 | 3. Resources and archives | [Read-only RE3 STM and KPKA 4.0 mounts, USER table paths and verified extraction](PHASE_3.md) | Generated archive entries and trusted extraction comparisons, missing targets, duplicate names, collisions, overlays, decompression limits and cancellation |
 | 3.5. Core support | [Bounded writes, shared RSZ v16 validation and repeated field diagnostics](PHASE_4A.md) | Validate both byte orders, preserve gap bytes and field positions, keep the existing USER export restrictions |
-| 4A. Scene structures | [RE3 SCN.20 inspection](PHASE_4A.md) | Cross-check generated tables, empty scenes, shifted bases, UTF-16 paths, component slots, missing parents and cycles. Private collection rerun pending |
+| 4A. Scene structures | [RE3 SCN.20 inspection](PHASE_4A.md) | Cross-check generated tables, empty scenes, shifted bases, UTF-16 paths, component slots, missing parents and cycles. [48 private scenes checked](../research/RE3_SCENE_EVIDENCE.md) |
 | RE3 reference data | [Version hints, metadata lookup and patch comparison](RE3_REFERENCES.md) | Check five independent file digests, all 81 suffixes and both schema comparisons. Keep field corrections separate from decoding |
+| 4A.25. Offline metadata | [Native lookups and packaged data](PHASE_4A25.md) | Verify all local identities, keep alternate schemas separate, reject ambiguous scene profiles and preserve ordered fields |
 | 4A.5. Field decoding | Proposed metadata-driven RSZ field reader | Prove byte boundaries, alignment, typed references and unknown extents. Keep repeated labels independent and compare against a second implementation |
 | 4B onward. Scenes and prefabs | SCN/PFB object graphs, nested/external UserData and dependency closure | Confirmed target and property IDs, repeated references, cycles, nullable cases and mixed external paths. Separate v8 and legacy v3 evidence |
 | 5. Asset pipeline | Texture, mesh, skeleton and material inspection, later conversion and creation | Independent pixel, topology, index, weights, bind-pose and material checks. Report loss explicitly. New resources must reopen and resolve their dependencies |
@@ -35,3 +36,145 @@ This roadmap refines the [README milestones](../../README.md#roadmap). Phase 1 h
 ## Compatibility rules for every milestone
 
 Track game, build, platform, variant, outer format/version, inner layout, registry digest, patches and operation independently. A passing read test authorizes only the tested read claim. Treat viewing, decoding, unchanged export, targeted editing, rebuilding, creating, packaging and actual game behavior as separate results. Keep earlier pins, negative controls and unsupported inputs in regression tests. Record a precise failure and preserve the original bytes whenever the next step lacks evidence.
+
+## Project checklist
+
+### Phase 1 - Core Infrastructure
+
+- [x] C++20 build infrastructure.
+- [x] Cross-platform continuous integration.
+- [x] BinaryReader implementation.
+- [x] Binary bounds validation.
+- [x] Automated regression tests.
+- [x] Bounded BinaryWriter with both byte orders.
+- [ ] Expanded diagnostics and logging.
+- [ ] Shared format version handling.
+
+### Phase 2 - RSZ Metadata and Serialization
+
+- [x] RSZ document data model.
+- [x] Standard RSZ structural reader.
+- [x] Object and instance information tables.
+- [x] Class and field metadata.
+- [x] Schema registry.
+- [x] JSON schema loader.
+- [x] CLI schema inspector.
+- [x] Unknown field diagnostics.
+- [x] Metadata auditing.
+- [x] Explicit schema profiles.
+- [x] Profile-aware field type resolver.
+- [x] Resolution statistics and diagnostics.
+- [x] Multi-game schema manifest.
+- [x] Cross-game metadata comparison.
+- [x] Optimized large-schema loading.
+- [x] Native C++ cross-game validation.
+- [x] Complete token recognition for eight RE_RSZ schemas.
+- [x] Separate REasy metadata ingestion and declared parent relationships.
+- [x] Strict cross-game regression validation.
+- [x] Offline schema discovery and separate experimental REasy validation.
+- [x] RE3 game-rank scalar, array and typed reference observations.
+- [ ] Binary field layout research for other profiles.
+- [ ] Opaque Data semantic research.
+- [ ] Primitive binary field decoding.
+- [ ] Structured binary field decoding.
+- [ ] String and array decoding.
+- [ ] Enum representation verification.
+- [ ] Object and resource reference decoding.
+- [ ] UserData decoding.
+- [ ] RSZ object deserialization.
+- [ ] Logical object graph reconstruction.
+- [x] Unchanged v16 preservation and reversible RE3 game-rank scalar edits.
+- [ ] Variable-size RSZ serialization.
+- [ ] Round-trip testing across additional layouts.
+
+### Phase 3 - Resource and Archive Infrastructure
+
+The [tested RE3 subset](PHASE_3.md) includes the following.
+
+- [x] Plain KPKA 4.0 indexing and paged JSON reports.
+- [x] Read-only STM mounts and single-file extraction to a new path.
+- [x] ASCII path normalization, hash lookup and explicit overlay selection.
+- [x] Resource hashes, SHA-256 and RE3 suffix hints.
+- [x] Dependency tracking across the three USER.2 path tables.
+- [x] Per-session bounded cache and cancellation.
+- [x] Explicit RE3 non-RT profile and version dispatch.
+- [ ] Independent checks on build-identified shipping archives.
+- [ ] Additional game profiles and archive layouts.
+
+### Phase 4 - Scene and Prefab Infrastructure
+
+- [x] Read-only structural inspection of the selected RE3 USER.2 layout.
+- [x] Read-only field traces for the RE3 game-rank subset.
+- [x] New-file export and recovery for the same subset.
+- [ ] General USER field decoding and resource loading.
+- [ ] PFB resource loading.
+- [x] RE3 SCN.20 structural inspection and direct parent checks.
+- [x] Offline schema profiles, scene role and default hints, and RE3 name lookup.
+- [ ] General SCN field decoding and additional scene profiles.
+- [ ] Object construction.
+- [ ] Component reconstruction.
+- [ ] Resource reference resolution.
+- [ ] Transform hierarchies.
+- [ ] Scene graph representation.
+- [ ] Scene and prefab serialization.
+
+### Phase 5 - 3D Asset Pipeline
+
+- [ ] MESH header and version handling.
+- [ ] Vertex and index buffer processing.
+- [ ] Normals and tangents.
+- [ ] UV channels.
+- [ ] Skin weights.
+- [ ] Skeleton reconstruction.
+- [ ] MDF2 material processing.
+- [ ] TEX texture processing.
+- [ ] Asset conversion.
+- [ ] glTF interoperability.
+- [ ] External engine integration.
+- [ ] Basic 3D asset viewer.
+
+### Phase 6 - Animation and Rendering
+
+- [ ] MOT resource parsing.
+- [ ] MOTLIST resource parsing.
+- [ ] Animation track decoding.
+- [ ] Skeletal animation.
+- [ ] Animation playback.
+- [ ] Animation blending.
+- [ ] Animation events.
+- [ ] Root motion.
+- [ ] Retargeting.
+- [ ] Graphics backend.
+- [ ] Camera system.
+- [ ] Material rendering.
+- [ ] Lighting.
+- [ ] Scene visualization.
+
+### Phase 7 - Independent Runtime
+
+- [ ] Entity-component architecture.
+- [ ] Object lifecycle management.
+- [ ] Runtime reflection.
+- [ ] Lua integration.
+- [ ] Event system.
+- [ ] Physics integration.
+- [ ] Collision systems.
+- [ ] Character controllers.
+- [ ] AI foundations.
+- [ ] Navigation.
+- [ ] Input management.
+- [ ] Audio.
+- [ ] Gameplay systems.
+
+### Phase 8 - Development Environment
+
+- [ ] Graphical editor.
+- [ ] Resource browser.
+- [ ] Scene hierarchy.
+- [ ] Component inspector.
+- [ ] Property editing.
+- [ ] Animation preview.
+- [ ] Material editor.
+- [ ] Archive browser.
+- [ ] Project management.
+- [ ] Integrated asset conversion tools.

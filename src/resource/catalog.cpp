@@ -6,6 +6,7 @@
 #include <deque>
 #include <fstream>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -135,6 +136,11 @@ struct Catalog::Impl
             throw std::runtime_error("Expected a local name list up to 32 MiB.");
         }
         std::ifstream file(path, std::ios::binary);
+        load_names(file);
+    }
+
+    void load_names(std::istream& file)
+    {
         std::string line;
         std::size_t number = 0;
         while (std::getline(file, line))
@@ -204,13 +210,18 @@ struct Catalog::Impl
     }
 };
 
-Catalog::Catalog(std::vector<Mount> mounts, Options options) : impl_(std::make_unique<Impl>())
+Catalog::Catalog(std::vector<Mount> mounts, Options options, std::string name_list)
+    : impl_(std::make_unique<Impl>())
 {
     auto& p = *impl_;
     if (mounts.empty() || mounts.size() > 32 || !options.max_bytes ||
         options.max_bytes > (256u << 20) || options.cache_bytes > (256u << 20))
     {
         throw std::invalid_argument("Invalid resource limits or mount count.");
+    }
+    if (name_list.size() > (32u << 20) || (!name_list.empty() && options.names))
+    {
+        throw std::invalid_argument("Expected a single name list up to 32 MiB.");
     }
     p.options = std::move(options);
     p.mounts = std::move(mounts);
@@ -258,6 +269,11 @@ Catalog::Catalog(std::vector<Mount> mounts, Options options) : impl_(std::make_u
     if (p.options.names)
     {
         p.load_names(*p.options.names);
+    }
+    else if (!name_list.empty())
+    {
+        std::istringstream names(std::move(name_list));
+        p.load_names(names);
     }
 }
 

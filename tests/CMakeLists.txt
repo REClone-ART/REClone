@@ -199,3 +199,16 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_scene_cli_tests PROPERTIES TIMEOUT 120)
 endif()
+
+add_executable(reclone_scene_metadata_tests scene/scene_metadata_tests.cpp)
+target_link_libraries(reclone_scene_metadata_tests PRIVATE reclone_core)
+add_test(NAME reclone_scene_metadata_tests COMMAND reclone_scene_metadata_tests)
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_offline_data_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/offline_data_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_offline_data_tests PROPERTIES TIMEOUT 300)
+endif()

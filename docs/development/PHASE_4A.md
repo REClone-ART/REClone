@@ -2,7 +2,7 @@
 
 **Open an RE3 non-RT SCN.20 and inspect its tables without changing the file.** The inspector reports the original SHA-256, game objects, components, folders, resource paths, prefab references, UserData, object slots, instance IDs and CRCs. The RSZ field payload stays opaque. No scene save command is provided.
 
-This branch reconstructs the earlier unpublished work from Phase 3 and the reported observations. See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the private sample results that remain unverified here and the evidence needed next.
+This branch reconstructs the earlier unpublished work from Phase 3 and the reported observations. See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the subsequent private sample checks and the evidence needed next.
 
 ## Review on GitHub
 
@@ -79,7 +79,7 @@ The CLI checks non-RT and RT separately. It supplies `reasy_name` only for an en
 
 The local Release and Debug builds each passed 17 CTest entries. The core-only ASan/UBSan build passed 12. The 132 Python tool tests and 18 existing USER integration tests passed. Six scene CLI tests ran with a verified local catalog. Offline CTest skips the catalog-specific case, which the multi-game workflow runs separately.
 
-The original 48 private files were unavailable during this reconstruction. Use the same CLI on the real collection to measure coverage. [Phase 4A.5](DEVELOPMENT_ROADMAP.md) should first establish field boundaries, reference semantics and preservation on a small known subset before expanding into full graph reconstruction.
+The [offline data milestone](PHASE_4A25.md) subsequently verified the structural reader on 48 private scenes. [Phase 4A.5](DEVELOPMENT_ROADMAP.md) should first establish field boundaries, reference semantics and preservation on a small known subset before expanding into full graph reconstruction.
 
 ## Commit guide
 

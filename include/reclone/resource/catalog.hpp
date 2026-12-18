@@ -58,7 +58,8 @@ using Bytes = std::vector<std::uint8_t>;
 class Catalog
 {
 public:
-    explicit Catalog(std::vector<Mount> mounts, Options options = {});
+    explicit Catalog(std::vector<Mount> mounts, Options options = {},
+                     std::string name_list = {});
     ~Catalog();
     Catalog(const Catalog&) = delete;
     Catalog& operator=(const Catalog&) = delete;

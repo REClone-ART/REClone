@@ -1,3 +1,4 @@
+#include "offline_data.hpp"
 #include "scene_inspector.hpp"
 #include "resource_command.hpp"
 #include "reference_command.hpp"
@@ -61,15 +62,16 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone metadata inspect --game <game> [--root <dir>] [--class <name>] [--enum <name>]\n"
         << "  reclone reference inspect <root> --profile re3-legacy [--lookup <name>]\n"
-        << "  reclone resource list --profile re3-legacy [--stm <dir>] [--pak <file>] [--names <list>]\n"
+        << "  reclone resource list --profile re3-legacy [--stm <dir>] [--pak <file>] [--names <list> | --bundled-names]\n"
         << "    [--offset <index>] [--limit <count>]\n"
         << "  reclone resource <inspect|extract|deps> <path> --profile re3-legacy\n"
-        << "    [--stm <dir>] [--pak <file>] [--names <list>] [--prefer-last] [--max-bytes <n>]\n"
-        << "    [--scene] [--rank-fields <reasy-json>] [--output <new-file>] [--expect-sha256 <digest>]\n"
-        << "  reclone scene inspect <file> --profile re3-legacy [--catalog <validation-dir>] [--json]\n"
+        << "    [--stm <dir>] [--pak <file>] [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>]\n"
+        << "    [--scene [--bundled]] [--rank-fields <reasy-json>] [--output <new-file>] [--expect-sha256 <digest>]\n"
+        << "  reclone scene inspect <file> --profile re3-legacy [--catalog <validation-dir> | --bundled] [--json]\n"
         << "  reclone user inspect <file> --profile re3-legacy"
-        << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n"
+        << " [--catalog <validation-dir>] [--rank-fields <reasy-json> | --bundled-rank] [--json]\n"
         << "  reclone user export <file> --profile re3-legacy --rank-fields <reasy-json>\n"
         << "    --expect-sha256 <digest> --output <new-file> [--set <instance> <ordinal>\n"
         << "    <index|-> <name> <kind> <old-bits> <value> | --restore <digest> <selector...>]\n"
@@ -81,6 +83,7 @@ void print_help()
         << " [--resolution-details]\n\n"
 
         << "Commands:\n"
+        << "  metadata inspect  Inspect offline schemas, scene hints and game-specific resources\n"
         << "  reference inspect Verify RE3 reference files and look up exact metadata names\n"
         << "  resource          Index local STM or plain PAK 4.0 sources and resolve paths as JSON\n"
         << "  scene inspect     Inspect RE3 SCN.20 scene tables and RSZ v16 as JSON\n"
@@ -1120,6 +1123,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "metadata")
+        {
+            return reclone::cli::handle_metadata_command(argc, argv);
         }
 
         if (command == "reference")

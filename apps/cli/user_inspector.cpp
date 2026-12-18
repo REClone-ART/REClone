@@ -1,4 +1,5 @@
 #include "user_inspector.hpp"
+#include "offline_data.hpp"
 #include "sha256.hpp"
 
 #include "user_io.hpp"
@@ -209,7 +210,7 @@ void print_text(const Json& report)
 int usage()
 {
     std::cerr << "Usage: reclone user inspect <file> --profile re3-legacy"
-              << " [--catalog <validation-dir>] [--rank-fields <reasy-json>] [--json]\n";
+              << " [--catalog <validation-dir>] [--rank-fields <reasy-json> | --bundled-rank] [--json]\n";
     return 2;
 }
 } // namespace
@@ -263,6 +264,10 @@ int handle_user_command(int argc, char* argv[])
                  !std::string_view(argv[i + 1]).starts_with("--") && argv[i + 1][0])
         {
             catalog = Path(argv[++i]);
+        }
+        else if (option == "--bundled-rank" && !rank_schema)
+        {
+            rank_schema = offline_root() / bundled_re3_pins().front().relative_path;
         }
         else if (option == "--rank-fields" && !rank_schema && i + 1 < argc &&
                  !std::string_view(argv[i + 1]).starts_with("--") && argv[i + 1][0])

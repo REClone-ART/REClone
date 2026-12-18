@@ -1,4 +1,5 @@
 #include "scene_field_report.hpp"
+#include "reclone/scene/scene_graph.hpp"
 
 #include <nlohmann/json.hpp>
 #include <span>
@@ -46,6 +47,64 @@ const char* relation(const scene::InstanceReference& ref)
     case R::Cycle: return "cycle";
     default: return "unresolved";
     }
+}
+
+Json graph_report(const scene::SceneGraph& graph)
+{
+    Json out = {{"roots", graph.roots}, {"nodes", Json::array()}, {"references", Json::array()},
+                {"resources", Json::array()}, {"matrix_order", "row-vector S*R*T"}};
+    for (const auto& node : graph.nodes)
+    {
+        Json row = {{"slot", node.slot}, {"instance", node.instance},
+                    {"kind", node.guid ? "object" : "folder"}, {"name", node.name},
+                    {"update", node.update}, {"draw", node.draw},
+                    {"parent", node.parent}, {"children", node.children}, {"components", Json::array()}};
+        if (node.guid)
+        {
+            row["guid"] = guid(*node.guid);
+            row["prefab"] = node.prefab;
+            row["time_scale"] = node.time_scale;
+        }
+        for (const auto& c : node.components)
+        {
+            Json component = {{"slot", c.slot}, {"instance", c.instance}, {"type", c.type}};
+            if (c.camera)
+            {
+                const auto& camera = *c.camera;
+                component["camera"] = {{"fov", camera.fov}, {"near", camera.near_plane},
+                    {"far", camera.far_plane}, {"vertical", camera.vertical}, {"aspect", camera.aspect}};
+            }
+            row["components"].push_back(std::move(component));
+        }
+        if (node.transform)
+        {
+            const auto& t = *node.transform;
+            row["transform"] = {{"position", t.position}, {"rotation", t.rotation}, {"scale", t.scale},
+                {"parent_joint", t.parent_joint}, {"same_joints", t.same_joints},
+                {"absolute_scaling", t.absolute_scaling}, {"local", t.local},
+                {"world", t.world ? Json(*t.world) : Json(nullptr)}};
+            if (!t.world) row["transform"]["unresolved"] = t.unresolved;
+        }
+        out["nodes"].push_back(std::move(row));
+    }
+    auto location = [](const scene::FieldLocation& f) -> Json {
+        return {{"instance", f.instance}, {"ordinal", f.ordinal}, {"element", f.element}};
+    };
+    for (const auto& ref : graph.references)
+    {
+        auto row = location(ref.source);
+        row["target"] = ref.target.index;
+        row["relation"] = relation(ref.target);
+        if (ref.external_row) row["external_row"] = *ref.external_row;
+        out["references"].push_back(std::move(row));
+    }
+    for (const auto& resource : graph.resources)
+    {
+        auto row = location(resource.source);
+        row["path"] = resource.path;
+        out["resources"].push_back(std::move(row));
+    }
+    return out;
 }
 
 class Reporter
@@ -160,7 +219,8 @@ private:
 };
 } // namespace
 
-void add_scene_fields(Json& report, const scene::Re3Scene& doc, const Registry& registry)
+void add_scene_fields(Json& report, const scene::Re3Scene& doc, const Registry& registry,
+                      bool fields, bool graph)
 {
     const auto result = scene::decode_re3_fields(doc, registry);
     if (const auto* error = std::get_if<scene::FieldError>(&result))
@@ -193,6 +253,20 @@ void add_scene_fields(Json& report, const scene::Re3Scene& doc, const Registry& 
         report = {{"error", std::move(reason)}};
         return;
     }
-    Reporter(doc, std::get<scene::SceneFieldTrace>(result), registry).populate(report.at("rsz"));
+    const auto& trace = std::get<scene::SceneFieldTrace>(result);
+    if (graph)
+    {
+        try
+        {
+            report["graph"] = graph_report(scene::build_re3_graph(doc, trace, registry));
+            report.at("rsz")["fields_decoded"] = true;
+        }
+        catch (const std::exception& e)
+        {
+            report = {{"error", {{"section", "graph"}, {"code", "invalid-graph"}, {"message", e.what()}}}};
+            return;
+        }
+    }
+    if (fields) Reporter(doc, trace, registry).populate(report.at("rsz"));
 }
 } // namespace reclone::cli

@@ -41,6 +41,7 @@ struct Request
     Options options;
     bool scene = false;
     bool fields = false;
+    bool graph = false;
     bool bundled = false;
     bool bundled_names = false;
     std::optional<Path> rank;
@@ -57,7 +58,7 @@ struct Request
         "  --profile <id> --stm <dir> or --x64 <dir> or --pak <file> (repeatable)\n"
         "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
-        "  inspect: [--scene [--bundled] [--fields]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
+        "  inspect: [--scene [--bundled] [--fields] [--graph]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
         "  extract: --output <new-file> [--expect-sha256 <digest>]");
 }
 
@@ -110,6 +111,10 @@ Request parse(int argc, char* argv[])
         else if (key == "--bundled-names" && !r.bundled_names && !r.options.names)
         {
             r.bundled_names = true;
+        }
+        else if (key == "--graph" && !r.graph)
+        {
+            r.graph = true;
         }
         else if (key == "--fields" && !r.fields)
         {
@@ -196,7 +201,7 @@ Request parse(int argc, char* argv[])
     if (!r.path.empty()) r.path = normalize_path(r.path, r.options.root);
     if ((r.profile != "re3-legacy" && (r.action == "deps" || r.scene || r.rank)) ||
         (r.scene && !r.path.ends_with(".scn.20")) || (r.rank && !r.path.ends_with(".user.2")) ||
-        ((r.bundled || r.fields) && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
+        ((r.bundled || r.fields || r.graph) && !r.scene) || r.mounts.empty() || r.mounts.size() > 32 ||
         !r.options.max_bytes || r.options.max_bytes > (256u << 20) ||
         (r.action == "extract" && !r.output))
     {
@@ -366,14 +371,34 @@ int run(Json& out, const Request& request)
     }
     else if (request.scene)
     {
-        auto inspection = inspect_scene_bytes(*bytes, std::nullopt, request.bundled, request.fields);
+        auto inspection = inspect_scene_bytes(*bytes, std::nullopt, request.bundled, request.fields, request.graph);
         if (inspection.contains("error"))
         {
             std::cerr << inspection.dump() << '\n';
             return 1;
         }
+        if (inspection.contains("graph"))
+        {
+            std::size_t candidates_left = 65536;
+            for (auto& row : inspection.at("graph").at("resources"))
+            {
+                try
+                {
+                    const auto key = re3_dependency_key(row.at("path").get<std::string>());
+                    const auto target = catalog.resolve(key);
+                    if (target.candidates.size() > candidates_left)
+                        throw std::runtime_error("Scene resource candidate budget exceeded.");
+                    candidates_left -= target.candidates.size();
+                    row["match"] = describe(target, true);
+                }
+                catch (const std::invalid_argument&)
+                {
+                    row["match"] = {{"status", "unsupported-path"}};
+                }
+            }
+        }
         out["inspection"] = std::move(inspection);
-        if ((request.bundled || request.fields) &&
+        if ((request.bundled || request.fields || request.graph) &&
             out.at("inspection").at("catalog").at("status") != "non-rt-candidate")
         {
             return 3;

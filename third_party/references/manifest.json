@@ -1,5 +1,6 @@
 {
   "kagenocookie/RE-Engine-Lib": {
+    "review_path": "editor/RE-Engine-Lib",
     "root": "serialization",
     "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
     "files": {
@@ -174,6 +175,7 @@
     }
   },
   "kagenocookie/REE-Content-Editor": {
+    "review_path": "editor",
     "root": "editor",
     "revision": "cf63f539f79663825e94812d216860080e4d9ea6",
     "files": {
@@ -710,6 +712,7 @@
     }
   },
   "praydog/REFramework": {
+    "review_path": "runtime_sdk",
     "root": "runtime_sdk",
     "revision": "19a0010086fe5a9d03288cfa69e88e1ccfe96ef5",
     "files": {
@@ -786,6 +789,7 @@
     }
   },
   "neptuwunium/GDeflateNet": {
+    "review_path": "editor/GDeflateNet",
     "root": "compression",
     "revision": "4e3918f6f6b508210d812b87684528a2c83b93a9",
     "files": {
@@ -798,6 +802,7 @@
     }
   },
   "cursey/kananlib": {
+    "review_path": "sdk_support",
     "root": "sdk_support",
     "revision": "2fa8346776be7117e9530ba88d3a6e474e18c0f6",
     "files": {

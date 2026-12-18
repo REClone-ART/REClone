@@ -1,9 +1,0 @@
-The eight *_STM_Release.list files are existing path dictionaries from
-Ekey/REE.PAK.Tool, Projects directory, revision
-d22c15314e84eecd31480acfe692092c48043ac0.
-https://github.com/Ekey/REE.PAK.Tool/tree/d22c15314e84eecd31480acfe692092c48043ac0/Projects
-
-See ../ekey.json for file identities and associated profiles. These lists
-are separate from REasy and REClone. Their inclusion does not grant an MIT
-license to the lists. Check upstream permissions before redistribution.
-A path match is a candidate for an archive hash, not proof of game content.

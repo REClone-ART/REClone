@@ -1,0 +1,120 @@
+{
+ "format": 4,
+ "game": "PRAGMATA",
+ "resource_version": 251112995,
+ "programs": {
+  "shader_types": {
+   "BRANCH": [
+    "",
+    "Tree"
+   ],
+   "BRANCH_TWO_SIDE": [
+    "TS",
+    "Tree"
+   ],
+   "LEAF_TWO_SIDE": [
+    "ATS",
+    "Tree"
+   ]
+  },
+  "material_markers": [
+   [
+    "A",
+    [
+     1
+    ]
+   ],
+   [
+    "TS",
+    [
+     0
+    ]
+   ]
+  ],
+  "kinds_taking_material_markers": [
+   "Tree"
+  ],
+  "kinds_ignoring_material_markers": []
+ },
+ "placements": {
+  "foliage": {
+   "stem": "SpeedTreeV8{marker}{kind}Foliage{input}",
+   "input_types": {
+    "tree": "O2Tree",
+    "grass": "O2Grass"
+   },
+   "billboard_stem": null,
+   "buffers": {
+    "wind_state": {
+     "name": "SpeedTreeV8WindState",
+     "states": 2
+    },
+    "lod_transition": {
+     "name": "LodTransitionBuffer",
+     "shown": "ffffffff"
+    }
+   }
+  },
+  "component": {
+   "stem": "SpeedTreeV8{marker}{kind}{input}",
+   "input_types": {
+    "tree": "O1",
+    "grass": "O1"
+   },
+   "billboard_stem": null,
+   "constants": [
+    {
+     "name": "SpeedTreeV8InstanceConstant",
+     "fields": {
+      "cbNearFadeStart": [
+       0.0
+      ],
+      "cbNearFadeRange": [
+       50.0
+      ],
+      "cbFarFadeStart": [
+       1500.0
+      ],
+      "cbFarFadeRange": [
+       250.0
+      ],
+      "cbAlphaScalar": [
+       1.0
+      ],
+      "cbBillboardAlphaScalar": [
+       1.0
+      ],
+      "cbMipAlphaScalar": [
+       1.0
+      ],
+      "cbSubsurfaceScalar": [
+       1.0
+      ],
+      "cbBillboardSubsurfaceScalar": [
+       1.0
+      ],
+      "cbGlossScalar": [
+       1.0
+      ],
+      "cbBillboardGlossScalar": [
+       1.0
+      ]
+     },
+     "world": "cbWorldMat",
+     "previous_world": "cbPrevWorldMat"
+    },
+    {
+     "name": "CBSTDraw",
+     "fields": {
+      "cbSTLodTransition": [
+       1.0
+      ],
+      "cbSTLodValue": [
+       0.0
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

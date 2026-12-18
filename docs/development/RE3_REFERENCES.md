@@ -2,13 +2,13 @@
 
 **The resource resolver has 81 built-in version hints.** For example, a USER table entry for `run.mot` now looks for `run.mot.78`. An explicit `run.mot.79` stays unchanged. Physical file lookup still requires an exact key. The resolver never invents a platform, locale, streaming sibling or RT variant. Recognizing a file name does not decode its contents.
 
-REClone installs the [five reference files](../../resources/ree-lib/re3/) with the executable. Run `reclone reference inspect --bundled --profile re3-legacy --lookup via.Transform` without a separate download. The [manifest](../../resources/ree-lib/manifest.json) stores their byte sizes, SHA-256 digests and the compact extension map. The map comes from `re3/file_extensions.json` in [REE-Lib-Resources at 3f14ace](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1/re3). The per-game and global version numbers agree. Descriptive fields differ, so lookup returns the per-game records. See the [upstream MIT license](../../resources/ree-lib/LICENSE), copyright 2025 shadowcookie, and [upstream credits](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/README.md#credits).
+REClone installs the [five reference files](../../resources/format_profiles/re3/) with the executable. Run `reclone reference inspect --bundled --profile re3-legacy --lookup via.Transform` without a separate download. The [manifest](../../resources/format_profiles/manifest.json) stores their byte sizes, SHA-256 digests and the compact extension map. The map comes from `re3/file_extensions.json` in [REE-Lib-Resources at 3f14ace](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1/re3). The per-game and global version numbers agree. Descriptive fields differ, so lookup returns the per-game records. See the [upstream MIT license](../../resources/format_profiles/LICENSE), copyright 2025 shadowcookie, and [upstream credits](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/README.md#credits).
 
 ### What happens to platform and language endings
 
 The resolver recognizes 22 additional explicit suffixes, including `mov.1.stm` and `bnk.2.stm.en`. These only describe existing names. A logical reference like `sound.bnk` still yields `sound.bnk.2`. A mount containing only `sound.bnk.2.stm.de` will require that exact path. Choosing a language automatically would risk selecting the wrong resource.
 
-All 40,405 names in the [Ekey RE3 list](../../resources/reeasy/lists/RE3_STM_Release.list) have recognized endings. Of these, 37,044 end at the version and 3,361 use qualified endings. Name recognition cannot prove presence in a particular archive.
+All 40,405 names in the [Ekey RE3 list](../../resources/metadata/path_lists/RE3_STM_Release.list) have recognized endings. Of these, 37,044 end at the version and 3,361 use qualified endings. Name recognition cannot prove presence in a particular archive.
 
 ## Import an optional external copy on Windows
 
@@ -83,8 +83,8 @@ Base [8c19cac](https://github.com/REClone-ART/REClone/tree/8c19cac1e6b0df5a5f789
 
 Generate the candidate table at configure time from an attributed, compact reference manifest. Preserve explicit physical names, unresolved suffixes and the logical path limit. Test new USER dependency leaves and keep RT and locale selection out of the resolver.
 
-- **add** [`resources/ree-lib/LICENSE`](../../resources/ree-lib/LICENSE)
-- **add** [`resources/ree-lib/manifest.json`](../../resources/ree-lib/manifest.json)
+- **add** [`resources/format_profiles/LICENSE`](../../resources/format_profiles/LICENSE)
+- **add** [`resources/format_profiles/manifest.json`](../../resources/format_profiles/manifest.json)
 - **update** [`src/CMakeLists.txt`](../../src/CMakeLists.txt)
 - **add** [`src/re3_versions.cmake`](../../src/re3_versions.cmake)
 - **update** [`src/resource/path.cpp`](../../src/resource/path.cpp)
@@ -131,7 +131,7 @@ Cross-check qualified names against the REasy file list and the pinned extension
 
 - **update** [`README.md`](../../README.md)
 - **update** [`docs/development/RE3_REFERENCES.md`](../../docs/development/RE3_REFERENCES.md)
-- **update** [`resources/ree-lib/manifest.json`](../../resources/ree-lib/manifest.json)
+- **update** [`resources/format_profiles/manifest.json`](../../resources/format_profiles/manifest.json)
 - **update** [`src/re3_versions.cmake`](../../src/re3_versions.cmake)
 - **update** [`src/resource/path.cpp`](../../src/resource/path.cpp)
 - **update** [`tests/cli/reference_tests.py`](../../tests/cli/reference_tests.py)

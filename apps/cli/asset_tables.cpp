@@ -51,6 +51,8 @@ Json lookup(const Path& root, const std::string& game, const std::string& name,
         throw std::runtime_error("No JSON table for this scope. Use metadata tables or metadata sound.");
     const auto& path = str(group.at(name));
     const auto& pin = asset_catalog().at("files").at(path);
+    if (pin.contains("game") && pin.at("game") != game)
+        throw std::runtime_error("Wrong game for this asset table.");
     auto data = Json::parse(read_offline_table(root, path, asset_catalog()));
     if (pin.contains("format"))
     {
@@ -390,7 +392,9 @@ int handle_asset_tables(int argc, char* argv[])
             !options.emplace(argv[i], argv[i + 1]).second) return usage();
     }
     const auto& game = options["--game"];
-    if (!game.empty() && !game_catalog().at("games").contains(game)) return usage();
+    const bool table_only = (command == "tables" || command == "table") &&
+                            asset_catalog().at("games").contains(game);
+    if (!game.empty() && !table_only && !game_catalog().at("games").contains(game)) return usage();
     Json report;
     if (command == "tables")
     {

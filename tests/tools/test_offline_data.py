@@ -59,13 +59,28 @@ class OfflineData(unittest.TestCase):
 
     def test_ekey_lists(self):
         catalog = json.loads((offline.ROOT / "ekey.json").read_bytes())
-        self.assertEqual(len(catalog["profiles"]), 8)
+        self.assertEqual(len(catalog["profiles"]), 25)
+        self.assertEqual(sum(row["count"] for row in catalog["profiles"].values()), 2508090)
+        self.assertEqual(len(catalog["files"]), 25)
+        self.assertEqual(sum(p.get("optional", False) for p in catalog["files"].values()), 17)
+        games = [row["game"] for row in catalog["profiles"].values() if "game" in row]
+        self.assertEqual(len(games), len(set(games)))
+        self.assertEqual(catalog["profiles"]["reresistance"]["list"], "path_lists/RER_STM_Release.list")
+        self.assertNotIn("game", catalog["profiles"]["reverse"])
         self.assertEqual({row["list"] for row in catalog["profiles"].values()}, set(catalog["files"]))
-        self.assertNotIn("lists/RE3_STM.list", self.manifest["files"])
+        self.assertNotIn("path_lists/RE3_STM.list", self.manifest["files"])
         total = 0
         for row in catalog["profiles"].values():
             path = row["list"]
             pin = catalog["files"][path]
+            self.assertRegex(path, r"^path_lists/[a-zA-Z0-9_]+_STM_Release\.list$")
+            self.assertIn(row["root"], ("x64", "stm"))
+            if pin.get("optional"):
+                self.assertRegex(pin["sha256"], r"^[a-f0-9]{64}$")
+                self.assertRegex(pin["git_blob"], r"^[a-f0-9]{40}$")
+                self.assertLessEqual(pin["bytes"], 32 << 20)
+                self.assertLessEqual(row["count"], 500000)
+                continue
             data = (offline.ROOT / path).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), pin["sha256"])
             self.assertEqual(len(data), pin["bytes"])

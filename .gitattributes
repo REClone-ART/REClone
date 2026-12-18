@@ -1,0 +1,8 @@
+# Offline digests and Git object IDs refer to the exact upstream bytes.
+resources/metadata/** -text
+resources/format_profiles/** -text
+third_party/references/serialization/** -text -whitespace linguist-vendored
+third_party/references/editor/** -text -whitespace linguist-vendored
+third_party/references/runtime_sdk/** -text -whitespace linguist-vendored
+third_party/references/compression/** -text -whitespace linguist-vendored
+third_party/references/sdk_support/** -text -whitespace linguist-vendored

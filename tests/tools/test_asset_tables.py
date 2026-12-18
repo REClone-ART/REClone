@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2] / "resources/reeasy"
+ROOT = Path(__file__).resolve().parents[2] / "resources/metadata"
 
 
 def read(path):
@@ -20,8 +20,8 @@ class AssetTables(unittest.TestCase):
         known = read("game_resources.json")
         self.assertEqual(manifest["revision"], known["revision"])
         self.assertEqual(manifest["repository"], known["repository"])
-        self.assertEqual(len(manifest["files"]), 122)
-        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 39)
+        self.assertEqual(len(manifest["files"]), 198)
+        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 49)
         self.assertFalse(manifest["files"].keys() & (known["files"].keys() | read("manifest.json")["files"].keys()))
         paths = []
         for key, path in manifest["shared"].items():
@@ -29,10 +29,16 @@ class AssetTables(unittest.TestCase):
             self.assertNotIn("game", read(path))
             paths.append(path)
         for game, tables in manifest["games"].items():
-            self.assertIn(game, known["games"])
+            if game == "MHWA":
+                self.assertEqual(tables, {"enums": "enums/mhwa_enums.json"})
+            else:
+                self.assertIn(game, known["games"])
             for kind, path in tables.items():
                 paths.append(path)
                 self.assertEqual(kind, path.split("/")[0])
+                if kind in ("enums", "fchar"):
+                    self.assertEqual(manifest["files"][path]["game"], game)
+                    continue
                 if kind in ("sound", "rcol_names"):
                     continue
                 data = read(path)
@@ -46,16 +52,24 @@ class AssetTables(unittest.TestCase):
         inventory = read("inventory.json")
         names = {"texture_kinds", "surface_outputs", "display_response", "sss_profiles"}
         paths = {f"{name}/re3.1905100741.json" for name in names}
-        self.assertEqual({p for p, pin in manifest["files"].items() if "revision" in pin and
-                          p not in manifest["shared"].values()}, paths)
         for path in paths:
+            self.assertEqual(manifest["games"]["RE3"][path.split("/")[0]], path)
+        overrides = {p for p, pin in manifest["files"].items() if "revision" in pin}
+        scoped = overrides - set(manifest["shared"].values())
+        self.assertEqual(len(scoped), 73)
+        for path in scoped:
             pin = manifest["files"][path]
             self.assertEqual(pin["revision"], inventory["revision"])
             self.assertEqual({k: pin[k] for k in ("bytes", "sha256")}, inventory["files"][path])
-            self.assertEqual(manifest["games"]["RE3"][path.split("/")[0]], path)
-        for game, tables in manifest["games"].items():
-            if game != "RE3":
-                self.assertFalse(names.intersection(tables))
+
+    def test_inventory_coverage(self):
+        # Filename coverage across independently pinned revisions. Dumps and
+        # path lists have their own catalogs and selection rules.
+        required = {p for p in read("inventory.json")["files"]
+                    if p.endswith(".json") and not p.startswith(("lists/", "dumps/"))}
+        bundled = set().union(*(read(f)["files"] for f in
+                               ("manifest.json", "game_resources.json", "asset_tables.json")))
+        self.assertFalse(required - bundled)
 
     def test_shared_pins(self):
         manifest = read("asset_tables.json")
@@ -69,7 +83,7 @@ class AssetTables(unittest.TestCase):
             self.assertEqual(pin["revision"], inventory["revision"])
             raw = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(hashlib.sha256(raw).hexdigest(), inventory["files"][path]["sha256"])
-        self.assertEqual(count, 18)
+        self.assertEqual(count, 25)
 
     def test_all_pins_and_gzip_lengths(self):
         sound = 0

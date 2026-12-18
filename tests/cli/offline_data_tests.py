@@ -83,7 +83,7 @@ class Offline(unittest.TestCase):
         self.inspect("../RE3", code=2)
 
     def test_untrusted_files(self):
-        data = cli.parent / "resources/reeasy"
+        data = cli.parent / "resources/metadata"
         wr = self.root / "wrinkle"
         wr.mkdir()
         target = wr / "re3rt.2109101635.json"
@@ -144,7 +144,12 @@ class Offline(unittest.TestCase):
             ("re7-rt", 0xD40E251BD4B24E8C, "natives/stm/gen/psopatch.psop.1"),
             ("re7-legacy", 0x9BC30F99ACF85FC6, "natives/x64/ui/config.gcf.12"),
         ]
-        self.assertCountEqual(profiles["profiles"], [c[0] for c in cases])
+        shipped = [k for k, v in profiles["profiles"].items()
+                   if not profiles["files"][v["list"]].get("optional")]
+        self.assertCountEqual(shipped, [c[0] for c in cases])
+        self.assertEqual(profiles["profiles"]["dmc5"]["root"], "x64")
+        self.assertEqual(profiles["profiles"]["re4"]["count"], 167618)
+        self.assertEqual(len(profiles["profiles"]), 25)
         path = self.root / "example.pak"
         for profile, key, name in cases:
             with self.subTest(profile=profile):

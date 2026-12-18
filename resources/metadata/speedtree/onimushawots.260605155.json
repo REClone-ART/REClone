@@ -1,0 +1,40 @@
+{
+ "format": 4,
+ "game": "ONIMUSHAWOTS",
+ "resource_version": 260605155,
+ "programs": {
+  "shader_types": {},
+  "material_markers": [
+   [
+    "A",
+    [
+     1
+    ]
+   ],
+   [
+    "TS",
+    [
+     0
+    ]
+   ]
+  ],
+  "kinds_taking_material_markers": [],
+  "kinds_ignoring_material_markers": []
+ },
+ "placements": {
+  "foliage": {
+   "meshlets": {
+    "raster": "SpeedTreeV8{marker}GBufferMeshletList{billboard}VS",
+    "shade": "SpeedTreeV8GBufferVisibility{billboard}",
+    "transform": "SpeedTreeV8MeshletGeometryTransform{billboard}",
+    "billboard": "Billboard",
+    "instance": {
+     "DensCullTransitionBuffer": "ff",
+     "SpeedTreeV8WindStateBuffer": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "SpeedTreeV8PrevWindStateBuffer": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "extended": "0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  }
+ }
+}

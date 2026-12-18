@@ -28,7 +28,7 @@ class GameResources(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_package(self):
-        folder = cli.parent / "resources/reeasy"
+        folder = cli.parent / "resources/metadata"
         catalog = json.loads((folder / "game_resources.json").read_bytes())
         self.assertEqual(self.invoke("games")["games"], catalog["games"])
         for name, pin in catalog["files"].items():
@@ -74,7 +74,7 @@ class GameResources(unittest.TestCase):
         self.invoke("identify", sample, code=1)
 
     def test_every_header_rule(self):
-        tables = cli.parent / "resources/reeasy"
+        tables = cli.parent / "resources/metadata"
         behavior = json.loads((tables / "bhvt/versions.json").read_bytes())
         timeline = json.loads((tables / "clip/versions.json").read_bytes())
         rules = {**behavior["files"], "clip": timeline["versions"]}

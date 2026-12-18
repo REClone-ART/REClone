@@ -12,7 +12,7 @@ namespace
 {
 constexpr std::size_t max_key_bytes = 1024;
 
-// REE-Lib-Resources, MIT (see resources/ree-lib/LICENSE). These are
+// REE-Lib-Resources, MIT (see resources/format_profiles/LICENSE). These are
 // candidates only. Do not select platform, locale, streaming siblings or RT.
 constexpr std::pair<std::string_view, std::string_view> versions[] = {
 #include "re3_versions.inc"

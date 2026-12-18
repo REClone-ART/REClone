@@ -42,7 +42,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
 | Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/RE3_RANK_EXPORT.md) |
-| Find and extract resources | Eight Ekey profiles, STM and x64 folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
+| Find and extract resources | Eight bundled and 17 optional Ekey dictionaries, STM and x64 folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
 
 Use `reclone --help` for all commands. See the [command guide](docs/development/CLI.md), [independent metadata catalogs](docs/development/METADATA_CATALOG.md) and [bundled REE-Lib references](docs/development/RE3_REFERENCES.md) for additional workflows.
 
@@ -54,8 +54,17 @@ Next, validate reconstructed hierarchies against an identified game build and lo
 - [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
 - [RSZ binary observations](docs/research/RSZ_BINARY_FORMAT.md), [metadata validation](docs/research/METADATA_VALIDATION.md) and [scene evidence](docs/research/RE3_SCENE_EVIDENCE.md)
 
-## Research references
+## Credits & acknowledgements
 
-The [research record](docs/research/RE_ENGINE_RESEARCH.md) links to the official and community sources behind the implementation. For contributions, include the tested profile, a reproducible fixture, a negative control and any unresolved assumptions. Keep private assets and extracted game files out of pull requests.
+REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICENSE). Imported files retain their original terms. See the [source inventory](third_party/references/README.md) and [research record](docs/research/RE_ENGINE_RESEARCH.md) for revisions and scope.
 
-REClone is [MIT licensed](LICENSE) and independent of Capcom. Trademarks belong to their owners. See the notices for [REasy](resources/reeasy/LICENSE.txt) and [REE-Lib-Resources](resources/ree-lib/LICENSE). See the [Ekey path list notice](resources/reeasy/lists/NOTICE.txt) and [upstream source licenses](third_party/references/README.md). Only use and share files you have permission to use and share.
+| Project | Contribution | Notice |
+| --- | --- | --- |
+| [REasy](https://github.com/seifhassine/REasy) | RSZ schemas, game settings and asset tables | [Battlezone](resources/metadata/LICENSE.txt) |
+| [REE.PAK.Tool](https://github.com/Ekey/REE.PAK.Tool) | Archive path dictionaries | [Ekey and contributors](resources/metadata/path_lists/NOTICE.txt) |
+| [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources) | RE3 format versions and metadata | [shadowcookie](resources/format_profiles/LICENSE) |
+| [RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib) | File parsing, serialization and resource references | [shadowcookie](third_party/references/serialization/LICENSE) |
+| [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor) | Scene, animation, application and rendering references | [shadowcookie](third_party/references/editor/LICENSE) |
+| [REFramework](https://github.com/praydog/REFramework) | API and runtime type references | [praydog](third_party/references/runtime_sdk/LICENSE) |
+
+For contributions, include the tested profile, a reproducible fixture, a negative control and any unresolved assumptions. Keep private assets and extracted game files out of pull requests. Trademarks belong to their owners.

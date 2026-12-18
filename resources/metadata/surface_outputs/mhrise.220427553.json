@@ -1,0 +1,62 @@
+{
+ "format": 5,
+ "game": "MHRISE",
+ "resource_version": 220427553,
+ "layout": "via.render.layer.GBufferLayout",
+ "targets": [
+  {
+   "purpose": "forward",
+   "target": 0,
+   "slot": "",
+   "read_as": [
+    "HDRImage",
+    "RE_POSTPROCESS_Color",
+    "tLinearImage",
+    "texSrc"
+   ]
+  },
+  {
+   "purpose": "forward",
+   "target": 1,
+   "slot": "",
+   "read_as": [
+    "EffectMaskTex",
+    "Velocity"
+   ]
+  }
+ ],
+ "formats": [
+  {
+   "purpose": "forward",
+   "target": 0,
+   "blending": false,
+   "format": 26,
+   "over_unblended": false
+  },
+  {
+   "purpose": "forward",
+   "target": 0,
+   "blending": true,
+   "format": 26,
+   "over_unblended": true
+  },
+  {
+   "purpose": "forward",
+   "target": 1,
+   "blending": false,
+   "format": 10,
+   "over_unblended": false
+  },
+  {
+   "purpose": "forward",
+   "target": 1,
+   "blending": true,
+   "format": 61,
+   "over_unblended": false
+  }
+ ],
+ "depth_formats": {
+  "forward": 20
+ },
+ "engine_textures": []
+}

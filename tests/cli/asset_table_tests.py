@@ -27,7 +27,7 @@ class AssetTables(unittest.TestCase):
 
     def test_package(self):
         manifest = json.loads((tables / "asset_tables.json").read_bytes())
-        self.assertEqual(len(manifest["files"]), 122)
+        self.assertEqual(len(manifest["files"]), 198)
         for name, pin in manifest["files"].items():
             data = (tables / name).read_bytes()
             self.assertEqual(len(data), pin["bytes"], name)
@@ -158,7 +158,22 @@ class AssetTables(unittest.TestCase):
             target.parent.mkdir()
             target.write_bytes(data[:-1] + b"!")
             self.assertIn(b"SHA-256", self.invoke(*args, "--root", self.root, code=1))
-            self.invoke("table", "--game", "RE3RT", "--name", name, code=1)
+            rt = self.invoke("table", "--game", "RE3RT", "--name", name)
+            self.assertNotEqual(rt["path"], path)
+            self.assertEqual(rt["value"]["resource_version"], 2109101635)
+            self.invoke("table", "--game", "RE3RT", "--name", name, "--root", self.root, code=1)
+
+    def test_additional_profile_boundaries(self):
+        def value(game, name, key):
+            return self.invoke("table", "--game", game, "--name", name, "--pointer", key)["value"]
+        self.assertEqual(value("RE4", "strands", "/generation"), "spring")
+        self.assertEqual(value("SF6", "fchar", "/action_names"), "nBattle.ACT_ID")
+        self.assertEqual(value("MHWA", "enums", "/BigIntegerLibrary.Sign/0/name"), "Positive")
+        self.assertEqual(self.invoke("tables", "--game", "MHWA")["tables"],
+                         {"enums": "enums/mhwa_enums.json"})
+        self.invoke("config", "--game", "MHWA", code=2)
+        self.invoke("table", "--game", "RE3", "--name", "fchar", code=1)
+        self.invoke("table", "--game", "MHWS", "--name", "enums", code=1)
 
     def test_headers(self):
         # Expected sizes are explicit, independent of the installed manifests.
@@ -224,5 +239,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--cli", type=Path, required=True)
     cli = parser.parse_args().cli.resolve()
-    tables = cli.parent / "resources/reeasy"
+    tables = cli.parent / "resources/metadata"
     unittest.main(argv=[__file__], verbosity=2)

@@ -41,7 +41,7 @@ reclone_re3_pins(reasy_manifest.json Reasy reasy/schemas)
 file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/re3_pins.inc" CONTENT "@rows@" @ONLY)
 
 # Use the trusted build manifest, never a manifest supplied with a local cache.
-set(resource_pins "${PROJECT_SOURCE_DIR}/resources/ree-lib/manifest.json")
+set(resource_pins "${PROJECT_SOURCE_DIR}/resources/format_profiles/manifest.json")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${resource_pins}")
 file(READ "${resource_pins}" manifest_json)
 file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/re3_references.inc"

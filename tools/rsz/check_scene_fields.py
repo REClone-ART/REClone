@@ -12,7 +12,7 @@ from schema_document import read_classes
 def field_schema():
     manifest = load_manifest(DEFAULT_MANIFEST.with_name("reasy_manifest.json"))
     entry, = [e for e in manifest["schemas"] if e["id"] == "re3-legacy"]
-    path = Path(__file__).resolve().parents[2] / "resources/reeasy/schemas" / entry["filename"]
+    path = Path(__file__).resolve().parents[2] / "resources/metadata/schemas" / entry["filename"]
     data = read_cached_schema(path)
     verify_schema(data, entry)
     return {int(key, 16): value for key, value in read_classes(data, "reasy_json").items()}

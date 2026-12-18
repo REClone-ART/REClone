@@ -1,6 +1,6 @@
 # The compact map is checked against the pinned source by ree_resources.py.
 # Resource lookups need neither a local cache nor a network connection.
-set(manifest "${PROJECT_SOURCE_DIR}/resources/ree-lib/manifest.json")
+set(manifest "${PROJECT_SOURCE_DIR}/resources/format_profiles/manifest.json")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${manifest}")
 file(READ "${manifest}" json)
 string(JSON profile GET "${json}" profile)

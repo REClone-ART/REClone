@@ -1,0 +1,79 @@
+# Inspect asset headers and metadata offline
+
+Use the [terminal build instructions](../../README.md#requirements). After building, the CLI reads the installed tables beside the executable. It needs no network connection or original game files for the lookup examples.
+
+## Find a table
+
+In PowerShell with a single-configuration Ninja build, run these commands from the repository root. For a multi-configuration build use `.\build\apps\cli\Release\reclone.exe`. In Linux or WSL replace `& $cli` with `./build/apps/cli/reclone`.
+
+```powershell
+$cli = '.\build\apps\cli\reclone.exe'
+& $cli metadata tables
+& $cli metadata tables --game RE3
+& $cli metadata table --game RE3 --name sampler_states --pointer /states/AutomaticWrap
+& $cli metadata table --name skeletons.roles --pointer /anchors/neck
+& $cli metadata table --game MHWS --name rcol_names --pointer /001F85A5
+```
+
+The first command lists shared tables. The second lists the tables for one profile. Use the same scope for `metadata table`. A missing key fails instead of falling back to another game. `--pointer` selects a JSON Pointer within the document. Omit it for the complete JSON value. The sound index has its own command.
+
+## Inspect a local header
+
+```powershell
+& $cli metadata identify 'D:\samples\animation.mot.78'
+& $cli metadata identify 'D:\samples\collection.motlist.99'
+& $cli metadata identify 'D:\samples\target.rtex.6'
+```
+
+Use paths from your own extraction. The CLI reads a bounded prefix. The [core reader](../../src/resource/game_profile.cpp) resolves inherited headers, checks the suffix version and signature, and rejects truncated records, nonzero reserved words or nonzero padding. Field offsets are relative to the start of the file. Floating-point values keep the raw bits even if the numeric value cannot be represented in JSON.
+
+| Family | Version rules | Result |
+| --- | ---: | --- |
+| MOT | 11 | Motion header fields, including frame rate, and candidate games |
+| MOTLIST | 11 | Collection header and candidates from the referenced MOT version |
+| MOTPACK | 3 | Pack header and candidates from its MOT version |
+| MOTTREE | 9 | Tree header and counts |
+| JCNS | 8 | Joint constraint header and candidates |
+| GUI | 1 | GUIR header shared by DMC5 and RE2 |
+| JNTEXPRGRAPH | 1 | Joint expression graph header |
+| RTEX | 3 | Render target dimensions, format and version-specific fields |
+
+MOT 78 and MOTLIST 99 both list RE3 and RE Resistance. MOTTREE, JNTEXPRGRAPH and RTEX have no game lists in these layouts, so `candidates` is empty. Header recognition does not verify payloads, follow offsets or authorize writing. The [36 behavior and timeline rules](GAME_RESOURCES.md) remain available separately.
+
+## Resolve motion, rendering and sound references
+
+```powershell
+& $cli metadata motion --game RE3
+& $cli metadata render --game RE3 --pass ADeferredSkinning
+& $cli metadata render --game RE3 --pass DeferredLight
+& $cli metadata sound --game RE3 --source 100006688
+```
+
+- **Motion** returns the matching MOT encodings, MOTLIST and MOTPACK associations, recorded controllers and available sequence tracks. Derived families replace the rules together and override key codes individually. A shared version does not grant another game's sequence tracks.
+- **Rendering** looks up each sampler by exact name in the same game. An unlisted name has a null state. RE3's `AutomaticWrap` uses anisotropy 16. A lighting descriptor such as `DeferredLight` can exist without a corresponding stage binding. The CLI never invents a stage.
+- **Sound** locates a decimal unsigned 32-bit source ID in `source_events` and resolves the indices in order through `source_event_records`. The RE3 example maps to bank `pl2000_se` and event `493600929`. An absent ID returns `found: false`. Omit `--source` to read counts. The [C++ reader](../../src/resource/sound_index.cpp) verifies a single gzip member and the pinned decompressed size. It caps compressed and expanded bytes at 32 and 160 MiB and uses SAX parsing to avoid building an entire JSON tree.
+
+These commands inspect metadata. They do not play motion or sound, execute shaders or instantiate a GUI.
+
+## Data and review
+
+The [asset catalog](../../resources/reeasy/asset_tables.json) pins **100 distinct files** in 25 directories to [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
+
+| Scope | Content |
+| --- | --- |
+| 15 shared JSON tables | GUI, JCNS, joint expression graphs, motion, RTEX, skeleton roles and UVAR expression nodes |
+| 70 game-specific JSON tables | Frame clocks and constants, G-buffer order, GUI authoring and passes, lighting, meshlets, pretransform, primitives, collision names, samplers, shallow water, shell fur, render targets, view fields, decals and water meshes |
+| 15 compressed JSON indexes | Sound source and event metadata for 15 profiles |
+
+The [packaging rules](../../apps/cli/offline_data.cmake) combine independently pinned catalogs and preserve category paths. The executable verifies the selected bytes with compiled SHA-256 values before parsing. A replacement manifest under `--root` cannot update those values. The [CLI implementation](../../apps/cli/asset_tables.cpp) uses the existing profile keys, including `MHWS` for the MH Wilds tables.
+
+The [native sound tests](../../tests/resource/sound_index_tests.cpp) check length limits, corruption, trailing members, bad indices and order. The [installed CLI tests](../../tests/cli/asset_table_tests.py) exercise all 47 layouts with generated binary headers, plus profile isolation and exact lookups. The [Python checks](../../tests/tools/test_asset_tables.py) verify every packaged digest, gzip length and motion association.
+
+```bash
+cmake --install build --prefix out/reclone --config Release
+python3 tests/cli/asset_table_tests.py --cli out/reclone/bin/reclone
+python3 -m unittest discover -s tests/tools -p test_asset_tables.py
+ctest --test-dir build --output-on-failure
+```
+
+Upstream references include the [record codec](https://github.com/seifhassine/REasy/blob/d0618418a05c03bb94f766570e4a5d73adf67c2a/file_handlers/layout_codec.py), [motion rules](https://github.com/seifhassine/REasy/blob/d0618418a05c03bb94f766570e4a5d73adf67c2a/file_handlers/motion/rules.py) and [sound index](https://github.com/seifhassine/REasy/blob/d0618418a05c03bb94f766570e4a5d73adf67c2a/file_handlers/sound/indexed_sound_metadata.py).

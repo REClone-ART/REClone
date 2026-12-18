@@ -64,6 +64,8 @@ Compare parsed records by class ID after excluding the metadata header. Count ea
 
 Each pair had equal sets of class IDs and equal ordered size, alignment and array declarations. These properties alone cannot establish binary compatibility. For example, RE3RT `offline.OptionManager` has CRC `40cb3143` upstream and `319f47a9` in the bundled file. The independent [research catalog](METADATA_CATALOG.md) still requires its original exact hashes. Neither producer's field corrections are applied.
 
+The [asset table snapshot at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data/dumps) provides an additional provenance check. After converting CRLF to LF, the bundled DMC5, RE2, RE2RT and RE3RT schemas match its Git blob IDs. RE3 differs at this revision. The [regression test](../../tests/tools/test_asset_tables.py) checks those identities. This comparison does not change any original blob, runtime digest, alternate status or decoding permission.
+
 ### Data selection
 
 | Data | Current use |

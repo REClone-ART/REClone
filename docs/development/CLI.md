@@ -2,6 +2,8 @@
 
 Start with the [build steps](../../README.md#requirements). Run examples from the repository root. See [offline resources](OFFLINE_METADATA.md) for the bundled options and examples without downloads.
 
+For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
+
 ### Display help
 
 On Linux

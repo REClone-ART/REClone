@@ -6,11 +6,16 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from resource_tests import pak
 from scene_inspector_tests import empty_scene, scene
+
+TOOLS = Path(__file__).resolve().parents[2] / "tools/rsz"
+sys.path.insert(0, str(TOOLS))
+from check_scene_fields import field_schema, verify_trace
 
 
 def field_scene(base=0x97e, fov=63.5):
@@ -146,6 +151,30 @@ class Fields(unittest.TestCase):
                     self.assertEqual(data[cursor:cursor + size].hex(), value["raw_hex"])
                     cursor += size
         self.assertEqual(cursor, len(data))
+        schema = field_schema()
+        self.assertEqual(verify_trace(data, report, schema)["value_count"], 73)
+        # Reaching the correct endpoint alone cannot establish field identity.
+        repeated[0]["value"] = repeated[1]["value"]
+        with self.assertRaisesRegex(ValueError, "value disagrees"):
+            verify_trace(data, report, schema)
+        repeated[0]["value"] = 0.125
+        repeated[0]["ordinal"] = 24
+        with self.assertRaisesRegex(ValueError, "identity disagrees"):
+            verify_trace(data, report, schema)
+
+    def test_private_folder_summary(self):
+        self.file.write_bytes(field_scene())
+        (self.root / "empty.scn.20").write_bytes(empty_scene())
+        result = subprocess.run(
+            [sys.executable, TOOLS / "validate_re3_scenes.py", self.root, "--cli", cli, "--fields"],
+            capture_output=True, timeout=220)
+        self.assertEqual(result.returncode, 0, result.stdout[:500] + result.stderr[:500])
+        report = json.loads(result.stdout)
+        self.assertEqual(report["failed"], 0)
+        self.assertEqual(report["totals"]["verified_field_traces"], 1)
+        self.assertEqual(report["totals"]["empty_scenes"], 1)
+        self.assertEqual(report["totals"]["value_count"], 73)
+        self.assertNotIn(b"raw_hex", result.stdout)
 
     def test_mounted_and_changed_value(self):
         data = field_scene(513, 87.25)

@@ -644,6 +644,9 @@ jobs:
           python tests/cli/scene_inspector_tests.py
           --cli build/apps/cli/reclone --catalog validation
 
+      - name: Cross-check generated RE3 scene values against the embedded schema
+        run: python tests/cli/scene_field_inventory.py --cli build/apps/cli/reclone
+
       - name: Verify the additional 14 full REasy dumps in research mode
         shell: bash
         run: |

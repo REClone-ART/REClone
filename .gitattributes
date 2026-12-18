@@ -4,3 +4,5 @@ resources/format_profiles/** -text
 third_party/references/serialization/** -text linguist-vendored
 third_party/references/editor/** -text linguist-vendored
 third_party/references/runtime_sdk/** -text linguist-vendored
+third_party/references/compression/** -text linguist-vendored
+third_party/references/sdk_support/** -text linguist-vendored

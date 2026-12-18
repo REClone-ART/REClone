@@ -35,3 +35,4 @@ uvar/*.json linguist-vendored
 view_fields/*.json linguist-vendored
 volume_decals/*.json linguist-vendored
 water_meshes/*.json linguist-vendored
+efx/*.json linguist-vendored

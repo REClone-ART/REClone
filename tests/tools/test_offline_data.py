@@ -38,18 +38,17 @@ class OfflineData(unittest.TestCase):
         self.assertEqual(len(dumps), 22)
         exact = []
         for game, profile in self.manifest["games"].items():
-            if "schema" not in profile:
-                self.assertEqual(game, "RE7RT")
-                continue
             key = profile["schema"]
             self.assertEqual(profile["upstream_sha256"], dumps[Path(key).name])
             if self.manifest["files"][key]["sha256"] == profile["upstream_sha256"]:
                 exact.append(game)
         self.assertEqual(exact, ["RE3"])
+        raw = (offline.ROOT / "schemas/rszre7.json").read_bytes()
+        self.assertEqual(hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), dumps["rszre7.json"])
 
     def test_resource_bytes_and_scope(self):
         files = self.manifest["files"]
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 16)
         for name, pin in files.items():
             path = offline.ROOT / name
             self.assertEqual(offline.digest(path), pin["sha256"], name)

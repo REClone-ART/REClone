@@ -33,6 +33,18 @@ foreach(entry IN LISTS data_files)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${data_root}/${entry}" "${destination}/${entry}")
     install(FILES "${data_root}/${entry}" DESTINATION "bin/resources/reeasy/${folder}")
 endforeach()
+set(reference_root "${PROJECT_SOURCE_DIR}/resources/ree-lib")
+set(reference_files LICENSE manifest.json re3/file_extensions.json re3/efx_structs.json
+    re3/il2cpp_cache.json re3/pfb_ref_props.json re3/rsz_patch.json)
+set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/ree-lib")
+list(APPEND copy_commands COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}/re3")
+foreach(entry IN LISTS reference_files)
+    get_filename_component(folder "${entry}" DIRECTORY)
+    list(APPEND copy_commands
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${reference_root}/${entry}" "${destination}/${entry}")
+    install(FILES "${reference_root}/${entry}" DESTINATION "bin/resources/ree-lib/${folder}")
+endforeach()
+
 add_custom_target(reclone_offline_data ${copy_commands} VERBATIM)
 add_dependencies(reclone_cli reclone_offline_data)
 install(TARGETS reclone_cli RUNTIME DESTINATION bin)

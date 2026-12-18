@@ -20,8 +20,8 @@ class AssetTables(unittest.TestCase):
         known = read("game_resources.json")
         self.assertEqual(manifest["revision"], known["revision"])
         self.assertEqual(manifest["repository"], known["repository"])
-        self.assertEqual(len(manifest["files"]), 104)
-        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 29)
+        self.assertEqual(len(manifest["files"]), 122)
+        self.assertEqual(len({p.split("/")[0] for p in manifest["files"]}), 39)
         self.assertFalse(manifest["files"].keys() & (known["files"].keys() | read("manifest.json")["files"].keys()))
         paths = []
         for key, path in manifest["shared"].items():
@@ -46,7 +46,8 @@ class AssetTables(unittest.TestCase):
         inventory = read("inventory.json")
         names = {"texture_kinds", "surface_outputs", "display_response", "sss_profiles"}
         paths = {f"{name}/re3.1905100741.json" for name in names}
-        self.assertEqual({p for p, pin in manifest["files"].items() if "revision" in pin}, paths)
+        self.assertEqual({p for p, pin in manifest["files"].items() if "revision" in pin and
+                          p not in manifest["shared"].values()}, paths)
         for path in paths:
             pin = manifest["files"][path]
             self.assertEqual(pin["revision"], inventory["revision"])
@@ -55,6 +56,20 @@ class AssetTables(unittest.TestCase):
         for game, tables in manifest["games"].items():
             if game != "RE3":
                 self.assertFalse(names.intersection(tables))
+
+    def test_shared_pins(self):
+        manifest = read("asset_tables.json")
+        inventory = read("inventory.json")
+        count = 0
+        for path in manifest["shared"].values():
+            pin = manifest["files"][path]
+            if "revision" not in pin:
+                continue
+            count += 1
+            self.assertEqual(pin["revision"], inventory["revision"])
+            raw = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), inventory["files"][path]["sha256"])
+        self.assertEqual(count, 18)
 
     def test_all_pins_and_gzip_lengths(self):
         sound = 0
@@ -98,6 +113,7 @@ class AssetTables(unittest.TestCase):
             "rszre2.json": "48495aaeb71f5fc2a28a9cbee903fdce7f1f383b",
             "rszre2rt.json": "bd9c594c84df5921373a468e1ba4d8f90d6af55b",
             "rszre3.json": "f159ce4f3ff87692250a97e95a0efdcbfbbaabc1",
+            "rszre7rt.json": "23dea47110fcfe7e82a37d53056c68efe51ca6ff",
             "rszre3rt.json": "300593ea7e320e52b23f7fdf5aad6a5e0a61c4d5",
         }
         for name, blob in upstream.items():

@@ -73,8 +73,11 @@ class Offline(unittest.TestCase):
                     if game.endswith("RT"):
                         self.assertEqual(r["wrinkle"]["resource_version"], 2109101635)
                         self.assertEqual(r["wrinkle"]["target"], 3)
-        self.assertIsNone(self.inspect("RE7RT")["schema"])
-        self.inspect("RE7RT", "--class", "via.Transform", code=1)
+        report = self.inspect("RE7RT", "--class", "via.Transform")
+        self.assertEqual(report["schema"]["class_count"], 79447)
+        self.assertEqual(report["schema"]["status"], "alternate")
+        self.assertEqual(report["name_profile"], "re7-rt")
+        self.assertEqual(report["wrinkle"]["resource_version"], 220128762)
         self.inspect("RE7RT", "--enum", "missing", code=1)
         self.inspect("RE3", "--game", "RE3RT", code=2)
         self.inspect("../RE3", code=2)

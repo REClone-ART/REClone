@@ -1,4 +1,5 @@
 #include "reference_command.hpp"
+#include "offline_data.hpp"
 #include "sha256.hpp"
 #include "user_io.hpp"
 
@@ -111,15 +112,17 @@ Json inspect(const Path& root, const std::string& key)
 int handle_reference_command(int argc, char* argv[])
 {
     if ((argc != 6 && argc != 8) || std::string_view(argv[2]) != "inspect" ||
-        !argv[3][0] || std::string_view(argv[3]).starts_with("--") ||
+        !argv[3][0] || (std::string_view(argv[3]).starts_with("--") && std::string_view(argv[3]) != "--bundled") ||
         std::string_view(argv[4]) != "--profile" || std::string_view(argv[5]) != "re3-legacy" ||
         (argc == 8 && (std::string_view(argv[6]) != "--lookup" || !argv[7][0] ||
                        std::string_view(argv[7]).starts_with("--"))))
     {
-        std::cerr << "Usage: reclone reference inspect <root> --profile re3-legacy [--lookup <name>]\n";
+        std::cerr << "Usage: reclone reference inspect <root|--bundled> --profile re3-legacy [--lookup <name>]\n";
         return 2;
     }
-    const auto report = inspect(argv[3], argc == 8 ? argv[7] : "");
+    const auto root = std::string_view(argv[3]) == "--bundled" ?
+        offline_root().parent_path() / "ree-lib" : Path(argv[3]);
+    const auto report = inspect(root, argc == 8 ? argv[7] : "");
     std::cout << report.dump(2) << '\n';
     return argc == 8 && report.at("matches").empty() ? 3 : 0;
 }

@@ -82,7 +82,8 @@ user_io::Pin schema_pin(const std::string& game, std::string_view variant)
     const auto& sha = str(m.at("files").at(path).at("sha256"));
     const bool exact = sha == str(profile.at("upstream_sha256"));
     return {user_io::SchemaFormat::Reasy, variant, path,
-            str(m.at(exact ? "revision" : "schema_baseline")), sha, !exact};
+            str(profile.contains("schema_revision") ? profile.at("schema_revision") :
+                m.at(exact ? "revision" : "schema_baseline")), sha, !exact};
 }
 
 Json class_info(const Registry& registry, const std::string& name)

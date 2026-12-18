@@ -51,9 +51,7 @@ class References(unittest.TestCase):
         self.cli("reference", "inspect", self.directory, *PROFILE, code=1)
 
     def test_reference_lookup(self):
-        if not options.root:
-            self.skipTest("Pass --root to use the verified RE3 references")
-        args = ["reference", "inspect", options.root, *PROFILE]
+        args = ["reference", "inspect", options.root or "--bundled", *PROFILE]
         doc = self.cli(*args)
         self.assertEqual(doc["counts"], dict(
             auto_detected_properties=4, effect_attributes=146, effect_enums=12,
@@ -78,12 +76,11 @@ class References(unittest.TestCase):
         self.assertEqual(self.cli(*args, "--lookup", "via.transform", code=3)["matches"], {})
 
     def test_verify_every_file_before_returning_a_match(self):
-        if not options.root:
-            self.skipTest("Pass --root to use the verified RE3 references")
         folder = self.directory / "re3"
         folder.mkdir()
         for name in json.loads(MANIFEST.read_bytes())["files"]:
-            shutil.copyfile(options.root / "re3" / name, folder / name)
+            root = options.root or options.cli.resolve().parent / "resources/ree-lib"
+            shutil.copyfile(root / "re3" / name, folder / name)
         path = folder / "rsz_patch.json"
         path.write_bytes(b"!" + path.read_bytes()[1:])
         self.cli("reference", "inspect", self.directory, *PROFILE, "--lookup", "mot", code=1)

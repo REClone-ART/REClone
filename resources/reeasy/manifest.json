@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "repository": "seifhassine/REasy",
+  "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+  "games": {
+    "DMC5": {
+      "schema": "schemas/rszdmc5.json",
+      "upstream_sha256": "2e47f5a50eeebdfcd785cbee32d0ff9b86ccce4e467cb2390ba8db9265544152"
+    },
+    "RE2": {
+      "schema": "schemas/rszre2.json",
+      "upstream_sha256": "daef10c294d8b1b5957ba9a0b9a7f3a317e486e566e39d238e847c9966359137",
+      "wrinkle": "wrinkle/re2.1808160001.json",
+      "resource_version": 1808160001,
+      "target": 0
+    },
+    "RE2RT": {
+      "schema": "schemas/rszre2rt.json",
+      "upstream_sha256": "69baa4ded0054108b24c8e4058b9c49a2073ab629e20912d0f70ccddd720ee10",
+      "wrinkle": "wrinkle/re2rt.2109101635.json",
+      "resource_version": 2109101635,
+      "target": 3
+    },
+    "RE3": {
+      "schema": "schemas/rszre3.json",
+      "upstream_sha256": "7f4da94514619026e756a1a1313d5f24a0bf92def9d27a28ac5484ff1e402eb2",
+      "wrinkle": "wrinkle/re3.1905100741.json",
+      "resource_version": 1905100741,
+      "target": 0,
+      "enums": "enums/re3_enums.json",
+      "names": "lists/RE3_STM.list"
+    },
+    "RE3RT": {
+      "schema": "schemas/rszre3rt.json",
+      "upstream_sha256": "706915ad282cb894d009c2dc126682f751182b6cf5c2ad2deced95a637140e42",
+      "wrinkle": "wrinkle/re3rt.2109101635.json",
+      "resource_version": 2109101635,
+      "target": 3
+    },
+    "RE7RT": {
+      "wrinkle": "wrinkle/re7rt.220128762.json",
+      "resource_version": 220128762,
+      "target": 3
+    }
+  },
+  "files": {
+    "enums/re3_enums.json": {
+      "bytes": 1388380,
+      "sha256": "a3639fab68b3f77d434ab351a6f7e501161e1bd65d64ef476ab0930f7037750a"
+    },
+    "lists/RE3_STM.list": {
+      "bytes": 3662904,
+      "sha256": "2869e91be2081f64dfe3f7e92f2bae377bf470998f5ad2f0b422d97942d5c285"
+    },
+    "rsz_instance_defaults.json": {
+      "bytes": 614,
+      "sha256": "8763e33d4bb9d8f1b95244e52bd3d4750528898d25503d839e982289432ecbcd"
+    },
+    "scene_fields.json": {
+      "bytes": 26475,
+      "sha256": "2a77f91c2de7dd04fb286dff930a94e5a1601b274ec76dc3e1698ccda18d99cb"
+    },
+    "spawned_prefabs.json": {
+      "bytes": 53257,
+      "sha256": "93f94fbbb003d5cf7ec4ec1d8b10cc2c64dffb15999e0513cc9b724ec40772d2"
+    },
+    "wrinkle/re2.1808160001.json": {
+      "bytes": 1900,
+      "sha256": "f9bb75a6a1fddb007989c27f3d390518d021563920b332000dc331fac00d46bf"
+    },
+    "wrinkle/re2rt.2109101635.json": {
+      "bytes": 1902,
+      "sha256": "419e4236cc8e6b79b8f8cad5d727d96df008bfea9019075d4c7c2136da36d86f"
+    },
+    "wrinkle/re3.1905100741.json": {
+      "bytes": 1900,
+      "sha256": "297eb9d86c26deeb6c4a4fd9fe3b728b19d304f3d8e778187e730b53fd132108"
+    },
+    "wrinkle/re3rt.2109101635.json": {
+      "bytes": 1902,
+      "sha256": "e099ba1975d5a1f1acc61ca0368cb0a7b514f2e2788dce43215333e8f7829de3"
+    },
+    "wrinkle/re7rt.220128762.json": {
+      "bytes": 1901,
+      "sha256": "2beab40ee6863f959fab1f712814167bcd589be8000688dfc840d210c6a78163"
+    },
+    "schemas/rszdmc5.json": {
+      "bytes": 22038493,
+      "sha256": "be3a5aeaa8ddb7d23a3a1b2e81288c8974b015b22bec3e9db51e98e40e2dbcf9"
+    },
+    "schemas/rszre2.json": {
+      "bytes": 16908634,
+      "sha256": "60e01e53df3c2536ae91908f0a55cc37102c08e69556b1823dd9aec76f9e7ac8"
+    },
+    "schemas/rszre2rt.json": {
+      "bytes": 22139223,
+      "sha256": "7efb45707812f21516ac44c6e8a86aa79a2135fd14eef359fa0e01f33dc7628d"
+    },
+    "schemas/rszre3.json": {
+      "bytes": 22099685,
+      "sha256": "7f4da94514619026e756a1a1313d5f24a0bf92def9d27a28ac5484ff1e402eb2"
+    },
+    "schemas/rszre3rt.json": {
+      "bytes": 24698565,
+      "sha256": "9b12d0951232b6d81abc24436a98f4019615e5ec559f2736125ee6e9fb235269"
+    }
+  }
+}

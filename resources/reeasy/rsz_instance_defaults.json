@@ -1,0 +1,16 @@
+{
+  "via.GameObject": [
+    {"fields": ["UpdateSelf", "Update", "v2"], "value": true},
+    {"fields": ["DrawSelf", "Draw", "v3"], "value": true},
+    {"fields": ["TimeScale", "Timescale", "v4"], "value": -1.0}
+  ],
+  "via.Folder": [
+    {"fields": ["UpdateSelf", "Update", "v2"], "value": true},
+    {"fields": ["DrawSelf", "Draw", "v3"], "value": true},
+    {"fields": ["Startup", "Standby", "StandBy", "v4"], "value": true}
+  ],
+  "via.Transform": [
+    {"fields": ["Rotation", "LocalRotation", "v1"], "value": [0.0, 0.0, 0.0, 1.0]},
+    {"fields": ["Scale", "LocalScale", "v2"], "value": [1.0, 1.0, 1.0]}
+  ]
+}

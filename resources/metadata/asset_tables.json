@@ -39,14 +39,19 @@
   },
   "games": {
     "DD2": {
+      "display_response": "display_response/dd2.260511270.json",
       "light_passes": "light_passes/dd2.260511270.json",
       "meshlets": "meshlets/dd2.260511270.json",
       "pretransform": "pretransform/dd2.260511270.json",
       "sampler_states": "sampler_states/dd2.260511270.json",
       "shell_fur": "shell_fur/dd2.260511270.json",
-      "sound": "sound/dd2.json.gz"
+      "sound": "sound/dd2.json.gz",
+      "sss_profiles": "sss_profiles/dd2.260511270.json",
+      "surface_outputs": "surface_outputs/dd2.260511270.json",
+      "texture_kinds": "texture_kinds/dd2.260511270.json"
     },
     "DMC5": {
+      "display_response": "display_response/dmc5.1808168797.json",
       "frame_clock": "frame_clock/dmc5.1808168797.json",
       "gui": "gui/dmc5.1808168797.json",
       "gui_authoring": "gui_authoring/dmc5.1808168797.json",
@@ -54,13 +59,18 @@
       "light_passes": "light_passes/dmc5.1808168797.json",
       "pretransform": "pretransform/dmc5.1808168797.json",
       "sampler_states": "sampler_states/dmc5.1808168797.json",
-      "sound": "sound/dmc5.json.gz"
+      "sound": "sound/dmc5.json.gz",
+      "sss_profiles": "sss_profiles/dmc5.1808168797.json",
+      "surface_outputs": "surface_outputs/dmc5.1808168797.json",
+      "texture_kinds": "texture_kinds/dmc5.1808168797.json"
     },
     "MHRISE": {
       "sampler_states": "sampler_states/mhrise.220427553.json",
-      "sound": "sound/mhrise.json.gz"
+      "sound": "sound/mhrise.json.gz",
+      "surface_outputs": "surface_outputs/mhrise.220427553.json"
     },
     "MHWS": {
+      "display_response": "display_response/mhws.240906211.json",
       "frame_constants": "frame_constants/mhws.240906211.json",
       "light_passes": "light_passes/mhws.240906211.json",
       "meshlets": "meshlets/mhws.240906211.json",
@@ -68,36 +78,55 @@
       "rcol_names": "rcol_names/mhwilds.json",
       "sampler_states": "sampler_states/mhws.240906211.json",
       "shell_fur": "shell_fur/mhws.240906211.json",
-      "sound": "sound/mhwilds.json.gz"
+      "sound": "sound/mhwilds.json.gz",
+      "sss_profiles": "sss_profiles/mhws.240906211.json",
+      "surface_outputs": "surface_outputs/mhws.240906211.json",
+      "texture_kinds": "texture_kinds/mhws.240906211.json"
     },
     "ONIMUSHAWOTS": {
+      "display_response": "display_response/onimushawots.260605155.json",
       "frame_constants": "frame_constants/onimushawots.260605155.json",
       "light_passes": "light_passes/onimushawots.260605155.json",
       "meshlets": "meshlets/onimushawots.260605155.json",
       "pretransform": "pretransform/onimushawots.260605155.json",
       "rcol_names": "rcol_names/onimushawots.json",
       "sampler_states": "sampler_states/onimushawots.260605155.json",
-      "sound": "sound/oniwots.json.gz"
+      "sound": "sound/oniwots.json.gz",
+      "sss_profiles": "sss_profiles/onimushawots.260605155.json",
+      "surface_outputs": "surface_outputs/onimushawots.260605155.json",
+      "texture_kinds": "texture_kinds/onimushawots.260605155.json"
     },
     "PRAGMATA": {
+      "display_response": "display_response/pragmata.251112995.json",
       "frame_constants": "frame_constants/pragmata.251112995.json",
       "light_passes": "light_passes/pragmata.251112995.json",
       "meshlets": "meshlets/pragmata.251112995.json",
       "pretransform": "pretransform/pragmata.251112995.json",
       "sampler_states": "sampler_states/pragmata.251112995.json",
-      "sound": "sound/pragmata.json.gz"
+      "sound": "sound/pragmata.json.gz",
+      "sss_profiles": "sss_profiles/pragmata.251112995.json",
+      "surface_outputs": "surface_outputs/pragmata.251112995.json",
+      "texture_kinds": "texture_kinds/pragmata.251112995.json"
     },
     "RE2": {
+      "display_response": "display_response/re2.1808160001.json",
       "light_passes": "light_passes/re2.1808160001.json",
       "pretransform": "pretransform/re2.1808160001.json",
       "sampler_states": "sampler_states/re2.1808160001.json",
-      "sound": "sound/re2.json.gz"
+      "sound": "sound/re2.json.gz",
+      "sss_profiles": "sss_profiles/re2.1808160001.json",
+      "surface_outputs": "surface_outputs/re2.1808160001.json",
+      "texture_kinds": "texture_kinds/re2.1808160001.json"
     },
     "RE2RT": {
+      "display_response": "display_response/re2rt.2109101635.json",
       "light_passes": "light_passes/re2rt.2109101635.json",
       "pretransform": "pretransform/re2rt.2109101635.json",
       "sampler_states": "sampler_states/re2rt.2109101635.json",
-      "sound": "sound/re2rt.json.gz"
+      "sound": "sound/re2rt.json.gz",
+      "sss_profiles": "sss_profiles/re2rt.2109101635.json",
+      "surface_outputs": "surface_outputs/re2rt.2109101635.json",
+      "texture_kinds": "texture_kinds/re2rt.2109101635.json"
     },
     "RE3": {
       "display_response": "display_response/re3.1905100741.json",
@@ -110,12 +139,17 @@
       "texture_kinds": "texture_kinds/re3.1905100741.json"
     },
     "RE3RT": {
+      "display_response": "display_response/re3rt.2109101635.json",
       "light_passes": "light_passes/re3rt.2109101635.json",
       "pretransform": "pretransform/re3rt.2109101635.json",
       "sampler_states": "sampler_states/re3rt.2109101635.json",
-      "sound": "sound/re3rt.json.gz"
+      "sound": "sound/re3rt.json.gz",
+      "sss_profiles": "sss_profiles/re3rt.2109101635.json",
+      "surface_outputs": "surface_outputs/re3rt.2109101635.json",
+      "texture_kinds": "texture_kinds/re3rt.2109101635.json"
     },
     "RE4": {
+      "display_response": "display_response/re4.221007879.json",
       "frame_clock": "frame_clock/re4.221007879.json",
       "frame_constants": "frame_constants/re4.221007879.json",
       "gbuffer_order": "gbuffer_order/re4.221007879.json",
@@ -126,43 +160,190 @@
       "shallow_water": "shallow_water/re4.221007879.json",
       "shell_fur": "shell_fur/re4.221007879.json",
       "sound": "sound/re4.json.gz",
+      "sss_profiles": "sss_profiles/re4.221007879.json",
+      "surface_outputs": "surface_outputs/re4.221007879.json",
+      "texture_kinds": "texture_kinds/re4.221007879.json",
       "user_render_targets": "user_render_targets/re4.221007879.json",
       "view_fields": "view_fields/re4.221007879.json",
       "volume_decals": "volume_decals/re4.221007879.json",
       "water_meshes": "water_meshes/re4.221007879.json"
     },
     "RE7RT": {
+      "display_response": "display_response/re7rt.220128762.json",
       "light_passes": "light_passes/re7rt.220128762.json",
       "sampler_states": "sampler_states/re7rt.220128762.json",
-      "sound": "sound/re7rt.json.gz"
+      "sound": "sound/re7rt.json.gz",
+      "sss_profiles": "sss_profiles/re7rt.220128762.json",
+      "surface_outputs": "surface_outputs/re7rt.220128762.json",
+      "texture_kinds": "texture_kinds/re7rt.220128762.json"
     },
     "RE8": {
+      "display_response": "display_response/re8.2102188797.json",
       "frame_constants": "frame_constants/re8.2102188797.json",
       "light_passes": "light_passes/re8.2102188797.json",
       "pretransform": "pretransform/re8.2102188797.json",
       "sampler_states": "sampler_states/re8.2102188797.json",
-      "sound": "sound/re8.json.gz"
+      "sound": "sound/re8.json.gz",
+      "sss_profiles": "sss_profiles/re8.2102188797.json",
+      "surface_outputs": "surface_outputs/re8.2102188797.json",
+      "texture_kinds": "texture_kinds/re8.2102188797.json"
     },
     "RE9": {
+      "display_response": "display_response/re9.251112994.json",
       "light_passes": "light_passes/re9.251112994.json",
       "meshlets": "meshlets/re9.251112994.json",
       "pretransform": "pretransform/re9.251112994.json",
       "sampler_states": "sampler_states/re9.251112994.json",
       "shell_fur": "shell_fur/re9.251112994.json",
-      "sound": "sound/re9.json.gz"
+      "sound": "sound/re9.json.gz",
+      "sss_profiles": "sss_profiles/re9.251112994.json",
+      "surface_outputs": "surface_outputs/re9.251112994.json",
+      "texture_kinds": "texture_kinds/re9.251112994.json"
     },
     "SF6": {
+      "display_response": "display_response/sf6.250109895.json",
       "light_passes": "light_passes/sf6.250109895.json",
       "pretransform": "pretransform/sf6.250109895.json",
       "sampler_states": "sampler_states/sf6.250109895.json",
-      "sound": "sound/sf6.json.gz"
+      "sound": "sound/sf6.json.gz",
+      "sss_profiles": "sss_profiles/sf6.250109895.json",
+      "surface_outputs": "surface_outputs/sf6.250109895.json",
+      "texture_kinds": "texture_kinds/sf6.250109895.json"
     }
   },
   "files": {
+    "character_catalogs.json": {
+      "bytes": 28224,
+      "sha256": "1b976023edc1146c7e59475e4bb2679b96521a8f59534d6aff3abe02869e8354",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "clip/box_keys.json": {
+      "bytes": 44993,
+      "sha256": "c04e2f2326ca6ef68b2ff4f833d5d846a50ae336e78ab17fb23440f88df4362b",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "display_response/dd2.260511270.json": {
+      "bytes": 10074,
+      "sha256": "7bd844e8cb34378e45e5b06c00fc605b767a664d3584fed765d5a1ee5dd3757f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/dmc5.1808168797.json": {
+      "bytes": 10175,
+      "sha256": "5546a6e8c76ac2306788bf3efdc2411bb0363393280692a5625882fffb66cb79",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/mhws.240906211.json": {
+      "bytes": 10032,
+      "sha256": "497ee942fb4d8480d0d9bfade3f0c25b3f6e0e9b6e5c4c068463532ba2af128f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/onimushawots.260605155.json": {
+      "bytes": 10051,
+      "sha256": "cd6db314007df868f1f399bb12733edbb70f5963e2e67376aa92287acabe38c6",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/pragmata.251112995.json": {
+      "bytes": 9995,
+      "sha256": "aa4d4dea745ade5eb03b357622b12e00f9097541fce95d21fee6a93e6f95314e",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re2.1808160001.json": {
+      "bytes": 10179,
+      "sha256": "8f9c6b0aded69dc5724ba1fd0a8f4c82c3260dfdba46f6885f71f7d3e4c291cc",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re2rt.2109101635.json": {
+      "bytes": 9994,
+      "sha256": "c86239616bbfbef20e3b926e1adb8884f2d4ecba1044f4df4544cec3b5175438",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "display_response/re3.1905100741.json": {
       "bytes": 10179,
       "sha256": "3efa19aca02ec33231ba0def990f3c3ccb21c778ce11b442dadcf402676497f2",
       "format": 1,
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "display_response/re3rt.2109101635.json": {
+      "bytes": 9994,
+      "sha256": "59ff5da14225fe387e51df7bde3830fe8132066a62618e6e21073978b8c0fd6f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re4.221007879.json": {
+      "bytes": 9991,
+      "sha256": "79d5fc6c92612c2042ec5d2d23654177681ac260a53d46cc830f852429af2c37",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re7rt.220128762.json": {
+      "bytes": 9993,
+      "sha256": "8bd94049933343fe4036728794397536a743d852c589bed335ae3f2e771edc04",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re8.2102188797.json": {
+      "bytes": 9993,
+      "sha256": "e5e7884dade6472676a276312c53c56a5d4815294993159a8b860bb59d2b525d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/re9.251112994.json": {
+      "bytes": 9985,
+      "sha256": "7015e02546cd7ae2849ba19f5920d0b433025f2d1a53ee51b82afc11d3144d37",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "display_response/sf6.250109895.json": {
+      "bytes": 9976,
+      "sha256": "28a4c95252bdb1712ccd56c6c41d1c5862f90f70c3553aa7884ae66e9e04e7bf",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "efx/enums.json": {
+      "bytes": 34492,
+      "sha256": "63159a78463974e791d1c6774acea02ed36d8e553c0b90ac5352cb9c8f75196a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/game_files.json": {
+      "bytes": 2146,
+      "sha256": "68354dda0da8d25c87b89a89ebdd737002cbdf012ce4d1075e651e5a2b95f296",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/gpu_motion.json": {
+      "bytes": 79526,
+      "sha256": "86fee08fdd77126f8a53cebc796fb862bbfcf799499f63c3c4d59abd25bd97ee",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/items.json": {
+      "bytes": 2843810,
+      "sha256": "031c7173e9da24437225b876dd74a66bedd5eedfb61bacd62fbba5f1b5a75d6d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/layouts.json": {
+      "bytes": 43032,
+      "sha256": "89cd440dc07675666f51697aebdbf288a39bdf3fe9ce2653a5b4962f8fb19dda",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/motion.json": {
+      "bytes": 309483,
+      "sha256": "f0c5489009e703da329a0590c3eb4cc00783d5d8720379dd528e5efe2b673ea9",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/playback.json": {
+      "bytes": 181659,
+      "sha256": "c30d4cbc409e1e8c722f57ed50650aa387d0b8c621da7da354d2d13378c163d6",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "efx/versions.json": {
+      "bytes": 21311,
+      "sha256": "6691dffbd28d5b102f74c52ff3c92df019e345064b2a779880634ab30b43636a",
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "frame_clock/dmc5.1808168797.json": {
@@ -244,6 +425,21 @@
       "bytes": 3783,
       "sha256": "8b4aee9568a14f9f82826d80677a59b1b32d136340685e02284f9dbe12e0e220"
     },
+    "joint_constraints.json": {
+      "bytes": 4667,
+      "sha256": "698087db42bb9f3ae6d4616c3bc631675a62f1158f6317c433ef462febfc4fa4",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "joint_setters.json": {
+      "bytes": 442,
+      "sha256": "f51b9399f9391a9e5112739e32b93ead5a91b6e34fee362e4342f14a310ee096",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "language_suffixes.json": {
+      "bytes": 208,
+      "sha256": "301c80e8bdab1632178fbeebee3e7ef49c7ce01588db866ccd47c94876c38a2b",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "light_passes/dd2.260511270.json": {
       "bytes": 34228,
       "sha256": "e41850eaab633f06480e151a17841898eb79fccbd9be59157b96b37163aae5a7",
@@ -314,6 +510,11 @@
       "sha256": "3e87ec29f0e367ef944dc5792341f3ec4275c5c934983269bee7a28403deb8cd",
       "format": 7
     },
+    "material_variations.json": {
+      "bytes": 4831,
+      "sha256": "ab36441fd67390224cbfe98cbf5713721faa7596a9e5a396fa9e076aa79e5f6a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "meshlets/dd2.260511270.json": {
       "bytes": 3116,
       "sha256": "3c7537ac7c36e3906e4ee0ad759fa80e47c7843fceb4fd1088099c82da5770f6",
@@ -338,6 +539,11 @@
       "bytes": 2954,
       "sha256": "3885ad928574ed9cf857cde629539690cdf57ef4abe3b0b8d9e17a2c58dab9c4",
       "format": 3
+    },
+    "model_conditions.json": {
+      "bytes": 3607,
+      "sha256": "febb7f5ec502f7a36bf46b6d5a32fc5db7686e889771f808081087854427d434",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "motion/controllers.json": {
       "bytes": 20024,
@@ -520,6 +726,11 @@
       "sha256": "e7e6f6ce1b37e92b352635e5c6cceacd58d70a3a7ebfae30e88adfd700d976cc",
       "format": 1
     },
+    "scene_folder_options.json": {
+      "bytes": 222,
+      "sha256": "37005719390f682fd1810d599eb417de915f5eb7f65bfa720f6592e8e201e9f0",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
     "shallow_water/re4.221007879.json": {
       "bytes": 6524,
       "sha256": "d708383c057cc2259881ee71b3804b3e74fd2d66ee135aa287f6bcdbeb5f3e78",
@@ -544,6 +755,11 @@
       "bytes": 4905,
       "sha256": "2a8f1d73a1182adef194c9422d27e4d8764862b6508da131eef04288d6e1cbbc",
       "format": 1
+    },
+    "skeletons/layouts.json": {
+      "bytes": 1104,
+      "sha256": "05e2400c4265cf663c307eb2eac1a210e533deb8002a5e1608aadca689fe6a9d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
     "skeletons/roles.json": {
       "bytes": 8829,
@@ -654,11 +870,142 @@
       "schema": 11,
       "game": "SF6"
     },
+    "sss_profiles/dd2.260511270.json": {
+      "bytes": 1433,
+      "sha256": "8c4f3e80405cead5fb98ac33b2ee587ad30a9550c70c5a4225e0e10b218eeb19",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/dmc5.1808168797.json": {
+      "bytes": 497,
+      "sha256": "ae7e8e4ce88ef638622d6a3a846342b5a14c4f1e66ae25914f86cbd2286a87f9",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/mhws.240906211.json": {
+      "bytes": 1307,
+      "sha256": "2366ebb5bb2be1c095f44499a4188bb25fb9281c29672c8306c78df72cacff20",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/onimushawots.260605155.json": {
+      "bytes": 1479,
+      "sha256": "776bf1f5d7e6a80336a3566eb1dd560ed8d2a4e3924bd1a60c81bbb4505f384d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/pragmata.251112995.json": {
+      "bytes": 1429,
+      "sha256": "17c564d73ef86b7c792c95e448ed3965e9320e76b1ef105a194734095b661b37",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re2.1808160001.json": {
+      "bytes": 500,
+      "sha256": "567f203f96e042b5a1af65861552b79bc1ed78850f9aa1d9e9b41ddf5f49149d",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re2rt.2109101635.json": {
+      "bytes": 796,
+      "sha256": "248fd5b61934c57b79d7d7862b82c2b968285f821fd229dad2019c31ad0fcfe1",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
     "sss_profiles/re3.1905100741.json": {
       "bytes": 500,
       "sha256": "9d0b3e6f0939bfd9abe5e713ddad108469cd3e817a003e386db739703716c785",
       "format": 2,
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "sss_profiles/re3rt.2109101635.json": {
+      "bytes": 796,
+      "sha256": "1dcf9e9275319b576c6bba50a532dd32982c7a9c9481d0c57c4b9db98d2eec0c",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re4.221007879.json": {
+      "bytes": 1233,
+      "sha256": "5893d27f13b90438573ca8d4d1de821d7133f25de915ebf361b9bdc4d66e1900",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re7rt.220128762.json": {
+      "bytes": 786,
+      "sha256": "0868dbec979c4cf7f5d4822b04482fe5be4dedd02383858e1664ff8d9e0096b9",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re8.2102188797.json": {
+      "bytes": 562,
+      "sha256": "7c35d1c9f301c9133fffc6c01545cd8e8c73f4d166c558da65de8e357d02119f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/re9.251112994.json": {
+      "bytes": 1049,
+      "sha256": "2fe7da26890da60594a17269927b4d7affb2901a63dc9238ac292189668bcd5a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "sss_profiles/sf6.250109895.json": {
+      "bytes": 1233,
+      "sha256": "078f131365e793e67cdffcf741444999f5b96e39c7062d29396e430f0bc664f8",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 2
+    },
+    "startup_draw_requests.json": {
+      "bytes": 79431,
+      "sha256": "72f34bc2f56abd7be6c874343ef1e7040c5fbfa235a333d4aacc2620bc8ad5dc",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "surface_outputs/dd2.260511270.json": {
+      "bytes": 37235,
+      "sha256": "029010a3547b5a8da470b1501e28b96d65d3e368e790d7b357c02b4734a6c0c8",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/dmc5.1808168797.json": {
+      "bytes": 2578,
+      "sha256": "54811406169569c23837d3252a201d7f84ab7ba70fb603a81d5a062575744472",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/mhrise.220427553.json": {
+      "bytes": 957,
+      "sha256": "9a3e0aeef8d0be36a823ca73c090d314baaaa9f2e2edd08eed69f261aaae2606",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/mhws.240906211.json": {
+      "bytes": 194439,
+      "sha256": "d4039dddb0ad1b7240200a6a5f52d24222807cb30929162700b6765f251f411a",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/onimushawots.260605155.json": {
+      "bytes": 40934,
+      "sha256": "be515cac75ad16c0c2110c0531e6bc00cb3d31e7cd2eceba78cbd621ecbf66e1",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/pragmata.251112995.json": {
+      "bytes": 22641,
+      "sha256": "be7682c0150e51173ec33e8e730c6d77a94ee105b36967aa0d921d741861f018",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re2.1808160001.json": {
+      "bytes": 2541,
+      "sha256": "a2680115c1ac27e144c4b6ea84e6102fecbd40c315b6cc8ccf1f8986dd3690ef",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re2rt.2109101635.json": {
+      "bytes": 2953,
+      "sha256": "279c08860d9ec7350e0951ff6d40f5b7cca5cd89a36102ea4cb01acfc5da009b",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
     },
     "surface_outputs/re3.1905100741.json": {
       "bytes": 2093,
@@ -666,11 +1013,125 @@
       "format": 5,
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     },
+    "surface_outputs/re3rt.2109101635.json": {
+      "bytes": 2293,
+      "sha256": "a2b1bb5d616ac1ccb5a02d54158899aba7496ab96aa8cc047b193ed5ec074d1f",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re4.221007879.json": {
+      "bytes": 4465,
+      "sha256": "3dcfe0cb51149fb5e4dc1a7a5dee5117c98d77e5d47ea451a9c85685016070fd",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re7rt.220128762.json": {
+      "bytes": 1742,
+      "sha256": "a2924867cb8768bc4f1cfc07226d648187014ca17fd63e85769c6d7789774b56",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re8.2102188797.json": {
+      "bytes": 2892,
+      "sha256": "2b3ab65efc0a755f110f2f6e994c2bebdccf8d4c4d63c320b9654adb7bae1298",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/re9.251112994.json": {
+      "bytes": 40047,
+      "sha256": "0588cdf9e7e252862b00e505108335b384ddc683b8eb1c18825b71b2320eb033",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "surface_outputs/sf6.250109895.json": {
+      "bytes": 2635,
+      "sha256": "bc033cb4d9c6dfae3980985b23af0de0687cb9e01f1033974978ec82d4c1fbe0",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 5
+    },
+    "texture_kinds/dd2.260511270.json": {
+      "bytes": 27058,
+      "sha256": "f0876fe1e4aa8cdcb3a91dc8946c87d5c3c9b41c29ebc6d41e7cc8ec4506bf0c",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/dmc5.1808168797.json": {
+      "bytes": 17088,
+      "sha256": "e8af2af1dc0f62c20e440609d594f914378d155f8e3bc3cfe6072298a5f1b33e",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/mhws.240906211.json": {
+      "bytes": 26441,
+      "sha256": "bdfa1627005073b0a023c6b42d71c1f3232d5829259ea2b29c6a26c69b2f99a2",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/onimushawots.260605155.json": {
+      "bytes": 22257,
+      "sha256": "6b991e7c714c775467f085151433a6286f1296e4290052088bcf357fcf85b230",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/pragmata.251112995.json": {
+      "bytes": 17042,
+      "sha256": "bec6a9cb04df1cf854acd6b61bb093c5efdc4d24730818e9e2ca7c95d694e36e",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re2.1808160001.json": {
+      "bytes": 11407,
+      "sha256": "3b747902fd24219d17c745f6b7fe064514ea64629ec7b69ee512e3c659fb2d87",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re2rt.2109101635.json": {
+      "bytes": 12137,
+      "sha256": "20344d1971f7a4bdb894addc03f9ab36062ed15e2e672ccfa07b641070f2b5ed",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
     "texture_kinds/re3.1905100741.json": {
       "bytes": 11285,
       "sha256": "3dd2a2872f002f3cd2b30f454dcbf008f2871f049e6a73b74bff8903cffce2f3",
       "format": 1,
       "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
+    },
+    "texture_kinds/re3rt.2109101635.json": {
+      "bytes": 11235,
+      "sha256": "022d571743c6f817106c9927355f91d8f530b88a99fa03a71a0a724c3aa2211c",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re4.221007879.json": {
+      "bytes": 19353,
+      "sha256": "bb067a47091346dc3117f406a6cd3d6edaa7f756417b4ae1d61fad87b990e97c",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re7rt.220128762.json": {
+      "bytes": 12222,
+      "sha256": "7279d5a9a4ea9c4dd1d8cfee4c6c591f17ca7abbc87232d2782958fc5def1ecf",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re8.2102188797.json": {
+      "bytes": 21375,
+      "sha256": "5752057c4b0865a982eb7058e6833c19f8a5414b200f9a4a4d81bb1d302c1c89",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/re9.251112994.json": {
+      "bytes": 21378,
+      "sha256": "25077656ae2e8569f166cc64d47e4819e21d53f61be007e624922191bbbc5d55",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
+    },
+    "texture_kinds/sf6.250109895.json": {
+      "bytes": 28254,
+      "sha256": "56dbbabd698f90c453737161b390a7a58cbda584f6705912cb7e9af13501207c",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "format": 1
     },
     "user_render_targets/re4.221007879.json": {
       "bytes": 692,
@@ -695,96 +1156,6 @@
       "bytes": 969,
       "sha256": "1d24486ca420951e5df2f5c64cace3a17392705f1710290e29c7bcff0870e061",
       "format": 2
-    },
-    "character_catalogs.json": {
-      "bytes": 28224,
-      "sha256": "1b976023edc1146c7e59475e4bb2679b96521a8f59534d6aff3abe02869e8354",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "joint_constraints.json": {
-      "bytes": 4667,
-      "sha256": "698087db42bb9f3ae6d4616c3bc631675a62f1158f6317c433ef462febfc4fa4",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "material_variations.json": {
-      "bytes": 4831,
-      "sha256": "ab36441fd67390224cbfe98cbf5713721faa7596a9e5a396fa9e076aa79e5f6a",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "model_conditions.json": {
-      "bytes": 3607,
-      "sha256": "febb7f5ec502f7a36bf46b6d5a32fc5db7686e889771f808081087854427d434",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "scene_folder_options.json": {
-      "bytes": 222,
-      "sha256": "37005719390f682fd1810d599eb417de915f5eb7f65bfa720f6592e8e201e9f0",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "startup_draw_requests.json": {
-      "bytes": 79431,
-      "sha256": "72f34bc2f56abd7be6c874343ef1e7040c5fbfa235a333d4aacc2620bc8ad5dc",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "joint_setters.json": {
-      "bytes": 442,
-      "sha256": "f51b9399f9391a9e5112739e32b93ead5a91b6e34fee362e4342f14a310ee096",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "skeletons/layouts.json": {
-      "bytes": 1104,
-      "sha256": "05e2400c4265cf663c307eb2eac1a210e533deb8002a5e1608aadca689fe6a9d",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "clip/box_keys.json": {
-      "bytes": 44993,
-      "sha256": "c04e2f2326ca6ef68b2ff4f833d5d846a50ae336e78ab17fb23440f88df4362b",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "language_suffixes.json": {
-      "bytes": 208,
-      "sha256": "301c80e8bdab1632178fbeebee3e7ef49c7ce01588db866ccd47c94876c38a2b",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/versions.json": {
-      "bytes": 21311,
-      "sha256": "6691dffbd28d5b102f74c52ff3c92df019e345064b2a779880634ab30b43636a",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/layouts.json": {
-      "bytes": 43032,
-      "sha256": "89cd440dc07675666f51697aebdbf288a39bdf3fe9ce2653a5b4962f8fb19dda",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/enums.json": {
-      "bytes": 34492,
-      "sha256": "63159a78463974e791d1c6774acea02ed36d8e553c0b90ac5352cb9c8f75196a",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/items.json": {
-      "bytes": 2843810,
-      "sha256": "031c7173e9da24437225b876dd74a66bedd5eedfb61bacd62fbba5f1b5a75d6d",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/game_files.json": {
-      "bytes": 2146,
-      "sha256": "68354dda0da8d25c87b89a89ebdd737002cbdf012ce4d1075e651e5a2b95f296",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/motion.json": {
-      "bytes": 309483,
-      "sha256": "f0c5489009e703da329a0590c3eb4cc00783d5d8720379dd528e5efe2b673ea9",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/gpu_motion.json": {
-      "bytes": 79526,
-      "sha256": "86fee08fdd77126f8a53cebc796fb862bbfcf799499f63c3c4d59abd25bd97ee",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
-    },
-    "efx/playback.json": {
-      "bytes": 181659,
-      "sha256": "c30d4cbc409e1e8c722f57ed50650aa387d0b8c621da7da354d2d13378c163d6",
-      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da"
     }
   }
 }

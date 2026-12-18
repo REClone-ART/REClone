@@ -20,10 +20,11 @@ Windows with a single-configuration Ninja build
 
 ```bash
 reclone scene inspect sample.scn.20 --profile re3-legacy --bundled --json
-reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm --scene
+reclone scene inspect sample.scn.20 --profile re3-legacy --fields
+reclone resource inspect sample.scn.20 --profile re3-legacy --stm /path/to/stm --scene --fields
 ```
 
-See the [scene guide](RE3_SCENES.md) for a generated example and offline catalog checks.
+Use `--bundled` for [class and CRC checks](RE3_SCENES.md). Use `--fields` to run those checks and [read the values stored in the scene](RE3_SCENE_FIELDS.md).
 
 ### Inspect the optional RE3 reference cache
 

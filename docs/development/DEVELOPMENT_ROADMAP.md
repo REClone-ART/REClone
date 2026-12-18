@@ -16,7 +16,7 @@ The milestones track verified capabilities. The [full checklist](#project-checkl
 | Scene structures | [RE3 SCN.20 inspection](RE3_SCENES.md) | Cross-check generated tables, empty scenes, shifted bases, UTF-16 paths, component slots, missing parents and cycles. [48 private scenes checked](../research/RE3_SCENE_EVIDENCE.md) |
 | RE3 reference data | [Version hints, metadata lookup and patch comparison](RE3_REFERENCES.md) | Check five independent file digests, all 81 suffixes and both schema comparisons. Keep field corrections separate from decoding |
 | Offline metadata | [Native lookups and packaged data](OFFLINE_METADATA.md) | Verify all local identities, keep alternate schemas separate, reject ambiguous scene profiles and preserve ordered fields |
-| Field decoding | Proposed metadata-driven RSZ field reader | Prove byte boundaries, alignment, typed references and unknown extents. Keep repeated labels independent and compare against a second implementation |
+| Field decoding | [RE3 SCN.20 field values and byte offsets](RE3_SCENE_FIELDS.md) | Prove byte boundaries, alignment, typed references and unknown extents. Keep repeated labels independent and compare against a second implementation |
 | Scenes and prefabs | SCN/PFB object graphs, nested/external UserData and dependency closure | Confirmed target and property IDs, repeated references, cycles, nullable cases and mixed external paths. Separate v8 and legacy v3 evidence |
 | Asset pipeline | Texture, mesh, skeleton and material inspection, later conversion and creation | Independent pixel, topology, index, weights, bind-pose and material checks. Report loss explicitly. New resources must reopen and resolve their dependencies |
 | Animation and rendering | Headless pose evaluation, preview scene and replaceable graphics backend | Track and frame tests, local/world transform controls, nonuniform scale, coordinate round trips, versioned reference images |
@@ -110,6 +110,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [ ] PFB resource loading.
 - [x] RE3 SCN.20 structural inspection and direct parent checks.
 - [x] Offline schema profiles, scene role and default hints, and RE3 name lookup.
+- [x] Ordered RE3 non-RT scene fields, array elements and typed references in generated scenes.
+- [ ] Verify field values on scenes from an identified RE3 build.
 - [ ] General SCN field decoding and additional scene profiles.
 - [ ] Object construction.
 - [ ] Component reconstruction.

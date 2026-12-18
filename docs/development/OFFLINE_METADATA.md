@@ -1,6 +1,6 @@
 # Offline metadata
 
-REClone can inspect a class and match scene type IDs without downloading a catalog or running REasy. The C++ core resolves scene roles, the first available default alias and a single level of prefab rule inheritance. These are inspection hints. Only the existing RE3 game-rank reader interprets instance payloads.
+REClone can inspect a class and match scene type IDs without downloading a catalog or running REasy. The C++ core resolves scene roles, the first available default alias and a single level of prefab rule inheritance. These are inspection hints. The [scene field reader](RE3_SCENE_FIELDS.md) and [game-rank reader](RE3_RANK_FIELDS.md) use the verified RE3 schema to read stored values.
 
 ## Quick check
 
@@ -40,6 +40,7 @@ $cli = ".\build\apps\cli\reclone.exe"
 ```
 
 - `--bundled` compares all non-null scene instances against the bundled RE3 and RE3RT inventories. Only a complete, unambiguous non-RT candidate can supply class labels. The alternate RT inventory can veto a match. Exit code 3 includes a structural report when evidence is empty, mixed, ambiguous or RT-only. The optional [four-snapshot check](RE3_SCENES.md) remains separate under `--catalog`.
+- `--fields` includes the bundled scene comparison and reads the ordered field payload for a matching non-RT scene.
 - `--bundled-names` passes verified RE3 name bytes to the existing archive index. Paths remain candidates. Use `--names <file>` separately for another list. [Archive limits](RESOURCE_MOUNTS.md) still apply.
 - `--bundled-rank` uses the same fixed SHA-256 and layout checks as `--rank-fields`. A private game-rank sample yielded `RankLimit` 20 at absolute offset 2,008. The synthetic regression fixture deliberately uses 19. [Export and restoration](RE3_RANK_EXPORT.md) retain their explicit schema and original-digest requirements.
 
@@ -92,4 +93,4 @@ The following commit titles describe the changes. Each link opens the complete f
 5. **Carry schema provenance through scene comparisons** keeps alternate snapshots from providing labels. See the [pin checks](../../apps/cli/user_io.cpp) and [bundled selector](../../apps/cli/offline_data.cpp).
 6. **Shorten the README and document offline compatibility** moves commands to the [CLI guide](CLI.md), moves the backlog to the [roadmap](DEVELOPMENT_ROADMAP.md) and records [private aggregate checks](../research/RE3_SCENE_EVIDENCE.md) separately from CI.
 
-Run CTest and the Python suite from the [build guide](../../README.md#requirements). For an independent package check, run `python3 tests/cli/offline_data_tests.py --cli out/reclone/bin/reclone` after installation. No game files are required. The next milestone must prove field boundaries, alignment, padding and unknown spans with independent binary examples before any general scene writer can use these hints.
+Run CTest and the Python suite from the [build guide](../../README.md#requirements). For an independent package check, run `python3 tests/cli/offline_data_tests.py --cli out/reclone/bin/reclone` after installation. No game files are required. The [scene field tests](RE3_SCENE_FIELDS.md#test-coverage) check boundaries, alignment and gaps. Scene writing remains open.

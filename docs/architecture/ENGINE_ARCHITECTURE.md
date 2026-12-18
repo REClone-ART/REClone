@@ -14,6 +14,8 @@ The two import paths remain separately usable. `SchemaLoader` builds a registry 
 
 [The binary writer and scene reader](../development/RE3_SCENES.md) add a bounded, caller-owned `BinaryWriter` and an explicit `read_re3_v16` entry shared by the USER and SCN envelopes. The rank export command gives the writer only a proven scalar span. The scene reader retains the original prefix and complete inner span. It indexes game objects and folders by object-table slot, verifies component runs and parent chains, and records external path spellings without following them. Both CLI paths share the authenticated four-snapshot catalog comparison. Repeated field names retain separate ordinals.
 
+[Scene field inspection](../development/RE3_SCENE_FIELDS.md) passes the authenticated non-RT registry and the original SCN document to `scene::decode_re3_fields`. The core returns an ordered trace or a field diagnostic. The CLI uses the retained payload to show exact bytes and alignment gaps. External UserData rows identify targets without opening other files. The structural reader and field decoder remain usable independently of the CLI.
+
 ## Component contracts
 
 The remaining interfaces describe the target design. Introduce a module only when its first behavior has a fixture and a consumer.

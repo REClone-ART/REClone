@@ -1,8 +1,8 @@
 # Inspect RE3 scenes
 
-**Open an RE3 non-RT SCN.20 and inspect its tables without changing the file.** The inspector reports the original SHA-256, game objects, components, folders, resource paths, prefab references, UserData, object slots, instance IDs and CRCs. The RSZ field payload stays opaque. No scene save command is provided.
+**Open an RE3 non-RT SCN.20 and inspect its tables without changing the file.** The inspector reports the original SHA-256, game objects, components, folders, resource paths, prefab references, UserData, object slots, instance IDs and CRCs. By default the inspector stops at the field payload. Add [`--fields`](RE3_SCENE_FIELDS.md) to read stored values with the bundled metadata. No scene save command is provided.
 
-This branch reconstructs the earlier unpublished work from the archive reader and the reported observations. See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the subsequent private sample checks and the evidence needed next.
+See [the evidence notes](../research/RE3_SCENE_EVIDENCE.md) for what was independently reproduced, the subsequent private sample checks and the evidence needed next.
 
 ## Review on GitHub
 
@@ -66,20 +66,20 @@ The CLI checks non-RT and RT separately. It supplies `reasy_name` only for an en
 - `game_objects[i].id` and `folders[i].id` are indices into `rsz.object_table`. The integer at that slot is an index into `rsz.instances`. Component slots follow their owner in order. Separate slots can refer to the same instance. Each GUID is a raw 16-byte sequence.
 - `parent_id` of -1 indicates a root for game objects and folders. A nonnegative game-object `prefab_id` indexes `prefabs`. A prefab row preserves its own signed parent word separately. The inspector does not instantiate referenced prefabs.
 - `file_offsets` and path `file_offset` values are absolute bytes. Add `file_offsets.rsz` to `rsz.relative_offsets` for absolute positions. A null path means an absent pointer. An empty string has a present pointer. No recorded path triggers a filesystem read.
-- `bytes_preserved` compares the retained outer prefix and the complete original RSZ span with the input in memory. `rsz.fields_decoded` stays false. Scene rebuilding, field interpretation, editing, rendering and load behavior require separate tests.
+- `bytes_preserved` compares the retained outer prefix and the complete original RSZ span with the input in memory. `rsz.fields_decoded` becomes true only after a complete field trace. Scene rebuilding, editing, rendering and load behavior require separate tests.
 
 | Standalone exit | Meaning |
 | ---: | --- |
 | 0 | Structural inspection succeeded. A requested comparison selected the non-RT variant |
-| 1 | File, schema, budget or structural failure. Standard error contains a JSON diagnostic with a code, section, offset when available and message |
+| 1 | File, schema, budget, structure or field failure. Standard error contains a JSON diagnostic with a code, section, offset when available and message |
 | 2 | Invalid command or options |
 | 3 | Requested metadata evidence was insufficient, mixed, ambiguous or RT-only. The structural report is still available |
 
-## Validation and next milestone
+## Structural validation history
 
 The local Release and Debug builds each passed 17 CTest entries. The core-only ASan/UBSan build passed 12. The 132 Python tool tests and 18 existing USER integration tests passed. Six scene CLI tests ran with a verified local catalog. Offline CTest skips the catalog-specific case, which the multi-game workflow runs separately.
 
-The [offline data milestone](OFFLINE_METADATA.md) subsequently verified the structural reader on 48 private scenes. [Scene field decoding](DEVELOPMENT_ROADMAP.md) should first establish field boundaries, reference semantics and preservation on a small known subset before expanding into full graph reconstruction.
+The [offline metadata checks](OFFLINE_METADATA.md) subsequently verified the structural reader on 48 private scenes. Field values in that collection still need a separate [folder audit](RE3_SCENE_FIELDS.md#verify-a-folder-privately).
 
 ## Commit guide
 

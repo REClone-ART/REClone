@@ -69,7 +69,7 @@ For example, the pinned REasy class `via.motion.MotionJackFsm2` has `UserVariabl
 
 ## What remains
 
-The upstream RE3 index gives paths to `escape/collision/ropewaycollisiondefinition.cdef.3` and `objectroot/dynamics/ropewaydynamicsdefinition.def.5`. The archive supplies neither binary. The resolver can propose those suffixes. It cannot generate the missing data or run physics. [Scene field decoding](DEVELOPMENT_ROADMAP.md) still needs field boundaries and reference semantics verified against actual bytes before scene reconstruction. Rendering, simulation and an independent runtime remain later milestones.
+The upstream RE3 index gives paths to `escape/collision/ropewaycollisiondefinition.cdef.3` and `objectroot/dynamics/ropewaydynamicsdefinition.def.5`. The archive supplies neither binary. The resolver can propose those suffixes. It cannot generate the missing data or run physics. The [scene field reader](RE3_SCENE_FIELDS.md) reports values and reference targets. Scene reconstruction still needs checks against an identified build. Rendering, simulation and an independent runtime remain later milestones.
 
 ## Review on GitHub
 

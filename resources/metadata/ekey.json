@@ -48,6 +48,105 @@
       "list": "path_lists/RE7_STM_Release.list",
       "count": 60043,
       "game": "RE7"
+    },
+    "dd2": {
+      "root": "stm",
+      "list": "path_lists/DD2_STM_Release.list",
+      "count": 345544,
+      "game": "DD2"
+    },
+    "dmc5": {
+      "root": "x64",
+      "list": "path_lists/DMC5_STM_Release.list",
+      "count": 70771,
+      "game": "DMC5"
+    },
+    "drdr": {
+      "root": "stm",
+      "list": "path_lists/DRDR_STM_Release.list",
+      "count": 60271,
+      "game": "DRDR"
+    },
+    "kunitsugami": {
+      "root": "stm",
+      "list": "path_lists/KGPG_STM_Release.list",
+      "count": 31972,
+      "game": "KUNITSUGAMI"
+    },
+    "mhrise": {
+      "root": "stm",
+      "list": "path_lists/MHR_STM_Release.list",
+      "count": 180405,
+      "game": "MHRISE"
+    },
+    "mhws": {
+      "root": "stm",
+      "list": "path_lists/MHWs_STM_Release.list",
+      "count": 265678,
+      "game": "MHWS"
+    },
+    "o2": {
+      "root": "stm",
+      "list": "path_lists/O2_SD_STM_Release.list",
+      "count": 23935,
+      "game": "O2"
+    },
+    "onimushawots": {
+      "root": "stm",
+      "list": "path_lists/OWOTS_STM_Release.list",
+      "count": 103079,
+      "game": "ONIMUSHAWOTS"
+    },
+    "pragmata": {
+      "root": "stm",
+      "list": "path_lists/P_STM_Release.list",
+      "count": 104262,
+      "game": "PRAGMATA"
+    },
+    "re4": {
+      "root": "stm",
+      "list": "path_lists/RE4_STM_Release.list",
+      "count": 167618,
+      "game": "RE4"
+    },
+    "re7z-rt": {
+      "root": "stm",
+      "list": "path_lists/RE7Z_RT_STM_Release.list",
+      "count": 32826
+    },
+    "re8z": {
+      "root": "stm",
+      "list": "path_lists/RE8Z_STM_Release.list",
+      "count": 101387
+    },
+    "re8": {
+      "root": "stm",
+      "list": "path_lists/RE8_STM_Release.list",
+      "count": 113919,
+      "game": "RE8"
+    },
+    "re9": {
+      "root": "stm",
+      "list": "path_lists/RE9_STM_Release.list",
+      "count": 183362,
+      "game": "RE9"
+    },
+    "reverse": {
+      "root": "stm",
+      "list": "path_lists/RERE_STM_Release.list",
+      "count": 25781
+    },
+    "reresistance": {
+      "root": "stm",
+      "list": "path_lists/RER_STM_Release.list",
+      "count": 44216,
+      "game": "RERESISTANCE"
+    },
+    "sf6": {
+      "root": "stm",
+      "list": "path_lists/SF6_STM_Release.list",
+      "count": 293342,
+      "game": "SF6"
     }
   },
   "files": {
@@ -90,6 +189,108 @@
       "bytes": 4282924,
       "sha256": "b397dd8ccb0d00c4a709e1742b3817833dcf80564ab44445068eedd7eca7e367",
       "git_blob": "d024d7f16132fabb195bb06e945600e26ddb59e4"
+    },
+    "path_lists/DD2_STM_Release.list": {
+      "bytes": 26890452,
+      "sha256": "45de35a6bde4762ca36d953245a25f34e89c06b9cde06556ee569cca49fd07d9",
+      "git_blob": "8d2e74bfd37f3564123d889bf2d7d8e66a485bc9",
+      "optional": true
+    },
+    "path_lists/DMC5_STM_Release.list": {
+      "bytes": 5610306,
+      "sha256": "e442c907fe309bd6a24a2a39398bb12b5b2fb070bb049d141976484489393773",
+      "git_blob": "2746fb321157b0de499f2d4adfa5190b0c83e669",
+      "optional": true
+    },
+    "path_lists/DRDR_STM_Release.list": {
+      "bytes": 4970240,
+      "sha256": "cb544f676b7a000582e68b713a2bdd727d7ad62c94b668ce6cdad8c312a7b17a",
+      "git_blob": "5dd5de578e19df41fc814a387c5c0ba6373dba33",
+      "optional": true
+    },
+    "path_lists/KGPG_STM_Release.list": {
+      "bytes": 2262636,
+      "sha256": "61808c8691426597507ad3004d4de6ed79acd7cf24fc1d7b11556eef28d44de1",
+      "git_blob": "543d3006333fbdf3e9602517bff6beb38c8a8220",
+      "optional": true
+    },
+    "path_lists/MHR_STM_Release.list": {
+      "bytes": 13165971,
+      "sha256": "bd59e623cb9770d446dfca1ca6f16e13ab402e7720b21c5d7faa6f69afd7df81",
+      "git_blob": "d75cda4200368e65a00a2d2df9016e6f4ce0331e",
+      "optional": true
+    },
+    "path_lists/MHWs_STM_Release.list": {
+      "bytes": 24966727,
+      "sha256": "e8e6100414a4c28fcb5743f458949e6e0d7a7add19c16ce416298f229265584c",
+      "git_blob": "ca37644cc2f2c70b5cceabf267b51b44c299c4ec",
+      "optional": true
+    },
+    "path_lists/O2_SD_STM_Release.list": {
+      "bytes": 1560636,
+      "sha256": "c1141246ea50a94f5397f4c236f1829c7d43d699049757c8b45b4c779994dd2f",
+      "git_blob": "44fbf0abcc31642a3504859e7963cef2782d869d",
+      "optional": true
+    },
+    "path_lists/OWOTS_STM_Release.list": {
+      "bytes": 9555496,
+      "sha256": "f0ae0258530a1b9a1c44108ce61b61cfbbdf5fa9ed9644060b1a28c559c60c80",
+      "git_blob": "2e6889891e123a80c68a0d8cb6d5adefc8c45fe6",
+      "optional": true
+    },
+    "path_lists/P_STM_Release.list": {
+      "bytes": 7721652,
+      "sha256": "74eb9ac9ff1373c7f2921917487e5d4ae85047df046d6f7f90f58d2c00761754",
+      "git_blob": "98a80fb0f72a70ddb877f2cc040127dfe3212254",
+      "optional": true
+    },
+    "path_lists/RE4_STM_Release.list": {
+      "bytes": 14954880,
+      "sha256": "9ce8f66b62e152f5ee6267f653a2b06d4af768ce8da134be0e4abed8312cd78b",
+      "git_blob": "0088349049b05d557fb305ad27f74aa77a3f359c",
+      "optional": true
+    },
+    "path_lists/RE7Z_RT_STM_Release.list": {
+      "bytes": 2395629,
+      "sha256": "25b00b0ffe2b7fea89e18ef71f73dddddb34d97267bd8e5c35d05a34d35b21f3",
+      "git_blob": "76084a905da40bb167a4f786823fe0bbf18bbc34",
+      "optional": true
+    },
+    "path_lists/RE8Z_STM_Release.list": {
+      "bytes": 8629599,
+      "sha256": "7d87ba58c9043af9079cbfbc2b4458ecd28556f2bb3da21e2284a138002efb09",
+      "git_blob": "b0317d1da046e26ef1ab38df53827833506a304b",
+      "optional": true
+    },
+    "path_lists/RE8_STM_Release.list": {
+      "bytes": 9748280,
+      "sha256": "1910ea20efb9c2eb382eba0dfd25db3dc7e0736035f7d4c45b8301d9351ec364",
+      "git_blob": "4a9cfda760a9541673d9f3a06c278539d37aef9a",
+      "optional": true
+    },
+    "path_lists/RE9_STM_Release.list": {
+      "bytes": 14681714,
+      "sha256": "5d4b42581a3070a9d97a1b318cbedbcedc571686c289925e7a6a92f75077c0a6",
+      "git_blob": "5d48bd15d5aea71243e91e5e35619d655ef0d01e",
+      "optional": true
+    },
+    "path_lists/RERE_STM_Release.list": {
+      "bytes": 2194288,
+      "sha256": "82cb97682661f937f851d4f28649c4a980fe445ec94599722fd09c1b04b186f6",
+      "git_blob": "dd6ae50944d58e95e0ed3ec3acc6a44034ea815d",
+      "optional": true
+    },
+    "path_lists/RER_STM_Release.list": {
+      "bytes": 4310782,
+      "sha256": "558266eceb2f5b265c6d4de21e5adeae3f263c6ad7f728f35136e865da1def81",
+      "git_blob": "40654a34ca53afa982873bfce8b81e84c9415e4e",
+      "optional": true
+    },
+    "path_lists/SF6_STM_Release.list": {
+      "bytes": 26795242,
+      "sha256": "f5adacee674022ca67f919a00db72f909f95c0a513870407e63c7a512ed54152",
+      "git_blob": "3ab0134304f4a6e5081bd6d19741c189be2a7735",
+      "optional": true
     }
   }
 }

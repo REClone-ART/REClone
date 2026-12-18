@@ -196,7 +196,14 @@ Json inspect(const Path& root, const std::string& game, const std::string& selec
     for (const auto& [id, info] : ekey_catalog().at("profiles").items())
     {
         if (info.value("game", "") != game) continue;
-        const auto names = read_offline_table(root, str(info.at("list")), ekey_catalog());
+        const auto& path = str(info.at("list"));
+        if (ekey_catalog().at("files").at(path).value("optional", false) &&
+            std::filesystem::symlink_status(root / path).type() == std::filesystem::file_type::not_found)
+        {
+            report["available_name_profile"] = id;
+            continue;
+        }
+        const auto names = read_offline_table(root, path, ekey_catalog());
         report["name_count"] = std::ranges::count(names, '\n') + !names.ends_with('\n');
         report["name_profile"] = id;
         report["name_source"] = ekey_catalog().at("repository");
@@ -255,7 +262,12 @@ const Json& ekey_catalog()
 std::string bundled_names(const std::string& profile)
 {
     const auto& catalog = ekey_catalog();
-    return read_offline_table(offline_root(), str(catalog.at("profiles").at(profile).at("list")), catalog);
+    const auto& name = str(catalog.at("profiles").at(profile).at("list"));
+    const auto root = offline_root();
+    if (catalog.at("files").at(name).value("optional", false) && !std::filesystem::exists(root / name))
+        throw std::runtime_error("Install this dictionary with tools/install_path_lists.py --profile " +
+                                 profile + " or use --names <file>.");
+    return read_offline_table(root, name, catalog);
 }
 
 int handle_metadata_command(int argc, char* argv[])

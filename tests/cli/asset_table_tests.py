@@ -224,5 +224,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--cli", type=Path, required=True)
     cli = parser.parse_args().cli.resolve()
-    tables = cli.parent / "resources/reeasy"
+    tables = cli.parent / "resources/metadata"
     unittest.main(argv=[__file__], verbosity=2)

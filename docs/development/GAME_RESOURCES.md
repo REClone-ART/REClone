@@ -44,9 +44,9 @@ Supported suffix families are `clip`, `bhvt`, `fsmv2`, `fsm`, `motfsm`, `motfsm2
 
 ## Source and verification
 
-The [game catalog](../../resources/reeasy/game_resources.json) pins 73 JSON tables to [REasy at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data) under its [MIT license](../../resources/reeasy/LICENSE.txt). The import restored upstream LF line endings and matched each Git blob by content. Keeping source subdirectories separates identical filenames such as `bhvt/layouts.json` and `clip/layouts.json`.
+The [game catalog](../../resources/metadata/game_resources.json) pins 73 JSON tables to [REasy at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data) under its [MIT license](../../resources/metadata/LICENSE.txt). The import restored upstream LF line endings and matched each Git blob by content. Keeping source subdirectories separates identical filenames such as `bhvt/layouts.json` and `clip/layouts.json`.
 
-Six files differ from the [other snapshot](../../resources/reeasy/inventory.json). They are the behavior constructors, both layout files and the Onimusha WotS, RE4 and SF6 enum tables. The game and scene catalogs share only the byte-identical RE3 enum file. Existing scene and USER schema pins remain unchanged.
+Six files differ from the [other snapshot](../../resources/metadata/inventory.json). They are the behavior constructors, both layout files and the Onimusha WotS, RE4 and SF6 enum tables. The game and scene catalogs share only the byte-identical RE3 enum file. Existing scene and USER schema pins remain unchanged.
 
 CMake packages the union of the scene, game and asset manifests. The compiled catalogs determine filenames, lengths and SHA-256 digests. The CLI verifies the bytes before parsing. Use `--root <dir>` on a file lookup to select another resource directory with the same pinned bytes. Keep the executable and its `resources` folder together.
 

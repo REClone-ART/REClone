@@ -231,7 +231,7 @@ Path offline_root()
     {
         throw std::runtime_error("Cannot locate executable for offline data.");
     }
-    return exe.parent_path() / "resources" / "reeasy";
+    return exe.parent_path() / "resources" / "metadata";
 }
 
 std::array<user_io::Pin, 2> bundled_re3_pins()

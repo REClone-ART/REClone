@@ -13,7 +13,7 @@ from download_schemas import DEFAULT_MANIFEST, load_manifest, read_cached_schema
 from schema_document import read_classes, reject_duplicate_keys
 
 
-REFERENCE = Path(__file__).resolve().parents[2] / "resources/ree-lib"
+REFERENCE = Path(__file__).resolve().parents[2] / "resources/format_profiles"
 FILES = ("efx_structs.json", "file_extensions.json", "il2cpp_cache.json",
          "pfb_ref_props.json", "rsz_patch.json")
 

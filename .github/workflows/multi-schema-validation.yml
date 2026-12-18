@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/multi-schema-validation.yml'
       - 'tools/rsz/**'
-      - 'resources/ree-lib/**'
+      - 'resources/format_profiles/**'
       - 'tests/**'
       - 'include/reclone/**'
       - 'src/**'
@@ -600,7 +600,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          revision=$(python -c 'import json; print(json.load(open("resources/ree-lib/manifest.json"))["revision"])')
+          revision=$(python -c 'import json; print(json.load(open("resources/format_profiles/manifest.json"))["revision"])')
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           base="https://raw.githubusercontent.com/kagenocookie/REE-Lib-Resources/$revision/re3"
           mkdir -p validation/ree-lib/re3

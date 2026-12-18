@@ -121,7 +121,7 @@ int handle_reference_command(int argc, char* argv[])
         return 2;
     }
     const auto root = std::string_view(argv[3]) == "--bundled" ?
-        offline_root().parent_path() / "ree-lib" : Path(argv[3]);
+        offline_root().parent_path() / "format_profiles" : Path(argv[3]);
     const auto report = inspect(root, argc == 8 ? argv[7] : "");
     std::cout << report.dump(2) << '\n';
     return argc == 8 && report.at("matches").empty() ? 3 : 0;

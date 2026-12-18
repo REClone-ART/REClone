@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2] / "resources/reeasy"
+ROOT = Path(__file__).resolve().parents[2] / "resources/metadata"
 
 
 def read(path):

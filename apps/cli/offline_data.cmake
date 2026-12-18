@@ -1,7 +1,7 @@
 # Keep the scene pins independent of the additional game tables. The same
 # RE3 enum file occurs in both snapshots and is packaged only once.
-set(data_root "${PROJECT_SOURCE_DIR}/resources/reeasy")
-set(data_files LICENSE.txt lists/NOTICE.txt)
+set(data_root "${PROJECT_SOURCE_DIR}/resources/metadata")
+set(data_files LICENSE.txt path_lists/NOTICE.txt)
 foreach(catalog IN ITEMS manifest game_resources asset_tables ekey)
     set(path "${data_root}/${catalog}.json")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")
@@ -27,22 +27,22 @@ list(REMOVE_DUPLICATES data_files)
 set(copy_commands "")
 foreach(entry IN LISTS data_files)
     get_filename_component(folder "${entry}" DIRECTORY)
-    set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/reeasy")
+    set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/metadata")
     list(APPEND copy_commands
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}/${folder}"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${data_root}/${entry}" "${destination}/${entry}")
-    install(FILES "${data_root}/${entry}" DESTINATION "bin/resources/reeasy/${folder}")
+    install(FILES "${data_root}/${entry}" DESTINATION "bin/resources/metadata/${folder}")
 endforeach()
-set(reference_root "${PROJECT_SOURCE_DIR}/resources/ree-lib")
+set(reference_root "${PROJECT_SOURCE_DIR}/resources/format_profiles")
 set(reference_files LICENSE manifest.json re3/file_extensions.json re3/efx_structs.json
     re3/il2cpp_cache.json re3/pfb_ref_props.json re3/rsz_patch.json)
-set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/ree-lib")
+set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/format_profiles")
 list(APPEND copy_commands COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}/re3")
 foreach(entry IN LISTS reference_files)
     get_filename_component(folder "${entry}" DIRECTORY)
     list(APPEND copy_commands
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${reference_root}/${entry}" "${destination}/${entry}")
-    install(FILES "${reference_root}/${entry}" DESTINATION "bin/resources/ree-lib/${folder}")
+    install(FILES "${reference_root}/${entry}" DESTINATION "bin/resources/format_profiles/${folder}")
 endforeach()
 
 add_custom_target(reclone_offline_data ${copy_commands} VERBATIM)

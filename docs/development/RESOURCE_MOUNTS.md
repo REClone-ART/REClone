@@ -4,7 +4,7 @@ Index a local `natives/stm` or `natives/x64` directory or a plain `KPKA` 4.0 arc
 
 ## Choose the native root
 
-Run `reclone resource profiles` to see the compiled list paths, counts, Git revision and SHA-256 digests. With `--bundled-names`, REClone uses exactly one [Ekey list](../../resources/reeasy/ekey.json) for the chosen profile. See the [source notice](../../resources/reeasy/lists/NOTICE.txt). The older REasy list stays outside the package. An explicit `--names <file>` selects a separate custom list.
+Run `reclone resource profiles` to see the compiled list paths, counts, Git revision and SHA-256 digests. With `--bundled-names`, REClone uses exactly one [Ekey list](../../resources/metadata/ekey.json) for the chosen profile. See the [source notice](../../resources/metadata/path_lists/NOTICE.txt). The older REasy list stays outside the package. An explicit `--names <file>` selects a separate custom list.
 
 | Loose mount | Profiles | Paths in profile order |
 | --- | --- | --- |

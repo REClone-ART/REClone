@@ -83,7 +83,7 @@ class Offline(unittest.TestCase):
         self.inspect("../RE3", code=2)
 
     def test_untrusted_files(self):
-        data = cli.parent / "resources/reeasy"
+        data = cli.parent / "resources/metadata"
         wr = self.root / "wrinkle"
         wr.mkdir()
         target = wr / "re3rt.2109101635.json"

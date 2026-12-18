@@ -86,7 +86,7 @@ These lookups provide metadata for rendering. They do not execute a shader or dr
 
 ## Data and review
 
-The [asset catalog](../../resources/reeasy/asset_tables.json) pins **122 files**. Four RE3 render tables and 18 shared tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/reeasy/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
+The [asset catalog](../../resources/metadata/asset_tables.json) pins **122 files**. Four RE3 render tables and 18 shared tables use [REasy 51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) through per-file revision overrides. The other 100 use [REasy d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). The [upstream MIT notice](../../resources/metadata/LICENSE.txt) credits Battlezone. Matching used Git blob IDs after restoring upstream LF text. Compressed bytes are unchanged. The six motion files occur once each. No game binaries are included.
 
 | Scope | Content |
 | --- | --- |

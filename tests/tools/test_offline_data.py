@@ -61,7 +61,7 @@ class OfflineData(unittest.TestCase):
         catalog = json.loads((offline.ROOT / "ekey.json").read_bytes())
         self.assertEqual(len(catalog["profiles"]), 8)
         self.assertEqual({row["list"] for row in catalog["profiles"].values()}, set(catalog["files"]))
-        self.assertNotIn("lists/RE3_STM.list", self.manifest["files"])
+        self.assertNotIn("path_lists/RE3_STM.list", self.manifest["files"])
         total = 0
         for row in catalog["profiles"].values():
             path = row["list"]

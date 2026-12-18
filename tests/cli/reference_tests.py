@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 
-MANIFEST = Path(__file__).resolve().parents[2] / "resources/ree-lib/manifest.json"
+MANIFEST = Path(__file__).resolve().parents[2] / "resources/format_profiles/manifest.json"
 PROFILE = ["--profile", "re3-legacy"]
 
 
@@ -79,7 +79,7 @@ class References(unittest.TestCase):
         folder = self.directory / "re3"
         folder.mkdir()
         for name in json.loads(MANIFEST.read_bytes())["files"]:
-            root = options.root or options.cli.resolve().parent / "resources/ree-lib"
+            root = options.root or options.cli.resolve().parent / "resources/format_profiles"
             shutil.copyfile(root / "re3" / name, folder / name)
         path = folder / "rsz_patch.json"
         path.write_bytes(b"!" + path.read_bytes()[1:])

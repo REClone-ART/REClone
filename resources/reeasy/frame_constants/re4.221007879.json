@@ -1,0 +1,13 @@
+{
+ "format": 1,
+ "game": "RE4",
+ "resource_version": 221007879,
+ "scene": {
+  "subdivisionLevel": [
+   15.0
+  ]
+ },
+ "derived": {
+  "viewFrustum": "frustum"
+ }
+}

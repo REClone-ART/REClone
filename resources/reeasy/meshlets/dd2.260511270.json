@@ -1,0 +1,157 @@
+{
+ "format": 3,
+ "game": "DD2",
+ "resource_version": 260511270,
+ "raster": "GBufferMeshletListVS",
+ "shade": "GBufferVisibility",
+ "forward": "ForwardMeshletListVS",
+ "material_ids": {
+  "file": "systems/develop/meshshader/test.sdf",
+  "program": "DrawMaterialID",
+  "target": 2
+ },
+ "vertices": 378,
+ "tile_vertices": 160,
+ "visibility_format": 17,
+ "material_id_formats": [
+  53,
+  55,
+  56
+ ],
+ "table_tag": 4207405473,
+ "instance": {
+  "userParam": 0,
+  "visibleFlag": 1628668959,
+  "partsTableIndex": 2702970337,
+  "extendedBindlessIndex": 4294967295,
+  "miscParams": 16398,
+  "dynamicInfo": 16777215
+ },
+ "deferred": {
+  "steps": [
+   {
+    "program": "DeferredIndexBufferKey",
+    "groups": 1056,
+    "buffers": {
+     "DeferredTexturingIndicesBufferSRV": "indices",
+     "RWSortCounter": "counter",
+     "RWSortKey": "keys"
+    }
+   },
+   {
+    "program": "DeferredBuildBucket",
+    "groups": 1056,
+    "buffers": {
+     "SortKey": "keys",
+     "RWSortCounter": "counter",
+     "RWBucket": "buckets"
+    }
+   },
+   {
+    "program": "DeferredGenerateDispatchIndirect",
+    "groups": 1,
+    "buffers": {
+     "DeferredTexturingOffsetUAV": "offsets",
+     "DeferredTexturingIndirectUAV": "arguments",
+     "RWBucket": "buckets"
+    }
+   },
+   {
+    "program": "DeferredRadixsort1stPass",
+    "groups": 1056,
+    "buffers": {
+     "SortKey": "keys",
+     "RWSortCounter": "counter",
+     "RWSortKey": "sorted_keys",
+     "RWSortData": "order",
+     "RWBucket": "buckets"
+    }
+   }
+  ],
+  "bound": {
+   "material_ids": {
+    "DeferredTexturingIndicesBufferUAV": "indices",
+    "RWSortCounter": "counter",
+    "DeferredIndexUAV": "slots"
+   },
+   "transform": {
+    "DeferredTexturingOffsetSRV": "offsets",
+    "DeferredTexturingIndicesBufferSRV": "indices",
+    "SortData": "order",
+    "DeferredTexturingTransformedBufferUAV": "triangles"
+   },
+   "shade": {
+    "DeferredIndexSRV": "slots",
+    "DeferredTexturingTransformedBufferSRV": "triangles"
+   }
+  },
+  "roles": {
+   "counter": {
+    "size": 128
+   },
+   "buckets": {
+    "size": 16384
+   },
+   "offsets": {
+    "size": 32768
+   },
+   "arguments": {
+    "size": 131072
+   },
+   "indices": {
+    "texel_bytes": 4
+   },
+   "keys": {
+    "texel_bytes": 4
+   },
+   "sorted_keys": {
+    "texel_bytes": 4
+   },
+   "order": {
+    "texel_bytes": 4
+   },
+   "triangles": {
+    "texel_bytes": 60
+   },
+   "slots": {
+    "format": 42
+   }
+  },
+  "zeroed": [
+   "counter",
+   "buckets"
+  ],
+  "transform_ids": 64,
+  "arguments": {
+   "role": "arguments",
+   "bytes": 32
+  }
+ },
+ "transform": {
+  "program": "MeshletGeometryTransform",
+  "reads": [
+   "DeferredIndexSRV",
+   "DeferredTexturingTransformedBufferSRV"
+  ]
+ },
+ "skinning": {
+  "raster": "GBufferMeshletListVSSkinning",
+  "shade": "GBufferVisibilitySkinning",
+  "transform": "MeshletGeometryTransformSkinning",
+  "word": "dynamicInfo",
+  "flag": 16777216
+ },
+ "lods": {
+  "thresholds": "half_reciprocal",
+  "gate": "mesh_flag",
+  "lod_settings": {
+   "path": "config/tower.lod",
+   "version": 4
+  },
+  "bias": -3.0,
+  "speedtree_bias": -1.0,
+  "near": true,
+  "fraction": false,
+  "base_fov": false
+ }
+}

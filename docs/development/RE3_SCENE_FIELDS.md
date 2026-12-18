@@ -59,7 +59,7 @@ New-Item -ItemType Directory -Force validation | Out-Null
 python tools/rsz/validate_re3_scenes.py "$scenes" --cli "$cli" --fields > validation/scene-fields.json
 ```
 
-Look at `failed`, `totals.verified_field_traces`, `totals.empty_scenes` and `totals.opaque_count`. A scene without non-null instances or payload is counted separately and cannot demonstrate a successful decode. Zero counts may be absent. Any failed file or an empty directory gives a nonzero exit status. The previous [48-scene study](../research/RE3_SCENE_EVIDENCE.md) checked structures and metadata. Field verification of those files remains outstanding.
+Look at `failed`, `totals.verified_field_traces`, `totals.empty_scenes` and `totals.opaque_count`. A scene without non-null instances or payload is counted separately and cannot demonstrate a successful decode. Zero counts may be absent. Any failed file or an empty directory gives a nonzero exit status. The [48-scene study](../research/RE3_SCENE_EVIDENCE.md#private-field-verification) verified 44 field traces and identified four empty scenes. The game build remains unidentified.
 
 ## Decoding rules and limits
 

@@ -1,0 +1,13 @@
+{
+ "format": 1,
+ "game": "PRAGMATA",
+ "resource_version": 251112995,
+ "scene": {
+  "subdivisionLevel": [
+   50.0
+  ],
+  "tessellationParam": [
+   1.0
+  ]
+ }
+}

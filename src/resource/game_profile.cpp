@@ -101,4 +101,115 @@ HeaderMatch match_game_header(std::string_view kind, std::uint32_t version,
     if (match.candidates.empty()) throw std::runtime_error("No matching game profiles.");
     return match;
 }
+
+namespace
+{
+std::uint64_t read_scalar(core::BinaryReader& reader, const std::string& kind)
+{
+    if (kind == "u8") return reader.read_u8();
+    if (kind == "u16") return reader.read_u16();
+    if (kind == "u32" || kind == "f32") return reader.read_u32();
+    if (kind == "u64") return reader.read_u64();
+    throw std::runtime_error("Unsupported header field representation.");
+}
+
+void check_padding(core::BinaryReader& reader, std::size_t until)
+{
+    if (until < reader.position() || until > reader.size())
+        throw std::runtime_error("Invalid or overlapping header fields.");
+    while (reader.position() < until)
+        if (reader.read_u8() != 0)
+            throw std::runtime_error("Nonzero header padding.");
+}
+} // namespace
+
+AssetHeader read_asset_header(std::string_view kind, std::uint32_t version,
+                              std::span<const std::byte> prefix, std::string_view layouts,
+                              std::string_view versions)
+{
+    const auto defs = table(layouts);
+    const auto rules = versions.empty() ? Json::object() : table(versions);
+    const auto key = std::to_string(version);
+    AssetHeader result{{std::string(kind), version, true, {}, 0, {}}, {}};
+    auto& match = result.match;
+    Json header;
+    if (kind == "mot" || kind == "motlist" || kind == "motpack")
+    {
+        const auto& row = rules.at(match.kind).at(key);
+        const auto& motion = kind == "mot" ? row : rules.at("mot").at(row.at("mot").dump());
+        match.candidates = motion.at("games").get<std::vector<std::string>>();
+        match.layout = row.value("layout", std::string("motpack"));
+        const auto& families = defs.at(match.kind);
+        header = kind == "motpack" ? families.at("header") : inherited(families, match.layout, "header");
+    }
+    else if (kind == "mottree")
+    {
+        match.layout = rules.at("tree").at(key).get<std::string>();
+        header = inherited(defs.at("tree"), match.layout, "header");
+    }
+    else if (kind == "jcns" || kind == "gui")
+    {
+        const auto& row = rules.at("versions").at(key);
+        match.layout = row.at("layout").get<std::string>();
+        match.candidates = row.at("games").get<std::vector<std::string>>();
+        const auto& family = defs.at("families").at(match.layout);
+        header = kind == "jcns" ? defs.at("header") : family.at("header");
+    }
+    else if (kind == "rtex")
+    {
+        match.layout = "rtex" + key;
+        header = {{"size", defs.at("size")}, {"fields", defs.at("versions").at(key)}};
+    }
+    else if (kind == "jntexprgraph")
+    {
+        match.layout = "jexg" + key;
+        header = defs.at("records").at("header");
+    }
+    else
+    {
+        throw std::runtime_error("Unsupported asset type.");
+    }
+
+    match.header_size = header.at("size").get<std::size_t>();
+    if (match.header_size < 8 || match.header_size > prefix.size())
+        throw std::runtime_error("File is shorter than the declared asset header.");
+    core::BinaryReader reader(prefix.first(match.header_size));
+    bool signature = false, stamped = false;
+    for (const auto& descriptor : header.at("fields"))
+    {
+        const bool scalar = descriptor.is_array();
+        const auto offset = (scalar ? descriptor.at(0) : descriptor.at("at")).get<std::size_t>();
+        const auto type = (scalar ? descriptor.at(1) : descriptor.at("type")).get<std::string>();
+        check_padding(reader, offset);
+        if (!scalar)
+        {
+            const auto bits = read_scalar(reader, type);
+            if (descriptor.contains("const"))
+            {
+                if (descriptor.at("const") != bits)
+                    throw std::runtime_error("Asset header constant mismatch.");
+                if (kind == "rtex" && offset == 4) stamped = bits == version;
+                else signature = true;
+            }
+            else if (!descriptor.contains("zero") || bits != 0)
+                throw std::runtime_error("Unexpected asset header field or nonzero reserved word.");
+            continue;
+        }
+        const auto name = descriptor.at(2).get<std::string>();
+        if (kind == "jntexprgraph" && name == "magic")
+        {
+            if (reader.read_string(4) != defs.at("versions").at(key).at("magic").get<std::string>())
+                throw std::runtime_error("Joint expression graph signature mismatch.");
+            signature = true;
+            continue;
+        }
+        const auto bits = read_scalar(reader, type);
+        if (name == "version") stamped = bits == version;
+        result.fields.push_back({name, type, offset, bits});
+    }
+    check_padding(reader, match.header_size);
+    if (!signature || !stamped)
+        throw std::runtime_error("Asset header signature or version mismatch.");
+    return result;
+}
 } // namespace reclone::resource

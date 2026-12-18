@@ -1,0 +1,654 @@
+{
+  "repository": "seifhassine/REasy",
+  "revision": "d0618418a05c03bb94f766570e4a5d73adf67c2a",
+  "directory": "resources/data",
+  "shared": {
+    "gui.layouts": "gui/layouts.json",
+    "gui.versions": "gui/versions.json",
+    "jcns.joint_view": "jcns/joint_view.json",
+    "jcns.layouts": "jcns/layouts.json",
+    "jcns.versions": "jcns/versions.json",
+    "jntexprgraph.layouts": "jntexprgraph/layouts.json",
+    "motion.controllers": "motion/controllers.json",
+    "motion.layouts": "motion/layouts.json",
+    "motion.sequence_tracks": "motion/sequence_tracks.json",
+    "motion.tracks": "motion/tracks.json",
+    "motion.tree_classes": "motion/tree_classes.json",
+    "motion.versions": "motion/versions.json",
+    "rtex.layouts": "rtex/layouts.json",
+    "skeletons.roles": "skeletons/roles.json",
+    "uvar.expression_nodes": "uvar/expression_nodes.json"
+  },
+  "games": {
+    "DD2": {
+      "light_passes": "light_passes/dd2.260511270.json",
+      "meshlets": "meshlets/dd2.260511270.json",
+      "pretransform": "pretransform/dd2.260511270.json",
+      "sampler_states": "sampler_states/dd2.260511270.json",
+      "shell_fur": "shell_fur/dd2.260511270.json",
+      "sound": "sound/dd2.json.gz"
+    },
+    "DMC5": {
+      "frame_clock": "frame_clock/dmc5.1808168797.json",
+      "gui": "gui/dmc5.1808168797.json",
+      "gui_authoring": "gui_authoring/dmc5.1808168797.json",
+      "gui_passes": "gui_passes/dmc5.1808168797.json",
+      "light_passes": "light_passes/dmc5.1808168797.json",
+      "pretransform": "pretransform/dmc5.1808168797.json",
+      "sampler_states": "sampler_states/dmc5.1808168797.json",
+      "sound": "sound/dmc5.json.gz"
+    },
+    "MHRISE": {
+      "sampler_states": "sampler_states/mhrise.220427553.json",
+      "sound": "sound/mhrise.json.gz"
+    },
+    "MHWS": {
+      "frame_constants": "frame_constants/mhws.240906211.json",
+      "light_passes": "light_passes/mhws.240906211.json",
+      "meshlets": "meshlets/mhws.240906211.json",
+      "pretransform": "pretransform/mhws.240906211.json",
+      "rcol_names": "rcol_names/mhwilds.json",
+      "sampler_states": "sampler_states/mhws.240906211.json",
+      "shell_fur": "shell_fur/mhws.240906211.json",
+      "sound": "sound/mhwilds.json.gz"
+    },
+    "ONIMUSHAWOTS": {
+      "frame_constants": "frame_constants/onimushawots.260605155.json",
+      "light_passes": "light_passes/onimushawots.260605155.json",
+      "meshlets": "meshlets/onimushawots.260605155.json",
+      "pretransform": "pretransform/onimushawots.260605155.json",
+      "rcol_names": "rcol_names/onimushawots.json",
+      "sampler_states": "sampler_states/onimushawots.260605155.json",
+      "sound": "sound/oniwots.json.gz"
+    },
+    "PRAGMATA": {
+      "frame_constants": "frame_constants/pragmata.251112995.json",
+      "light_passes": "light_passes/pragmata.251112995.json",
+      "meshlets": "meshlets/pragmata.251112995.json",
+      "pretransform": "pretransform/pragmata.251112995.json",
+      "sampler_states": "sampler_states/pragmata.251112995.json",
+      "sound": "sound/pragmata.json.gz"
+    },
+    "RE2": {
+      "light_passes": "light_passes/re2.1808160001.json",
+      "pretransform": "pretransform/re2.1808160001.json",
+      "sampler_states": "sampler_states/re2.1808160001.json",
+      "sound": "sound/re2.json.gz"
+    },
+    "RE2RT": {
+      "light_passes": "light_passes/re2rt.2109101635.json",
+      "pretransform": "pretransform/re2rt.2109101635.json",
+      "sampler_states": "sampler_states/re2rt.2109101635.json",
+      "sound": "sound/re2rt.json.gz"
+    },
+    "RE3": {
+      "light_passes": "light_passes/re3.1905100741.json",
+      "pretransform": "pretransform/re3.1905100741.json",
+      "sampler_states": "sampler_states/re3.1905100741.json",
+      "sound": "sound/re3.json.gz"
+    },
+    "RE3RT": {
+      "light_passes": "light_passes/re3rt.2109101635.json",
+      "pretransform": "pretransform/re3rt.2109101635.json",
+      "sampler_states": "sampler_states/re3rt.2109101635.json",
+      "sound": "sound/re3rt.json.gz"
+    },
+    "RE4": {
+      "frame_clock": "frame_clock/re4.221007879.json",
+      "frame_constants": "frame_constants/re4.221007879.json",
+      "gbuffer_order": "gbuffer_order/re4.221007879.json",
+      "light_passes": "light_passes/re4.221007879.json",
+      "pretransform": "pretransform/re4.221007879.json",
+      "primitives": "primitives/re4.221007879.json",
+      "sampler_states": "sampler_states/re4.221007879.json",
+      "shallow_water": "shallow_water/re4.221007879.json",
+      "shell_fur": "shell_fur/re4.221007879.json",
+      "sound": "sound/re4.json.gz",
+      "user_render_targets": "user_render_targets/re4.221007879.json",
+      "view_fields": "view_fields/re4.221007879.json",
+      "volume_decals": "volume_decals/re4.221007879.json",
+      "water_meshes": "water_meshes/re4.221007879.json"
+    },
+    "RE7RT": {
+      "light_passes": "light_passes/re7rt.220128762.json",
+      "sampler_states": "sampler_states/re7rt.220128762.json",
+      "sound": "sound/re7rt.json.gz"
+    },
+    "RE8": {
+      "frame_constants": "frame_constants/re8.2102188797.json",
+      "light_passes": "light_passes/re8.2102188797.json",
+      "pretransform": "pretransform/re8.2102188797.json",
+      "sampler_states": "sampler_states/re8.2102188797.json",
+      "sound": "sound/re8.json.gz"
+    },
+    "RE9": {
+      "light_passes": "light_passes/re9.251112994.json",
+      "meshlets": "meshlets/re9.251112994.json",
+      "pretransform": "pretransform/re9.251112994.json",
+      "sampler_states": "sampler_states/re9.251112994.json",
+      "shell_fur": "shell_fur/re9.251112994.json",
+      "sound": "sound/re9.json.gz"
+    },
+    "SF6": {
+      "light_passes": "light_passes/sf6.250109895.json",
+      "pretransform": "pretransform/sf6.250109895.json",
+      "sampler_states": "sampler_states/sf6.250109895.json",
+      "sound": "sound/sf6.json.gz"
+    }
+  },
+  "files": {
+    "frame_clock/dmc5.1808168797.json": {
+      "bytes": 446,
+      "sha256": "82066a0dd20eaa21b30ac58477fdee4b9efea2e2b8c181763ef8b9fab4188af2",
+      "format": 1
+    },
+    "frame_clock/re4.221007879.json": {
+      "bytes": 548,
+      "sha256": "fdf3914a9dcd45680d9f92dd2e9994507a140204fad2c3a2bb6e708f7a497143",
+      "format": 1
+    },
+    "frame_constants/mhws.240906211.json": {
+      "bytes": 118,
+      "sha256": "c88a0ae048720003bd5420ee79b4d73dbaaab9c270da555a748cda51254ad450",
+      "format": 1
+    },
+    "frame_constants/onimushawots.260605155.json": {
+      "bytes": 163,
+      "sha256": "286dc069a808f3917624dae4e5c5e0c74a32eb8e7505e7df7b8adb2b7003a060",
+      "format": 1
+    },
+    "frame_constants/pragmata.251112995.json": {
+      "bytes": 159,
+      "sha256": "a402a0b1364bdc659fa7abbe672a9bc2ca4b274cf42bce349d76fe3b5dfd8c81",
+      "format": 1
+    },
+    "frame_constants/re4.221007879.json": {
+      "bytes": 162,
+      "sha256": "dc8c381b685f1fedab9f6c37893d87fc4f9d90eccd0a8e88ad9d3b3b2e86494c",
+      "format": 1
+    },
+    "frame_constants/re8.2102188797.json": {
+      "bytes": 118,
+      "sha256": "e35c027d07e977afdbf243df137028fbf8ab3cae04b9b4c954054efc60b2f776",
+      "format": 1
+    },
+    "gbuffer_order/re4.221007879.json": {
+      "bytes": 4195,
+      "sha256": "fd5213f42c5f9b2c9b496aedd6cec4c869047a48525dc14552f2b62f1b874a0d",
+      "format": 8
+    },
+    "gui/dmc5.1808168797.json": {
+      "bytes": 51656,
+      "sha256": "42c90e2fceaece02ea69699a68b1e16f5b2dd4469decaec6eed9b9d4563ad909",
+      "format": 1
+    },
+    "gui/layouts.json": {
+      "bytes": 3111,
+      "sha256": "45218c92d04c1fdc82f02b8ad7e20f0e0d016c735027adf30cca1228ebc23a05"
+    },
+    "gui/versions.json": {
+      "bytes": 115,
+      "sha256": "18bf4c4a859b632e42c0349bd7120cea512c5986b0653a34755e3dba864dd66e"
+    },
+    "gui_authoring/dmc5.1808168797.json": {
+      "bytes": 28591,
+      "sha256": "bfd00f4b12121616ce81d0df4b64ee7031481bd5c48e4dbb6ff5126fd5b9d7b8",
+      "format": 1
+    },
+    "gui_passes/dmc5.1808168797.json": {
+      "bytes": 9382,
+      "sha256": "e5f55c25dc6b9568ebd2378d2e076d7144fafe9fcfb00b19531bc5bc227e64d9",
+      "format": 1
+    },
+    "jcns/joint_view.json": {
+      "bytes": 4166,
+      "sha256": "b73c0ae7594f523b3d2ab2ec8683d3dc10d149db0d57012cdcc6f438c74d2eac"
+    },
+    "jcns/layouts.json": {
+      "bytes": 41407,
+      "sha256": "fe2c40a2b29f09c7a6910ee18bd473802c34b9d4a675328da747c02b002530cd"
+    },
+    "jcns/versions.json": {
+      "bytes": 10891,
+      "sha256": "a31cb58a03013e342dcd6f5366c771954796ce502b8079d007f01a2ee57cc5ea"
+    },
+    "jntexprgraph/layouts.json": {
+      "bytes": 3783,
+      "sha256": "8b4aee9568a14f9f82826d80677a59b1b32d136340685e02284f9dbe12e0e220"
+    },
+    "light_passes/dd2.260511270.json": {
+      "bytes": 34228,
+      "sha256": "e41850eaab633f06480e151a17841898eb79fccbd9be59157b96b37163aae5a7",
+      "format": 7
+    },
+    "light_passes/dmc5.1808168797.json": {
+      "bytes": 12254,
+      "sha256": "2b83b54cd729da92e433538b7af405ab7a7e0d11a5509a5088d3acfbdd03ef71",
+      "format": 7
+    },
+    "light_passes/mhws.240906211.json": {
+      "bytes": 26751,
+      "sha256": "e26d5dc4060232d12b216bdd7a32cf35bf15cfd894db1d1460f91de0454c3815",
+      "format": 7
+    },
+    "light_passes/onimushawots.260605155.json": {
+      "bytes": 37339,
+      "sha256": "86ae0bc9513a0a8ebf1bdb904153f7818cc6a81628d005ba077740d0cc45989a",
+      "format": 7
+    },
+    "light_passes/pragmata.251112995.json": {
+      "bytes": 33701,
+      "sha256": "abab69bb9db7f6bd7106b1299bc82972e71b027c783da2a4d54b8e31f9573957",
+      "format": 7
+    },
+    "light_passes/re2.1808160001.json": {
+      "bytes": 13246,
+      "sha256": "273da04116b77c1a9e8f53ee39a2ddfaa344ea8ae58e511439a3d8487edd103e",
+      "format": 7
+    },
+    "light_passes/re2rt.2109101635.json": {
+      "bytes": 21260,
+      "sha256": "0f3a44248514bb466496acc40f20929cbb03071292e1473cf2903ad3327a8129",
+      "format": 7
+    },
+    "light_passes/re3.1905100741.json": {
+      "bytes": 12259,
+      "sha256": "6ac3d45e68aa014a721f3f3fa7f52ba1f08dcece923490983b770183e95476dc",
+      "format": 7
+    },
+    "light_passes/re3rt.2109101635.json": {
+      "bytes": 19191,
+      "sha256": "e13f654e25d47465ad56dd44f12dc14f2ba1d21e0001ab6cf479b7a8e1b09474",
+      "format": 7
+    },
+    "light_passes/re4.221007879.json": {
+      "bytes": 32460,
+      "sha256": "4c94182e5692e7b9dba43bf75480ce06f01106bc272dc05e5ba7c634169d3f5d",
+      "format": 7
+    },
+    "light_passes/re7rt.220128762.json": {
+      "bytes": 12310,
+      "sha256": "3617872ba6513d0a8d894c77a4e48bd82194439a07c631dd0f0cd332878c6ecd",
+      "format": 7
+    },
+    "light_passes/re8.2102188797.json": {
+      "bytes": 26134,
+      "sha256": "6a69de80d22a98746b61b51b914321b3c94c1b7c7ab3730c805d416f752b80f1",
+      "format": 7
+    },
+    "light_passes/re9.251112994.json": {
+      "bytes": 44441,
+      "sha256": "28c9955e1d9e267eb76d15b4b05dbf18e93c5ad72bcd8159b02543a7f2ea36b8",
+      "format": 7
+    },
+    "light_passes/sf6.250109895.json": {
+      "bytes": 29644,
+      "sha256": "3e87ec29f0e367ef944dc5792341f3ec4275c5c934983269bee7a28403deb8cd",
+      "format": 7
+    },
+    "meshlets/dd2.260511270.json": {
+      "bytes": 3116,
+      "sha256": "3c7537ac7c36e3906e4ee0ad759fa80e47c7843fceb4fd1088099c82da5770f6",
+      "format": 3
+    },
+    "meshlets/mhws.240906211.json": {
+      "bytes": 2764,
+      "sha256": "0089590723861c280ffaaec94072bd17302ecf7fecbac94db8f20708f5f47968",
+      "format": 3
+    },
+    "meshlets/onimushawots.260605155.json": {
+      "bytes": 2931,
+      "sha256": "68526491fc3fa4d89bcc23d04b00eabb1289ca50ae2bfb6ee2d8cbde7b916e33",
+      "format": 3
+    },
+    "meshlets/pragmata.251112995.json": {
+      "bytes": 2947,
+      "sha256": "1db1d7c456c68b0ed5009ae206aae07a9b537f8e5d6cd5c88a89fcb9a2539f83",
+      "format": 3
+    },
+    "meshlets/re9.251112994.json": {
+      "bytes": 2954,
+      "sha256": "3885ad928574ed9cf857cde629539690cdf57ef4abe3b0b8d9e17a2c58dab9c4",
+      "format": 3
+    },
+    "motion/controllers.json": {
+      "bytes": 20024,
+      "sha256": "ebd1064919a0511b47c104878812f7c31ef168b761a105867a756aceb10cf039"
+    },
+    "motion/layouts.json": {
+      "bytes": 21493,
+      "sha256": "700f8dba8cf43f881df6414143fb11ca4f553339e73a250edca4b2ffd857c489"
+    },
+    "motion/sequence_tracks.json": {
+      "bytes": 37067,
+      "sha256": "85d0db00c0d0581782bcaecc3bbcc935356e890ffd16f6535d4321c6869b3d59"
+    },
+    "motion/tracks.json": {
+      "bytes": 8225,
+      "sha256": "5116bf4e2b246e861254d416eeb770398470f300be940864d66027c771c24af9"
+    },
+    "motion/tree_classes.json": {
+      "bytes": 48125,
+      "sha256": "a41cb11be8a5baa659798c49a849febdc43580609f47d703cfb7f1906f2ec310"
+    },
+    "motion/versions.json": {
+      "bytes": 3160,
+      "sha256": "b8849d104680b4d13ed4262ce182f570c9a2da1b0744ba5f884c4b7ba9139a11"
+    },
+    "pretransform/dd2.260511270.json": {
+      "bytes": 1525,
+      "sha256": "3497bb4f42632c57f001fe84f23f5ca572a3e41ec9560a5a3d87630896075adc",
+      "format": 6
+    },
+    "pretransform/dmc5.1808168797.json": {
+      "bytes": 3883,
+      "sha256": "e49e75963620cecdc3c48740c5a6695e2da5bca7cd47af2c9a500542a01dc06e",
+      "format": 6
+    },
+    "pretransform/mhws.240906211.json": {
+      "bytes": 2205,
+      "sha256": "da47505f4effef282db3534935d05e664f8245aa50082f732f58da30ddaebded",
+      "format": 6
+    },
+    "pretransform/onimushawots.260605155.json": {
+      "bytes": 2229,
+      "sha256": "5ce52e960ad1dee578a3aac0768d28eb3243a701a7eefe4217f2f54d0a1e2bcf",
+      "format": 6
+    },
+    "pretransform/pragmata.251112995.json": {
+      "bytes": 1645,
+      "sha256": "7ff22d7ff293b05e61af1a0e8de4a7c189bfc97fc77755a71e1cae2d54e6c7c3",
+      "format": 6
+    },
+    "pretransform/re2.1808160001.json": {
+      "bytes": 3882,
+      "sha256": "b755011fed2312b7d4bcdc1e4a6f280b7eceed5a8be67bcbecf706bf221c2f1a",
+      "format": 6
+    },
+    "pretransform/re2rt.2109101635.json": {
+      "bytes": 1391,
+      "sha256": "b97bd8a676456dce8ab90e413a25ed0c6d3e3ef53f79f1541e171fe0f9b43d53",
+      "format": 6
+    },
+    "pretransform/re3.1905100741.json": {
+      "bytes": 1110,
+      "sha256": "d40ed50bc1d3dc61e6cfb6774cc0727ed6fb835b649e1fbbdc2dd5c309b5b5fc",
+      "format": 6
+    },
+    "pretransform/re3rt.2109101635.json": {
+      "bytes": 1315,
+      "sha256": "8cfbb555b774d5bf69a2920d74e20a4f41f871c930c0b69895911284c39aa7fc",
+      "format": 6
+    },
+    "pretransform/re4.221007879.json": {
+      "bytes": 3156,
+      "sha256": "80b277ed31e42972f52553492b5e5895c821d6f198949c51de8af8d82a3334dc",
+      "format": 6
+    },
+    "pretransform/re8.2102188797.json": {
+      "bytes": 1674,
+      "sha256": "01a3b14bf37675298b9fae05e7fb1a18dce64255c9d267cad3dd5af098cebea8",
+      "format": 6
+    },
+    "pretransform/re9.251112994.json": {
+      "bytes": 2033,
+      "sha256": "70351a8967dafc13b8c6cd0e733f8fae9a65d7c8e8ab947a8448ed9cff563fb2",
+      "format": 6
+    },
+    "pretransform/sf6.250109895.json": {
+      "bytes": 1642,
+      "sha256": "87ecb042590859dffb54dcb63a9de84b3a22cdd01629a32c2c7630c9a79ba211",
+      "format": 6
+    },
+    "primitives/re4.221007879.json": {
+      "bytes": 1093,
+      "sha256": "2ff5c8078962d9fcafaa33ddbe4a5481ada9a161adeba161768becdf6433bdeb",
+      "format": 1
+    },
+    "rcol_names/mhwilds.json": {
+      "bytes": 49063,
+      "sha256": "60fb960e3cf5543ab5c70993f3db1233a9483da714eeb4f3ea457275393e6598"
+    },
+    "rcol_names/onimushawots.json": {
+      "bytes": 9379,
+      "sha256": "d0b5711236da9543d4b5ab4bb1d0c8f7eadb31a256c3ed867e187ce6481badfd"
+    },
+    "rtex/layouts.json": {
+      "bytes": 2044,
+      "sha256": "e9063dd56241cbd34ce03eb9e92264f7d41c3b650f80fb5d3ac8929640a0bdc0"
+    },
+    "sampler_states/dd2.260511270.json": {
+      "bytes": 4646,
+      "sha256": "92b682358eaf7d21b9df39bca390f68df90b278639b059165903ba08df1a6275",
+      "format": 1
+    },
+    "sampler_states/dmc5.1808168797.json": {
+      "bytes": 3099,
+      "sha256": "60bb68dc2451391bd0826d1de3dc85d6956171f71754814b3abc949511b43d05",
+      "format": 1
+    },
+    "sampler_states/mhrise.220427553.json": {
+      "bytes": 2876,
+      "sha256": "f01f0a0d98fef9f3e4c1e956d760b506a34ac1670b01b36fe80d1c233a7027a9",
+      "format": 1
+    },
+    "sampler_states/mhws.240906211.json": {
+      "bytes": 3915,
+      "sha256": "4bd1f5e223e1c06928e2f2a221cd6e2ee5d5bbb9955f8ef19d4eb78c2fef9055",
+      "format": 1
+    },
+    "sampler_states/onimushawots.260605155.json": {
+      "bytes": 3645,
+      "sha256": "2af51c46938a442efe1bd4158104c769d20f81a0f92bb272591fc6df9a89ddd6",
+      "format": 1
+    },
+    "sampler_states/pragmata.251112995.json": {
+      "bytes": 3135,
+      "sha256": "2c470c563911f2dd7af8bf83ef0aa185036185136cb10b357142f7552d3b0e86",
+      "format": 1
+    },
+    "sampler_states/re2.1808160001.json": {
+      "bytes": 2869,
+      "sha256": "6417caa97c07d30f78992635acc1118cd65b882c2ba333564371430d39a33d33",
+      "format": 1
+    },
+    "sampler_states/re2rt.2109101635.json": {
+      "bytes": 2877,
+      "sha256": "0f1bf2a9b06cfcbb106eec972ac3f578f98b1a76858413842b6413ac96eb9959",
+      "format": 1
+    },
+    "sampler_states/re3.1905100741.json": {
+      "bytes": 3124,
+      "sha256": "3609f971393b02a9b485920050b39f32abfa10416a5721baaf3b76047a3793e5",
+      "format": 1
+    },
+    "sampler_states/re3rt.2109101635.json": {
+      "bytes": 3126,
+      "sha256": "286cfecf276865f53d46e158db3618062742c1e207ad671ee1d5b8c980d23407",
+      "format": 1
+    },
+    "sampler_states/re4.221007879.json": {
+      "bytes": 3374,
+      "sha256": "ba8791a4365f00f7ea0fa8d3059e3a03e4eca2ab96ee3dcd21fbff75e8e84e0e",
+      "format": 1
+    },
+    "sampler_states/re7rt.220128762.json": {
+      "bytes": 3122,
+      "sha256": "4d19c4823084faff4059d47ae3d2fa990ea497d4a85636e968f9032a557c2a70",
+      "format": 1
+    },
+    "sampler_states/re8.2102188797.json": {
+      "bytes": 2866,
+      "sha256": "d15a2c39d4940292a3c0af9e1104f1d1f9a93ccf6b833ea67c0d3b5e03f9b9b7",
+      "format": 1
+    },
+    "sampler_states/re9.251112994.json": {
+      "bytes": 3894,
+      "sha256": "dfe2288bfda12548c58f8d97fd9f991c663e859e083d9db896bcef87b8ad136e",
+      "format": 1
+    },
+    "sampler_states/sf6.250109895.json": {
+      "bytes": 3379,
+      "sha256": "e7e6f6ce1b37e92b352635e5c6cceacd58d70a3a7ebfae30e88adfd700d976cc",
+      "format": 1
+    },
+    "shallow_water/re4.221007879.json": {
+      "bytes": 6524,
+      "sha256": "d708383c057cc2259881ee71b3804b3e74fd2d66ee135aa287f6bcdbeb5f3e78",
+      "format": 4
+    },
+    "shell_fur/dd2.260511270.json": {
+      "bytes": 2910,
+      "sha256": "810f5eb9b1279ae10b9a503536b7b28df8efbe553894cec90e96fc6321464975",
+      "format": 1
+    },
+    "shell_fur/mhws.240906211.json": {
+      "bytes": 4892,
+      "sha256": "d083bb41d854268edaab226a126bc0ca9361e86161f29b1ef946ab0a39563dda",
+      "format": 1
+    },
+    "shell_fur/re4.221007879.json": {
+      "bytes": 5264,
+      "sha256": "cfbbe6793998e73cb13b9f0defec78e9a0727e32bfcaa41bb34d6bc3be126db1",
+      "format": 1
+    },
+    "shell_fur/re9.251112994.json": {
+      "bytes": 4905,
+      "sha256": "2a8f1d73a1182adef194c9422d27e4d8764862b6508da131eef04288d6e1cbbc",
+      "format": 1
+    },
+    "skeletons/roles.json": {
+      "bytes": 8829,
+      "sha256": "0ae3077b75601fe347b4fb907e5045b8117858f2e25e62a394b728c864360e50"
+    },
+    "sound/dd2.json.gz": {
+      "bytes": 16379573,
+      "sha256": "39e83f3f379580dfeb39e4f5b60c1e4058e41787bb249c57d2b5555b0e11e7b0",
+      "uncompressed_bytes": 141686735,
+      "schema": 11,
+      "game": "DD2"
+    },
+    "sound/dmc5.json.gz": {
+      "bytes": 973102,
+      "sha256": "24185df287f3410b17a6a34fe77a30e3b338fc79b74b85bac333b83dc10334f5",
+      "uncompressed_bytes": 5919200,
+      "schema": 11,
+      "game": "DMC5"
+    },
+    "sound/mhrise.json.gz": {
+      "bytes": 3883047,
+      "sha256": "751ac9654de0f17606aca17f3973913108e08aad75903d352b29596cb1c58f3b",
+      "uncompressed_bytes": 30948060,
+      "schema": 11,
+      "game": "MHRise"
+    },
+    "sound/mhwilds.json.gz": {
+      "bytes": 7558118,
+      "sha256": "7cbf6084165dff7ecb3a2627603224b09e41fb13fdb47d6312f116e88e93f3e0",
+      "uncompressed_bytes": 42633447,
+      "schema": 11,
+      "game": "MHWilds"
+    },
+    "sound/oniwots.json.gz": {
+      "bytes": 4043466,
+      "sha256": "182c99746e4f40a4ca77f3f1a40bc62087100ea866d1421b71d5cae38249610b",
+      "uncompressed_bytes": 16859539,
+      "schema": 11,
+      "game": "OnimushaWOTS"
+    },
+    "sound/pragmata.json.gz": {
+      "bytes": 949998,
+      "sha256": "873d2e6dd0e725c08e5e5b9e1271d5503ad6d4cc4665d546118c26c3315808b0",
+      "uncompressed_bytes": 5356163,
+      "schema": 11,
+      "game": "Pragmata"
+    },
+    "sound/re2.json.gz": {
+      "bytes": 712105,
+      "sha256": "e59eb28c10f8e6147a570b9ed904fcb0ded5cbf827f3c72186327ade529210f0",
+      "uncompressed_bytes": 7229218,
+      "schema": 11,
+      "game": "RE2"
+    },
+    "sound/re2rt.json.gz": {
+      "bytes": 639535,
+      "sha256": "8fd39b162d7910a18cf68d9124af766c981d10e6cabb7bde54ed002a873e42b0",
+      "uncompressed_bytes": 4517747,
+      "schema": 11,
+      "game": "RE2RT"
+    },
+    "sound/re3.json.gz": {
+      "bytes": 618826,
+      "sha256": "01c7ca681fc5d54b32c45ca3961587984f1378f711cecb2a7de3ae6ae53e3680",
+      "uncompressed_bytes": 4218508,
+      "schema": 11,
+      "game": "RE3"
+    },
+    "sound/re3rt.json.gz": {
+      "bytes": 622613,
+      "sha256": "5a64d371af84916e87937a7bf1221a4ccd70e54f5e0972a248952f6b67c43097",
+      "uncompressed_bytes": 4223689,
+      "schema": 11,
+      "game": "RE3RT"
+    },
+    "sound/re4.json.gz": {
+      "bytes": 3085290,
+      "sha256": "ac52ea31e56a777bf9b5a31c8bcff43630966c4d25eb3a58bc2554565d716e59",
+      "uncompressed_bytes": 21673488,
+      "schema": 11,
+      "game": "RE4"
+    },
+    "sound/re7rt.json.gz": {
+      "bytes": 1483044,
+      "sha256": "646cb59d6836ae9691f190e0ba0a702f3d51bc23b8d20c08e69cdefb89ab7dbe",
+      "uncompressed_bytes": 7653234,
+      "schema": 11,
+      "game": "RE7RT"
+    },
+    "sound/re8.json.gz": {
+      "bytes": 1758863,
+      "sha256": "66b7934b16fbedbc027eb4776b7a294def30e125b80c290f4472e0ffdc0c4078",
+      "uncompressed_bytes": 9157301,
+      "schema": 11,
+      "game": "RE8"
+    },
+    "sound/re9.json.gz": {
+      "bytes": 1197895,
+      "sha256": "1c5b541586a68a7a6b62486e5097a119d93053ad1002cbc5b37cc320ac928582",
+      "uncompressed_bytes": 7209114,
+      "schema": 11,
+      "game": "RE9"
+    },
+    "sound/sf6.json.gz": {
+      "bytes": 4736991,
+      "sha256": "3ede7d1b4c767bcfb200e41b6b6294e70fd4f6c7913f4d548000c5e1691933cd",
+      "uncompressed_bytes": 38138727,
+      "schema": 11,
+      "game": "SF6"
+    },
+    "user_render_targets/re4.221007879.json": {
+      "bytes": 692,
+      "sha256": "3484b0aa071b2104a2ad68d7cb71d6a11b791d07120ed72f0e9fc355b7b9d804",
+      "format": 2
+    },
+    "uvar/expression_nodes.json": {
+      "bytes": 1280,
+      "sha256": "12a67732c907de1422501b13e43fb473cc5cbc3289f126ce6c32cfe4d8877987"
+    },
+    "view_fields/re4.221007879.json": {
+      "bytes": 3731,
+      "sha256": "920daeb62defdc0b67d18f604dea3f0f740c9c12cc28f10e590a7a0bbfd4e551",
+      "format": 2
+    },
+    "volume_decals/re4.221007879.json": {
+      "bytes": 7158,
+      "sha256": "7aecb0a50b5453e99fb1442bc517c33bb3ad4de15487679ab619ab4a12c9dac1",
+      "format": 2
+    },
+    "water_meshes/re4.221007879.json": {
+      "bytes": 969,
+      "sha256": "1d24486ca420951e5df2f5c64cace3a17392705f1710290e29c7bcff0870e061",
+      "format": 2
+    }
+  }
+}

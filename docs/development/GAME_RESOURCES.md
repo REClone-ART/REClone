@@ -28,7 +28,7 @@ Use the original filename ending in `.type.version`. Replace the illustrative pa
 ./build/apps/cli/reclone metadata identify /path/to/action.bhvt.34
 ```
 
-The [header reader](../../src/resource/game_profile.cpp) reads the first eight bytes and checks the file length against the selected layout. It uses the suffix, signature and version word when present. A BHVT or FSMv2 header has a tree ID in the second word, so the version comes from the suffix alone. A CLIP v34 header needs at least 152 bytes and matches RE3 and RE Resistance. A BHVT v34 header needs at least 152 bytes and maps to RE3 in these tables.
+For behavior and timeline resources, the [header reader](../../src/resource/game_profile.cpp) uses the first eight bytes and checks the file length against the selected layout. For an additional 47 motion, constraint, GUI and render target rules, see the [asset header guide](ASSET_TABLES.md). It uses the suffix, signature and version word when present. A BHVT or FSMv2 header has a tree ID in the second word, so the version comes from the suffix alone. A CLIP v34 header needs at least 152 bytes and matches RE3 and RE Resistance. A BHVT v34 header needs at least 152 bytes and maps to RE3 in these tables.
 
 Supported suffix families are `clip`, `bhvt`, `fsmv2`, `fsm`, `motfsm`, `motfsm2` and `tmlfsm2`. Timeline FSM candidates must occur in both the tree and timeline profiles. An unknown layout, signature mismatch, inconsistent version or short header fails. A successful result identifies compatible header rules only. The reader does not parse the remaining payload, detect installed games or authorize editing.
 
@@ -46,9 +46,9 @@ Supported suffix families are `clip`, `bhvt`, `fsmv2`, `fsm`, `motfsm`, `motfsm2
 
 The [game catalog](../../resources/reeasy/game_resources.json) pins 73 JSON tables to [REasy at d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data) under its [MIT license](../../resources/reeasy/LICENSE.txt). The import restored upstream LF line endings and matched each Git blob by content. Keeping source subdirectories separates identical filenames such as `bhvt/layouts.json` and `clip/layouts.json`.
 
-Six files differ from the [other snapshot](../../resources/reeasy/inventory.json). They are the behavior constructors, both layout files and the Onimusha WotS, RE4 and SF6 enum tables. The two runtime catalogs share only the byte-identical RE3 enum file. Existing scene and USER schema pins remain unchanged.
+Six files differ from the [other snapshot](../../resources/reeasy/inventory.json). They are the behavior constructors, both layout files and the Onimusha WotS, RE4 and SF6 enum tables. The game and scene catalogs share only the byte-identical RE3 enum file. Existing scene and USER schema pins remain unchanged.
 
-CMake packages the union of both manifests. The compiled catalogs determine filenames, lengths and SHA-256 digests. The CLI verifies the bytes before parsing. Use `--root <dir>` on a file lookup to select another resource directory with the same pinned bytes. Keep the executable and its `resources` folder together.
+CMake packages the union of the scene, game and asset manifests. The compiled catalogs determine filenames, lengths and SHA-256 digests. The CLI verifies the bytes before parsing. Use `--root <dir>` on a file lookup to select another resource directory with the same pinned bytes. Keep the executable and its `resources` folder together.
 
 ```bash
 ctest --test-dir build -R reclone_game_resource_tests --output-on-failure

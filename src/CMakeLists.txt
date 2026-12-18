@@ -3,6 +3,7 @@ add_library(reclone_core
     core/binary_writer.cpp
     resource/path.cpp
     resource/game_profile.cpp
+    resource/sound_index.cpp
     resource/pak.cpp
     resource/catalog.cpp
     resource/dependencies.cpp

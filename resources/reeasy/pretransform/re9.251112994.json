@@ -1,0 +1,81 @@
+{
+ "format": 6,
+ "game": "RE9",
+ "resource_version": 251112994,
+ "target": 2,
+ "source_holds_indices": true,
+ "destination_holds_buffer": true,
+ "blend": {
+  "0": {
+   "file": "systems/shader/computeblendshape.sdf",
+   "program": "BlendShapeWriteNormalTangentLight"
+  },
+  "1": {
+   "file": "systems/shader/computeblendshape.sdf",
+   "program": "BlendShapeWriteNormalTangentStandard"
+  }
+ },
+ "blend_still": {
+  "file": "systems/shader/computeblendshape.sdf",
+  "program": "BlendShapeNoneWriteNormalTangent"
+ },
+ "calculate": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSCalculateNormal"
+ },
+ "write": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSWriteNormalCluster"
+ },
+ "write_excluding_edge": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSWriteNormalClusterExcludingEdge"
+ },
+ "write_by_submesh": true,
+ "skinning": [
+  "PreTransformSkinningCS",
+  "PreTransformSkinningInstanceIDCS",
+  "PreTransformSkinningInstanceIDVFXCS",
+  "PreTransformSkinningOptionalBufferCS",
+  "PreTransformSkinningOptionalBufferVFXCS",
+  "PreTransformSkinningOptionalBufferWithNormCS",
+  "PreTransformSkinningOptionalBufferWithNormVFXCS",
+  "PreTransformSkinningVFXCS",
+  "PreTransformStaticCS",
+  "PreTransformStaticVFXCS"
+ ],
+ "skin_by_range": true,
+ "system_skins_blend": false,
+ "system_skinning": {},
+ "system_blend": {},
+ "blend_place": null,
+ "static_like_skinning": true,
+ "still_without_blend": true,
+ "copied_skin_whole": true,
+ "blend_by_normals": false,
+ "blend_normals": {},
+ "blend_still_normals": null,
+ "blend_first_lod_only": false,
+ "blend_writing_normals": {},
+ "blend_vertex_normal_read": false,
+ "unblended_lods_deformed": false,
+ "shading": [
+  "ExpensiveTransparent",
+  "Forward",
+  "ShellFurMaterial",
+  "Standard",
+  "Transparent",
+  "TransparentStencil"
+ ],
+ "shading_by_setting": [
+  "Decal",
+  "DecalNRMR",
+  "DecalStencil",
+  "DecalWithMetallic",
+  "Eyeball",
+  "EyeballPostProcess",
+  "SeparateAlphaDecal",
+  "VolumeDecal"
+ ],
+ "decal_no_pre_transform": false
+}

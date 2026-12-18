@@ -28,4 +28,25 @@ struct HeaderMatch
     std::string_view kind, std::uint32_t version, std::span<const std::byte> prefix,
     std::uintmax_t file_size, std::string_view versions, std::string_view layouts,
     std::string_view timeline_versions = {});
+
+struct HeaderField
+{
+    std::string name;
+    std::string type;
+    std::size_t offset;
+    std::uint64_t bits; // Raw little-endian value. Includes exact f32 bits.
+};
+
+struct AssetHeader
+{
+    HeaderMatch match;
+    std::vector<HeaderField> fields;
+};
+
+// Supply authenticated layout tables and the complete header prefix.
+// The shared MOTTree, RTEX and joint graph layouts have no game list.
+// File-relative offsets are reported as data and never dereferenced.
+[[nodiscard]] AssetHeader read_asset_header(
+    std::string_view kind, std::uint32_t version, std::span<const std::byte> prefix,
+    std::string_view layouts, std::string_view versions = {});
 } // namespace reclone::resource

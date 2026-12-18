@@ -234,3 +234,16 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_game_resource_tests PROPERTIES TIMEOUT 180)
 endif()
+
+add_executable(reclone_sound_index_tests resource/sound_index_tests.cpp)
+target_link_libraries(reclone_sound_index_tests PRIVATE reclone_core ${RECLONE_ZLIB})
+add_test(NAME reclone_sound_index_tests COMMAND reclone_sound_index_tests)
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_asset_table_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/asset_table_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_asset_table_tests PROPERTIES TIMEOUT 240)
+endif()

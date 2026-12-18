@@ -19,13 +19,19 @@ The camera header contains `53 43 4e 00` at zero, three game objects, 21 resourc
 
 The local and bundled lists have 39,755 and 40,386 distinct paths respectively after lowercasing and slash normalization. Their intersection contains 38,973 names and their union 41,168. List membership cannot prove presence in a particular archive.
 
+### Private field verification
+
+A follow-up run of the [folder audit](../../tools/rsz/validate_re3_scenes.py) with `--fields` returned zero failures across the 48 files. The [Python verifier](../../tools/rsz/check_scene_fields.py) checked 44 populated traces against the original bytes. Four scenes had no non-null instances and no payload. The audit verified 97,945 field descriptors, 281,326 value entries, 67,175 gap bytes and 1,341,011 consumed payload bytes. Of the value entries, 1,551 remain opaque.
+
+These results establish agreement between the C++ and Python readers under the same schema. The original hashes were unchanged. The check cannot establish a retail patch identity, the meaning of opaque values or a correct scene rewrite. The private files and detailed per-file reports stay outside the repository.
+
 ## Field identity
 
 The non-RT REasy RE3 pin contains eight classes with repeated nonempty field names and twelve occurrences after each first occurrence. The C++ inspector prints every later ordinal alongside the first one with `--resolution-details`. The Python comparison JSON groups all positions under `repeated_field_names`. The checks are case-sensitive within one type ID.
 
 In `via.render.ToneMapping` (`d0742287`, CRC `43607f87`), `EchoPrevRate` occurs at zero-based positions 20 and 24, both F32. The RE_RSZ input has the same ID, name and CRC but opaque `Data` at those positions. A camera experiment previously reported a byte difference at `0x10db`. The duplicate descriptors are reproducible. In a [hand-packed control](../../tests/cli/scene_field_tests.py), the decoder reads 0.125 at payload byte 236 and 0.875 at byte 252. The reported retail edit remains unverified.
 
-Keep the schema digest, instance index, type ID, CRC, field ordinal and element index together. Names are labels. A name-keyed map would overwrite one value. The [field verifier](../../tools/rsz/check_scene_fields.py) independently walks earlier fields, alignment and array counts before checking each occurrence. The earlier 48-scene results cover structural inspection only.
+Keep the schema digest, instance index, type ID, CRC, field ordinal and element index together. Names are labels. A name-keyed map would overwrite one value. The [field verifier](../../tools/rsz/check_scene_fields.py) independently walks earlier fields, alignment and array counts before checking each occurrence.
 
 ## Layout contract
 

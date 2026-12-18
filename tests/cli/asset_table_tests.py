@@ -1,0 +1,168 @@
+"""Exercise installed files from a different working directory, without network access."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+
+
+class AssetTables(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+
+    def invoke(self, *args, code=0):
+        run = subprocess.run([cli, "metadata", *args], cwd=self.root, capture_output=True, timeout=90)
+        self.assertEqual(run.returncode, code, (args, run.stderr[:400]))
+        if code:
+            self.assertFalse(run.stdout)
+            self.assertTrue(run.stderr)
+            return run.stderr
+        self.assertFalse(run.stderr)
+        return json.loads(run.stdout)
+
+    def test_package(self):
+        manifest = json.loads((tables / "asset_tables.json").read_bytes())
+        self.assertEqual(len(manifest["files"]), 100)
+        for name, pin in manifest["files"].items():
+            data = (tables / name).read_bytes()
+            self.assertEqual(len(data), pin["bytes"], name)
+            self.assertEqual(hashlib.sha256(data).hexdigest(), pin["sha256"], name)
+        self.assertEqual(self.invoke("tables")["tables"], manifest["shared"])
+        self.assertEqual(self.invoke("tables", "--game", "RE3")["tables"], manifest["games"]["RE3"])
+
+    def test_table_scope(self):
+        result = self.invoke("table", "--name", "sampler_states", "--game", "RE3",
+                             "--pointer", "/states/AutomaticWrap/anisotropy")
+        self.assertEqual(result["value"], 16)
+        self.assertEqual(self.invoke("table", "--name", "skeletons.roles",
+                                     "--pointer", "/anchors/neck")["value"], "spine")
+        self.assertEqual(self.invoke("table", "--name", "rcol_names", "--game", "MHWS",
+                                     "--pointer", "/001F85A5")["value"], "左肩2")
+        self.invoke("table", "--name", "sampler_states", "--game", "RERESISTANCE", code=1)
+        self.invoke("table", "--name", "motion.layouts", "--game", "RE3", code=1)
+        self.invoke("table", "--name", "../manifest.json", code=1)
+        self.invoke("table", "--name", "motion.layouts", "--pointer", "/absent", code=1)
+        self.invoke("table", "--name", "motion.layouts", "--name", "gui.layouts", code=2)
+
+    def test_motion(self):
+        motion = self.invoke("motion", "--game", "RE3")
+        self.assertEqual(motion["motlist"]["99"]["mot"], 78)
+        self.assertEqual(motion["mot"]["78"]["games"], ["RE3", "RE Resistance"])
+        self.assertIn("offline.track.MeshPartsControlTrack", motion["sequence"]["classes"])
+        self.assertIsNone(self.invoke("motion", "--game", "RERESISTANCE")["sequence"])
+        self.assertIn("492", self.invoke("motion", "--game", "RE3RT")["mot"])
+        wilds = self.invoke("motion", "--game", "MHWS")
+        keys = wilds["mot"]["932"]["encoding"]["keys"]["float"]
+        self.assertEqual(keys["0"]["decode"], "full")
+        self.assertEqual(keys["48"]["bits"], 24)
+        self.assertIsNotNone(wilds["sequence"])
+        self.invoke("motion", "--game", "RE7", code=1)
+
+    def test_sound(self):
+        report = self.invoke("sound", "--game", "RE3", "--source", "100006688")
+        self.assertEqual((report["source_count"], report["event_record_count"]), (18899, 3304))
+        self.assertTrue(report["found"])
+        self.assertEqual(report["events"], [{"bank": "pl2000_se", "event": 493600929}])
+        self.assertFalse(self.invoke("sound", "--game", "RE3", "--source", "0")["found"])
+        self.invoke("sound", "--game", "RE3", "--source", "4294967296", code=1)
+        self.invoke("sound", "--game", "RE3", "--source", "-1", code=1)
+        self.invoke("sound", "--game", "RE7", code=1)
+        self.invoke("sound", "--game", "RE3", "--game", "RE3RT", code=2)
+
+    def test_integrity(self):
+        (self.root / "asset_tables.json").write_bytes(b"{}")
+        for path, args in (
+            ("sound/re3.json.gz", ("sound", "--game", "RE3")),
+            ("motion/tracks.json", ("motion", "--game", "RE3")),
+            ("sampler_states/re3.1905100741.json", ("table", "--name", "sampler_states", "--game", "RE3")),
+        ):
+            target = self.root / path
+            target.parent.mkdir()
+            data = bytearray((tables / path).read_bytes())
+            data[-1] ^= 1
+            target.write_bytes(data)
+            if args[0] == "motion":
+                (target.parent / "versions.json").write_bytes((tables / "motion/versions.json").read_bytes())
+            self.assertIn(b"SHA-256", self.invoke(*args, "--root", self.root, code=1))
+
+    def test_render(self):
+        result = self.invoke("render", "--game", "RE3", "--pass", "ADeferredSkinning")
+        pixel = result["stages"]["dxbc-container"]["pixel"]["resources"]
+        state, = [r["sampler_state"] for r in pixel if r["resource"]["name"] == "AutomaticWrap"]
+        self.assertEqual(state["anisotropy"], 16)
+        self.assertEqual(result["sampler_state_count"], 12)
+        light = self.invoke("render", "--game", "RE3", "--pass", "DeferredLight")
+        self.assertEqual(light["light_passes"][0]["role"], "deferred_light")
+        self.assertNotIn("stages", light)
+
+    def test_headers(self):
+        # Expected sizes are explicit, independent of the installed manifests.
+        rules = [
+            ("mot", b"mot ", 116, [65, 78]),
+            ("mot", b"mot ", 126, [458, 492, 495, 603, 613, 932, 973, 983, 993]),
+            ("motlist", b"mlst", 52, [85, 99, 486, 524, 528]),
+            ("motlist", b"mlst", 54, [653, 663, 992]),
+            ("motlist", b"mlst", 62, [1036, 1047, 1057]),
+            ("motpack", b"mpck", 48, [1001, 1012, 1022]),
+            ("mottree", b"mtre", 80, [4, 5, 10, 13, 14]),
+            ("mottree", b"mtre", 88, [19, 21, 22, 28]),
+            ("gui", b"GUIR", 48, [270020]),
+            ("jcns", b"jcns", 48, [11, 12, 16, 19, 22, 35, 36, 102]),
+            ("jntexprgraph", b"jexg", 16, [6]),
+            ("rtex", b"RTEX", 64, [4, 5, 6]),
+        ]
+        self.assertEqual(sum(len(row[3]) for row in rules), 47)
+        for kind, magic, size, versions in rules:
+            for version in versions:
+                with self.subTest(kind=kind, version=version):
+                    path = self.root / f"sample.{kind}.{version}"
+                    word = struct.pack("<I", version)
+                    prefix = magic + word if kind == "rtex" else word + magic
+                    path.write_bytes(prefix.ljust(size, b"\0"))
+                    report = self.invoke("identify", path)
+                    self.assertEqual((report["header_size"], report["version"]), (size, version))
+                    self.assertEqual(bool(report["candidates"]),
+                                     kind not in ("mottree", "rtex", "jntexprgraph"))
+                    if kind == "motlist" and version == 99:
+                        self.assertEqual(report["candidates"], ["RE3", "RE Resistance"])
+                    path.write_bytes(prefix.ljust(size - 1, b"\0"))
+                    self.invoke("identify", path, code=1)
+
+    def test_header_values_and_failures(self):
+        path = self.root / "sample.MOT.78"
+        data = bytearray(116)
+        struct.pack_into("<I4s", data, 0, 78, b"mot ")
+        struct.pack_into("<f", data, 88, 123.5)
+        struct.pack_into("<H", data, 110, 60)
+        path.write_bytes(data)
+        report = self.invoke("identify", path)
+        self.assertEqual(report["fields"]["end_frame"]["value"], 123.5)
+        self.assertEqual(report["fields"]["fps"]["value"], 60)
+        self.assertEqual(path.read_bytes(), data)
+        for pos in (0, 4, 40):
+            wrong = data.copy()
+            wrong[pos] ^= 1
+            path.write_bytes(wrong)
+            self.invoke("identify", path, code=1)
+        path = self.root / "texture.rtex.6"
+        data = bytearray(64)
+        struct.pack_into("<4sI8xII", data, 0, b"RTEX", 6, 1920, 1080)
+        struct.pack_into("<I", data, 56, 0x7FC00001)
+        path.write_bytes(data)
+        fields = self.invoke("identify", path)["fields"]
+        self.assertEqual(fields["Width"]["value"], 1920)
+        self.assertEqual(fields["WidthRate"]["bits"], 0x7FC00001)
+        self.assertIsNone(fields["WidthRate"]["value"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cli", type=Path, required=True)
+    cli = parser.parse_args().cli.resolve()
+    tables = cli.parent / "resources/reeasy"
+    unittest.main(argv=[__file__], verbosity=2)

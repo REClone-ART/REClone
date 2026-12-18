@@ -1,3 +1,4 @@
+#include "asset_tables.hpp"
 #include "game_resources.hpp"
 #include "offline_data.hpp"
 #include "reclone/resource/game_profile.hpp"
@@ -53,13 +54,19 @@ Json identify(const Path& root, const Path& file)
     const auto version = number(suffix.substr(1));
     std::ifstream input(file, std::ios::binary | std::ios::ate);
     const std::streamoff length = input.tellg();
-    std::array<std::byte, 8> bytes{};
+    std::array<std::byte, 256> bytes{};
     input.seekg(0);
-    if (length < 8 || !input.read(reinterpret_cast<char*>(bytes.data()), 8))
+    const auto count = std::min<std::streamoff>(length, bytes.size());
+    if (length < 8 || !input.read(reinterpret_cast<char*>(bytes.data()), count))
         throw std::runtime_error("Cannot read the resource header.");
+    const auto prefix = std::span(bytes).first(static_cast<std::size_t>(count));
+    if (type == "mot" || type == "motlist" || type == "motpack" || type == "mottree" ||
+        type == "gui" || type == "jcns" || type == "jntexprgraph" || type == "rtex")
+        return identify_asset(root, type, version, prefix);
+
     const std::string folder = type == "clip" ? "clip/" : "bhvt/";
     const auto& catalog = game_catalog();
-    const auto match = resource::match_game_header(type, version, bytes,
+    const auto match = resource::match_game_header(type, version, prefix,
         static_cast<std::uintmax_t>(length),
         read_offline_table(root, folder + "versions.json", catalog),
         read_offline_table(root, folder + "layouts.json", catalog),
@@ -191,6 +198,8 @@ int handle_game_resources(int argc, char* argv[])
 {
     if (argc < 3) return usage();
     const std::string_view command = argv[2];
+    if (command == "tables" || command == "table" || command == "sound" || command == "motion")
+        return handle_asset_tables(argc, argv);
     const auto& catalog = game_catalog();
     const auto& games = catalog.at("games");
     Json report;

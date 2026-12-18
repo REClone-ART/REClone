@@ -1,0 +1,226 @@
+#include "asset_tables.hpp"
+#include "game_resources.hpp"
+#include "offline_data.hpp"
+#include "reclone/resource/game_profile.hpp"
+#include "reclone/resource/sound_index.hpp"
+
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <bit>
+#include <charconv>
+#include <cmath>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <stdexcept>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace reclone::cli
+{
+namespace
+{
+using Json = nlohmann::json;
+using user_io::Path;
+
+const std::string& str(const Json& value)
+{
+    return value.get_ref<const std::string&>();
+}
+
+const Json& game_tables(const std::string& game)
+{
+    return asset_catalog().at("games").at(game);
+}
+
+std::string shared(const Path& root, const std::string& key)
+{
+    return read_offline_table(root, str(asset_catalog().at("shared").at(key)), asset_catalog());
+}
+
+Json lookup(const Path& root, const std::string& game, const std::string& name,
+            const std::string& pointer)
+{
+    const auto& group = game.empty() ? asset_catalog().at("shared") : game_tables(game);
+    if (!group.contains(name) || name == "sound")
+        throw std::runtime_error("No JSON table for this scope. Use metadata tables or metadata sound.");
+    const auto& path = str(group.at(name));
+    const auto& pin = asset_catalog().at("files").at(path);
+    auto data = Json::parse(read_offline_table(root, path, asset_catalog()));
+    if (pin.contains("format"))
+    {
+        auto owner = str(data.at("game"));
+        for (auto& c : owner)
+            if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+        if (owner != game || data.at("format") != pin.at("format") ||
+            data.at("resource_version") != game_catalog().at("games").at(game).at("resource_version"))
+            throw std::runtime_error("Asset table profile mismatch.");
+    }
+    return {{"path", path}, {"sha256", pin.at("sha256")}, {"pointer", pointer},
+            {"value", data.at(Json::json_pointer(pointer))}};
+}
+
+// Each derived family replaces the rules as a unit. Key entries override
+// individual codes within a kind. Preserve the other inherited codes.
+Json track_family(const Json& families, std::string name)
+{
+    std::vector<const Json*> chain;
+    for (;;)
+    {
+        if (chain.size() >= families.size())
+            throw std::runtime_error("Cyclic motion track family.");
+        const auto& family = families.at(name);
+        chain.push_back(&family);
+        if (!family.contains("extends")) break;
+        name = str(family.at("extends"));
+    }
+    Json resolved = Json::object();
+    for (auto it = chain.rbegin(); it != chain.rend(); ++it)
+    {
+        const auto& row = **it;
+        if (row.contains("rules")) resolved["rules"] = row.at("rules");
+        for (const auto& [kind, codes] : row.at("keys").items())
+            for (const auto& [code, spec] : codes.items())
+                resolved["keys"][kind][code] = spec;
+    }
+    return resolved;
+}
+
+Json motion(const Path& root, const std::string& game)
+{
+    const auto& label = game_catalog().at("games").at(game).at("label");
+    const auto versions = Json::parse(shared(root, "motion.versions"));
+    const auto tracks = Json::parse(shared(root, "motion.tracks"));
+    const auto sequence = Json::parse(shared(root, "motion.sequence_tracks"));
+    const auto controllers = Json::parse(shared(root, "motion.controllers"));
+    Json out = {{"mot", Json::object()}, {"motlist", Json::object()}, {"motpack", Json::object()},
+                {"controllers", Json::object()}, {"sequence", nullptr}};
+    for (const auto& [version, row] : versions.at("mot").items())
+    {
+        const auto& games = row.at("games");
+        if (std::find(games.begin(), games.end(), label) == games.end()) continue;
+        auto& profile = out["mot"][version] = row;
+        profile["encoding"] = track_family(tracks.at("families"), str(row.at("keys")));
+    }
+    if (out.at("mot").empty()) throw std::runtime_error("No motion profile for " + game);
+    for (const auto kind : {"motlist", "motpack"})
+        for (const auto& [version, row] : versions.at(kind).items())
+            if (out.at("mot").contains(row.at("mot").dump())) out[kind][version] = row;
+    const auto key = game == "MHWS" ? "MHWILDS" : game;
+    if (sequence.at("games").contains(key)) out["sequence"] = sequence.at("games").at(key);
+    for (const auto& [name, row] : controllers.items())
+        if (row.contains("types") && row.at("types").contains(key))
+            out["controllers"][name] = row.at("types").at(key);
+    return out;
+}
+
+Json sound(const Path& root, const std::string& game, const std::string& source)
+{
+    std::optional<std::uint32_t> id;
+    if (!source.empty())
+    {
+        std::uint32_t value{};
+        const auto end = source.data() + source.size();
+        const auto parsed = std::from_chars(source.data(), end, value);
+        if (parsed.ec != std::errc{} || parsed.ptr != end)
+            throw std::runtime_error("Expected a decimal uint32 source ID.");
+        id = value;
+    }
+    const auto& path = str(game_tables(game).at("sound"));
+    const auto& pin = asset_catalog().at("files").at(path);
+    const auto data = read_offline_table(root, path, asset_catalog());
+    const auto index = resource::inspect_sound_index(data, pin.at("uncompressed_bytes").get<std::size_t>(),
+                                                    str(pin.at("game")), id);
+    Json report = {{"bank_count", index.bank_count}, {"source_count", index.source_count},
+                   {"event_record_count", index.record_count}, {"schema", 11}};
+    if (id)
+    {
+        report["source"] = *id;
+        report["found"] = index.found;
+        auto& events = report["events"] = Json::array();
+        for (const auto& event : index.events)
+            events.push_back({{"bank", event.bank}, {"event", event.id}});
+    }
+    return report;
+}
+
+int usage()
+{
+    std::cerr << "Usage: reclone metadata tables [--game <key>]\n"
+                 "  metadata table --name <table> [--game <key>] [--pointer <JSON pointer>] [--root <dir>]\n"
+                 "  metadata motion --game <key> [--root <dir>]\n"
+                 "  metadata sound --game <key> [--source <id>] [--root <dir>]\n";
+    return 2;
+}
+} // namespace
+
+const Json& asset_catalog()
+{
+    static const auto data = Json::parse(
+#include "asset_tables.inc"
+    );
+    return data;
+}
+
+Json identify_asset(const Path& root, const std::string& kind, std::uint32_t version,
+                    std::span<const std::byte> prefix)
+{
+    const auto group = kind.starts_with("mot") ? std::string("motion") : kind;
+    const auto layouts = shared(root, group + ".layouts");
+    const auto versions = group == "rtex" || group == "jntexprgraph" ? std::string{} :
+                          shared(root, group + ".versions");
+    const auto decoded = resource::read_asset_header(kind, version, prefix, layouts, versions);
+    const auto& match = decoded.match;
+    Json fields = Json::object();
+    for (const auto& field : decoded.fields)
+    {
+        Json row = {{"offset", field.offset}, {"type", field.type}, {"bits", field.bits}};
+        if (field.type == "f32")
+        {
+            const auto v = std::bit_cast<float>(static_cast<std::uint32_t>(field.bits));
+            row["value"] = std::isfinite(v) ? Json(v) : Json(nullptr);
+        }
+        else row["value"] = field.bits;
+        fields[field.name] = std::move(row);
+    }
+    return {{"kind", kind}, {"version", version}, {"version_in_header", true},
+            {"layout", match.layout}, {"header_size", match.header_size},
+            {"candidates", match.candidates}, {"evidence", "header-only"}, {"fields", std::move(fields)}};
+}
+
+int handle_asset_tables(int argc, char* argv[])
+{
+    const std::string_view command = argv[2];
+    std::map<std::string, std::string> options;
+    for (int i = 3; i < argc; i += 2)
+    {
+        const std::string_view key = argv[i];
+        if (key != "--game" && !(key == "--root" && command != "tables") &&
+            !(command == "table" && (key == "--name" || key == "--pointer")) &&
+            !(command == "sound" && key == "--source")) return usage();
+        if (i + 1 >= argc || !argv[i+1][0] || std::string_view(argv[i+1]).starts_with("--") ||
+            !options.emplace(argv[i], argv[i+1]).second) return usage();
+    }
+    const auto& game = options["--game"];
+    if (!game.empty() && !game_catalog().at("games").contains(game)) return usage();
+    Json report;
+    if (command == "tables")
+    {
+        report["tables"] = game.empty() ? asset_catalog().at("shared") : game_tables(game);
+    }
+    else
+    {
+        const auto root = options.contains("--root") ? Path(options.at("--root")) : offline_root();
+        if (command == "table" && options.contains("--name"))
+            report = lookup(root, game, options.at("--name"), options["--pointer"]);
+        else if (command == "motion" && !game.empty()) report = motion(root, game);
+        else if (command == "sound" && !game.empty()) report = sound(root, game, options["--source"]);
+        else return usage();
+    }
+    if (!game.empty()) report["game"] = game;
+    report["revision"] = asset_catalog().at("revision");
+    std::cout << report.dump(2) << '\n';
+    return 0;
+}
+} // namespace reclone::cli

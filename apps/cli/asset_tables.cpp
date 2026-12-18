@@ -189,6 +189,39 @@ Json identify_asset(const Path& root, const std::string& kind, std::uint32_t ver
             {"candidates", match.candidates}, {"evidence", "header-only"}, {"fields", std::move(fields)}};
 }
 
+void add_render_tables(Json& report, const Path& root, const std::string& game, const std::string& pass)
+{
+    if (!asset_catalog().at("games").contains(game)) return;
+    const auto& files = game_tables(game);
+    if (files.contains("light_passes"))
+    {
+        const auto lighting = lookup(root, game, "light_passes", "/passes");
+        for (const auto& entry : lighting.at("value"))
+        {
+            if (pass.empty())
+                report["light_passes"].push_back({{"name", entry.at("name")}, {"role", entry.at("role")}});
+            else if (entry.at("name") == pass)
+                report["light_passes"].push_back(entry);
+        }
+    }
+    if (!files.contains("sampler_states")) return;
+    const auto samplers = lookup(root, game, "sampler_states", "/states");
+    const auto& states = samplers.at("value");
+    report["sampler_state_count"] = states.size();
+    if (!report.contains("stages")) return;
+    for (auto& backend : report.at("stages"))
+        for (auto& stage : backend)
+        {
+            if (!stage.contains("resources")) continue;
+            for (auto& binding : stage.at("resources"))
+            {
+                if (binding.at("table") != "sampler") continue;
+                const auto& name = str(binding.at("resource").at("name"));
+                binding["sampler_state"] = states.contains(name) ? states.at(name) : Json(nullptr);
+            }
+        }
+}
+
 int handle_asset_tables(int argc, char* argv[])
 {
     const std::string_view command = argv[2];
@@ -199,8 +232,8 @@ int handle_asset_tables(int argc, char* argv[])
         if (key != "--game" && !(key == "--root" && command != "tables") &&
             !(command == "table" && (key == "--name" || key == "--pointer")) &&
             !(command == "sound" && key == "--source")) return usage();
-        if (i + 1 >= argc || !argv[i+1][0] || std::string_view(argv[i+1]).starts_with("--") ||
-            !options.emplace(argv[i], argv[i+1]).second) return usage();
+        if (i + 1 >= argc || !argv[i + 1][0] || std::string_view(argv[i + 1]).starts_with("--") ||
+            !options.emplace(argv[i], argv[i + 1]).second) return usage();
     }
     const auto& game = options["--game"];
     if (!game.empty() && !game_catalog().at("games").contains(game)) return usage();

@@ -130,10 +130,12 @@ Json render(const Path& root, const std::string& game, const Json& profile, cons
         };
         expand("passes", "pass_sets", "layouts");
         expand("resource_passes", "resource_pass_sets", "resources");
-        if (!result.contains("stages")) throw std::runtime_error("Unknown render pass: " + pass);
         result["pass"] = pass;
     }
     if (!result.contains("layout_count")) throw std::runtime_error("No render inputs for " + game);
+    add_render_tables(result, root, game, pass);
+    if (!pass.empty() && !result.contains("stages") && !result.contains("light_passes"))
+        throw std::runtime_error("Unknown render pass: " + pass);
     return result;
 }
 

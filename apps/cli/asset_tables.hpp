@@ -12,5 +12,7 @@ namespace reclone::cli
 const nlohmann::json& asset_catalog();
 nlohmann::json identify_asset(const std::filesystem::path& root, const std::string& kind,
                               std::uint32_t version, std::span<const std::byte> prefix);
+void add_render_tables(nlohmann::json& report, const std::filesystem::path& root,
+                       const std::string& game, const std::string& pass);
 int handle_asset_tables(int argc, char* argv[]);
 } // namespace reclone::cli

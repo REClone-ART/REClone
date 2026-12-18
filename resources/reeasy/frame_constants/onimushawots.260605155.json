@@ -1,0 +1,13 @@
+{
+ "format": 1,
+ "game": "ONIMUSHAWOTS",
+ "resource_version": 260605155,
+ "scene": {
+  "subdivisionLevel": [
+   50.0
+  ],
+  "tessellationParam": [
+   1.0
+  ]
+ }
+}

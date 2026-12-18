@@ -1,0 +1,142 @@
+{
+ "format": 6,
+ "game": "RE2",
+ "resource_version": 1808160001,
+ "target": 0,
+ "source_holds_indices": false,
+ "destination_holds_buffer": false,
+ "blend": {},
+ "blend_still": null,
+ "calculate": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSCalculateNormal"
+ },
+ "write": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSWriteNormal"
+ },
+ "write_excluding_edge": {
+  "file": "systems/shader/computeskinning.sdf",
+  "program": "CSWriteNormalExcludingEdge"
+ },
+ "write_by_submesh": false,
+ "skinning": [
+  "PreTransformSkinningCS"
+ ],
+ "skin_by_range": null,
+ "system_skins_blend": true,
+ "system_skinning": {
+  "4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinning4wVelocity2"
+  },
+  "8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinning8wVelocity2"
+  },
+  "WithNorm 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinningWithNorm4wVelocity2"
+  },
+  "WithNorm 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinningWithNorm8wVelocity2"
+  },
+  "WithNorm none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinningWithNormNoneVelocity2"
+  },
+  "none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSSkinningNoneVelocity2"
+  }
+ },
+ "system_blend": {
+  "0 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeLight4w"
+  },
+  "0 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeLight8w"
+  },
+  "0 WithNormR 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRLight4w"
+  },
+  "0 WithNormR 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRLight8w"
+  },
+  "0 WithNormR none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRLightStatic"
+  },
+  "0 WithNormW 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWLight4w"
+  },
+  "0 WithNormW 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWLight8w"
+  },
+  "0 WithNormW none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWLightStatic"
+  },
+  "0 none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeLightStatic"
+  },
+  "1 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeStandard4w"
+  },
+  "1 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeStandard8w"
+  },
+  "1 WithNormR 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRStandard4w"
+  },
+  "1 WithNormR 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRStandard8w"
+  },
+  "1 WithNormR none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormRStandardStatic"
+  },
+  "1 WithNormW 4w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWStandard4w"
+  },
+  "1 WithNormW 8w": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWStandard8w"
+  },
+  "1 WithNormW none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeWithNormWStandardStatic"
+  },
+  "1 none": {
+   "file": "systems/shader/computeskinning.sdf",
+   "program": "CSBlendShapeStandardStatic"
+  }
+ },
+ "blend_place": "vertex_sum",
+ "static_like_skinning": false,
+ "still_without_blend": null,
+ "copied_skin_whole": null,
+ "blend_by_normals": false,
+ "blend_normals": {},
+ "blend_still_normals": null,
+ "blend_first_lod_only": false,
+ "blend_writing_normals": {},
+ "blend_vertex_normal_read": false,
+ "unblended_lods_deformed": false,
+ "shading": null,
+ "shading_by_setting": [],
+ "decal_no_pre_transform": null
+}

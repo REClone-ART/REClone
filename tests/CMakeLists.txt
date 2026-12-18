@@ -225,3 +225,12 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_scene_field_cli_tests PROPERTIES TIMEOUT 360)
 endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_game_resource_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/game_resources_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_game_resource_tests PROPERTIES TIMEOUT 180)
+endif()

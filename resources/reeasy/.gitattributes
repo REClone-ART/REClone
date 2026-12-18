@@ -2,3 +2,11 @@
 *.json -text
 *.list -text
 LICENSE.txt -text
+# The upstream JSON tables are data. Keep reviews focused on the catalog and reader.
+bhvt/*.json linguist-vendored
+clip/*.json linguist-vendored
+draw_order/*.json linguist-vendored
+draw_rules/*.json linguist-vendored
+effect_meshes/*.json linguist-vendored
+engine_inputs/*.json linguist-vendored
+enums/*.json linguist-vendored

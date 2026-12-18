@@ -1,0 +1,8 @@
+{
+ "format": 3,
+ "game": "RE4",
+ "resource_version": 221007879,
+ "unblended": "objects",
+ "blended": "farthest_object_depth",
+ "bias": "TransparentPriorityBias"
+}

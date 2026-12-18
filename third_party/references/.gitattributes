@@ -1,0 +1,4 @@
+# Upstream Git blob IDs cover the original whitespace and line endings.
+RE-Engine-Lib/** -text -whitespace linguist-vendored
+REE-Content-Editor/** -text -whitespace linguist-vendored
+REFramework/** -text -whitespace linguist-vendored

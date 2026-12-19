@@ -21,11 +21,11 @@ class EngineReferences(unittest.TestCase):
         for repo, source in sources.items():
             folder = root / source["root"]
             self.assertRegex(source["revision"], r"^[a-f0-9]{40}$")
-            notice = "LICENSE.txt" if repo == "seifhassine/REasy" else "LICENSE"
+            notice = "LICENSE.txt" if "shared_license" in source else "LICENSE"
             self.assertIn(notice, source["files"])
             files = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
             if "shared_license" in source:
-                self.assertEqual(repo, "seifhassine/REasy")
+                self.assertIn(repo, {"seifhassine/REasy", "kagenocookie/REasy"})
                 self.assertNotIn(notice, files)
                 files.add(notice)
             self.assertEqual(files, set(source["files"]), repo)
@@ -42,6 +42,16 @@ class EngineReferences(unittest.TestCase):
             ("praydog/REFramework", "shared/sdk/ReClass_Internal_MHWILDS.hpp"),
             ("praydog/REFramework", "shared/sdk/ReClass_Internal_RE9.hpp"),
         }])
+
+    def test_complete_library(self):
+        sources = json.loads((stage_references.ROOT / "manifest.json").read_bytes())
+        library = sources["kagenocookie/RE-Engine-Lib"]
+        self.assertEqual(len(library["files"]), 172)
+        sln = stage_references.source_path(library, "REE-Lib.sln").read_text(encoding="utf-8-sig")
+        projects = [name for name in library["files"] if name.endswith(".csproj")]
+        self.assertEqual(len(projects), 3)
+        for project in projects:
+            self.assertIn(project.replace("/", chr(92)), sln)
 
     def test_project_and_include_paths(self):
         import re

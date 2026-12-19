@@ -4,6 +4,8 @@
     "root": "serialization",
     "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
     "files": {
+      ".editorconfig": "25196199531e7cf58f202cf50ce9ffc25cf0997e",
+      ".gitignore": "7b44980da011a8ee713f654316bde9f364c564fc",
       "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
       "REE-Lib.Generators/Diagnostics.cs": "ae0e590b5694f6b075c019a2df2e34ee1741ff75",
       "REE-Lib.Generators/REE-Lib.Generators.csproj": "703ea6e85261422d99329669ca0106898e90c837",
@@ -14,6 +16,7 @@
       "REE-Lib.Tools/REE-Lib.Tools.csproj": "95a3f07dd48a6ea1b932979e9e6d4be7ee89921f",
       "REE-Lib.Tools/ResourceTools.cs": "dfae5e86b2779336f908f91e9d4b02e54f0367fd",
       "REE-Lib.Tools/Rsz010TemplateGenerator.cs": "aff8e36392e4e2cc177a6c716acfb323801781ed",
+      "REE-Lib.sln": "d5e45ea51f9ad556da1f8d6d728ec8ec453f60eb",
       "REE-Lib/Attributes/RszGeneratorAttributes.cs": "2b568f3ee6bd47021dc8dc4369ec767191813350",
       "REE-Lib/Common/CloneUtils.cs": "5424dd9f0f31e8971fc7950c918b1cd611b78c12",
       "REE-Lib/Common/DataInterpretationException.cs": "1a051512fc08efcbf237021451ed4574e2889c60",
@@ -171,7 +174,8 @@
       "REE-Lib/RszFile/Tmlfsm2File.cs": "1bdd74cbc501a357a9c5dc7010a1b83cc734c66f",
       "REE-Lib/RszFile/UVarFile.cs": "8c0e0b190c5ab02706c28d1552e7916344f0f66c",
       "REE-Lib/RszFile/UserFile.cs": "d4825863f1e71e32be6204296b85c0e70c6fd875",
-      "REE-Lib/RszParser.cs": "7f7d58187cc112bd6ee77141cdb52172d88ba32e"
+      "REE-Lib/RszParser.cs": "7f7d58187cc112bd6ee77141cdb52172d88ba32e",
+      "readme.md": "225e37e3df3f8395805dd36c7e0276a10f4aa5da"
     }
   },
   "kagenocookie/REE-Content-Editor": {

@@ -169,6 +169,12 @@ target_link_libraries(reclone_resource_tests PRIVATE reclone_core)
 add_test(NAME reclone_resource_tests COMMAND reclone_resource_tests)
 
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_texture_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/texture_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_texture_tests PROPERTIES TIMEOUT 120)
     add_test(NAME reclone_resource_cli_tests
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/cli/resource_tests.py"

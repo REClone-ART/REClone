@@ -71,6 +71,7 @@ void print_help()
         << "  reclone metadata games\n"
         << "  reclone metadata identify <file.type.version> [--root <dir>]\n"
         << "  reclone metadata identify --resource-version <number>\n"
+        << "  reclone metadata texture <file.tex.10> [--streaming <file.tex.10>]\n"
         << "  reclone metadata render --game <game> [--pass <name>] [--texture <code>] [--rgb R,G,B] [--root <dir>]\n"
         << "  reclone metadata behavior --game <game> --class <name> [--root <dir>]\n"
         << "  reclone metadata clip --game <game> [--class <name>] [--root <dir>]\n"

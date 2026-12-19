@@ -1,6 +1,8 @@
 #include "asset_tables.hpp"
 #include "game_resources.hpp"
 #include "offline_data.hpp"
+#include "sha256.hpp"
+#include "reclone/render/re2_texture.hpp"
 #include "reclone/resource/game_profile.hpp"
 
 #include <nlohmann/json.hpp>
@@ -75,6 +77,27 @@ Json identify(const Path& root, const Path& file)
     return {{"kind", type}, {"version", version}, {"version_in_header", match.version_in_header},
             {"layout", match.layout}, {"header_size", match.header_size},
             {"candidates", match.candidates}, {"evidence", "signature-suffix-and-minimum-header-size"}};
+}
+
+Json texture_report(const Path& base, const Path& streaming)
+{
+    const auto read = [](const Path& path) {
+        if (!path.filename().string().ends_with(".tex.10") ||
+            !std::filesystem::is_regular_file(std::filesystem::symlink_status(path)))
+            throw std::runtime_error("Expected a regular .tex.10 file.");
+        auto bytes = user_io::read_file(path, 32u * 1024 * 1024);
+        if (bytes.empty()) throw std::runtime_error("Empty texture file.");
+        return bytes;
+    };
+    const auto low = read(base);
+    const auto high = streaming.empty() ? std::vector<std::uint8_t>{} : read(streaming);
+    const auto decoded = render::read_re2_texture(std::as_bytes(std::span(low)), std::as_bytes(std::span(high)));
+    Json mips = Json::array();
+    for (const auto& mip : decoded.levels)
+        mips.push_back({{"width", mip.width}, {"height", mip.height}, {"rgba_sha256", sha256(mip.rgba)}});
+    return {{"dxgi_format", decoded.dxgi_format}, {"srgb", decoded.dxgi_format == 99},
+            {"streaming_flag", decoded.has_streaming_sibling}, {"paired", !high.empty()},
+            {"mips", std::move(mips)}};
 }
 
 Json version_candidates(std::uint32_t version)
@@ -191,6 +214,7 @@ int usage()
                  "  metadata inspect --game <game> [--enum <name>] [--class <name>] [--root <dir>]\n"
                  "  metadata identify <file.type.version> [--root <dir>]\n"
                  "  metadata identify --resource-version <number>\n"
+                 "  metadata texture <file.tex.10> [--streaming <file.tex.10>]\n"
                  "  metadata render --game <game> [--pass <name>] [--texture <code>] [--rgb R,G,B] [--root <dir>]\n"
                  "  metadata behavior --game <game> --class <name> [--root <dir>]\n"
                  "  metadata clip --game <game> [--class <name>] [--root <dir>]\n";
@@ -202,6 +226,13 @@ int handle_game_resources(int argc, char* argv[])
 {
     if (argc < 3) return usage();
     const std::string_view command = argv[2];
+    if (command == "texture")
+    {
+        if (argc != 4 && !(argc == 6 && std::string_view(argv[4]) == "--streaming" && argv[5][0]))
+            return usage();
+        std::cout << texture_report(argv[3], argc == 6 ? Path(argv[5]) : Path{}).dump(2) << '\n';
+        return 0;
+    }
     if (command == "tables" || command == "table" || command == "sound" ||
         command == "config" || command == "motion")
         return handle_asset_tables(argc, argv);

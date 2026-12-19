@@ -1,6 +1,7 @@
 add_library(reclone_core
     core/binary_reader.cpp
     core/binary_writer.cpp
+    render/re2_texture.cpp
     resource/path.cpp
     resource/game_profile.cpp
     render/re2_static_model.cpp
@@ -35,6 +36,8 @@ target_compile_features(reclone_core
 )
 
 # Third-party dependencies
+
+target_include_directories(reclone_core SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/third_party/texture_decoding")
 
 target_link_libraries(reclone_core
     PRIVATE

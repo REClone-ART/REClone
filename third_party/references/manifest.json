@@ -181,7 +181,7 @@
   "kagenocookie/REE-Content-Editor": {
     "review_path": "editor",
     "root": "editor",
-    "revision": "cf63f539f79663825e94812d216860080e4d9ea6",
+    "revision": "d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1",
     "files": {
       "ContentEditor.App.PlatformShared/ContentEditor.App.PlatformShared.csproj": "bb23fb7d66b7582d44462f74ac765df5e665d918",
       "ContentEditor.App.PlatformShared/IDragDropTarget.cs": "cbb52cf22821e54aa6cced7c7f3d0370e6a2e1e3",
@@ -205,7 +205,7 @@
       "ContentEditor.App/BackgroundTasks/RszJsonGeneratorTask.cs": "1fc019adf0d5c3a8df2b2b875fa927c7a1e6981e",
       "ContentEditor.App/BackgroundTasks/TextureConversionTask.cs": "66baa1d49ccd335225e8291ad3d9d80764a51f4e",
       "ContentEditor.App/Configuration/AppConfig.cs": "84ff23a765f82952fbbeb9f07ed05a2927639d6c",
-      "ContentEditor.App/ContentEditor.App.csproj": "a0894d427e1882842c0342e6f9b69e672378768f",
+      "ContentEditor.App/ContentEditor.App.csproj": "cef14bcddd740fc0c8e7d71c2559fa024e6dbd94",
       "ContentEditor.App/Core/AppExtensions.cs": "22ab3e4ba2c70d8c1a25d4e09c767a5196847bb2",
       "ContentEditor.App/Core/AutoUpdater.cs": "355b5769a6ac9f7f49e508d4362811fb234756eb",
       "ContentEditor.App/Core/BookmarkHolder.cs": "28ea106b452b27aa41ae9a598d7992e5ffe63137",
@@ -486,7 +486,7 @@
       "ContentEditor.App/NativeWindows/EditorWindow.cs": "e2defb669e0c21e29d253108fa87bdf711331325",
       "ContentEditor.App/NativeWindows/ImGuiController.cs": "556b3a026e1862cff292ca46bcdbca94df9ee945",
       "ContentEditor.App/NativeWindows/MainWindow.cs": "b830495de68dfb0efeadd1e718be73e5ce0415d9",
-      "ContentEditor.App/NativeWindows/WindowBase.cs": "82cf7f25dddb9e47051ff33f1973380700832e3f",
+      "ContentEditor.App/NativeWindows/WindowBase.cs": "fa620ba22dc392c86f4ea703850dc18708c53bf3",
       "ContentEditor.App/Platforms/FileFilters.cs": "c17f907787e4d0e6a9654539a21df5d279a2ee06",
       "ContentEditor.App/Platforms/FileTypeHelpers.cs": "ae688d876d83a9257c04c2c7f1b8e003f8116c56",
       "ContentEditor.App/Platforms/PlatformUtils.cs": "e7cdcbeb2451342e7eeec65d6d8fa10fe2b2796c",

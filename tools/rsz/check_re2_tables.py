@@ -110,7 +110,48 @@ def read_uvar(data, totals, depth=0):
             read_uvar(data[start:stop], totals, depth + 1)
 
 
-def inspect(kind, data, schema, totals):
+def load_dictionary():
+    folder = RESOURCES / "metadata"
+    pins = json.loads((folder / "ekey.json").read_bytes(), object_pairs_hook=reject_duplicate_keys)
+    profile = pins["profiles"]["re2-legacy"]
+    name = profile["list"]
+    raw = pinned(folder, name, pins["files"][name], "bytes")
+    names = {path.lower() for path in raw.decode("utf-8-sig").splitlines()}
+    check(profile["root"] == "x64" and len(names) == profile["count"], "Unexpected RE2 dictionary")
+    return names
+
+
+def check_resources(data, offsets, end, versions, dictionary, totals):
+    # SCN supplies a sequence of offsets. PFB supplies the first and then inline paths.
+    cursor = 0
+    budget = LIMIT
+    for offset in offsets:
+        if offset is not None:
+            cursor = offset
+        start = cursor
+        while cursor + 2 <= end and cursor - start < 8192 and budget >= 2:
+            cursor += 2
+            budget -= 2
+            if data[cursor - 2] == data[cursor - 1] == 0:
+                break
+        else:
+            raise ValueError("Invalid resource path extent or budget exceeded")
+        check(cursor > start + 2, "Empty resource path")
+        # Never pass names from a game file to a filesystem API.
+        raw = bytes(data[start:cursor - 2])
+        name = raw.decode("utf-16le", errors="surrogatepass")
+        if not name.isascii():
+            totals["unlisted_resources"] += 1
+            continue
+        name = name.replace("\\", "/").lower()
+        suffix = versions.get(name.rsplit(".", 1)[-1])
+        candidate = "natives/x64/" + name
+        if suffix is not None:
+            candidate += f".{suffix}"
+        totals["listed_resources" if candidate in dictionary else "unlisted_resources"] += 1
+
+
+def inspect(kind, data, schema, totals, versions, dictionary):
     if kind == "uvar":
         read_uvar(data, totals)
         return
@@ -123,6 +164,12 @@ def inspect(kind, data, schema, totals):
                 check(end <= offset, "Overlapping SCN tables")
                 end = offset + count * stride
         check(end <= start <= len(data), "Invalid SCN table ranges")
+        if resources:
+            def scene_offsets():
+                for (offset,) in struct.iter_unpack("<Q", data[r:r + resources * 8]):
+                    check(end <= offset < start, "Invalid SCN resource path offset")
+                    yield offset
+            check_resources(data, scene_offsets(), start, versions, dictionary, totals)
     elif kind == "pfb":
         check(len(data) >= 40 and data[:4] == b"PFB\0", "Expected PFB.16")
         objects, resources, refs, a, r, start = struct.unpack_from("<3I3Q", data, 4)
@@ -135,8 +182,8 @@ def inspect(kind, data, schema, totals):
             # PFB.16 stores inline UTF-16 paths, unlike the offset table in SCN.19.
             check(end <= r and r + resources * 2 <= start and (start - r) % 2 == 0,
                   "Invalid PFB resource area")
-            terminated = sum(unit == 0 for (unit,) in struct.iter_unpack("<H", data[r:start]))
-            check(terminated >= resources, "Unterminated PFB resource paths")
+            offsets = (r if i == 0 else None for i in range(resources))
+            check_resources(data, offsets, start, versions, dictionary, totals)
     else:
         check(kind == "wcc", "Unknown container")
         start = 0
@@ -145,6 +192,7 @@ def inspect(kind, data, schema, totals):
 
 def audit(paths):
     versions, schema = load_profile()
+    dictionary = load_dictionary()
     seen = set()
     totals = Counter()
     for number, path in enumerate(paths, 1):
@@ -161,7 +209,7 @@ def audit(paths):
                 totals["duplicates"] += 1
                 continue
             seen.add(key)
-            inspect(match[1], memoryview(raw), schema, totals)
+            inspect(match[1], memoryview(raw), schema, totals, versions, dictionary)
             totals[match[1]] += 1
         except OSError:
             raise ValueError(f"Input {number} could not be read") from None

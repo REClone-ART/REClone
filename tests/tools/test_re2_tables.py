@@ -52,14 +52,33 @@ class LegacyTables(unittest.TestCase):
     def test_containers(self):
         block = rsz(rsz())
         scene = struct.pack("<4s5I5Q", b"SCN\0", 0, 0, 0, 0, 0, 0, 0, 0, 0, 64)
-        prefab = struct.pack("<4s3I3Q", b"PFB\0", 0, 1, 0, 0, 40, 44) + b"x\0\0\0"
+        prefab = struct.pack("<4s3I3Q", b"PFB\0", 0, 0, 0, 0, 0, 40)
         for kind, prefix in (("scn", scene), ("pfb", prefab), ("wcc", b"")):
             totals = Counter()
-            check.inspect(kind, memoryview(prefix + block), {9: 10}, totals)
+            check.inspect(kind, memoryview(prefix + block), {9: 10}, totals, {}, set())
             self.assertEqual(totals, {"rsz_blocks": 2, "embedded_rsz": 1, "instance_records": 2})
             for bad in (prefix[:-1] + block if prefix else b"X" + block, prefix + block[:67]):
                 with self.assertRaises(ValueError):
-                    check.inspect(kind, memoryview(bad), {9: 10}, Counter())
+                    check.inspect(kind, memoryview(bad), {9: 10}, Counter(), {}, set())
+
+    def test_resource_paths(self):
+        path = "Things\\File.Mesh\0".encode("utf-16le")
+        other = "unknown.tex\0".encode("utf-16le")
+        scene = struct.pack("<4s5I6Q", b"SCN\0", 0, 1, 0, 0, 0, 0, 64, 0, 0, 72 + len(path), 72)
+        prefab = struct.pack("<4s3I3Q", b"PFB\0", 0, 2, 0, 0, 40, 40 + len(path + other))
+        names = {"natives/x64/things/file.mesh.1808312334"}
+        versions = {"mesh": 1808312334, "tex": 10}
+        totals = Counter()
+        for kind, prefix in (("scn", scene + path), ("pfb", prefab + path + other)):
+            check.inspect(kind, memoryview(prefix + rsz()), {9: 10}, totals, versions, names)
+            with self.assertRaises(ValueError):
+                bad = prefix[:-2] + b"ab" + rsz()
+                check.inspect(kind, memoryview(bad), {9: 10}, Counter(), versions, names)
+        self.assertEqual(totals["listed_resources"], 2)
+        self.assertEqual(totals["unlisted_resources"], 1)
+        with self.assertRaises(ValueError):
+            bad = scene[:-8] + bytes(8) + path + rsz()
+            check.inspect("scn", memoryview(bad), {9: 10}, Counter(), versions, names)
 
     def test_rsz_rejections(self):
         for offset in (0, 4, 12, 24, 32, 40, 48, 52, 60, 64, 68, 72, 80, 84, 92 + 64):

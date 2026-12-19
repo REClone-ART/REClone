@@ -1,6 +1,6 @@
 # Choosing references for independent asset loading
 
-REClone already has a native scene graph, archive catalog, binary I/O and a partial RSZ implementation. The next asset reader needs to connect a component to its mesh, material and textures. This review selected **19 unique reference files** for comparing layouts and object ownership. The [native CMake target](../../src/CMakeLists.txt) and installed resources are unchanged.
+REClone already has a native scene graph, archive catalog, binary I/O and a partial RSZ implementation. The next asset reader needs to connect a component to its mesh, material and textures. The initial review selected **19 unique reference files** for comparing layouts and object ownership. The [native CMake target](../../src/CMakeLists.txt) and installed resources are unchanged.
 
 The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repositories including forks. We screened descriptions for standalone asset handling and the projects named in the handoff. We compared all 8,308 blob paths and Git IDs in 35 pinned trees, including 24 topic results and 11 additional sources. We read selected source files and root licenses. This was an inventory comparison, with no claim of a line-by-line code audit or a test of every upstream application.
 
@@ -13,6 +13,14 @@ The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repos
 | How are texture formats and mip sizes represented? | [TexFile.cs](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs) | [TEX template](../../third_party/references/binary_layouts/RE_Engine_TEX.bt) and [DXGI table](../../third_party/references/asset_formats/file_handlers/tex/dxgi.py). A tightly packed size alone cannot establish the stored row pitch. |
 | How are properties and texture slots related? | [MdfFile.cs](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs) | [MDF template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt) and [material conversion](../../third_party/references/scene_binding/addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs). Preserve ordered slots until duplicate handling is verified. |
 | Which object owns the transform and mesh? | [REClone scene graph](../../src/scene/scene_graph.cpp) | [Transform](../../third_party/references/scene_binding/addons/ReachForGodot/Components/RETransformComponent.cs) and [mesh component](../../third_party/references/scene_binding/addons/ReachForGodot/Components/REMeshComponent.cs). Check scale order, handedness and field ownership before adopting any conventions. |
+
+## Follow-up comparison of three REasy readers
+
+The following three files extend the initial selection at the same [REasy revision](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da). They add no runtime dependencies. The repository comparison below retains its initial counts.
+
+- [Mesh header](../../third_party/references/asset_formats/file_handlers/mesh/mesh_file.py#L344-L357) reads magic, version, file size and LOD hash in the same order as REE-Lib. The [upstream RE3 profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/profiles/re3_profile.py) and [Resistance profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/profiles/resistance_profile.py) even share a version pair. Require separate game evidence.
+- [Texture header](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py#L96-L105) puts legacy mip records at byte 32 and reads mip count before image count. The [texture profiles](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/tex/profiles.py) associate RE3 with the legacy branch.
+- [MDF2 property header](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L435-L446) uses two signed 16-bit fields at versions 13 through 30. REasy calls the second field `component_locked`. REE-Lib labels it `extraValue`. Agreement on storage width does not settle semantics.
 
 ## Boundaries for the RE3 non-RT profile
 

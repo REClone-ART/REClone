@@ -123,6 +123,107 @@ void check_padding(core::BinaryReader& reader, std::size_t until)
 }
 } // namespace
 
+// These legacy layouts predate the packed mip counts and extended material
+// headers. A filename version selects a family, never a unique game build.
+AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t version,
+                                      std::span<const std::byte> prefix, std::uintmax_t file_size)
+{
+    AssetHeader result{{std::string(kind), version, kind == "tex", {}, 0, {}}, {}};
+    auto& match = result.match;
+    std::uint32_t magic{};
+    if (kind == "mesh")
+    {
+        magic = 0x4853454d; // MESH
+        match.header_size = 136;
+        match.layout = "mesh-legacy";
+        if (version == 1808312334) match.candidates = {"RE2"};
+        if (version == 1808282334) match.candidates = {"DMC5"};
+        if (version == 1902042334) match.candidates = {"RE3", "RE Resistance"};
+    }
+    else if (kind == "tex")
+    {
+        magic = 0x00584554; // TEX
+        match.header_size = 32;
+        match.layout = "tex-legacy";
+        if (version == 10) match.candidates = {"RE2"};
+        if (version == 11) match.candidates = {"DMC5"};
+        if (version == 190820018) match.candidates = {"RE3", "RE Resistance"};
+    }
+    else if (kind == "mdf2")
+    {
+        magic = 0x0046444d; // MDF
+        match.header_size = 16;
+        match.layout = "mdf2-" + std::to_string(version);
+        if (version == 10) match.candidates = {"RE2", "DMC5"};
+        if (version == 13) match.candidates = {"RE3", "RE Resistance"};
+    }
+    if (match.candidates.empty()) throw std::runtime_error("Unsupported legacy render asset version.");
+    if (prefix.size() < match.header_size || prefix.size() > file_size)
+        throw std::runtime_error("Incomplete render asset header.");
+
+    core::BinaryReader reader(prefix.first(match.header_size));
+    if (reader.read_u32() != magic) throw std::runtime_error("Render asset signature mismatch.");
+    const auto field = [&](const char* name, const char* type) {
+        const auto offset = reader.position();
+        const auto value = read_scalar(reader, type);
+        result.fields.push_back({name, type, offset, value});
+        return value;
+    };
+
+    if (kind == "mesh")
+    {
+        // Keep the observed internal version. Never replace it with a guess from the suffix.
+        if (field("internal_version", "u32") != 386270720 || field("file_size", "u32") != file_size)
+            throw std::runtime_error("Legacy mesh version or size mismatch.");
+        field("lod_hash", "u32");
+        field("flags", "u16");
+        const auto names = field("name_count", "u16");
+        field("light_map_raw", "u32");
+        for (const auto name : {"lods_offset", "shadow_lods_offset", "occluder_mesh_offset",
+                                "bones_offset", "normal_recalc_offset", "blend_shapes_offset",
+                                "bounds_offset", "mesh_offset", "floats_offset", "material_indices_offset",
+                                "bone_indices_offset", "blend_shape_indices_offset"})
+        {
+            const auto offset = field(name, "u64");
+            if (offset && (offset < match.header_size || offset >= file_size))
+                throw std::runtime_error("Invalid mesh section offset.");
+        }
+        const auto table = field("name_offsets_offset", "u64");
+        if ((names && !table) || (table && (table < match.header_size || table > file_size ||
+                                            names > (file_size - table) / 8)))
+            throw std::runtime_error("Invalid mesh name table extent.");
+        field("trailing_raw", "u64");
+    }
+    else if (kind == "tex")
+    {
+        if (field("internal_version", "u32") != version)
+            throw std::runtime_error("Texture version mismatch.");
+        for (const auto name : {"width", "height", "depth"})
+        {
+            const auto size = field(name, "u16");
+            if (!size || size > 32767) throw std::runtime_error("Invalid legacy texture dimension.");
+        }
+        const auto mips = field("mip_count", "u8");
+        const auto images = field("image_count", "u8");
+        if (!mips || !images || mips * images > (file_size - match.header_size) / 16)
+            throw std::runtime_error("Invalid texture mip table extent.");
+        field("dxgi_format", "u32");
+        field("swizzle_raw", "u32");
+        field("cubemap_marker", "u32");
+        field("flags", "u32");
+    }
+    else
+    {
+        // The signed 16-bit header revision is independent of the .mdf2 suffix.
+        field("revision_raw", "u16");
+        const auto count = field("material_count", "u16");
+        if (count > 32767 || count > (file_size - match.header_size) / 64)
+            throw std::runtime_error("Invalid material table extent.");
+        field("options_raw", "u64");
+    }
+    return result;
+}
+
 AssetHeader read_asset_header(std::string_view kind, std::uint32_t version,
                               std::span<const std::byte> prefix, std::string_view layouts,
                               std::string_view versions)

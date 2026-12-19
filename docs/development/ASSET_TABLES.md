@@ -50,6 +50,30 @@ Use paths from your own extraction. The CLI reads a bounded prefix. The [core re
 
 MOT 78 and MOTLIST 99 both list RE3 and RE Resistance. MOTTREE, JNTEXPRGRAPH and RTEX have no game lists in these layouts, so `candidates` is empty. Header recognition does not verify payloads, follow offsets or authorize writing. The [36 behavior and timeline rules](GAME_RESOURCES.md) remain available separately.
 
+## Legacy render assets
+
+Use a local file ending in a numeric suffix. The following names are placeholders.
+
+```powershell
+& $cli metadata identify 'C:\samples\model.mesh.1902042334'
+& $cli metadata identify 'C:\samples\material.mdf2.13'
+& $cli metadata identify 'C:\samples\albedo.tex.190820018'
+```
+
+| Candidate | MESH | TEX | MDF2 |
+| --- | ---: | ---: | ---: |
+| RE2 | 1808312334 | 10 | 10 |
+| DMC5 | 1808282334 | 11 | 10 |
+| RE3 and RE Resistance | 1902042334 | 190820018 | 13 |
+
+The [legacy header reader](../../src/resource/game_profile.cpp) reads the fixed header and uses the actual file length to check declared ranges. It leaves all file offsets unfollowed. The JSON `version` is the suffix. Only TEX repeats it in the header.
+
+- MESH requires a 136-byte header, internal version `386270720`, matching file size, in-range section starts and space for the name offsets. The last eight bytes are reported as raw data. MPLY and alternate internal versions are unsupported.
+- TEX requires a 32-byte header, positive dimensions and space for one 16-byte entry per mip and image. The report includes the numeric DXGI format and raw flags.
+- MDF2 reads the 16-byte header. The suffix selects the layout independently of the raw revision at byte 4. Material count must be nonnegative and fit the file at 64 bytes per entry.
+
+These [rules](../research/ENGINE_SOURCE_SELECTION.md#legacy-asset-profiles-and-remaining-dependencies) have generated positive and negative tests. They still need validation on matched original assets. Header recognition cannot establish correct vertex data, mip contents or material bindings.
+
 ## Resolve motion, rendering and sound references
 
 ```powershell

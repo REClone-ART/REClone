@@ -208,6 +208,83 @@ class AssetTables(unittest.TestCase):
                     path.write_bytes(prefix.ljust(size - 1, b"\0"))
                     self.invoke("identify", path, code=1)
 
+    def test_legacy_mesh_headers(self):
+        for suffix, candidates in ((1808282334, ["DMC5"]), (1808312334, ["RE2"]),
+                                   (1902042334, ["RE3", "RE Resistance"])):
+            path = self.root / f"model.mesh.{suffix}"
+            data = bytearray(320)
+            struct.pack_into("<4sIIIHHI", data, 0, b"MESH", 386270720, len(data), 87, 5, 2, 0)
+            struct.pack_into("<Q", data, 24, 144)
+            struct.pack_into("<Q", data, 120, len(data) - 16)
+            path.write_bytes(data)
+            report = self.invoke("identify", path)
+            self.assertEqual(report["candidates"], candidates)
+            self.assertEqual(report["header_size"], 136)
+            self.assertFalse(report["version_in_header"])
+            self.assertEqual(report["fields"]["internal_version"]["value"], 386270720)
+            self.assertEqual(report["fields"]["lods_offset"]["value"], 144)
+            self.assertEqual(report["fields"]["name_offsets_offset"]["offset"], 120)
+            self.assertEqual(path.read_bytes(), data)
+        for offset, fmt, value in ((0, "4s", b"MPLY"), (4, "I", 21011200), (4, "I", 0), (8, "I", 1),
+                                   (24, "Q", 135), (80, "Q", 320), (120, "Q", 305),
+                                   (120, "Q", 2**64 - 1), (120, "Q", 0)):
+            bad = data.copy()
+            struct.pack_into("<" + fmt, bad, offset, value)
+            path.write_bytes(bad)
+            self.invoke("identify", path, code=1)
+        path.write_bytes(data[:135])
+        self.invoke("identify", path, code=1)
+        other = self.root / "rt.mesh.2109108288"
+        other.write_bytes(data)
+        self.invoke("identify", other, code=1)
+
+    def test_legacy_texture_headers(self):
+        for suffix, candidates in ((10, ["RE2"]), (11, ["DMC5"]), (190820018, ["RE3", "RE Resistance"])):
+            path = self.root / f"image.TEX.{suffix}"
+            data = bytearray(32 + 3 * 2 * 16)
+            struct.pack_into("<4sIhhhBBIiII", data, 0, b"TEX\0", suffix, 64, 32, 1, 3, 2, 71, -1, 0, 0)
+            path.write_bytes(data)
+            report = self.invoke("identify", path)
+            self.assertEqual(report["candidates"], candidates)
+            self.assertTrue(report["version_in_header"])
+            self.assertEqual(report["header_size"], 32)
+            fields = report["fields"]
+            self.assertEqual(fields["mip_count"]["value"], 3)
+            self.assertEqual(fields["image_count"]["value"], 2)
+            self.assertEqual(fields["dxgi_format"]["value"], 71)
+            self.assertEqual(fields["swizzle_raw"]["bits"], 0xffffffff)
+        for offset, fmt, value in ((0, "4s", b"RTEX"), (4, "I", 10), (8, "H", 0), (10, "h", -1),
+                                   (12, "H", 0), (14, "B", 0), (15, "B", 255)):
+            bad = data.copy()
+            struct.pack_into("<" + fmt, bad, offset, value)
+            path.write_bytes(bad)
+            self.invoke("identify", path, code=1)
+        for size in (31, len(data) - 1):
+            path.write_bytes(data[:size])
+            self.invoke("identify", path, code=1)
+        other = self.root / "rt.tex.34"
+        struct.pack_into("<I", data, 4, 34)
+        other.write_bytes(data)
+        self.invoke("identify", other, code=1)
+
+    def test_legacy_material_headers(self):
+        for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"])):
+            path = self.root / f"sample.mdf2.{suffix}"
+            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(128)
+            path.write_bytes(data)
+            report = self.invoke("identify", path)
+            self.assertFalse(report["version_in_header"])
+            self.assertEqual(report["candidates"], candidates)
+            self.assertEqual(report["header_size"], 16)
+            self.assertEqual(report["fields"]["material_count"]["value"], 2)
+            self.assertEqual(report["fields"]["revision_raw"]["value"], 1)
+            for invalid in (data[:15], data[:-1], b"X" + data[1:], data[:6] + b"\xff\xff" + data[8:]):
+                path.write_bytes(invalid)
+                self.invoke("identify", path, code=1)
+        other = self.root / "other.mdf2.19"
+        other.write_bytes(data)
+        self.invoke("identify", other, code=1)
+
     def test_header_values_and_failures(self):
         path = self.root / "sample.MOT.78"
         data = bytearray(116)

@@ -129,6 +129,30 @@ class Offline(unittest.TestCase):
         inspected = self.invoke("resource", "inspect", key, *opts, "--scene", "--bundled")
         self.assertEqual(inspected["inspection"]["rsz"]["instances"][3]["reasy_name"], "via.Transform")
 
+    def test_format_versions(self):
+        root = Path(__file__).resolve().parents[2] / "resources/format_profiles"
+        tables = json.loads((root / "global/file_extensions.json").read_bytes())
+        summary = self.invoke("resource", "formats")["games"]
+        self.assertEqual(summary.keys(), tables.keys())
+        for game, table in tables.items():
+            local = root / game / "file_extensions.json"
+            source = json.loads(local.read_bytes()) if local.exists() else {}
+            expected = {}
+            for ext, v in table["Versions"].items():
+                peer = source.get("Versions", {}).get(ext)
+                info = table["Info"][ext].get("Version")
+                detail = source.get("Info", {}).get(ext, {}).get("Version")
+                valid = v > 0 and v == info and (peer is None or v == peer == detail)
+                expected[ext] = {"candidate": v if valid else None, "global": v,
+                                 "global_info": info, "individual": peer, "individual_info": detail}
+            data = self.invoke("resource", "formats", "--game", game)
+            self.assertEqual(data["game"], game)
+            self.assertEqual(data["extensions"], expected)
+            count = sum(item["candidate"] is not None for item in expected.values())
+            self.assertEqual(summary[game], {"candidates": count, "unresolved": len(expected) - count})
+        for args in (("--game",), ("--game", "RE2"), ("--game", "unknown"), ("--profile", "re2")):
+            self.invoke("resource", "formats", *args, code=2)
+
     def test_ekey_profiles(self):
         profiles = self.invoke("resource", "profiles")
         self.assertEqual(profiles["repository"], "Ekey/REE.PAK.Tool")

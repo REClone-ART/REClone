@@ -46,6 +46,12 @@ The [global catalog](../../resources/format_profiles/global/file_extensions.json
 | re9 | 102 | 1 | 3 |
 | sf6 | 83 | 11 | 5 |
 
+## Physical path check
+
+The eight bundled [Ekey dictionaries](../../resources/metadata/ekey.json) contain 359,722 paths. Comparing the numeric suffix of each file with the corresponding table gives 359,140 matches. The 582 exceptions are 580 `msg.17` and two `gcf.24` paths across RE2 and RE3 RT releases, including separate Z lists compared with the closest RT tables. For example, the regular RE2 RT list contains both `msg.17` and `msg.50397457`.
+
+The catalog therefore supplies filename hints only. Keep explicit archive names intact. All 43,219 legacy RE2 and 40,405 legacy RE3 paths agree with the corresponding filename versions. This check compares published names and does not establish that a specific archive contains those files.
+
 ## Scope of the snapshot
 
 The [catalog](../../resources/format_profiles/catalog.json) records all 78 Git objects from [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1). The installation includes 70 JSON files, four path lists and the MIT notice, about 292 MB in total. The upstream README, ignore file and local setup script stay in source control. The build never runs the script. REClone reuses the existing RE2 and RE3 files and preserves their original manifests.

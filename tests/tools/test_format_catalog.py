@@ -74,3 +74,32 @@ class FormatCatalog(unittest.TestCase):
         self.assertEqual(observations, {"agreed": 1043, "global": 444, "zero": 16,
                                         "conflict": 88, "info": 1})
         self.assertEqual(games["re3"]["Versions"], read("manifest.json")["versions"])
+
+    def test_dictionary_versions(self):
+        # Ekey's Z releases have distinct names. Compare them separately against
+        # the closest RT table without treating those profiles as interchangeable.
+        mapping = {"re2-legacy": "re2", "re3-legacy": "re3", "re7-legacy": "re7",
+                   "re2-rt": "re2rt", "re3-rt": "re3rt", "re7-rt": "re7rt",
+                   "re2z-rt": "re2rt", "re3z-rt": "re3rt"}
+        root = ROOT.parent / "metadata"
+        ekey = json.loads((root / "ekey.json").read_bytes())
+        tables = read("global/file_extensions.json")
+        deviations = Counter()
+        total = 0
+        for profile, game in mapping.items():
+            entry = ekey["profiles"][profile]
+            names = (root / entry["list"]).read_text(encoding="utf-8-sig").splitlines()
+            self.assertEqual(len(names), entry["count"])
+            versions = tables[game]["Versions"]
+            for name in names:
+                # Language and platform qualifiers follow the numeric version.
+                kind, version = name.rsplit("/", 1)[-1].split(".")[1:3]
+                if int(version) != versions[kind]:
+                    deviations[profile, kind, version] += 1
+            total += len(names)
+        self.assertEqual(total, 359722)
+        self.assertEqual(deviations, {
+            ("re2-rt", "msg", "17"): 227, ("re3-rt", "msg", "17"): 1,
+            ("re2z-rt", "msg", "17"): 218, ("re3z-rt", "msg", "17"): 134,
+            ("re2z-rt", "gcf", "24"): 1, ("re3z-rt", "gcf", "24"): 1,
+        })

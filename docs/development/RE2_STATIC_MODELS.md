@@ -16,9 +16,23 @@ On Windows use `build\apps\cli\Release\reclone.exe` for a multi-configuration bu
 
 The CLI writes JSON to standard output only after a successful read. It exits with code 1 on an input or compatibility error and 2 for invalid usage. Keep the report private if it contains game resource names or values.
 
+## Vertex attributes
+
+Every inspection reports the vertex count, tangent handedness counts and UV bounds under `attributes`. Append `--vertex` and a zero-based global index to inspect one vertex. For example, to read the first vertex, run
+
+```bash
+./build/apps/cli/reclone asset inspect model.mesh.1808312334 --material model_mat.mdf2.10 --profile re2-legacy --vertex 0
+```
+
+The optional `vertex` object shows the position, normal, tangent, signed packed bytes, handedness, UV0 and UV1. An index outside the mesh fails. The C++ arrays `positions` and `attributes` use the same index across every draw. To get the vertex for corner `i` of a draw, use `draw.base_vertex + model.indices[draw.first_index + i]`.
+
+- Directions use the [REasy SNORM8 conversion](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/native/fastmesh.c#L14-L51), `max(-1, value / 127)`. The reader retains the signed four-byte tuples because −128 and −127 both map to −1 and [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MeshFile.cs#L492-L518) uses a different midpoint rule. It leaves the decoded lengths unchanged.
+- The tangent's fourth byte sets the sign for `cross(normal, tangent)`. Handedness is −1, 0 or +1. Zero means no sign was supplied. The fourth normal byte stays uninterpreted.
+- Each UV set contains two little-endian binary16 values per vertex. The reader preserves signed zeros, subnormals and coordinates outside the unit square. It rejects infinities and NaNs, including in unselected vertices. It keeps both axes in file orientation.
+
 ## Supported subset
 
-The command accepts regular files up to 128 MiB for MESH and 16 MiB for MDF2. It requires the legacy mesh version pair, one LOD, no auxiliary geometry or bones, and four contiguous attribute planes with strides of 12, 8, 4 and 4 bytes. It checks the plane layout and reads positions. Packed normals, tangents and UVs remain uninterpreted. Each draw uses 16-bit triangle indices with zero padding to an even word count. The reader checks local ranges, group ownership, finite positions and containment in the stored bounds.
+The command accepts regular files up to 128 MiB for MESH and 16 MiB for MDF2. It requires the legacy mesh version pair, one LOD, no auxiliary geometry or bones, and four contiguous attribute planes with strides of 12, 8, 4 and 4 bytes. The planes contain positions, packed normal and tangent pairs, UV0 and UV1 in that order. Each draw uses 16-bit triangle indices with zero padding to an even word count. The reader checks local ranges, group ownership, finite positions and containment in the stored bounds.
 
 MDF2.10 must have revision 1, zero options and the same number of unique materials as mesh slots. The supported order is material rows, texture descriptors, property descriptors, strings and value blocks. Each material must have 1–256 texture slots and 1–1,024 properties with at most 8,192 descriptors per file. Labels are printable ASCII, stored as narrow mesh strings or UTF-16LE material strings. Each must terminate within 1,024 code units. The reader accepts one to four finite floats per parameter. REasy reads a four-byte count. REE-Lib reads two bytes and skips the next two. For this subset the upper half must be zero.
 
@@ -26,4 +40,6 @@ MDF2.10 must have revision 1, zero options and the same number of unique materia
 
 A private non-RT RE2 sample contained 18,225 vertices, 45,873 drawable indices, 15,291 triangles, two groups and three draws. One alignment word separated two draws. The two material slots referenced MDF rows in reverse order. An independent binary read agreed on bounds, topology, both material assignments, 64 parameters with 76 scalar values and all 18 texture slots. The 11 distinct texture keys and one master material key were all present in the bundled list.
 
-[Generated tests](../../tests/cli/static_model_tests.py) exercise reordered materials, malformed pointers, nonfinite data, missing and duplicate names, unsupported profiles, path traversal, padding and local index bounds. No private asset is needed for testing. A single measured pair cannot establish compatibility across builds. Pixel decoding, shader behavior and visible rendering still need independent validation.
+A separate Python read matched all 18,225 decoded attribute records, including 18,204 positive and 21 negative tangent signs. All 45,873 indices remained unchanged. A local conversion check compared every finite binary16 pattern with Python's `struct` decoder. The signed-byte conversion still needs a rendered comparison to establish the original shader convention.
+
+[Generated tests](../../tests/cli/static_model_tests.py) exercise vertex indexing across draws, both signed endpoints, half-precision boundaries, reordered materials, malformed pointers, nonfinite data, missing and duplicate names, unsupported profiles, path traversal, padding and local index bounds. No private asset is needed for testing. A single measured pair cannot establish compatibility across builds. See [BC7 texture decoding](RE2_TEXTURES.md) for separate pixel checks. Material sampling and visible rendering remain open.

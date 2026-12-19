@@ -128,8 +128,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [x] [RE2 static model subset](RE2_STATIC_MODELS.md) with positions, local indices and name-based MDF2 bindings.
 - [ ] Additional MESH versions, multiple LODs and auxiliary sections.
 - [ ] Vertex and index buffer processing.
-- [ ] Normals and tangents.
-- [ ] UV channels.
+- [x] [Static RE2 normals, tangents, handedness and both UV sets](RE2_STATIC_MODELS.md#vertex-attributes).
+- [ ] Confirm tangent-space orientation and UV sampling against rendered material references.
 - [ ] Skin weights.
 - [ ] Skeleton reconstruction.
 - [ ] MDF2 material processing.

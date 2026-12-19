@@ -1,6 +1,6 @@
 # Choosing references for independent asset loading
 
-REClone already has a native scene graph, archive catalog, binary I/O and a partial RSZ implementation. The next asset reader needs to connect a component to its mesh, material and textures. The initial review selected **19 unique reference files** for comparing layouts and object ownership. The [native CMake target](../../src/CMakeLists.txt) and installed resources are unchanged.
+REClone already has a native scene graph, archive catalog, binary I/O and a partial RSZ implementation. The next asset reader needs to connect a component to its mesh, material and textures. The initial review selected **19 unique reference files** for comparing layouts and object ownership.
 
 The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repositories including forks. We screened descriptions for standalone asset handling and the projects named in the handoff. We compared all 8,308 blob paths and Git IDs in 35 pinned trees, including 24 topic results and 11 additional sources. We read selected source files and root licenses. This was an inventory comparison, with no claim of a line-by-line code audit or a test of every upstream application.
 
@@ -21,6 +21,29 @@ The following three files extend the initial selection at the same [REasy revisi
 - [Mesh header](../../third_party/references/asset_formats/file_handlers/mesh/mesh_file.py#L344-L357) reads magic, version, file size and LOD hash in the same order as REE-Lib. The [upstream RE3 profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/profiles/re3_profile.py) and [Resistance profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/profiles/resistance_profile.py) even share a version pair. Require separate game evidence.
 - [Texture header](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py#L96-L105) puts legacy mip records at byte 32 and reads mip count before image count. The [texture profiles](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/tex/profiles.py) associate RE3 with the legacy branch.
 - [MDF2 property header](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L435-L446) uses two signed 16-bit fields at versions 13 through 30. REasy calls the second field `component_locked`. REE-Lib labels it `extraValue`. Agreement on storage width does not settle semantics.
+
+## Legacy asset profiles and remaining dependencies
+
+A second inventory pass compared the same 8,308 upstream entries against [REClone before the profile changes](https://github.com/REClone-ART/REClone/tree/29fd0e2567c59224cdba52861fd34edddfd05491). All 808 entries in the nine-project reference manifest matched their pinned Git objects, including notices. The four omitted RE-Engine-Lib files were its solution, README, editor configuration and ignore file. All its C# sources were already present. The comparison table below preserves the initial baseline.
+
+**Selected 29 additional upstream files** across three projects. CMake continues to build REClone's own [C++ reader](../../src/resource/game_profile.cpp). The imported Python files and binary templates are reference text. The RE2 map is read by the offline [table checker](RE2_TABLES.md).
+
+| Need | Selection and reason |
+| --- | --- |
+| MESH layout selection | The [registry](../../third_party/references/asset_formats/file_handlers/mesh/profiles/__init__.py) imports 22 modules unconditionally. Keeping all 23 files preserves registration order and dependencies, including the RT base used by both RE2 and RE3. [Game keys](../../third_party/references/asset_formats/utils/game_keys.py) normalize aliases. [Models](../../third_party/references/asset_formats/file_handlers/mesh/models.py) defines the signatures and bounding box fields. |
+| TEX layout selection | [Profiles](../../third_party/references/asset_formats/file_handlers/tex/profiles.py) distinguish legacy from packed and stored mip counts. [Flags](../../third_party/references/asset_formats/file_handlers/tex/flags.py) shows which bits have meaning per game. RE2 leaves the type field unused. |
+| RE2 container checks | The [version map](../../resources/format_profiles/re2/file_extensions.json) identifies the expected suffixes. The [UVAR template](../../third_party/references/binary_layouts/RE_Engine_UVAR.bt) provides an independent layout for comparing variable records and embedded files with REE-Lib. |
+
+The [shared RE3 and Resistance profile](../../third_party/references/asset_formats/file_handlers/mesh/profiles/re3_resistance_profile.py) derives from DMC5. Its primary pair wins over individual game declarations. The [selector](../../third_party/references/asset_formats/file_handlers/mesh/profiles/base.py) can replace an observed mesh version with a single canonical candidate inferred from the suffix. REClone checks the observed word directly. The alternate read-only pair with header `21011200` still needs independent evidence.
+
+The pinned [Ekey lists](https://github.com/Ekey/REE.PAK.Tool/tree/d22c15314e84eecd31480acfe692092c48043ac0/Projects) for RE2, DMC5, RE3 and Resistance confirm the [eight filename rules](../development/ASSET_TABLES.md#legacy-render-assets). RE3 and Resistance share all three suffixes. RE2 and DMC5 share MDF2.10. A path dictionary cannot validate an asset payload. The two optional dictionaries stayed external.
+
+### Files reviewed and left upstream
+
+- RE:Dox [DElement](https://github.com/CAPCOM-TD-OSS/REDox/blob/8b4cfb27db29fb24168923cccaaf06851cb33300/src/REDox/DElement.cs), [ReferenceResolver](https://github.com/CAPCOM-TD-OSS/REDox/blob/8b4cfb27db29fb24168923cccaaf06851cb33300/src/REDox/Serialization/ReferenceResolver.cs) and [SerializerSettings](https://github.com/CAPCOM-TD-OSS/REDox/blob/8b4cfb27db29fb24168923cccaaf06851cb33300/src/REDox/SerializerSettings.cs) support document traversal, object identity and .NET converter selection. None defines the SCN, PFB or RSZ v8 wire layout. Revisit for editable document design.
+- ReachForGodot [MeshConverter](https://github.com/kagenocookie/ReachForGodot/blob/665d1badcced0b6c45fc35e8713f5490d544504c/addons/ReachForGodot/RszInterop/Converters/MeshConverter.cs) and [TextureConverter](https://github.com/kagenocookie/ReachForGodot/blob/665d1badcced0b6c45fc35e8713f5490d544504c/addons/ReachForGodot/RszInterop/Converters/TextureConverter.cs) depend on its Blender/Godot integration. They add no standalone C++ decoder.
+- REasy binary I/O, enum services, material shader lookup and native extensions would be needed to run upstream code. REClone already has binary I/O and offline tables. The lazy material lookup is outside mesh registration. The RE2 prefab property map, schema patches, effects and type cache are unnecessary for table bounds and CRC checks. The samples provide no evidence for applying patches.
+- The selected editor and SDK snapshots already cover scene components, rendering examples and API declarations. No live process integration or additional archive application is required for offline header checks.
 
 ## Boundaries for the RE3 non-RT profile
 

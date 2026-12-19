@@ -856,5 +856,16 @@
       "file_handlers/tex/dxgi.py": "bbd4d2526f752a911bdc311c7468451ffb818556"
     },
     "shared_license": "resources/metadata/LICENSE.txt"
+  },
+  "kagenocookie/ReachForGodot": {
+    "review_path": "scene_binding",
+    "root": "scene_binding",
+    "revision": "665d1badcced0b6c45fc35e8713f5490d544504c",
+    "files": {
+      "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
+      "addons/ReachForGodot/Components/REMeshComponent.cs": "1ce7dd51cab52063180d5f10bed91dd02cfeb1b4",
+      "addons/ReachForGodot/Components/RETransformComponent.cs": "eeeb3fd13740c27d52fa2b4f92cdd23bf31c9b98",
+      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b"
+    }
   }
 }

@@ -9,3 +9,4 @@ third_party/references/sdk_support/** -text -whitespace linguist-vendored
 third_party/references/structured_data/** -text -whitespace linguist-vendored
 third_party/references/binary_layouts/** -text -whitespace linguist-vendored
 third_party/references/texture_formats/** -text -whitespace linguist-vendored
+third_party/references/scene_binding/** -text -whitespace linguist-vendored

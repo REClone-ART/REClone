@@ -815,5 +815,25 @@
       "include/utility/Seh.hpp": "0f37d91f2de9f50f422fb5002f100e47b54cd56d",
       "include/utility/String.hpp": "56a1219c72cc940d634d8bbb33bf586b3dd7ef18"
     }
+  },
+  "CAPCOM-TD-OSS/REDox": {
+    "review_path": "structured_data",
+    "root": "structured_data",
+    "revision": "8b4cfb27db29fb24168923cccaaf06851cb33300",
+    "files": {
+      "LICENSE": "aae9e8975b4748e8950d452cef5394fe8b2de5b2",
+      "src/REDox/DToken.Internal.cs": "b0565dd944f0b8e1d92cb8e3b9e52cd7a17abcb7",
+      "src/REDox/DToken.cs": "da39cc89a6182680937edaca58d4c5608e59f271",
+      "src/REDox/DTokenExtensions.cs": "d6a6191766ab10ae5a68ce43895685d63a8d99d3",
+      "src/REDox/DTokenKind.cs": "1c9fe33f3809c68e53dbb9b26ff8d95c6a8fb872",
+      "src/REDox/DTokenType.cs": "dca2379584605e710196d2363ef707dd9db89d46",
+      "src/REDox/DTokenVariant.cs": "e19e77311c3a95b73ba6fe79592c0adc760846fa",
+      "src/REDox/Document.Internal.cs": "27860dca3944b51eabd35da5df6581386c97425d",
+      "src/REDox/Document.TokenWriter.cs": "f3157f40323592fb2fda16c97c271ac69094d2ae",
+      "src/REDox/Document.cs": "449e62dec1fd4dd5a42ffdf4a1f20af7bc25781e",
+      "src/REDox/Serialization/DataConverter.cs": "ce57eada95e2e3d4dc4ea7c7a84643d1b07c2d36",
+      "src/REDox/Serialization/DataReader.cs": "4db4a33afe55110202459e15775951830adab448",
+      "src/REDox/Serialization/DataWriter.cs": "8474a6f65603574ceca4681ba191132cb15e9545"
+    }
   }
 }

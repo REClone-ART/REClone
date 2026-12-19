@@ -123,7 +123,9 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 
 ### 3D Asset Pipeline
 
-- [ ] MESH header and version handling.
+- [x] [Legacy MESH, TEX and MDF2 header checks](ASSET_TABLES.md#legacy-render-assets).
+- [x] [RE2 static model subset](RE2_STATIC_MODELS.md) with positions, local indices and name-based MDF2 bindings.
+- [ ] Additional MESH versions, multiple LODs and auxiliary sections.
 - [ ] Vertex and index buffer processing.
 - [ ] Normals and tangents.
 - [ ] UV channels.

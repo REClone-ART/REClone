@@ -251,3 +251,12 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_asset_table_tests PROPERTIES TIMEOUT 240)
 endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_static_model_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cli/static_model_tests.py"
+            --cli "$<TARGET_FILE:reclone_cli>"
+    )
+    set_tests_properties(reclone_static_model_tests PROPERTIES TIMEOUT 120)
+endif()

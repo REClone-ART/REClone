@@ -4,6 +4,36 @@ REClone already has a native scene graph, archive catalog, binary I/O and a part
 
 The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repositories including forks. We screened descriptions for standalone asset handling and the projects named in the handoff. We compared all 8,308 blob paths and Git IDs in 35 pinned trees, including 24 topic results and 11 additional sources. We read selected source files and root licenses. This was an inventory comparison, with no claim of a line-by-line code audit or a test of every upstream application.
 
+## Static model compatibility review
+
+The comparison against [REClone after the header reader](https://github.com/REClone-ART/REClone/tree/48033ac497df5b87bcfa56fc782d757193e0a3ac) covered the default branch tips of all 35 projects in the [original inventory](#repository-comparison). Their 8,308 blob paths include documentation, tools and assets. Only REFramework had moved from the recorded pins. Its [new revision](https://github.com/praydog/REFramework/tree/7c142f2dcfbed3d53284af0844d60cb454c9d403) changed a Lua regression test outside the selection. All 836 existing source-manifest entries, including notices, retained their upstream Git IDs. The review compared inventories and read selected implementations. It did not build every upstream project.
+
+### Three additional source files
+
+The private [static model comparison](../development/RE2_STATIC_MODELS.md) exposed two traps. Counting a padding word as a triangle index shifts subsequent draws. Pairing MDF rows with mesh slots by position swaps the two materials. The existing readers explain the binary fields. Three REasy references at the same pin make the constraints easier to check independently.
+
+| File | Question it answers |
+| --- | --- |
+| [canonical_contract.py](../../third_party/references/asset_formats/file_handlers/mesh/canonical_contract.py) | How do ordered submeshes partition a group's vertex and allocated index ranges? |
+| [contract_utils.py](../../third_party/references/asset_formats/file_handlers/mesh/contract_utils.py) | How are alignment words checked separately from indices, and how are vertex elements bounded? |
+| [material_layout.py](../../third_party/references/asset_formats/file_handlers/mdf/material_layout.py) | Which descriptor names must be distinct and how is parameter storage sized? |
+
+These modules are offline review material. The [native reader](../../src/render/re2_static_model.cpp) uses REClone's own binary I/O, resource paths and header checks. It has no Python, NumPy or Qt runtime dependency. The upstream [material resolver](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/material_resolver.py) also manages preview workers and shader contexts. Only its name-matching behavior is relevant here. The [texture path editor](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mdf/texture_paths.py) implements Qt completion.
+
+### Coverage and remaining work
+
+| Area | Evidence and decision |
+| --- | --- |
+| Binary I/O, serialization and catalogs | The existing REE-Lib snapshot already contains the C# sources. The eight RE_RSZ baselines, eight REasy baselines and fourteen research entries remain separate from the seven installed schemas. Additional RE:Dox document types cannot establish binary compatibility. |
+| Resources and archives | All 25 dictionary pins matched Ekey's Git objects. Eight lists are installed and 17 remain optional. Keep the native archive reader and use only the selected game's list. |
+| Scenes and prefabs | RE2 table checks and RE3 field decoding have different wire layouts. No new evidence supports applying the RE2 metadata patches, type cache, prefab property guesses or effect definitions globally. Editing still requires round-trip evidence. |
+| Geometry and materials | The new reader covers a measured static subset. Multiple LODs, animation weights and auxiliary geometry need samples that exercise them. Keep conversion and authoring tools external. |
+| Textures and rendering | Existing texture profiles, channel tables, DXGI identifiers, editor shaders and renderer sources cover the next comparisons. Check actual TEX mip extents, pixel formats and channels before choosing a decoder. A master material path alone does not determine shader behavior. |
+| Animation, collision, effects and sound | REE-Lib and the existing motion, joint, collision and sound tables cover format research. Executing tracks, simulating contacts, effect playback and audio decoding are separate capabilities. The Vorbis codebook is outside index lookup. |
+| Runtime and editor | The editor snapshot includes application, scene and render sources. Missing C# files in that tree are test code. Godot, Blender, live SDK integrations and compiled UI shaders do not supply a standalone runtime. Frame scheduling, graphics integration and editing remain native development work. |
+
+The [REasy inventory](../../resources/metadata/inventory.json) has 348 entries. Excluding 46 dump-related entries and 22 path lists leaves 264 JSON paths, 15 compressed sound indexes and one Vorbis binary. **All 279 JSON and sound index paths are represented.** This measures coverage, not uniform revision identity. The 73 game tables and 198 asset tables matched their own pinned Git objects after normalizing line endings for six shared JSON files. The installed bytes passed their original SHA-256 checks. No schema, dictionary or metadata replacement was needed.
+
 ## Which files answer which questions?
 
 | Question | Existing source | Additional evidence |

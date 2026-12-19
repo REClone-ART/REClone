@@ -1,3 +1,4 @@
+#include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "scene_inspector.hpp"
 #include "resource_command.hpp"
@@ -61,6 +62,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy\n"
         << "  reclone metadata tables [--game <game>]\n"
         << "  reclone metadata table --name <table> [--game <game>] [--pointer <path>] [--root <dir>]\n"
         << "  reclone metadata config --game <game> [--root <dir>]\n"
@@ -1134,6 +1136,11 @@ int main(
 
                 return EXIT_SUCCESS_CODE;
             }
+        }
+
+        if (command == "asset")
+        {
+            return reclone::cli::handle_asset_command(argc, argv);
         }
 
         if (command == "metadata")

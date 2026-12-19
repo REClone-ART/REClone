@@ -854,7 +854,10 @@
     "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
     "files": {
       "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",
+      "file_handlers/mdf/material_layout.py": "91abcaaba2bbf4c0b00f70ace1a05c5045ff02fc",
       "file_handlers/mdf/mdf_file.py": "701ad2d09048054bd204f92e17cd584c15e0395a",
+      "file_handlers/mesh/canonical_contract.py": "33e1664175c80d24f72daca592ae27252bd2b8a6",
+      "file_handlers/mesh/contract_utils.py": "834bfbc0e7301e19e5576d5b4f89bf4d5fd0254b",
       "file_handlers/mesh/mesh_file.py": "bada7faaea5e5814137cf8bfbfe80dc492a11759",
       "file_handlers/mesh/models.py": "a17d3b05e44638d98259b234846699faab3258ff",
       "file_handlers/mesh/profiles/__init__.py": "0fb2616762fd9f3baab02b69b7db9dde89d60792",

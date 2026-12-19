@@ -1,0 +1,645 @@
+{
+  "Versions": {
+    "motfsm": 17,
+    "motlist": 524,
+    "fsm": 16,
+    "mmtr": 220128762,
+    "tex": 35,
+    "scn": 20,
+    "aimap": 41,
+    "tml": 43001,
+    "ies": 2,
+    "rtex": 5,
+    "mdf2": 21,
+    "mesh": 220128762,
+    "uvs": 7,
+    "jmap": 19,
+    "uvar": 2,
+    "motbank": 3,
+    "user": 2,
+    "pfb": 17,
+    "mot": 492,
+    "rcol": 20,
+    "chain": 46,
+    "rdd": 32024,
+    "rbs": 32,
+    "terr": 13008,
+    "rmesh": 23010,
+    "mcol": 13020,
+    "prb": 9,
+    "lprb": 6,
+    "msg": 17,
+    "mov": 1,
+    "gui": 430027,
+    "filter": 1,
+    "efx": 2818689,
+    "gpuc": 65,
+    "cfil": 7,
+    "cmat": 3,
+    "cdef": 4,
+    "psop": 1,
+    "ncf": 9,
+    "wel": 11,
+    "wcja": 3,
+    "wcta": 3,
+    "wcsa": 2,
+    "wcbk": 3,
+    "wcc": 2,
+    "wcjm": 1,
+    "wcmo": 3,
+    "wcp": 3,
+    "wcrd": 5,
+    "wcrb": 5,
+    "wcgp": 5,
+    "wcsf": 1,
+    "wss": 2,
+    "wcst": 5,
+    "wcms": 2,
+    "wcmsw": 4,
+    "wcsw": 5,
+    "wcswn": 2,
+    "wcmts": 2,
+    "wcv": 3,
+    "bnk": 2,
+    "pck": 3,
+    "wms": 5,
+    "wpi": 3,
+    "sdf": 220128762,
+    "def": 6,
+    "gcf": 16843032,
+    "gpbf": 2,
+    "rtmr": 5,
+    "lod": 3,
+    "rcfg": 3,
+    "sss": 3,
+    "vsdf": 220128763,
+    "oft": 1,
+    "ift": 4,
+    "mcamlist": 19,
+    "fxct": 4
+  },
+  "Info": {
+    "motfsm": {
+      "Locales": [],
+      "Type": "MotionFsm",
+      "Version": 17,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "motlist": {
+      "Locales": [],
+      "Type": "MotionList",
+      "Version": 524,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "fsm": {
+      "Locales": [],
+      "Type": "Fsm",
+      "Version": 16,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mmtr": {
+      "Locales": [],
+      "Type": "MasterMaterial",
+      "Version": 220128762,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "tex": {
+      "Locales": [
+        "en",
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "ptbr",
+        "ru",
+        "th",
+        "zhcn",
+        "zhtw"
+      ],
+      "Type": "Texture",
+      "Version": 35,
+      "CanHaveX64": true,
+      "CanNotHaveX64": true,
+      "CanHaveLang": true,
+      "CanNotHaveLang": true
+    },
+    "scn": {
+      "Locales": [],
+      "Type": "Scene",
+      "Version": 20,
+      "CanHaveX64": true,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "aimap": {
+      "Locales": [],
+      "Type": "AIMap",
+      "Version": 41,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "tml": {
+      "Locales": [],
+      "Type": "Timeline",
+      "Version": 43001,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "ies": {
+      "Locales": [],
+      "Type": "IESLight",
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rtex": {
+      "Locales": [],
+      "Type": "RenderTexture",
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mdf2": {
+      "Locales": [],
+      "Type": "MaterialDefinition",
+      "Version": 21,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mesh": {
+      "Locales": [],
+      "Type": "Mesh",
+      "Version": 220128762,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "uvs": {
+      "Locales": [],
+      "Type": "UVSequence",
+      "Version": 7,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "jmap": {
+      "Locales": [],
+      "Type": "JointMap",
+      "Version": 19,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "uvar": {
+      "Locales": [],
+      "Type": "UserVariables",
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "motbank": {
+      "Locales": [],
+      "Type": "MotionBank",
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "user": {
+      "Locales": [],
+      "Type": "UserData",
+      "Version": 2,
+      "CanHaveX64": true,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "pfb": {
+      "Locales": [],
+      "Type": "Prefab",
+      "Version": 17,
+      "CanHaveX64": true,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mot": {
+      "Locales": [],
+      "Type": "Motion",
+      "Version": 492,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rcol": {
+      "Locales": [],
+      "Type": "RequestSetCollider",
+      "Version": 20,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "chain": {
+      "Locales": [],
+      "Type": "Chain",
+      "Version": 46,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rdd": {
+      "Locales": [],
+      "Type": "Ragdoll",
+      "Version": 32024,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rbs": {
+      "Locales": [],
+      "Type": "RigidBodySet",
+      "Version": 32,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "terr": {
+      "Locales": [],
+      "Type": "Terrain",
+      "Version": 13008,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rmesh": {
+      "Locales": [],
+      "Type": "RigidBodyMesh",
+      "Version": 23010,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mcol": {
+      "Locales": [],
+      "Type": "CollisionMesh",
+      "Version": 13020,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "prb": {
+      "Locales": [],
+      "Type": "Probes",
+      "Version": 9,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "lprb": {
+      "Locales": [],
+      "Type": "LightProbes",
+      "Version": 6,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "msg": {
+      "Locales": [],
+      "Type": "Message",
+      "Version": 17,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mov": {
+      "Locales": [],
+      "Type": "Movie",
+      "Version": 1,
+      "CanHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "gui": {
+      "Locales": [],
+      "Type": "GUI",
+      "Version": 430027,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "filter": {
+      "Locales": [],
+      "Version": 1,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "efx": {
+      "Locales": [],
+      "Type": "Effect",
+      "Version": 2818689,
+      "CanHaveX64": true,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "gpuc": {
+      "Locales": [],
+      "Type": "GpuCloth",
+      "Version": 65,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "cfil": {
+      "Locales": [],
+      "Type": "CollisionFilter",
+      "Version": 7,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "cmat": {
+      "Locales": [],
+      "Type": "CollisionMaterial",
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "cdef": {
+      "Locales": [],
+      "Type": "CollisionDefinition",
+      "Version": 4,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "psop": {
+      "Locales": [],
+      "Type": "PSOPatch",
+      "Version": 1,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "ncf": {
+      "Locales": [],
+      "Type": "NetworkConfig",
+      "Version": 9,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wel": {
+      "Locales": [],
+      "Version": 11,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcja": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcta": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcsa": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcbk": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcc": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcjm": {
+      "Locales": [],
+      "Version": 1,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcmo": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcp": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcrd": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcrb": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcgp": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcsf": {
+      "Locales": [],
+      "Version": 1,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wss": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcst": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcms": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcmsw": {
+      "Locales": [],
+      "Version": 4,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcsw": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcswn": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcmts": {
+      "Locales": [],
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wcv": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "bnk": {
+      "Locales": [
+        "en",
+        "stm",
+        "de",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "zhcn"
+      ],
+      "Type": "SoundBank",
+      "Version": 2,
+      "CanHaveX64": true,
+      "CanHaveStm": true,
+      "CanNotHaveX64": true,
+      "CanHaveLang": true,
+      "CanNotHaveLang": true
+    },
+    "pck": {
+      "Locales": [
+        "en",
+        "stm",
+        "de",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "zhcn"
+      ],
+      "Type": "SoundPackage",
+      "Version": 3,
+      "CanHaveStm": true,
+      "CanNotHaveX64": true,
+      "CanHaveLang": true
+    },
+    "wms": {
+      "Locales": [],
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "wpi": {
+      "Locales": [],
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "sdf": {
+      "Locales": [
+        "stm"
+      ],
+      "Type": "sdf",
+      "Version": 220128762,
+      "CanNotHaveX64": true,
+      "CanHaveLang": true,
+      "CanNotHaveLang": true
+    },
+    "def": {
+      "Locales": [],
+      "Type": "DynamicsDefinition",
+      "Version": 6,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "gcf": {
+      "Locales": [],
+      "Type": "GUIConfig",
+      "Version": 16843032,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "gpbf": {
+      "Locales": [],
+      "Type": "ByteBuffer",
+      "Version": 2,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rtmr": {
+      "Locales": [],
+      "Type": "RayTraceMaterialRedirect",
+      "Version": 5,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "lod": {
+      "Locales": [],
+      "Type": "Lod",
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "rcfg": {
+      "Locales": [],
+      "Type": "rcfg",
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "sss": {
+      "Locales": [],
+      "Type": "SSSProfile",
+      "Version": 3,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "vsdf": {
+      "Locales": [],
+      "Type": "VfxShader",
+      "Version": 220128763,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "oft": {
+      "Locales": [],
+      "Type": "OutlineFont",
+      "Version": 1,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "ift": {
+      "Locales": [],
+      "Type": "IconFont",
+      "Version": 4,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "mcamlist": {
+      "Locales": [],
+      "Type": "MotionCameraList",
+      "Version": 19,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    },
+    "fxct": {
+      "Locales": [],
+      "Type": "fxct",
+      "Version": 4,
+      "CanNotHaveX64": true,
+      "CanNotHaveLang": true
+    }
+  }
+}

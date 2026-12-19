@@ -1,2 +1,7 @@
-re3/*.json -text whitespace=cr-at-eol linguist-vendored
-re2/file_extensions.json -text whitespace=cr-at-eol linguist-vendored
+# Byte-for-byte upstream files. The REClone catalogs remain reviewable.
+*/*.json -text -whitespace linguist-vendored
+*/*.list -text -whitespace linguist-vendored
+re2/manifest.json -text !whitespace !linguist-vendored
+resource-info*.json -text -whitespace linguist-vendored
+setup-local-repository.bat -text -whitespace linguist-vendored
+README.md -text -whitespace linguist-vendored

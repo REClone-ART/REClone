@@ -854,6 +854,7 @@
     "files": {
       "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",
       "file_handlers/mdf/mdf_file.py": "701ad2d09048054bd204f92e17cd584c15e0395a",
+      "file_handlers/mesh/mesh_file.py": "bada7faaea5e5814137cf8bfbfe80dc492a11759",
       "file_handlers/tex/dxgi.py": "bbd4d2526f752a911bdc311c7468451ffb818556"
     },
     "shared_license": "resources/metadata/LICENSE.txt"

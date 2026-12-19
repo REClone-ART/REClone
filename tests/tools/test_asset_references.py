@@ -125,3 +125,27 @@ class AssetReferences(unittest.TestCase):
         flags = (HANDLERS / "tex/flags.py").read_text(encoding="utf-8")
         self.assertIn("class TexFlags", flags)
         self.assertIn("tex_profile(version)", flags)
+
+    def test_static_mesh_material_indirection(self):
+        # The two string tables can be ordered differently from the draw slots.
+        lib = (LIB / "MeshFile.cs").read_text(encoding="utf-8-sig")
+        mesh = (HANDLERS / "mesh/mesh_file.py").read_text(encoding="utf-8")
+        self.assertIn("MaterialNames.Add(strings[idx])", lib)
+        self.assertIn("self.names[idx] for idx in self.material_indices", mesh)
+        self.assertIn("return (count + 1) & ~1", mesh)
+        rules = (HANDLERS / "mesh/canonical_contract.py").read_text(encoding="utf-8")
+        self.assertIn("sum(int(submesh.allocated_index_count)", rules)
+        self.assertIn("sum(int(submesh.vert_count)", rules)
+
+    def test_re2_material_records(self):
+        lib = (LIB / "MdfFile.cs").read_text(encoding="utf-8-sig")
+        reader = (HANDLERS / "mdf/mdf_file.py").read_text(encoding="utf-8")
+        layout = (HANDLERS / "mdf/material_layout.py").read_text(encoding="utf-8")
+        self.assertIn("header_size = 32 if version >= 13 else 24", reader)
+        self.assertIn("len(set(names)) != len(names)", layout)
+        # Both locate the relative offset at byte 20. REE-Lib skips the
+        # upper half of the preceding word, so only small counts are proven.
+        self.assertRegex(lib, r"handler.Read\(ref componentCount\);\s*handler.Skip\(2\);\s*"
+                              r"handler.Read\(ref paramRelOffset\);")
+        self.assertRegex(reader, r"self.component_count,\s*self.param_rel_offset\) = h.read\('<qIIii'\)")
+        self.assertEqual(struct.calcsize("<qIIii"), 24)

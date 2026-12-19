@@ -835,5 +835,16 @@
       "src/REDox/Serialization/DataReader.cs": "4db4a33afe55110202459e15775951830adab448",
       "src/REDox/Serialization/DataWriter.cs": "8474a6f65603574ceca4681ba191132cb15e9545"
     }
+  },
+  "alphazolam/RE-Engine-010-Templates": {
+    "review_path": "binary_layouts",
+    "root": "binary_layouts",
+    "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+    "files": {
+      "LICENSE": "46780a95a19198591e6094b99cd906dc9c7eda80",
+      "RE_Engine_MDF.bt": "c818d2718c0f4b8b9d7da55020d73423038c688f",
+      "RE_Engine_MESH.bt": "05db185af06e501be18733f2f86592ba72e9f6c6",
+      "RE_Engine_TEX.bt": "c5ba4cb8fb2c1096db4ca1c7fde9523c40f2a6ec"
+    }
   }
 }

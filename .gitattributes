@@ -7,3 +7,4 @@ third_party/references/runtime_sdk/** -text -whitespace linguist-vendored
 third_party/references/compression/** -text -whitespace linguist-vendored
 third_party/references/sdk_support/** -text -whitespace linguist-vendored
 third_party/references/structured_data/** -text -whitespace linguist-vendored
+third_party/references/binary_layouts/** -text -whitespace linguist-vendored

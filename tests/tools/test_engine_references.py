@@ -1,38 +1,57 @@
 """Verify extracted source references offline, including each license."""
 
+import collections
 import hashlib
 import json
 from pathlib import Path
+import sys
+import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import stage_references
 
 
 class EngineReferences(unittest.TestCase):
     def test_upstream_blobs(self):
         root = Path(__file__).resolve().parents[2] / "third_party/references"
         sources = json.loads((root / "manifest.json").read_bytes())
+        by_blob = collections.defaultdict(list)
+        self.assertEqual({i["root"] for i in sources.values()}, {p.name for p in root.iterdir() if p.is_dir()})
         for repo, source in sources.items():
             folder = root / source["root"]
             self.assertRegex(source["revision"], r"^[a-f0-9]{40}$")
-            self.assertIn("LICENSE", source["files"])
+            notice = "LICENSE.txt" if repo == "seifhassine/REasy" else "LICENSE"
+            self.assertIn(notice, source["files"])
             files = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
-            self.assertEqual(files, set(source["files"]))
+            if "shared_license" in source:
+                self.assertEqual(repo, "seifhassine/REasy")
+                self.assertNotIn(notice, files)
+                files.add(notice)
+            self.assertEqual(files, set(source["files"]), repo)
             for name, blob_id in source["files"].items():
-                data = (folder / name).read_bytes()
+                data = stage_references.source_path(source, name).read_bytes()
+                if name != notice:
+                    by_blob[blob_id].append((repo, name))
                 oid = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
                 self.assertEqual(oid, blob_id, name)
 
+        # Upstream ReClass.hpp selects distinct include names for these two games.
+        repeated = [set(group) for group in by_blob.values() if len(group) > 1]
+        self.assertEqual(repeated, [{
+            ("praydog/REFramework", "shared/sdk/ReClass_Internal_MHWILDS.hpp"),
+            ("praydog/REFramework", "shared/sdk/ReClass_Internal_RE9.hpp"),
+        }])
+
     def test_project_and_include_paths(self):
         import re
-        import sys
-        import tempfile
         from xml.etree import ElementTree
-
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-        import stage_references
 
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "review"
-            self.assertEqual(stage_references.stage(root), 782)
+            self.assertEqual(stage_references.stage(root), 805)
+            self.assertEqual((root / "texture_formats/LICENSE.txt").read_bytes(),
+                             (stage_references.ROOT.parents[1] / "resources/metadata/LICENSE.txt").read_bytes())
             with self.assertRaises(FileExistsError):
                 stage_references.stage(root)
             projects = list(root.rglob("*.csproj"))

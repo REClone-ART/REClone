@@ -815,5 +815,57 @@
       "include/utility/Seh.hpp": "0f37d91f2de9f50f422fb5002f100e47b54cd56d",
       "include/utility/String.hpp": "56a1219c72cc940d634d8bbb33bf586b3dd7ef18"
     }
+  },
+  "CAPCOM-TD-OSS/REDox": {
+    "review_path": "structured_data",
+    "root": "structured_data",
+    "revision": "8b4cfb27db29fb24168923cccaaf06851cb33300",
+    "files": {
+      "LICENSE": "aae9e8975b4748e8950d452cef5394fe8b2de5b2",
+      "src/REDox/DToken.Internal.cs": "b0565dd944f0b8e1d92cb8e3b9e52cd7a17abcb7",
+      "src/REDox/DToken.cs": "da39cc89a6182680937edaca58d4c5608e59f271",
+      "src/REDox/DTokenExtensions.cs": "d6a6191766ab10ae5a68ce43895685d63a8d99d3",
+      "src/REDox/DTokenKind.cs": "1c9fe33f3809c68e53dbb9b26ff8d95c6a8fb872",
+      "src/REDox/DTokenType.cs": "dca2379584605e710196d2363ef707dd9db89d46",
+      "src/REDox/DTokenVariant.cs": "e19e77311c3a95b73ba6fe79592c0adc760846fa",
+      "src/REDox/Document.Internal.cs": "27860dca3944b51eabd35da5df6581386c97425d",
+      "src/REDox/Document.TokenWriter.cs": "f3157f40323592fb2fda16c97c271ac69094d2ae",
+      "src/REDox/Document.cs": "449e62dec1fd4dd5a42ffdf4a1f20af7bc25781e",
+      "src/REDox/Serialization/DataConverter.cs": "ce57eada95e2e3d4dc4ea7c7a84643d1b07c2d36",
+      "src/REDox/Serialization/DataReader.cs": "4db4a33afe55110202459e15775951830adab448",
+      "src/REDox/Serialization/DataWriter.cs": "8474a6f65603574ceca4681ba191132cb15e9545"
+    }
+  },
+  "alphazolam/RE-Engine-010-Templates": {
+    "review_path": "binary_layouts",
+    "root": "binary_layouts",
+    "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+    "files": {
+      "LICENSE": "46780a95a19198591e6094b99cd906dc9c7eda80",
+      "RE_Engine_MDF.bt": "c818d2718c0f4b8b9d7da55020d73423038c688f",
+      "RE_Engine_MESH.bt": "05db185af06e501be18733f2f86592ba72e9f6c6",
+      "RE_Engine_TEX.bt": "c5ba4cb8fb2c1096db4ca1c7fde9523c40f2a6ec"
+    }
+  },
+  "seifhassine/REasy": {
+    "review_path": "texture_formats",
+    "root": "texture_formats",
+    "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+    "files": {
+      "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",
+      "file_handlers/tex/dxgi.py": "bbd4d2526f752a911bdc311c7468451ffb818556"
+    },
+    "shared_license": "resources/metadata/LICENSE.txt"
+  },
+  "kagenocookie/ReachForGodot": {
+    "review_path": "scene_binding",
+    "root": "scene_binding",
+    "revision": "665d1badcced0b6c45fc35e8713f5490d544504c",
+    "files": {
+      "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
+      "addons/ReachForGodot/Components/REMeshComponent.cs": "1ce7dd51cab52063180d5f10bed91dd02cfeb1b4",
+      "addons/ReachForGodot/Components/RETransformComponent.cs": "eeeb3fd13740c27d52fa2b4f92cdd23bf31c9b98",
+      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b"
+    }
   }
 }

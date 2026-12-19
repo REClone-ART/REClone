@@ -17,6 +17,17 @@ def relative(value):
     return path
 
 
+def source_path(source, name):
+    """Reuse an identical packaged notice while keeping the original name in review copies."""
+    path = relative(name)
+    if "shared_license" in source and name == "LICENSE.txt":
+        notice = relative(source["shared_license"])
+        if notice != Path("resources/metadata/LICENSE.txt"):
+            raise ValueError(f"Unknown shared notice {notice}")
+        return ROOT.parents[1] / notice
+    return ROOT / relative(source["root"]) / path
+
+
 def stage(destination):
     sources = json.loads((ROOT / "manifest.json").read_bytes())
     if destination.exists() or destination.is_symlink():
@@ -26,14 +37,13 @@ def stage(destination):
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         tree = Path(temp) / "sources"
         for source in sources.values():
-            folder = ROOT / relative(source["root"])
             mounted = tree / relative(source["review_path"])
             for name, blob_id in source["files"].items():
-                path = relative(name)
-                data = (folder / path).read_bytes()
+                original = source_path(source, name)
+                data = original.read_bytes()
                 if hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() != blob_id:
-                    raise ValueError(f"Source digest mismatch for {folder / path}")
-                target = mounted / path
+                    raise ValueError(f"Source digest mismatch for {original}")
+                target = mounted / relative(name)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with target.open("xb") as output:
                     output.write(data)

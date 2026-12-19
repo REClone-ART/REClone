@@ -1,0 +1,73 @@
+# Choosing references for independent asset loading
+
+REClone already has a native scene graph, archive catalog, binary I/O and a partial RSZ implementation. The next asset reader needs to connect a component to its mesh, material and textures. This review selected **19 unique reference files** for comparing layouts and object ownership. The [native CMake target](../../src/CMakeLists.txt) and installed resources are unchanged.
+
+The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repositories including forks. We screened descriptions for standalone asset handling and the projects named in the handoff. We compared all 8,308 blob paths and Git IDs in 35 pinned trees, including 24 topic results and 11 additional sources. We read selected source files and root licenses. This was an inventory comparison, with no claim of a line-by-line code audit or a test of every upstream application.
+
+## Which files answer which questions?
+
+| Question | Existing source | Additional evidence |
+| --- | --- | --- |
+| Can we separate the editable document from its serialization? | [RSZ reader and writer](../../src/rsz/) | [RE:Dox tokens](../../third_party/references/structured_data/src/REDox/DToken.cs), [document storage](../../third_party/references/structured_data/src/REDox/Document.Internal.cs), [container writer](../../third_party/references/structured_data/src/REDox/Document.TokenWriter.cs) and [converter interfaces](../../third_party/references/structured_data/src/REDox/Serialization/). Keep RSZ offsets, opaque data, duplicate names and byte order under REClone's control. |
+| Which geometry layout is plausible? | [MeshFile.cs](../../third_party/references/serialization/REE-Lib/OtherFiles/MeshFile.cs) | [MESH template](../../third_party/references/binary_layouts/RE_Engine_MESH.bt) for an independent view of headers, vertex data and indices. |
+| How are texture formats and mip sizes represented? | [TexFile.cs](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs) | [TEX template](../../third_party/references/binary_layouts/RE_Engine_TEX.bt) and [DXGI table](../../third_party/references/texture_formats/file_handlers/tex/dxgi.py). A tightly packed size alone cannot establish the stored row pitch. |
+| How are properties and texture slots related? | [MdfFile.cs](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs) | [MDF template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt) and [material conversion](../../third_party/references/scene_binding/addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs). Preserve ordered slots until duplicate handling is verified. |
+| Which object owns the transform and mesh? | [REClone scene graph](../../src/scene/scene_graph.cpp) | [Transform](../../third_party/references/scene_binding/addons/ReachForGodot/Components/RETransformComponent.cs) and [mesh component](../../third_party/references/scene_binding/addons/ReachForGodot/Components/REMeshComponent.cs). Check scale order, handedness and field ownership before adopting any conventions. |
+
+## Boundaries for the RE3 non-RT profile
+
+- For **MESH**, the [filename map](../../resources/format_profiles/re3/file_extensions.json) gives `1902042334`. REE-Lib pairs this with header version `386270720`. RE2 and DMC5 share that header value. The template accepts several values. Preserve both numbers and require independent profile evidence.
+- Both **TEX** references treat `190820018` as a legacy layout. All 47 named DXGI constants in the selected REasy module agree with the template. This checks identifiers only. Dimensions, mip ranges, padding, channels and actual pixel output still need binary fixtures.
+- For **MDF2** at suffix `13` both sources place the parameter offset before the count. The template labels the following four bytes as a single `uint32`. REE-Lib reads two 16-bit fields, `componentCount` and `extraValue`. Preserve all four bytes and defer that interpretation until verified. A zero upper half alone cannot distinguish the layouts. The separate `.lod.3` template also assumes a fixed group layout where REE-Lib uses flags, so it was excluded.
+
+Run `python3 -m unittest discover -s tests/tools -p "test_*references.py"` to repeat the offline comparisons. The tests inspect declarations as text. No template or imported program runs. A useful next test is a matched, private RE3 mesh and material with their referenced textures, checked for valid ranges, index bounds and correct bindings. Keep the samples out of Git.
+
+## Compatibility and duplication
+
+- The [source inventory](../../third_party/references/manifest.json) retains the original filenames, revisions and Git blob IDs. All 19 new source blobs were absent from the baseline. The reference test checks for duplicated source content. The original `ReClass_Internal_RE9.hpp` and `ReClass_Internal_MHWILDS.hpp` contain identical bytes. Both filenames are used by [conditional includes](../../third_party/references/runtime_sdk/shared/sdk/ReClass.hpp). License notices remain attached to their projects.
+- The REasy module reuses its [exact MIT license](../../resources/metadata/LICENSE.txt). The staging tool restores the notice beside the module. The Capcom sources retain Apache 2.0 and their original headers. No DOX-to-RSZ wire compatibility is assumed.
+- The C# selections are excerpts for source review. RE:Dox depends on its other .NET types and serialization metadata. ReachForGodot uses Godot, its own import framework and a [different REE-Lib pin](https://github.com/kagenocookie/RE-Engine-Lib/tree/92e62b610efa87266f52b85fc86c55ac9cdb29aa). We excluded that second library copy. No .NET, Godot, Blender or 010 Editor installation is needed for REClone.
+
+## Repository comparison
+
+**Files** counts upstream tree blobs. **Matches** counts paths whose Git blob already occurred anywhere in REClone at [the comparison baseline](https://github.com/REClone-ART/REClone/tree/6da22b1fe8b4ddea2340357fc8952cbf842ed841), including license texts. Same content can appear at different paths. Matching a license says nothing about code reuse. **Added** counts selected source files only. Follow each link for the exact revision.
+
+Terms reflect the pinned root license where found. Unconfirmed means the review did not establish redistribution terms. External dependencies can have separate terms. The new references retain upstream attribution and file bytes.
+
+| Pinned repository | Terms | Files | Matches | Added | Decision |
+| --- | --- | ---: | ---: | ---: | --- |
+| [CAPCOM-TD-OSS/REDox](https://github.com/CAPCOM-TD-OSS/REDox/tree/8b4cfb27db29fb24168923cccaaf06851cb33300) | Apache-2.0 | 432 | 0 | 12 | Select 12 token, document and serialization files. Leave the .NET runtime external. |
+| [alphazolam/RE-Engine-010-Templates](https://github.com/alphazolam/RE-Engine-010-Templates/tree/96b84be60ba0792b0fab470b505dbbe39143cd77) | MIT | 19 | 0 | 3 | Select three MESH, TEX and MDF layout templates. LOD requires more evidence. |
+| [kagenocookie/ReachForGodot](https://github.com/kagenocookie/ReachForGodot/tree/665d1badcced0b6c45fc35e8713f5490d544504c) | MIT | 595 | 1 | 3 | Select three transform, mesh and material binding examples. Skip Blender and Godot runtime dependencies. |
+| [seifhassine/REasy](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da) | MIT | 1,836 | 260 | 1 | Select DXGI constants and block sizing. Keep the existing data catalogs. |
+| [Ekey/REE.PAK.Tool](https://github.com/Ekey/REE.PAK.Tool/tree/d22c15314e84eecd31480acfe692092c48043ac0) | Unconfirmed | 161 | 8 | 0 | Keep the verified path profiles. No second archive application. |
+| [cerroverb/REFramework-HDR](https://github.com/cerroverb/REFramework-HDR/tree/598f5730a0c001984f5421add98e5392a869162c) | MIT | 1,488 | 60 | 0 | 1,434 paths match the pinned REFramework tree at the same path and blob ID. |
+| [cursey/kananlib](https://github.com/cursey/kananlib/tree/2fa8346776be7117e9530ba88d3a6e474e18c0f6) | BSL-1.0 | 96 | 8 | 0 | Already have the SDK include dependencies. |
+| [kagenocookie/RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib/tree/b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9) | MIT | 172 | 168 | 0 | Already have the binary readers, file handlers, resource classes and generators. |
+| [kagenocookie/REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor/tree/cf63f539f79663825e94812d216860080e4d9ea6) | MIT | 671 | 530 | 0 | Already have the editor, rendering, animation and scene examples. |
+| [kagenocookie/REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources/tree/3f14ace91dff014b3767f124e5c67212e35c02e1) | MIT | 78 | 6 | 0 | All five RE3 files already present. The global catalog points to moving upstream data. |
+| [neptuwunium/GDeflateNet](https://github.com/neptuwunium/GDeflateNet/tree/4e3918f6f6b508210d812b87684528a2c83b93a9) | MIT | 19 | 6 | 0 | Already have managed wrapper sources. No platform binaries required for review. |
+| [praydog/REFramework](https://github.com/praydog/REFramework/tree/19a0010086fe5a9d03288cfa69e88e1ccfe96ef5) | MIT | 1,509 | 70 | 0 | Already have the selected API and SDK declarations. Live process support is outside scope. |
+| [seifhassine/REasy-Wiki](https://github.com/seifhassine/REasy-Wiki/tree/37cecd9d4fb7910f0cf27086c06974532012482d) | MIT | 98 | 1 | 0 | The pinned RE3 guides cover sound. Defer to audio work. |
+| [Aclios/AJT-Tools](https://github.com/Aclios/AJT-Tools/tree/86e8ddac0ea26102e88adef5d043051f95daa58a) | MIT | 51 | 0 | 0 | Alternative binary helpers overlap existing readers. |
+| [Gabarsolon/re2-hdr10](https://github.com/Gabarsolon/re2-hdr10/tree/ba3a81bff18291fa112afe37aca1650552fc1824) | MIT | 15 | 0 | 0 | Game-specific HDR support is outside the initial geometry pass. |
+| [Havens-Night/REEngine-Modding-Documentation](https://github.com/Havens-Night/REEngine-Modding-Documentation/tree/f4da2d63d92fa154e6f1d7bf1cf2cc82ecad3484) | Unconfirmed | 59 | 0 | 0 | Consult channel naming guides when checking game textures. |
+| [King-of-the-all-Cookies/henshuusha](https://github.com/King-of-the-all-Cookies/henshuusha/tree/3988f2de84c2ce3fce46f56b3253fe2d7b84db44) | Apache-2.0 | 80 | 0 | 0 | Separate application with bundled tool plugins. |
+| [LartTyler/rsz](https://github.com/LartTyler/rsz/tree/3aea6a2c1eaf40e3552a864e8f827d8f8764970b) | GPL-3.0 | 23 | 0 | 0 | Defer the Rust RSZ implementation. Current task targets visual assets. |
+| [NLboom0258/re-material-toolkit](https://github.com/NLboom0258/re-material-toolkit/tree/964495e6c866549158e7bdd56b929422fcbe5f5a) | GPL-3.0 | 165 | 0 | 0 | Consult material tests externally. Avoid bundling tool binaries. |
+| [NSACloud/RE-Mesh-Editor](https://github.com/NSACloud/RE-Mesh-Editor/tree/622daa75b41ec622c3444ecb44ef31a651692687) | GPL-3.0 | 169 | 0 | 0 | Keep the Blender implementation as an external comparator. |
+| [SilverEzredes/Frame-Debugger](https://github.com/SilverEzredes/Frame-Debugger/tree/c85d6fdd043e83cb6781f179a0bcdda569d617ec) | Unconfirmed | 4 | 0 | 0 | Live frame instrumentation is outside standalone asset loading. |
+| [SilverEzredes/MDF-Manager](https://github.com/SilverEzredes/MDF-Manager/tree/63815f611d7372f9a9fbe00c51bbfbef7df79c6d) | Unconfirmed | 41 | 0 | 0 | Separate fork with changed material classes. No root license found. |
+| [SilverEzredes/MDF-XL](https://github.com/SilverEzredes/MDF-XL/tree/ebfac8420e2a2fe0d9801e25273f55801fa68bce) | Unconfirmed | 4 | 0 | 0 | Lua material tooling and a Wilds database depend on a game runtime. |
+| [Silvris/MDF-Manager](https://github.com/Silvris/MDF-Manager/tree/fa24960ee32ad0c4971c5a668b9efd8354647e13) | Unconfirmed | 32 | 0 | 0 | Compare MDFFile.cs externally. No root license found. |
+| [Twelve-eight/rise-to-gu](https://github.com/Twelve-eight/rise-to-gu/tree/07b3694b11781d0b21a38423f1647d379ea6f387) | MIT | 85 | 0 | 0 | Rise assets and MT Framework conversion belong to another game profile. |
+| [alphazolam/RE_RSZ](https://github.com/alphazolam/RE_RSZ/tree/871a1d5c4c7b81c60c966d73ee63f4c4413ab56e) | MIT | 31 | 0 | 0 | Keep the independent schema catalog. Defer the editor-specific RSZ template and its external DLL. |
+| [alphazolam/fmt_RE_MESH-Noesis-Plugin](https://github.com/alphazolam/fmt_RE_MESH-Noesis-Plugin/tree/7950d27bf521f90bf250a9d43239957018d2a294) | Unconfirmed | 5 | 0 | 0 | Consult the Noesis plugin externally for mesh variants. |
+| [beeequeue/remsg](https://github.com/beeequeue/remsg/tree/10fc9dd35c38d8101a2f609bad9370752cf6f6da) | MIT | 32 | 0 | 0 | Defer MSG parsing until localization work. |
+| [beeequeue/remsg-editor](https://github.com/beeequeue/remsg-editor/tree/23f9217432b9845c4e0adbc72ab3fe559a80c495) | Unconfirmed | 23 | 0 | 0 | Defer the message editor UI. |
+| [ca1e/REngine-MSG-Tool](https://github.com/ca1e/REngine-MSG-Tool/tree/365d9801bb736752beef070dab103b20586a0a19) | GPL-3.0 | 12 | 0 | 0 | Defer localization work. |
+| [czastack/RszTool](https://github.com/czastack/RszTool/tree/4b6a0f403c99952f12bd0e3f67184c01a9c9dabc) | Unconfirmed | 123 | 0 | 0 | README says MIT but the pinned tree lacks the referenced license. RSZ readers already exist. |
+| [eigeen/ree-pak-rs](https://github.com/eigeen/ree-pak-rs/tree/efc189627a9fcfd3a0771f621014653afe60f73e) | MIT | 39 | 0 | 0 | The native catalog already handles the selected plain archive subset. |
+| [maxhorng/sf6-mod-viewer](https://github.com/maxhorng/sf6-mod-viewer/tree/410bdf38f0082c0e11cfc68bb5bade6cc539b687) | GPL-3.0 | 90 | 0 | 0 | SF6-specific material and mesh editing is outside the RE3 profile. |
+| [nfh994/MHRUnpack](https://github.com/nfh994/MHRUnpack/tree/68baa6fcd32f476a0ec2e3c7bed297eaf2fa4fcb) | Unconfirmed | 42 | 0 | 0 | Separate Monster Hunter archive utility. |
+| [praydog/RE-BHVT-Editor](https://github.com/praydog/RE-BHVT-Editor/tree/f1e16efaad83c6add1f51e9faa351ecfb8db6cae) | MIT | 9 | 0 | 0 | Defer runtime behavior-tree editing until the engine has an execution model. |

@@ -1,4 +1,10 @@
-# Upstream Git blob IDs cover the original whitespace and line endings.
-RE-Engine-Lib/** -text -whitespace linguist-vendored
-REE-Content-Editor/** -text -whitespace linguist-vendored
-REFramework/** -text -whitespace linguist-vendored
+# Preserve exact upstream file bytes. Keep inventory and documentation reviewable.
+serialization/** -text -whitespace linguist-vendored
+editor/** -text -whitespace linguist-vendored
+runtime_sdk/** -text -whitespace linguist-vendored
+compression/** -text -whitespace linguist-vendored
+sdk_support/** -text -whitespace linguist-vendored
+structured_data/** -text -whitespace linguist-vendored
+binary_layouts/** -text -whitespace linguist-vendored
+texture_formats/** -text -whitespace linguist-vendored
+scene_binding/** -text -whitespace linguist-vendored

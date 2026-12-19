@@ -1,0 +1,8 @@
+{
+  "repository": "iOrange/bcdec",
+  "revision": "80859ed3b7afb1c527a2a99d70c61457bea72d0c",
+  "files": {
+    "LICENSE": "78e53f197c01c91da1c2564eb45ea29e40177606",
+    "bcdec.h": "553c3ec5a8b99082956f6b2118d508ae384feb23"
+  }
+}

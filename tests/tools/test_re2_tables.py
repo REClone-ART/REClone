@@ -14,11 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/rsz"))
 import check_re2_tables as check
 
 
-def rsz(child=b""):
+def rsz(child=b"", *, type_id=9, crc=10):
     start = 68 + (24 + len(child) if child else 0)
     header = struct.pack("<4s5I3Q", b"RSZ\0", 8, 1, 2, int(bool(child)), 0, 52, start, 68)
-    owner = struct.pack("<4IQ", 1, 9, 0, len(child), 92) if child else b""
-    return header + struct.pack("<5I", 1, 0, 0, 9, 10) + owner + child + bytes(8)
+    owner = struct.pack("<4IQ", 1, type_id, 0, len(child), 92) if child else b""
+    return header + struct.pack("<5I", 1, 0, 0, type_id, crc) + owner + child + bytes(8)
 
 
 def uvar(child=b""):
@@ -48,6 +48,54 @@ class LegacyTables(unittest.TestCase):
         self.assertGreater(len(schema), 1)
         self.assertEqual(check.UVAR.size, 56)
         self.assertEqual(check.RSZ.size, 48)
+
+    def test_manager_variants(self):
+        versions, schema, managers = check.load_profile(include_manager_crcs=True)
+        self.assertEqual(managers, {
+            (0xc83f6649, 0xbb2027aa, 0xfc07363c),
+            (0x39bbec11, 0x1259cec7, 0xe4bdf62c),
+            (0x98d3e472, 0x9e3e1c74, 0xef1d6667),
+        })
+        scene = struct.pack("<4s5I5Q", b"SCN\0", 0, 0, 0, 0, 0, 0, 0, 0, 0, 64)
+        prefab = struct.pack("<4s3I3Q", b"PFB\0", 0, 0, 0, 0, 0, 40)
+        for kind, prefix in (("scn", scene), ("pfb", prefab)):
+            for type_id, baseline, alternate in managers:
+                self.assertEqual(schema[type_id], baseline)
+                for crc in (baseline, alternate):
+                    with self.subTest(kind=kind, type_id=type_id, crc=crc):
+                        totals = Counter()
+                        data = prefix + rsz(type_id=type_id, crc=crc)
+                        check.inspect(kind, memoryview(data), schema, totals, versions, set(),
+                                      manager_crcs=managers)
+                        self.assertEqual(totals["compatible_manager_records"], int(crc == alternate))
+
+    def test_manager_scope(self):
+        versions, schema, managers = check.load_profile(include_manager_crcs=True)
+        prefix = struct.pack("<4s3I3Q", b"PFB\0", 0, 0, 0, 0, 0, 40)
+
+        def reject(block, kind="pfb"):
+            data = prefix + block if kind == "pfb" else block
+            with self.assertRaisesRegex(ValueError, "RE2 type or CRC mismatch"):
+                check.inspect(kind, memoryview(data), schema, Counter(), versions, set(),
+                              manager_crcs=managers)
+
+        for type_id, baseline, alternate in managers:
+            variant = rsz(type_id=type_id, crc=alternate)
+            reject(variant, "wcc")
+            reject(rsz(variant, type_id=type_id, crc=baseline))
+            reject(rsz(type_id=type_id, crc=alternate ^ 1))
+            reject(rsz(type_id=type_id, crc=next(c for t, _, c in managers if t != type_id)))
+            schema[type_id] = baseline ^ 1
+            reject(variant)
+            schema[type_id] = baseline
+        reject(rsz(type_id=0xffd9eaab, crc=0x72a59ec7))  # ContextSteam
+
+    def test_manager_audit(self):
+        prefix = struct.pack("<4s3I3Q", b"PFB\0", 0, 0, 0, 0, 0, 40)
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "local.pfb.16"
+            path.write_bytes(prefix + rsz(type_id=0xc83f6649, crc=0xfc07363c))
+            self.assertEqual(check.audit([path])["compatible_manager_records"], 1)
 
     def test_containers(self):
         block = rsz(rsz())

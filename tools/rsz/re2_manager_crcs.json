@@ -1,0 +1,17 @@
+{
+  "c83f6649": {
+    "name": "app.ropeway.gamemastering.MainFlowManager",
+    "schema_crc": "bb2027aa",
+    "compatible_crc": "fc07363c"
+  },
+  "39bbec11": {
+    "name": "app.ropeway.gamemastering.network.NetworkManager",
+    "schema_crc": "1259cec7",
+    "compatible_crc": "e4bdf62c"
+  },
+  "98d3e472": {
+    "name": "app.ropeway.gamemastering.RogueManager",
+    "schema_crc": "9e3e1c74",
+    "compatible_crc": "ef1d6667"
+  }
+}

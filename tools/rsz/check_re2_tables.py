@@ -30,7 +30,25 @@ def pinned(root, name, pin, size_key):
     return raw
 
 
-def load_profile():
+def load_manager_crcs(classes):
+    path = Path(__file__).with_name("re2_manager_crcs.json")
+    entries = json.loads(path.read_bytes(), object_pairs_hook=reject_duplicate_keys)
+    check(isinstance(entries, dict) and len(entries) == 3, "Invalid RE2 manager CRC table")
+    compatible = set()
+    for key, entry in entries.items():
+        type_id = parse_class_id(key)
+        check(isinstance(entry, dict) and set(entry) == {"name", "schema_crc", "compatible_crc"}
+              and type_id and key in classes
+              and classes[key]["name"] == entry["name"] and classes[key]["crc"] == entry["schema_crc"],
+              "RE2 manager entry disagrees with pinned schema")
+        baseline = int(entry["schema_crc"], 16)
+        alternate = parse_class_id(entry["compatible_crc"])
+        check(alternate and alternate != baseline, "Invalid RE2 manager CRC")
+        compatible.add((type_id, baseline, alternate))
+    return frozenset(compatible)
+
+
+def load_profile(*, include_manager_crcs=False):
     folder = RESOURCES / "format_profiles/re2"
     manifest = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=reject_duplicate_keys)
     name = "file_extensions.json"
@@ -44,10 +62,13 @@ def load_profile():
     metadata = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=reject_duplicate_keys)
     name = metadata["games"]["RE2"]["schema"]
     classes = read_classes(pinned(folder, name, metadata["files"][name], "bytes"), "reasy_json")
-    return versions, {parse_class_id(k): int(v["crc"], 16) for k, v in classes.items()}
+    schema = {parse_class_id(k): int(v["crc"], 16) for k, v in classes.items()}
+    if include_manager_crcs:
+        return versions, schema, load_manager_crcs(classes)
+    return versions, schema
 
 
-def read_rsz(data, schema, totals, depth=0):
+def read_rsz(data, schema, totals, depth=0, *, manager_crcs=()):
     check(depth <= MAX_DEPTH and len(data) >= RSZ.size, "Invalid RSZ extent or nesting")
     magic, version, objects, count, users, _, table, payload, refs = RSZ.unpack_from(data)
     check((magic, version) == (b"RSZ\0", 8), "Expected RSZ v8")
@@ -58,7 +79,11 @@ def read_rsz(data, schema, totals, depth=0):
     for (index,) in struct.iter_unpack("<I", data[RSZ.size:RSZ.size + 4 * objects]):
         check(0 < index < count, "Invalid object index")
     for type_id, crc in struct.iter_unpack("<II", data[table + 8:table + 8 * count]):
-        check(type_id and schema.get(type_id) == crc, "RE2 type or CRC mismatch")
+        baseline = schema.get(type_id)
+        check(type_id and baseline is not None, "RE2 type or CRC mismatch")
+        if baseline != crc:
+            check((type_id, baseline, crc) in manager_crcs, "RE2 type or CRC mismatch")
+            totals["compatible_manager_records"] += 1
     totals.update(rsz_blocks=1, instance_records=count - 1, embedded_rsz=users)
     # Older user data embeds child RSZ files. Bound every child to its own extent.
     end = refs + 24 * users
@@ -151,7 +176,7 @@ def check_resources(data, offsets, end, versions, dictionary, totals):
         totals["listed_resources" if candidate in dictionary else "unlisted_resources"] += 1
 
 
-def inspect(kind, data, schema, totals, versions, dictionary):
+def inspect(kind, data, schema, totals, versions, dictionary, *, manager_crcs=()):
     if kind == "uvar":
         read_uvar(data, totals)
         return
@@ -187,11 +212,12 @@ def inspect(kind, data, schema, totals, versions, dictionary):
     else:
         check(kind == "wcc", "Unknown container")
         start = 0
-    read_rsz(data[start:], schema, totals)
+    # Only the outer SCN.19 and PFB.16 tables have evidence for these manager variants.
+    read_rsz(data[start:], schema, totals, manager_crcs=manager_crcs if kind in ("scn", "pfb") else ())
 
 
 def audit(paths):
-    versions, schema = load_profile()
+    versions, schema, manager_crcs = load_profile(include_manager_crcs=True)
     dictionary = load_dictionary()
     seen = set()
     totals = Counter()
@@ -209,7 +235,8 @@ def audit(paths):
                 totals["duplicates"] += 1
                 continue
             seen.add(key)
-            inspect(match[1], memoryview(raw), schema, totals, versions, dictionary)
+            inspect(match[1], memoryview(raw), schema, totals, versions, dictionary,
+                    manager_crcs=manager_crcs)
             totals[match[1]] += 1
         except OSError:
             raise ValueError(f"Input {number} could not be read") from None

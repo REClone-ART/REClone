@@ -318,13 +318,19 @@ const Json& asset_catalog()
 }
 
 Json identify_asset(const Path& root, const std::string& kind, std::uint32_t version,
-                    std::span<const std::byte> prefix)
+                    std::span<const std::byte> prefix, std::uintmax_t file_size)
 {
-    const auto group = kind.starts_with("mot") ? std::string("motion") : kind;
-    const auto layouts = shared(root, group + ".layouts");
-    const auto versions = group == "rtex" || group == "jntexprgraph" ? std::string{} :
-                          shared(root, group + ".versions");
-    const auto decoded = resource::read_asset_header(kind, version, prefix, layouts, versions);
+    resource::AssetHeader decoded;
+    if (kind == "mesh" || kind == "tex" || kind == "mdf2")
+        decoded = resource::read_legacy_render_header(kind, version, prefix, file_size);
+    else
+    {
+        const auto group = kind.starts_with("mot") ? std::string("motion") : kind;
+        const auto layouts = shared(root, group + ".layouts");
+        const auto versions = group == "rtex" || group == "jntexprgraph" ? std::string{} :
+                              shared(root, group + ".versions");
+        decoded = resource::read_asset_header(kind, version, prefix, layouts, versions);
+    }
     const auto& match = decoded.match;
     Json fields = Json::object();
     for (const auto& field : decoded.fields)
@@ -338,7 +344,7 @@ Json identify_asset(const Path& root, const std::string& kind, std::uint32_t ver
         else row["value"] = field.bits;
         fields[field.name] = std::move(row);
     }
-    return {{"kind", kind}, {"version", version}, {"version_in_header", true},
+    return {{"kind", kind}, {"version", version}, {"version_in_header", match.version_in_header},
             {"layout", match.layout}, {"header_size", match.header_size},
             {"candidates", match.candidates}, {"evidence", "header-only"}, {"fields", std::move(fields)}};
 }

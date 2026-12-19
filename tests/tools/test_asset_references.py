@@ -81,3 +81,47 @@ class AssetReferences(unittest.TestCase):
                                 r"\(name_off, self.hash, self.ascii_hash, self.param_rel_offset,\s*"
                                 r"self.component_count, self.component_locked\) = h.read\('<qIIihh'\)")
         self.assertEqual(struct.calcsize("<qIIihh"), 24)
+
+    def test_mesh_registry_dependencies(self):
+        profiles = HANDLERS / "mesh/profiles"
+        registry = (profiles / "__init__.py").read_text(encoding="utf-8")
+        modules = set(re.findall(r"^from \.(\w+) import", registry, re.MULTILINE))
+        self.assertEqual({p.stem for p in profiles.glob("*.py")}, modules | {"__init__"})
+        for module in modules:
+            source = (profiles / f"{module}.py").read_text(encoding="utf-8")
+            for dependency in re.findall(r"^from \.(\w+) import", source, re.MULTILINE):
+                self.assertIn(dependency, modules, module)
+        self.assertIn("def game_key(", (HANDLERS.parent / "utils/game_keys.py").read_text(encoding="utf-8"))
+        models = (HANDLERS / "mesh/models.py").read_text(encoding="utf-8")
+        magic = re.search(r"MESH_MAGIC = (0x[0-9A-F]+)", models)
+        self.assertEqual(struct.pack("<I", int(magic[1], 16)), b"MESH")
+
+    def test_shared_mesh_versions(self):
+        profiles = HANDLERS / "mesh/profiles"
+
+        def source(module):
+            return (profiles / f"{module}.py").read_text(encoding="utf-8")
+
+        lib = (LIB / "MeshFile.cs").read_text(encoding="utf-8-sig")
+        entries = re.findall(r'\{\s*"([^"]+)",\s*new\s*\((\d+),\s*(\d+),', lib)
+        pairs = {game: (int(header), int(suffix)) for game, header, suffix in entries}
+        for game in ("RE2", "RE3", "DMC5"):
+            profile = source(game.lower() + "_profile")
+            self.assertIn(str(pairs[game]), profile)
+            self.assertIn("header_trailing_padding = 8", profile)
+        shared = source("re3_resistance_profile")
+        self.assertIn(str(pairs["RE3"]), source("resistance_profile"))
+        self.assertIn(str(pairs["RE3"]), shared)
+        self.assertIn("primary_version_pairs = version_pairs", shared)
+        self.assertIn("read_only_version_pairs = frozenset({(21011200, 1902042334)})", shared)
+        self.assertIn("_PRIMARY_PAIR_PROFILES.get(pair)", source("base"))
+
+    def test_texture_profile_layouts(self):
+        profiles = (HANDLERS / "tex/profiles.py").read_text(encoding="utf-8")
+        self.assertIn('TexCookProfile(10, LAYOUT_LEGACY, ("RE2",), type_field_used=False)', profiles)
+        self.assertIn(f'TexCookProfile({VERSIONS["tex"]}, LAYOUT_LEGACY, ("RE3", "REResistance")',
+                      profiles)
+        self.assertIn('TexCookProfile(34, LAYOUT_INLINE, ("RE2RT", "RE3RT")', profiles)
+        flags = (HANDLERS / "tex/flags.py").read_text(encoding="utf-8")
+        self.assertIn("class TexFlags", flags)
+        self.assertIn("tex_profile(version)", flags)

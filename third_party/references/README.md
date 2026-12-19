@@ -1,6 +1,6 @@
 # Source references for engine development
 
-REClone builds native code from [src](../../src/) and [apps](../../apps/). The 799 source, shader and project files here are offline references. CMake does not compile or install them. Nine upstream projects are credited below. The [selection report](../../docs/research/ENGINE_SOURCE_SELECTION.md) explains what each new file adds, including unresolved format differences.
+REClone builds native code from [src](../../src/) and [apps](../../apps/). The 827 source, shader and project files here are offline references. CMake does not compile or install them. Nine upstream projects are credited below. The [selection report](../../docs/research/ENGINE_SOURCE_SELECTION.md) explains what each new file adds, including unresolved format differences.
 
 The [manifest](manifest.json) maps each functional directory to its repository and pinned revision. For each locally stored entry in `files`, append its original relative path to `root` to locate the local file. The value is its Git blob ID. The REasy notice uses `shared_license` to reuse the verified copy installed with the metadata. Use `review_path` for the reconstructed project layout described below.
 
@@ -10,8 +10,10 @@ The [manifest](manifest.json) maps each functional directory to its repository a
 | --- | --- |
 | File I/O, type parsing and generated serialization | [FileHandler.cs](serialization/REE-Lib/FileHandler.cs), [RszParser.cs](serialization/REE-Lib/RszParser.cs), [ReeLibGenerator.cs](serialization/REE-Lib.Generators/ReeLibGenerator.cs) |
 | Resource resolution and containers | [Workspace.cs](serialization/REE-Lib/Data/Workspace.cs), [archive readers](serialization/REE-Lib/Pak/), [RSZ containers](serialization/REE-Lib/RszFile/) |
+| Variable tables and embedded containers | [UVarFile.cs](serialization/REE-Lib/RszFile/UVarFile.cs), [UVAR layout](binary_layouts/RE_Engine_UVAR.bt), [RSZFile.cs](serialization/REE-Lib/RszFile/RSZFile.cs) |
 | Geometry, materials and textures | [MeshFile.cs](serialization/REE-Lib/OtherFiles/MeshFile.cs), [MdfFile.cs](serialization/REE-Lib/OtherFiles/MdfFile.cs), [TexFile.cs](serialization/REE-Lib/OtherFiles/TexFile.cs) |
 | Independent asset layout checks | [mesh_file.py](asset_formats/file_handlers/mesh/mesh_file.py), [tex_file.py](asset_formats/file_handlers/tex/tex_file.py), [mdf_file.py](asset_formats/file_handlers/mdf/mdf_file.py), [dxgi.py](asset_formats/file_handlers/tex/dxgi.py) |
+| Mesh and texture selection | [Mesh registry](asset_formats/file_handlers/mesh/profiles/__init__.py), [version pairs](asset_formats/file_handlers/mesh/profiles/base.py), [constants and bounds](asset_formats/file_handlers/mesh/models.py), [game keys](asset_formats/utils/game_keys.py), [texture layouts](asset_formats/file_handlers/tex/profiles.py), [texture flags](asset_formats/file_handlers/tex/flags.py) |
 | Document management, patching and loading | [Editor core](editor/ContentEditor.Core/), [resource handlers](editor/ContentPatcher/ResourceHandlers/), [mesh loader](editor/ContentEditor.App/CustomizedFileLoaders/MeshLoader.cs) |
 | Application and scene updates | [MainLoop.cs](editor/ContentEditor.App/MainLoop.cs), [Scene.cs](editor/ContentEditor.App/EngineObjects/Scene.cs), [components](editor/ContentEditor.App/EngineObjects/Components/) |
 | Animation and rendering | [Animator.cs](editor/ContentEditor.App/Graphics/Animator.cs), [OpenGLRenderContext.cs](editor/ContentEditor.App/Graphics/OpenGLRenderContext.cs), [shader sources](editor/ContentEditor.App/Shaders/) |
@@ -22,9 +24,9 @@ The [manifest](manifest.json) maps each functional directory to its repository a
 | Upstream revision | Scope excluding licenses | Terms |
 | --- | --- | --- |
 | [CAPCOM-TD-OSS/REDox](https://github.com/CAPCOM-TD-OSS/REDox/tree/8b4cfb27db29fb24168923cccaaf06851cb33300) | 12 token, document and serialization references | [Apache 2.0, Capcom](structured_data/LICENSE) |
-| [alphazolam/RE-Engine-010-Templates](https://github.com/alphazolam/RE-Engine-010-Templates/tree/96b84be60ba0792b0fab470b505dbbe39143cd77) | 3 binary templates for MESH, TEX and MDF | [MIT, alphaZomega](binary_layouts/LICENSE) |
+| [alphazolam/RE-Engine-010-Templates](https://github.com/alphazolam/RE-Engine-010-Templates/tree/96b84be60ba0792b0fab470b505dbbe39143cd77) | 4 binary templates for MESH, TEX, MDF and UVAR | [MIT, alphaZomega](binary_layouts/LICENSE) |
 | [kagenocookie/ReachForGodot](https://github.com/kagenocookie/ReachForGodot/tree/665d1badcced0b6c45fc35e8713f5490d544504c) | 3 transform, mesh and material binding examples | [MIT, shadowcookie](scene_binding/LICENSE) |
-| [seifhassine/REasy](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da) | 3 asset readers and 1 DXGI format module | [MIT, Battlezone](../../resources/metadata/LICENSE.txt) |
+| [seifhassine/REasy](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da) | 3 asset readers, 23 mesh registry files, mesh constants, game keys, DXGI, texture profiles and flags | [MIT, Battlezone](../../resources/metadata/LICENSE.txt) |
 | [RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib/tree/b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9) | 167 C# and project files, including tools and generators | [MIT, shadowcookie](serialization/LICENSE) |
 | [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor/tree/cf63f539f79663825e94812d216860080e4d9ea6) | 529 application, core, patcher, shader and project files | [MIT, shadowcookie](editor/LICENSE) |
 | [GDeflateNet](https://github.com/neptuwunium/GDeflateNet/tree/4e3918f6f6b508210d812b87684528a2c83b93a9) | 5 managed wrapper and project files for the editor | [MIT](compression/LICENSE) |
@@ -33,7 +35,7 @@ The [manifest](manifest.json) maps each functional directory to its repository a
 
 The editor pins both RE-Engine-Lib and GDeflateNet as submodules. Its project files expect those directory names. The [SDK build definition](https://github.com/praydog/REFramework/blob/19a0010086fe5a9d03288cfa69e88e1ccfe96ef5/CMakeLists.txt) specifies the kananlib revision. Keep these relationships when refreshing the snapshot.
 
-The selected REasy files depend on upstream profiles, binary helpers and native extensions. Some use Python 3.15 lazy imports. REClone only reads their source text in tests. No REasy installation is required.
+The selected REasy files include the mesh registration dependencies. Running the upstream readers still needs binary helpers, material and enum modules, and native extensions. Some use Python 3.15 lazy imports. REClone only reads their source text in tests. No REasy installation is required.
 
 ## Verify or reconstruct offline
 

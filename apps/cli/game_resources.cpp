@@ -60,9 +60,10 @@ Json identify(const Path& root, const Path& file)
     if (length < 8 || !input.read(reinterpret_cast<char*>(bytes.data()), count))
         throw std::runtime_error("Cannot read the resource header.");
     const auto prefix = std::span(bytes).first(static_cast<std::size_t>(count));
-    if (type == "mot" || type == "motlist" || type == "motpack" || type == "mottree" ||
+    if (type == "mesh" || type == "tex" || type == "mdf2" ||
+        type == "mot" || type == "motlist" || type == "motpack" || type == "mottree" ||
         type == "gui" || type == "jcns" || type == "jntexprgraph" || type == "rtex")
-        return identify_asset(root, type, version, prefix);
+        return identify_asset(root, type, version, prefix, static_cast<std::uintmax_t>(length));
 
     const std::string folder = type == "clip" ? "clip/" : "bhvt/";
     const auto& catalog = game_catalog();

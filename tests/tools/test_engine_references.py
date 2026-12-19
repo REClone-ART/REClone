@@ -49,7 +49,9 @@ class EngineReferences(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "review"
-            self.assertEqual(stage_references.stage(root), 808)
+            sources = json.loads((stage_references.ROOT / "manifest.json").read_bytes())
+            expected = sum(len(source["files"]) for source in sources.values())
+            self.assertEqual(stage_references.stage(root), expected)
             self.assertEqual((root / "asset_formats/LICENSE.txt").read_bytes(),
                              (stage_references.ROOT.parents[1] / "resources/metadata/LICENSE.txt").read_bytes())
             with self.assertRaises(FileExistsError):

@@ -43,6 +43,12 @@ struct AssetHeader
     std::vector<HeaderField> fields;
 };
 
+// Inspect a fixed legacy MESH, TEX or MDF2 header without following offsets.
+// version is the filename suffix. Only TEX repeats that number in the header.
+[[nodiscard]] AssetHeader read_legacy_render_header(
+    std::string_view kind, std::uint32_t version, std::span<const std::byte> prefix,
+    std::uintmax_t file_size);
+
 // Supply authenticated layout tables and the complete header prefix.
 // The shared MOTTree, RTEX and joint graph layouts have no game list.
 // File-relative offsets are reported as data and never dereferenced.

@@ -4,6 +4,8 @@ Start with the [build steps](../../README.md#requirements). Run examples from th
 
 For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
 
+For paired RE2 geometry and material validation, see [static model inspection](RE2_STATIC_MODELS.md).
+
 ### Display help
 
 On Linux

@@ -1,0 +1,12 @@
+{
+  "repository": "kagenocookie/REE-Lib-Resources",
+  "revision": "3f14ace91dff014b3767f124e5c67212e35c02e1",
+  "profile": "re2-legacy",
+  "files": {
+    "file_extensions.json": {
+      "size": 13803,
+      "sha256": "26acb4399e6c89ab28e420e44c2eb7ba3e5261718788a3195d835fe553808728",
+      "git_blob_sha1": "57942b05220398ede2a9c4d1bfe96ce1bda6e4e9"
+    }
+  }
+}

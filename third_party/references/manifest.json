@@ -844,7 +844,8 @@
       "LICENSE": "46780a95a19198591e6094b99cd906dc9c7eda80",
       "RE_Engine_MDF.bt": "c818d2718c0f4b8b9d7da55020d73423038c688f",
       "RE_Engine_MESH.bt": "05db185af06e501be18733f2f86592ba72e9f6c6",
-      "RE_Engine_TEX.bt": "c5ba4cb8fb2c1096db4ca1c7fde9523c40f2a6ec"
+      "RE_Engine_TEX.bt": "c5ba4cb8fb2c1096db4ca1c7fde9523c40f2a6ec",
+      "RE_Engine_UVAR.bt": "4be19dcbeeb603e4c76eca95eaae8a1ec70ed4f3"
     }
   },
   "seifhassine/REasy": {

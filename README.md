@@ -40,6 +40,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
+| Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
 | Export and restore a copy | Unchanged export or one verified fixed-width game-rank edit | [Export safeguards](docs/development/RE3_RANK_EXPORT.md) |
 | Find and extract resources | Eight bundled and 17 optional Ekey dictionaries, STM and x64 folders and a plain KPKA 4.0 subset, including raw DEFLATE and Zstandard | [Resource mounts](docs/development/RESOURCE_MOUNTS.md) |
@@ -61,11 +62,11 @@ REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICE
 | Project | Contribution | Notice |
 | --- | --- | --- |
 | [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
-| [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture and material layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
+| [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture, material and variable layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
 | [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material binding examples | [shadowcookie](third_party/references/scene_binding/LICENSE) |
-| [REasy](https://github.com/seifhassine/REasy) | RSZ schemas, game settings and asset tables | [Battlezone](resources/metadata/LICENSE.txt) |
+| [REasy](https://github.com/seifhassine/REasy) | RSZ schemas, game settings, asset tables and format profiles | [Battlezone](resources/metadata/LICENSE.txt) |
 | [REE.PAK.Tool](https://github.com/Ekey/REE.PAK.Tool) | Archive path dictionaries | [Ekey and contributors](resources/metadata/path_lists/NOTICE.txt) |
-| [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources) | RE3 format versions and metadata | [shadowcookie](resources/format_profiles/LICENSE) |
+| [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources) | RE2 and RE3 format versions and RE3 metadata | [shadowcookie](resources/format_profiles/LICENSE) |
 | [RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib) | File parsing, serialization and resource references | [shadowcookie](third_party/references/serialization/LICENSE) |
 | [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor) | Scene, animation, application and rendering references | [shadowcookie](third_party/references/editor/LICENSE) |
 | [REFramework](https://github.com/praydog/REFramework) | API and runtime type references | [praydog](third_party/references/runtime_sdk/LICENSE) |

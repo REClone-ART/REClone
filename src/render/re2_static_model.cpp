@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -59,6 +60,7 @@ Position position(BinaryReader& reader)
 std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix)
 {
     auto path = resource::normalize_path(label(bytes, offset, true), resource::PathRoot::X64);
+    if (suffix == ".tex" && path.ends_with(".rtex")) suffix = ".rtex";
     require(path.ends_with(suffix), "Unexpected RE2 material resource extension.");
     const auto version = resource::format_version("re2", suffix.substr(1));
     require(version.has_value(), "Unresolved RE2 material resource version.");
@@ -66,15 +68,21 @@ std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suf
     return path;
 }
 
-std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
+} // namespace
+
+std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
 {
+    require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
     (void)resource::read_legacy_render_header("mdf2", 10, bytes, bytes.size());
     auto header = section(bytes, 4, 12);
-    require(header.read_u16() == 1 && header.read_u16() == slots && header.read_u64() == 0,
+    const auto revision = header.read_u16();
+    const auto slots = header.read_u16();
+    require(revision == 1 && slots && slots <= 255 && header.read_u64() == 0,
             "Unsupported MDF revision, material count or options.");
     const auto table_end = 16u + 64u * slots;
     auto rows = section(bytes, 16, table_end - 16);
     std::vector<StaticMaterial> result;
+    std::set<std::string> material_names;
     std::uint64_t next_texture = table_end;
     std::uint64_t next_property = 0;
     std::uint64_t first_property = 0;
@@ -94,7 +102,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
         const auto texture_table = rows.read_u64();
         const auto values = rows.read_u64();
         const auto master = rows.read_u64();
-        require(properties && textures && properties <= 1024 && textures <= 256 && size % 4 == 0,
+        require(properties && properties <= 1024 && textures <= 256 && size % 4 == 0,
                 "Unsupported material descriptor counts or size.");
         entries += properties + textures;
         require(entries <= 8192, "Material descriptor budget exceeded.");
@@ -105,6 +113,15 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
         {
             first_property = property_table;
             first_value = values;
+        }
+        if (!textures)
+        {
+            // A textureless row shares the next descriptor cursor. A zeroed count
+            // must not silently skip an existing block of texture descriptors.
+            const auto next = i + 1 == slots ? first_property :
+                section(bytes, 16 + (i + 1) * 64 + 40, 8).read_u64();
+            require(texture_table == next_texture && texture_table == next,
+                    "Inconsistent empty MDF texture table.");
         }
         require(texture_table >= next_texture && property_table >= next_property && values >= next_value,
                 "Overlapping or unordered MDF tables.");
@@ -141,6 +158,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
             require(unique, "Duplicate material parameter.");
             for (std::uint32_t c = 0; c < count; ++c) entry->second.push_back(scalar(floats));
         }
+        require(material_names.insert(material.name).second, "Ambiguous MDF material name.");
         result.push_back(std::move(material));
     }
     require(next_texture <= first_property && next_property <= first_string,
@@ -148,10 +166,13 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
     return result;
 }
 
+namespace
+{
 void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t count,
                     std::uint64_t remap, std::uint64_t names, std::uint64_t buffer)
 {
-    auto materials = read_materials(mdf, count);
+    auto materials = read_re2_materials(mdf);
+    require(materials.size() == count, "Mesh and MDF material counts differ.");
     auto table = section(mesh, remap, count * 2);
     auto offsets = section(mesh, names, count * 8);
     require(remap + count * 2 <= names && names + count * 8 <= buffer && buffer <= mesh.size(),
@@ -165,7 +186,7 @@ void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t c
     }
     std::map<std::string, std::size_t> by_name;
     for (const auto& material : materials)
-        require(by_name.emplace(material.name, material.mdf_index).second, "Ambiguous MDF material name.");
+        by_name.emplace(material.name, material.mdf_index);
     for (unsigned i = 0; i < count; ++i)
     {
         const auto index = table.read_u16();

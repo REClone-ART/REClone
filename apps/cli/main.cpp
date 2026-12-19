@@ -77,6 +77,9 @@ void print_help()
         << "  reclone metadata clip --game <game> [--class <name>] [--root <dir>]\n"
         << "  reclone metadata inspect --game <game> [--root <dir>] [--class <name>] [--enum <name>]\n"
         << "  reclone reference inspect <root|--bundled> --profile re3-legacy [--lookup <name>]\n"
+        << "  reclone reference inspect <root|--bundled> --game <key> [--lookup <name>]\n"
+        << "  reclone reference verify <root|--bundled>\n"
+        << "  reclone resource formats [--game <key>]\n"
         << "  reclone resource profiles\n"
         << "  reclone resource list --profile <id> [--stm <dir> | --x64 <dir>] [--pak <file>] [--names <list> | --bundled-names]\n"
         << "    [--offset <index>] [--limit <count>]\n"
@@ -98,7 +101,7 @@ void print_help()
 
         << "Commands:\n"
         << "  metadata inspect  Inspect offline schemas, scene hints and game-specific resources\n"
-        << "  reference inspect Verify RE3 reference files and look up exact metadata names\n"
+        << "  reference inspect Verify game reference files and look up exact metadata names\n"
         << "  resource          Index local STM, x64 or plain PAK 4.0 sources and resolve paths as JSON\n"
         << "  scene inspect     Inspect RE3 SCN.20 scene tables and RSZ v16 as JSON\n"
         << "  user inspect      Read a standalone RE3 USER.2 / RSZ v16 structure\n"

@@ -1,10 +1,11 @@
 #include "reference_command.hpp"
 #include "offline_data.hpp"
-#include "sha256.hpp"
-#include "user_io.hpp"
+#include "game_resources.hpp"
+#include "reclone/resource/format_versions.hpp"
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -22,46 +23,67 @@ constexpr char manifest[] =
 #include "re3_references.inc"
 ;
 
-Json read_reference(const Path& root, const std::string& name, const Json& pin)
+const Json& catalog()
 {
-    const auto path = root / "re3" / name;
-    if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path)))
-    {
-        throw std::runtime_error("Expected regular RE3 reference file: " + name);
-    }
-    const auto size = pin.at("size").get<std::size_t>();
-    const auto data = user_io::read_file(path, size);
-    if (data.size() != size || sha256(data) != pin.at("sha256").get<std::string>())
-    {
-        throw std::runtime_error("RE3 reference size or SHA-256 mismatch: " + name);
-    }
-    return Json::parse(data);
+    static const Json data = Json::parse(
+#include "format_catalog.inc"
+    );
+    return data;
 }
 
-Json inspect(const Path& root, const std::string& key)
+Json verify(const Path& root)
 {
-    const auto pins = Json::parse(manifest);
-    Json report = {{"profile", pins.at("profile")}, {"revision", pins.at("revision")},
-                   {"repository", pins.at("repository")}, {"patches_applied", 0},
-                   {"verified_files", Json::array()}, {"matches", Json::object()}};
+    const auto& pins = catalog();
+    for (const auto& [name, pin] : pins.at("files").items())
+    {
+        (void)read_offline_table(root, name, pins);
+    }
+    return {{"repository", pins.at("repository")}, {"revision", pins.at("revision")},
+            {"verified_files", pins.at("files").size()}};
+}
+
+Json inspect(const Path& root, const std::string& game, const std::string& key, bool legacy)
+{
+    const auto& pins = catalog();
+    Json report = {{legacy ? "profile" : "game", legacy ? "re3-legacy" : game},
+                   {"revision", pins.at("revision")}, {"repository", pins.at("repository")},
+                   {"patches_applied", 0}, {"verified_files", Json::array()}, {"matches", Json::object()}};
     if (!key.empty())
     {
         report["lookup"] = key;
     }
-    auto group = [&](const char* category, const Json& entries) {
+    auto group = [&](const std::string& category, const Json& entries) {
         report["counts"][category] = entries.size();
         if (!key.empty() && entries.contains(key))
         {
             report["matches"][category] = entries.at(key);
         }
     };
-    for (const auto& [name, pin] : pins.at("files").items())
+    if (!legacy)
     {
-        const auto doc = read_reference(root, name, pin);
+        const std::string name = "global/file_extensions.json";
+        const auto tables = Json::parse(read_offline_table(root, name, pins));
+        group("global_extensions", tables.at(game).at("Info"));
         report["verified_files"].push_back(name);
+    }
+    const auto prefix = game + "/";
+    for (const auto& [path, pin] : pins.at("files").items())
+    {
+        if (!path.starts_with(prefix)) continue;
+        const auto name = path.substr(prefix.size());
+        const auto bytes = read_offline_table(root, path, pins);
+        report["verified_files"].push_back(legacy ? name : path);
+        if (name.ends_with(".list"))
+        {
+            // These are comparison lists. Only the Ekey catalog selects mount names.
+            report["counts"]["path_list_lines"] = std::count(bytes.begin(), bytes.end(), '\n') +
+                (!bytes.empty() && bytes.back() != '\n');
+            continue;
+        }
+        const auto doc = Json::parse(bytes);
         if (name == "file_extensions.json")
         {
-            if (doc.at("Versions") != pins.at("versions"))
+            if (legacy && doc.at("Versions") != Json::parse(manifest).at("versions"))
             {
                 throw std::runtime_error("RE3 version map disagrees with the compiled profile.");
             }
@@ -73,11 +95,16 @@ Json inspect(const Path& root, const std::string& key)
             group("enums", doc.at("Enums"));
             group("subclass_lists", doc.at("Subclasses"));
         }
-        else if (name == "efx_structs.json")
+        else if (name == "rsz_template.json" || name == "rszsf6.json")
         {
-            group("effect_attributes", doc.at("AttributeTypes"));
-            group("effect_structs", doc.at("Structs"));
-            group("effect_enums", doc.at("Enums"));
+            group("schema_ids", doc);
+        }
+        else if (name == "efx_structs.json" || name == "efx_structs_base.json")
+        {
+            const std::string kind = name == "efx_structs_base.json" ? "base_effect_" : "effect_";
+            group(kind + "attributes", doc.at("AttributeTypes"));
+            group(kind + "structs", doc.at("Structs"));
+            group(kind + "enums", doc.at("Enums"));
         }
         else if (name == "pfb_ref_props.json")
         {
@@ -111,18 +138,26 @@ Json inspect(const Path& root, const std::string& key)
 
 int handle_reference_command(int argc, char* argv[])
 {
-    if ((argc != 6 && argc != 8) || std::string_view(argv[2]) != "inspect" ||
-        !argv[3][0] || (std::string_view(argv[3]).starts_with("--") && std::string_view(argv[3]) != "--bundled") ||
-        std::string_view(argv[4]) != "--profile" || std::string_view(argv[5]) != "re3-legacy" ||
+    const bool check = argc == 4 && std::string_view(argv[2]) == "verify";
+    const bool inspect_args = (argc == 6 || argc == 8) && std::string_view(argv[2]) == "inspect";
+    const bool legacy = inspect_args && std::string_view(argv[4]) == "--profile" &&
+                        std::string_view(argv[5]) == "re3-legacy";
+    const bool known_game = inspect_args && std::string_view(argv[4]) == "--game" &&
+        std::ranges::any_of(resource::format_versions(), [&](const auto& row) { return row.game == argv[5]; });
+    if ((!check && !legacy && !known_game) || !argv[3][0] ||
+        (std::string_view(argv[3]).starts_with("--") && std::string_view(argv[3]) != "--bundled") ||
         (argc == 8 && (std::string_view(argv[6]) != "--lookup" || !argv[7][0] ||
                        std::string_view(argv[7]).starts_with("--"))))
     {
-        std::cerr << "Usage: reclone reference inspect <root|--bundled> --profile re3-legacy [--lookup <name>]\n";
+        std::cerr << "Usage: reclone reference inspect <root|--bundled> "
+                     "(--game <key> | --profile re3-legacy) [--lookup <name>]\n"
+                     "       reclone reference verify <root|--bundled>\n";
         return 2;
     }
     const auto root = std::string_view(argv[3]) == "--bundled" ?
         offline_root().parent_path() / "format_profiles" : Path(argv[3]);
-    const auto report = inspect(root, argc == 8 ? argv[7] : "");
+    const auto report = check ? verify(root) :
+        inspect(root, legacy ? "re3" : argv[5], argc == 8 ? argv[7] : "", legacy);
     std::cout << report.dump(2) << '\n';
     return argc == 8 && report.at("matches").empty() ? 3 : 0;
 }

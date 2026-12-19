@@ -1,5 +1,7 @@
 #include "asset_command.hpp"
 #include "offline_data.hpp"
+#include "game_resources.hpp"
+#include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
 
 #include <nlohmann/json.hpp>
@@ -58,6 +60,32 @@ Json attribute_summary(const render::Re2StaticModel& model)
             {"uv1", bounds(&render::StaticVertexAttributes::uv1)}};
 }
 
+void report_materials(Json& result, std::span<const render::StaticMaterial> rows)
+{
+    Json materials = Json::array();
+    std::set<std::string> paths;
+    for (const auto& material : rows)
+    {
+        paths.insert(material.master);
+        for (const auto& item : material.textures) paths.insert(item.second);
+        materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
+                             {"master", material.master}, {"textures", material.textures},
+                             {"properties", material.parameters}});
+    }
+    // Dictionary membership is independent of files in an optional local mount.
+    std::istringstream names(bundled_names("re2-legacy"));
+    std::string line;
+    Json listed = Json::object();
+    for (const auto& key : paths) listed[key] = false;
+    while (std::getline(names, line))
+    {
+        if (line.ends_with('\r')) line.pop_back();
+        if (paths.contains(line)) listed[line] = true;
+    }
+    result["materials"] = std::move(materials);
+    result["listed"] = std::move(listed);
+}
+
 Json report(const render::Re2StaticModel& model, std::optional<std::size_t> index)
 {
     Json result = {{"profile", "re2-legacy"}, {"vertices", model.positions.size()},
@@ -79,55 +107,87 @@ Json report(const render::Re2StaticModel& model, std::optional<std::size_t> inde
                          {"first_index", draw.first_index}, {"index_count", draw.index_count},
                          {"base_vertex", draw.base_vertex}, {"vertex_count", draw.vertex_count}});
 
-    Json materials = Json::array();
-    std::set<std::string> paths;
-    for (const auto& material : model.materials)
-    {
-        paths.insert(material.master);
-        for (const auto& item : material.textures) paths.insert(item.second);
-        materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
-                             {"master", material.master}, {"textures", material.textures},
-                             {"properties", material.parameters}});
-    }
-    // Only consult the authenticated dictionary. Never open a path from the MDF.
-    std::istringstream names(bundled_names("re2-legacy"));
-    std::string line;
-    Json listed = Json::object();
-    for (const auto& key : paths) listed[key] = false;
-    while (std::getline(names, line))
-    {
-        if (line.ends_with('\r')) line.pop_back();
-        if (paths.contains(line)) listed[line] = true;
-    }
     result["draws"] = std::move(draws);
-    result["materials"] = std::move(materials);
-    result["listed"] = std::move(listed);
+    report_materials(result, model.materials);
     return result;
+}
+
+void bind_textures(Json& result, std::span<const render::StaticMaterial> materials,
+                   const std::filesystem::path& root)
+{
+    resource::Options options;
+    options.root = resource::PathRoot::X64;
+    options.max_bytes = 32u << 20;
+    options.cache_bytes = 0;
+    resource::Catalog catalog({{resource::Source::X64, root}}, options);
+    const auto bound = render::load_re2_material_textures(materials, catalog);
+    for (std::size_t i = 0; i < bound.material_slots.size(); ++i)
+        result["materials"][i]["texture_bindings"] = bound.material_slots[i];
+    Json textures = Json::array();
+    for (const auto& entry : bound.textures)
+    {
+        auto row = texture_summary(entry.texture, !entry.streaming_key.empty());
+        row["key"] = entry.key;
+        if (!entry.streaming_key.empty()) row["streaming_key"] = entry.streaming_key;
+        textures.push_back(std::move(row));
+    }
+    result["decoded_textures"] = std::move(textures);
+}
+
+int usage()
+{
+    std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
+                 "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n";
+    return 2;
 }
 } // namespace
 
 int handle_asset_command(int argc, char* argv[])
 {
-    std::optional<std::size_t> index;
-    if (argc == 10 && std::string_view(argv[8]) == "--vertex")
+    if (argc >= 3 && std::string_view(argv[2]) == "materials")
     {
-        std::string_view token = argv[9];
-        std::size_t value{};
-        const auto end = token.data() + token.size();
-        const auto parsed = std::from_chars(token.data(), end, value);
-        if (parsed.ec == std::errc{} && parsed.ptr == end) index = value;
+        if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||
+            std::string_view(argv[5]) != "re2-legacy" ||
+            (argc == 8 && (std::string_view(argv[6]) != "--x64" || !argv[7][0])))
+            return usage();
+        const auto mdf = input(argv[3], ".mdf2.10", 16u * 1024 * 1024);
+        const auto rows = render::read_re2_materials(std::as_bytes(std::span(mdf)));
+        Json result = {{"profile", "re2-legacy"}};
+        report_materials(result, rows);
+        if (argc == 8) bind_textures(result, rows, argv[7]);
+        std::cout << result.dump(2) << '\n';
+        return 0;
     }
-    if ((argc != 8 && !index) || std::string_view(argv[2]) != "inspect" ||
+    if (argc < 8 || argc % 2 || std::string_view(argv[2]) != "inspect" ||
         std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile" ||
         std::string_view(argv[7]) != "re2-legacy")
+        return usage();
+
+    std::optional<std::size_t> index;
+    std::optional<std::filesystem::path> root;
+    for (int i = 8; i < argc; i += 2)
     {
-        std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy [--vertex <index>]\n";
-        return 2;
+        const std::string_view option = argv[i];
+        const std::string_view token = argv[i + 1];
+        if (option == "--x64" && !root && !token.empty())
+            root = argv[i + 1];
+        else if (option == "--vertex" && !index)
+        {
+            std::size_t value{};
+            const auto end = token.data() + token.size();
+            const auto parsed = std::from_chars(token.data(), end, value);
+            if (parsed.ec != std::errc{} || parsed.ptr != end) return usage();
+            index = value;
+        }
+        else return usage();
     }
     const auto mesh = input(argv[3], ".mesh.1808312334", 128u * 1024 * 1024);
     const auto mdf = input(argv[5], ".mdf2.10", 16u * 1024 * 1024);
     const auto model = render::read_re2_static_model(std::as_bytes(std::span(mesh)), std::as_bytes(std::span(mdf)));
-    std::cout << report(model, index).dump(2) << '\n';
+    auto result = report(model, index);
+    if (root) bind_textures(result, model.materials, *root);
+    std::cout << result.dump(2) << '\n';
     return 0;
 }
 } // namespace reclone::cli

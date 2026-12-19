@@ -62,6 +62,9 @@ struct Re2StaticModel
     std::vector<StaticVertexAttributes> attributes;
 };
 
+// MDF2.10 rows in file order. Texture and render-target names are references only.
+[[nodiscard]] std::vector<StaticMaterial> read_re2_materials(std::span<const std::byte> mdf);
+
 // Strict subset of RE2 MESH.1808312334 and MDF2.10. One LOD, planar position,
 // packed normal/tangent and two UV streams, 16-bit triangle indices.
 // Reads all four vertex planes and material bindings. Never opens referenced paths.

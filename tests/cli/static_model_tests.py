@@ -1,6 +1,7 @@
 """Generate two independent legacy asset tables. No game files needed."""
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -8,6 +9,8 @@ import struct
 import subprocess
 import tempfile
 import unittest
+
+from texture_tests import BLUE, RED, texture
 
 
 def mesh_fixture():
@@ -36,7 +39,7 @@ def mesh_fixture():
     return data
 
 
-def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex"):
+def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex", maps=None):
     data = bytearray(240)
     struct.pack_into("<4shhQ", data, 0, b"MDF\0", 1, 2, 0)
 
@@ -47,11 +50,15 @@ def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex"):
 
     labels = [label(s) for s in names]
     master = label("Library/Surface.mmtr")
-    slot, tex, key = label("ColorMap"), label(path), label("Tint")
+    if maps is None:
+        maps = [("ColorMap", path)] * 2
+    descriptors = [(label(slot), label(tex)) for slot, tex in maps]
+    key = label("Tint")
     values = len(data)
     for i, name in enumerate(labels):
         struct.pack_into("<Q6I4Q", data, 16 + 64 * i, name, 0, 16, 1, 1, 0, 0,
                          192 + i * 24, 144 + i * 24, values + i * 16, master)
+        slot, tex = descriptors[i]
         struct.pack_into("<QIIQ", data, 144 + i * 24, slot, 0, 0, tex)
         struct.pack_into("<QIIII", data, 192 + i * 24, key, 0, 0, 3, 4)
         data.extend(struct.pack("<4f", 0, 0.125, 0.25, i))
@@ -95,6 +102,96 @@ class StaticModelTests(unittest.TestCase):
         # A reordered MDF must bind by name, independently of mesh slot and string table order.
         result = self.inspect(mesh_fixture(), material_fixture(("Steel", "Stone")))
         self.assertEqual([m["mdf_index"] for m in result["materials"]], [0, 1])
+
+    def test_bind_textures_in_mesh_order(self):
+        x64 = self.root / "x64"
+        for folder in (x64 / "Paint", x64 / "streaming/Paint"):
+            folder.mkdir(parents=True)
+        (x64 / "Paint/Color.tex.10").write_bytes(texture())
+        (x64 / "streaming/Paint/Color.tex.10").write_bytes(texture(high=True))
+        (x64 / "Paint/Bump.tex.10").write_bytes(texture(fmt=98))
+        maps = [("BaseMetalMap", "Paint/Color.tex"), ("NormalRoughnessMap", "Paint/Bump.tex")]
+        mdf = material_fixture(maps=maps)
+        plain = self.inspect(mesh_fixture(), mdf, extra=("--vertex", "0"))
+        result = self.inspect(mesh_fixture(), mdf, extra=("--x64", x64, "--vertex", "0"))
+        bump, color = result.pop("decoded_textures")
+        self.assertEqual([m.pop("texture_bindings") for m in result["materials"]],
+                         [{"NormalRoughnessMap": 0}, {"BaseMetalMap": 1}])
+        self.assertEqual(result, plain)
+        self.assertEqual((bump["key"], bump["dxgi_format"]), ("natives/x64/paint/bump.tex.10", 98))
+        self.assertFalse(bump["paired"])
+        self.assertNotIn("streaming_key", bump)
+        self.assertEqual(bump["mips"][0]["rgba_sha256"], hashlib.sha256(RED * 6).hexdigest())
+        self.assertEqual(color["streaming_key"], "natives/x64/streaming/paint/color.tex.10")
+        self.assertTrue(color["srgb"] and color["paired"])
+        self.assertEqual(color["mips"][1:], bump["mips"])
+        self.assertEqual(color["mips"][0]["rgba_sha256"],
+                         hashlib.sha256((RED * 4 + BLUE * 2) * 4).hexdigest())
+
+    def test_shared_texture_and_slot_color_space(self):
+        x64 = self.root / "x64"
+        x64.mkdir()
+        (x64 / "color.tex.10").write_bytes(texture())
+        args = ("--vertex", "1", "--x64", x64)
+        maps = [("BaseMetalMap", "Color.tex"), ("BaseMetalMap", "color.tex")]
+        result = self.inspect(mesh_fixture(), material_fixture(maps=maps), extra=args)
+        self.assertEqual(len(result["decoded_textures"]), 1)
+        self.assertEqual([m["texture_bindings"] for m in result["materials"]], [{"BaseMetalMap": 0}] * 2)
+        maps[0] = ("NormalRoughnessMap", "color.tex")
+        self.inspect(mesh_fixture(), material_fixture(maps=maps), 1, extra=args)
+
+    def test_materials_without_geometry(self):
+        x64 = self.root / "x64"
+        x64.mkdir()
+        (x64 / "color.tex.10").write_bytes(texture())
+        path = self.root / "surface.mdf2.10"
+        args = [cli, "asset", "materials", path, "--profile", "re2-legacy"]
+        maps = [("BaseMetalMap", "Color.tex"), ("Rec_RTT", "Target.rtex")]
+        path.write_bytes(material_fixture(maps=maps))
+        plain = json.loads(subprocess.check_output(args))
+        self.assertNotIn("decoded_textures", plain)
+        self.assertNotIn("draws", plain)
+        self.assertEqual([m["name"] for m in plain["materials"]], ["Stone", "Steel"])
+        self.assertEqual(plain["materials"][1]["textures"]["Rec_RTT"], "natives/x64/target.rtex.4")
+        bound = json.loads(subprocess.check_output([*args, "--x64", x64]))
+        self.assertEqual([m["texture_bindings"] for m in bound["materials"]], [{"BaseMetalMap": 0}, {}])
+        self.assertEqual(len(bound["decoded_textures"]), 1)
+        for bad in (material_fixture(("Stone", "Stone")), material_fixture(path="../Target.rtex"),
+                    material_fixture(path="Target.rtex.4"), material_fixture()[:32]):
+            path.write_bytes(bad)
+            run = subprocess.run(args, capture_output=True)
+            self.assertEqual((run.returncode, run.stdout), (1, b""))
+
+    def test_textureless_material_shares_next_cursor(self):
+        data = material_fixture()
+        struct.pack_into("<I", data, 36, 0)
+        # Move the remaining descriptor into the first position and point both
+        # rows at it. The original property and string offsets stay valid.
+        data[144:168] = data[168:192]
+        for offset in (56, 120):
+            struct.pack_into("<Q", data, offset, 144)
+        result = self.inspect(mesh_fixture(), data)
+        self.assertEqual(result["materials"][1]["textures"], {})
+        self.assertEqual(result["materials"][0]["textures"]["ColorMap"], "natives/x64/paint/color.tex.10")
+
+    def test_texture_binding_errors(self):
+        x64 = self.root / "x64"
+        (x64 / "streaming").mkdir(parents=True)
+        mesh = mesh_fixture()
+        mdf = material_fixture(maps=[("BaseMetalMap", "color.tex"), ("Other", "unused.tex")])
+        args = ("--x64", x64)
+        self.inspect(mesh, mdf, 1, extra=args)
+        base = x64 / "color.tex.10"
+        base.write_bytes(texture(fmt=98))
+        self.inspect(mesh, mdf, 1, extra=args)
+        base.write_bytes(texture())
+        self.assertEqual(self.inspect(mesh, mdf, extra=args)["materials"][0]["texture_bindings"], {})
+        high = x64 / "streaming/color.tex.10"
+        for bad in (b"", texture(high=True)[:-1], texture(high=True, fmt=98)):
+            high.write_bytes(bad)
+            self.inspect(mesh, mdf, 1, extra=args)
+        for bad in (args + args, ("--x64",), ("--x64", ""), ("--vertex", "0", "--vertex", "0")):
+            self.inspect(mesh, mdf, 2, extra=bad)
 
     def test_vertex_planes_across_draws(self):
         mesh, mdf = mesh_fixture(), material_fixture()

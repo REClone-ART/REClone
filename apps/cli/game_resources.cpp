@@ -92,12 +92,7 @@ Json texture_report(const Path& base, const Path& streaming)
     const auto low = read(base);
     const auto high = streaming.empty() ? std::vector<std::uint8_t>{} : read(streaming);
     const auto decoded = render::read_re2_texture(std::as_bytes(std::span(low)), std::as_bytes(std::span(high)));
-    Json mips = Json::array();
-    for (const auto& mip : decoded.levels)
-        mips.push_back({{"width", mip.width}, {"height", mip.height}, {"rgba_sha256", sha256(mip.rgba)}});
-    return {{"dxgi_format", decoded.dxgi_format}, {"srgb", decoded.dxgi_format == 99},
-            {"streaming_flag", decoded.has_streaming_sibling}, {"paired", !high.empty()},
-            {"mips", std::move(mips)}};
+    return texture_summary(decoded, !high.empty());
 }
 
 Json version_candidates(std::uint32_t version)
@@ -221,6 +216,16 @@ int usage()
     return 2;
 }
 } // namespace
+
+Json texture_summary(const render::Re2Texture& decoded, bool paired)
+{
+    Json mips = Json::array();
+    for (const auto& mip : decoded.levels)
+        mips.push_back({{"width", mip.width}, {"height", mip.height}, {"rgba_sha256", sha256(mip.rgba)}});
+    return {{"dxgi_format", decoded.dxgi_format}, {"srgb", decoded.dxgi_format == 99},
+            {"streaming_flag", decoded.has_streaming_sibling}, {"paired", paired},
+            {"mips", std::move(mips)}};
+}
 
 int handle_game_resources(int argc, char* argv[])
 {

@@ -12,6 +12,24 @@ namespace reclone::render
 {
 using Position = std::array<float, 3>;
 
+struct StaticVertexAttributes
+{
+    // XYZ are signed normalized components, without unit-length correction.
+    // Keep all source lanes, including normal W and the -128/-127 distinction.
+    std::array<std::int8_t, 4> packed_normal;
+    std::array<std::int8_t, 4> packed_tangent;
+    std::array<float, 3> normal;
+    std::array<float, 3> tangent;
+    std::array<float, 2> uv0;
+    std::array<float, 2> uv1;
+
+    // Bitangent direction is sign * cross(normal, tangent). Zero has no sign.
+    [[nodiscard]] int handedness() const noexcept
+    {
+        return (packed_tangent[3] > 0) - (packed_tangent[3] < 0);
+    }
+};
+
 struct StaticDraw
 {
     std::uint8_t group;
@@ -40,11 +58,13 @@ struct Re2StaticModel
     std::vector<StaticMaterial> materials; // In mesh slot order.
     Position minimum;
     Position maximum;
+    // One entry per position. Both arrays use draw.base_vertex + local index.
+    std::vector<StaticVertexAttributes> attributes;
 };
 
 // Strict subset of RE2 MESH.1808312334 and MDF2.10. One LOD, planar position,
-// packed normal/tangent and two UV streams, 16-bit triangle indices. Reads
-// positions, topology and material bindings. Never opens referenced paths.
+// packed normal/tangent and two UV streams, 16-bit triangle indices.
+// Reads all four vertex planes and material bindings. Never opens referenced paths.
 [[nodiscard]] Re2StaticModel read_re2_static_model(std::span<const std::byte> mesh,
                                                    std::span<const std::byte> mdf);
 } // namespace reclone::render

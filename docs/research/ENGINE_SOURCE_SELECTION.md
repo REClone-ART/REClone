@@ -4,6 +4,10 @@ REClone already has a native scene graph, archive catalog, binary I/O and a part
 
 The [GitHub topic](https://github.com/topics/re-engine) search returned 65 repositories including forks. We screened descriptions for standalone asset handling and the projects named in the handoff. We compared all 8,308 blob paths and Git IDs in 35 pinned trees, including 24 topic results and 11 additional sources. We read selected source files and root licenses. This was an inventory comparison, with no claim of a line-by-line code audit or a test of every upstream application.
 
+## Game profiles and serialization
+
+The [current inventory and compatibility limits](../development/FORMAT_PROFILES.md) cover the complete RE-Engine-Lib and REE-Lib-Resources snapshots. A recheck of all 35 default branch heads in the comparison below found changes in two projects. The [editor update](https://github.com/kagenocookie/REE-Content-Editor/compare/cf63f539f79663825e94812d216860080e4d9ea6...d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1) changes disk-path matching and the ImageSharp dependency in two existing reference files. Both are included. The REFramework change affects only a Lua regression test outside our selection. The table below preserves the original review counts.
+
 ## Static model compatibility review
 
 The comparison against [REClone after the header reader](https://github.com/REClone-ART/REClone/tree/48033ac497df5b87bcfa56fc782d757193e0a3ac) covered the default branch tips of all 35 projects in the [original inventory](#repository-comparison). Their 8,308 blob paths include documentation, tools and assets. Only REFramework had moved from the recorded pins. Its [new revision](https://github.com/praydog/REFramework/tree/7c142f2dcfbed3d53284af0844d60cb454c9d403) changed a Lua regression test outside the selection. All 836 existing source-manifest entries, including notices, retained their upstream Git IDs. The review compared inventories and read selected implementations. It did not build every upstream project.

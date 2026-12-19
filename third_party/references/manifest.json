@@ -4,6 +4,8 @@
     "root": "serialization",
     "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
     "files": {
+      ".editorconfig": "25196199531e7cf58f202cf50ce9ffc25cf0997e",
+      ".gitignore": "7b44980da011a8ee713f654316bde9f364c564fc",
       "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
       "REE-Lib.Generators/Diagnostics.cs": "ae0e590b5694f6b075c019a2df2e34ee1741ff75",
       "REE-Lib.Generators/REE-Lib.Generators.csproj": "703ea6e85261422d99329669ca0106898e90c837",
@@ -14,6 +16,7 @@
       "REE-Lib.Tools/REE-Lib.Tools.csproj": "95a3f07dd48a6ea1b932979e9e6d4be7ee89921f",
       "REE-Lib.Tools/ResourceTools.cs": "dfae5e86b2779336f908f91e9d4b02e54f0367fd",
       "REE-Lib.Tools/Rsz010TemplateGenerator.cs": "aff8e36392e4e2cc177a6c716acfb323801781ed",
+      "REE-Lib.sln": "d5e45ea51f9ad556da1f8d6d728ec8ec453f60eb",
       "REE-Lib/Attributes/RszGeneratorAttributes.cs": "2b568f3ee6bd47021dc8dc4369ec767191813350",
       "REE-Lib/Common/CloneUtils.cs": "5424dd9f0f31e8971fc7950c918b1cd611b78c12",
       "REE-Lib/Common/DataInterpretationException.cs": "1a051512fc08efcbf237021451ed4574e2889c60",
@@ -171,13 +174,14 @@
       "REE-Lib/RszFile/Tmlfsm2File.cs": "1bdd74cbc501a357a9c5dc7010a1b83cc734c66f",
       "REE-Lib/RszFile/UVarFile.cs": "8c0e0b190c5ab02706c28d1552e7916344f0f66c",
       "REE-Lib/RszFile/UserFile.cs": "d4825863f1e71e32be6204296b85c0e70c6fd875",
-      "REE-Lib/RszParser.cs": "7f7d58187cc112bd6ee77141cdb52172d88ba32e"
+      "REE-Lib/RszParser.cs": "7f7d58187cc112bd6ee77141cdb52172d88ba32e",
+      "readme.md": "225e37e3df3f8395805dd36c7e0276a10f4aa5da"
     }
   },
   "kagenocookie/REE-Content-Editor": {
     "review_path": "editor",
     "root": "editor",
-    "revision": "cf63f539f79663825e94812d216860080e4d9ea6",
+    "revision": "d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1",
     "files": {
       "ContentEditor.App.PlatformShared/ContentEditor.App.PlatformShared.csproj": "bb23fb7d66b7582d44462f74ac765df5e665d918",
       "ContentEditor.App.PlatformShared/IDragDropTarget.cs": "cbb52cf22821e54aa6cced7c7f3d0370e6a2e1e3",
@@ -201,7 +205,7 @@
       "ContentEditor.App/BackgroundTasks/RszJsonGeneratorTask.cs": "1fc019adf0d5c3a8df2b2b875fa927c7a1e6981e",
       "ContentEditor.App/BackgroundTasks/TextureConversionTask.cs": "66baa1d49ccd335225e8291ad3d9d80764a51f4e",
       "ContentEditor.App/Configuration/AppConfig.cs": "84ff23a765f82952fbbeb9f07ed05a2927639d6c",
-      "ContentEditor.App/ContentEditor.App.csproj": "a0894d427e1882842c0342e6f9b69e672378768f",
+      "ContentEditor.App/ContentEditor.App.csproj": "cef14bcddd740fc0c8e7d71c2559fa024e6dbd94",
       "ContentEditor.App/Core/AppExtensions.cs": "22ab3e4ba2c70d8c1a25d4e09c767a5196847bb2",
       "ContentEditor.App/Core/AutoUpdater.cs": "355b5769a6ac9f7f49e508d4362811fb234756eb",
       "ContentEditor.App/Core/BookmarkHolder.cs": "28ea106b452b27aa41ae9a598d7992e5ffe63137",
@@ -482,7 +486,7 @@
       "ContentEditor.App/NativeWindows/EditorWindow.cs": "e2defb669e0c21e29d253108fa87bdf711331325",
       "ContentEditor.App/NativeWindows/ImGuiController.cs": "556b3a026e1862cff292ca46bcdbca94df9ee945",
       "ContentEditor.App/NativeWindows/MainWindow.cs": "b830495de68dfb0efeadd1e718be73e5ce0415d9",
-      "ContentEditor.App/NativeWindows/WindowBase.cs": "82cf7f25dddb9e47051ff33f1973380700832e3f",
+      "ContentEditor.App/NativeWindows/WindowBase.cs": "fa620ba22dc392c86f4ea703850dc18708c53bf3",
       "ContentEditor.App/Platforms/FileFilters.cs": "c17f907787e4d0e6a9654539a21df5d279a2ee06",
       "ContentEditor.App/Platforms/FileTypeHelpers.cs": "ae688d876d83a9257c04c2c7f1b8e003f8116c56",
       "ContentEditor.App/Platforms/PlatformUtils.cs": "e7cdcbeb2451342e7eeec65d6d8fa10fe2b2796c",
@@ -883,11 +887,23 @@
       "file_handlers/mesh/profiles/re_rt_profile.py": "a61e839bd8923b095ae0805877518114acead5a8",
       "file_handlers/mesh/profiles/resistance_profile.py": "db4202394f02aacb10ca8171c8de3deff85d3a1d",
       "file_handlers/mesh/profiles/sf6_profile.py": "c9a7ac2997b8c49f3014e272cbb2a6593c60a2b8",
+      "file_handlers/rsz/pfb_16/pfb_structure.py": "76ac78141a3ee373b09a4255b63fbed470655b03",
+      "file_handlers/rsz/rsz_build_utils.py": "900577736588380a5b3e57126ae3704a152281b8",
+      "file_handlers/rsz/rsz_data_types.py": "57879d98622b1fd8caafc45fb57a3d973b285dd4",
+      "file_handlers/rsz/rsz_file.py": "688f49b10cc48129c2d0df113261ae93648a6430",
+      "file_handlers/rsz/scn_18/scn_18_structure.py": "34773316dba2942e79fd6881506bdfa25438034a",
+      "file_handlers/rsz/scn_19/scn_19_structure.py": "ddfe6d101cf5e84a390680ba01bbe5aa8fb6bb0a",
       "file_handlers/tex/dxgi.py": "bbd4d2526f752a911bdc311c7468451ffb818556",
       "file_handlers/tex/flags.py": "15f1d3afa631c68d165418ec6e0e81355485dc8e",
       "file_handlers/tex/profiles.py": "13c769ed2e5c4474ce66f2b773ffa3a1a2b8415e",
       "file_handlers/tex/tex_file.py": "8a7011b811671c8f354cb523f710432b1eeae214",
-      "utils/game_keys.py": "317782bff06da2e19227c44f516c4f38a427030a"
+      "utils/game_keys.py": "317782bff06da2e19227c44f516c4f38a427030a",
+      "utils/hash_util.py": "4d71f0ff726ff807400701c8f739fc03ae44e2c3",
+      "utils/hex_util.py": "b8fe485d8c04625328e88aab63cf49dd31c3074b",
+      "utils/id_manager.py": "f2be944f35dfee6c4e1b10caf97b135ece280659",
+      "utils/number_format.py": "3a5049c0192db12cbfa54d44792a5f5ee7d8a094",
+      "utils/type_registry.py": "361ea8ebc837f341afc16dd5d0acbc0b451dc170",
+      "utils/type_registry_patcher.py": "79c57f1b1eb945f16dd24a80681ee3e8c417b983"
     },
     "shared_license": "resources/metadata/LICENSE.txt"
   },
@@ -899,7 +915,18 @@
       "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
       "addons/ReachForGodot/Components/REMeshComponent.cs": "1ce7dd51cab52063180d5f10bed91dd02cfeb1b4",
       "addons/ReachForGodot/Components/RETransformComponent.cs": "eeeb3fd13740c27d52fa2b4f92cdd23bf31c9b98",
-      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b"
+      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b",
+      "addons/ReachForGodot/game_config/global/rsz_patches.json": "5901d3e3b460be6e7abf0ed2c30cac5a43ac0dcb"
     }
+  },
+  "kagenocookie/REasy": {
+    "review_path": "schema_variants",
+    "root": "schema_variants",
+    "revision": "d146091c39879384d37e688f0e0259252b31ae90",
+    "files": {
+      "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",
+      "resources/data/dumps/rszdd2.json": "70da50b973eceb8c334ec67c5db5937d61c2ca63"
+    },
+    "shared_license": "resources/metadata/LICENSE.txt"
   }
 }

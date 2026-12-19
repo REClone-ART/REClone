@@ -1,10 +1,8 @@
 #include "reclone/resource/path.hpp"
+#include "reclone/resource/format_versions.hpp"
 
-#include <algorithm>
 #include <bit>
-#include <iterator>
 #include <stdexcept>
-#include <utility>
 
 namespace reclone::resource
 {
@@ -12,23 +10,15 @@ namespace
 {
 constexpr std::size_t max_key_bytes = 1024;
 
-// REE-Lib-Resources, MIT (see resources/format_profiles/LICENSE). These are
-// candidates only. Do not select platform, locale, streaming siblings or RT.
-constexpr std::pair<std::string_view, std::string_view> versions[] = {
-#include "re3_versions.inc"
-};
-static_assert(std::ranges::is_sorted(versions));
-
 // Only classify an explicit physical spelling. These never create candidates.
 constexpr std::string_view qualified_suffixes[] = {
 #include "re3_qualified.inc"
 };
 
-std::string_view version_for(std::string_view suffix)
+std::string version_for(std::string_view suffix)
 {
-    const auto it = std::lower_bound(std::begin(versions), std::end(versions), suffix,
-        [](const auto& entry, std::string_view key) { return entry.first < key; });
-    return it != std::end(versions) && it->first == suffix ? it->second : std::string_view{};
+    const auto version = format_version("re3", suffix.substr(1));
+    return version ? "." + std::to_string(*version) : std::string{};
 }
 
 [[noreturn]] void invalid()

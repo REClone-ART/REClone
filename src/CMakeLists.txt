@@ -4,6 +4,7 @@ add_library(reclone_core
     render/re2_texture.cpp
     resource/path.cpp
     resource/game_profile.cpp
+    resource/format_versions.cpp
     render/re2_static_model.cpp
     render/re3_render_profile.cpp
     resource/sound_index.cpp
@@ -47,4 +48,5 @@ target_link_libraries(reclone_core
 )
 
 include(re3_versions.cmake)
+include(format_versions.cmake)
 target_include_directories(reclone_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

@@ -8,3 +8,4 @@ structured_data/** -text -whitespace linguist-vendored
 binary_layouts/** -text -whitespace linguist-vendored
 asset_formats/** -text -whitespace linguist-vendored
 scene_binding/** -text -whitespace linguist-vendored
+schema_variants/** -text -whitespace linguist-vendored

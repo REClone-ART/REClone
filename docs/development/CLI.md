@@ -20,6 +20,17 @@ Windows with a single-configuration Ninja build
 .\build\apps\cli\reclone.exe --help
 ```
 
+### Compare game formats and verify installed files
+
+```bash
+reclone resource formats
+reclone resource formats --game re3rt
+reclone reference verify --bundled
+reclone reference inspect --bundled --game re4 --lookup via.Transform
+```
+
+See [format profiles](FORMAT_PROFILES.md) for all 18 keys, unresolved versions, available tables and the limits of binary support.
+
 ### Identify game candidates and inspect rendering inputs
 
 ```bash

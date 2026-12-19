@@ -99,7 +99,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [x] Per-session bounded cache and cancellation.
 - [x] Explicit RE3 non-RT profile and version dispatch.
 - [ ] Independent checks on build-identified shipping archives.
-- [ ] Additional game profiles and archive layouts.
+- [x] [Compare filename versions and inspect reference metadata across 18 game profiles](FORMAT_PROFILES.md).
+- [ ] Additional game-specific binary readers and archive layouts.
 
 ### Scene and Prefab Infrastructure
 
@@ -132,7 +133,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [ ] Skin weights.
 - [ ] Skeleton reconstruction.
 - [ ] MDF2 material processing.
-- [ ] TEX texture processing.
+- [x] [RE2 BC7 texture decoding and streaming mip validation](RE2_TEXTURES.md).
+- [ ] Additional TEX formats and texture layouts.
 - [ ] Asset conversion.
 - [ ] glTF interoperability.
 - [ ] External engine integration.

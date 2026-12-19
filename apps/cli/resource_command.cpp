@@ -9,6 +9,7 @@
 #include "reclone/resource/catalog.hpp"
 #include "reclone/resource/dependencies.hpp"
 #include "reclone/resource/path.hpp"
+#include "reclone/resource/format_versions.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -54,7 +55,7 @@ struct Request
 [[noreturn]] void usage()
 {
     throw std::invalid_argument(
-        "Usage: reclone resource profiles | list | inspect <path> | extract <path> | deps <path>\n"
+        "Usage: reclone resource profiles | formats [--game <key>] | list | inspect <path> | extract <path> | deps <path>\n"
         "  --profile <id> --stm <dir> or --x64 <dir> or --pak <file> (repeatable)\n"
         "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
@@ -305,6 +306,41 @@ int dependencies(Json& out, Catalog& catalog, const Request& request)
     return graph.unresolved ? 3 : 0;
 }
 
+Json formats(int argc, char* argv[])
+{
+    if (argc != 3 && (argc != 5 || std::string_view(argv[3]) != "--game" || !argv[4][0]))
+    {
+        usage();
+    }
+    const std::string_view game = argc == 5 ? argv[4] : "";
+    Json report = {{"report_version", 1}, {"action", "formats"}};
+    auto number_or_null = [](auto value) { return value ? Json(*value) : Json(nullptr); };
+    for (const auto& row : format_versions())
+    {
+        const auto candidate = row.candidate();
+        if (game.empty())
+        {
+            auto& summary = report["games"][row.game];
+            if (summary.is_null()) summary = {{"candidates", 0}, {"unresolved", 0}};
+            summary[candidate ? "candidates" : "unresolved"].get_ref<Json::number_integer_t&>()++;
+        }
+        else if (row.game == game)
+        {
+            report["extensions"][row.extension] = {
+                {"global", row.global}, {"global_info", number_or_null(row.global_info)},
+                {"individual", number_or_null(row.individual)},
+                {"individual_info", number_or_null(row.individual_info)},
+                {"candidate", number_or_null(candidate)}};
+        }
+    }
+    if (!game.empty())
+    {
+        if (!report.contains("extensions")) usage();
+        report["game"] = game;
+    }
+    return report;
+}
+
 int run(Json& out, const Request& request)
 {
     Catalog catalog(request.mounts, request.options,
@@ -422,6 +458,11 @@ int handle_resource_command(int argc, char* argv[])
     Request request;
     try
     {
+        if (argc >= 3 && std::string_view(argv[2]) == "formats")
+        {
+            std::cout << formats(argc, argv).dump(2) << '\n';
+            return 0;
+        }
         request = parse(argc, argv);
     }
     catch (const std::invalid_argument& error)

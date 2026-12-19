@@ -1,6 +1,7 @@
 #include "reclone/render/re2_static_model.hpp"
 #include "reclone/core/binary_reader.hpp"
 #include "reclone/resource/game_profile.hpp"
+#include "reclone/resource/format_versions.hpp"
 #include "reclone/resource/path.hpp"
 
 #include <algorithm>
@@ -55,12 +56,13 @@ Position position(BinaryReader& reader)
     return {scalar(reader), scalar(reader), scalar(reader)};
 }
 
-std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix,
-                         std::string_view version)
+std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix)
 {
     auto path = resource::normalize_path(label(bytes, offset, true), resource::PathRoot::X64);
     require(path.ends_with(suffix), "Unexpected RE2 material resource extension.");
-    path.append(version);
+    const auto version = resource::format_version("re2", suffix.substr(1));
+    require(version.has_value(), "Unresolved RE2 material resource version.");
+    path += "." + std::to_string(*version);
     return path;
 }
 
@@ -113,7 +115,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
         const auto strings = bytes.first(static_cast<std::size_t>(first_value));
         StaticMaterial material{i, label(strings, name, true),
-                                resource_key(strings, master, ".mmtr", ".1808160001"), {}, {}};
+                                resource_key(strings, master, ".mmtr"), {}, {}};
         for (std::uint32_t t = 0; t < textures; ++t)
         {
             const auto type = tex.read_u64();
@@ -121,7 +123,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint8_t slots)
             const auto path = tex.read_u64();
             first_string = std::min({first_string, type, path});
             const auto inserted = material.textures.emplace(label(strings, type, true),
-                                                             resource_key(strings, path, ".tex", ".10"));
+                                                             resource_key(strings, path, ".tex"));
             require(inserted.second, "Duplicate material texture slot.");
         }
         for (std::uint32_t p = 0; p < properties; ++p)

@@ -41,13 +41,29 @@ foreach(entry IN LISTS data_files)
     install(FILES "${data_root}/${entry}" DESTINATION "bin/resources/metadata/${folder}")
 endforeach()
 set(reference_root "${PROJECT_SOURCE_DIR}/resources/format_profiles")
-set(reference_files LICENSE manifest.json re3/file_extensions.json re3/efx_structs.json
-    re3/il2cpp_cache.json re3/pfb_ref_props.json re3/rsz_patch.json)
+# Keep the upstream support scripts out of the installation. Paths are taken
+# from the build-time allowlist, never from downloaded or user-supplied JSON.
+set(catalog_path "${reference_root}/catalog.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${catalog_path}")
+file(READ "${catalog_path}" profile_catalog)
+string(REPLACE "\n" ")pins\"\nR\"pins(" literals "${profile_catalog}")
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/format_catalog.inc"
+    CONTENT "R\"pins(@literals@)pins\"\n" @ONLY)
+set(reference_files manifest.json catalog.json)
+string(JSON count LENGTH "${profile_catalog}" files)
+math(EXPR last "${count} - 1")
+foreach(i RANGE 0 ${last})
+    string(JSON entry MEMBER "${profile_catalog}" files ${i})
+    if(NOT entry MATCHES "^(LICENSE|resource-info([.]schema)?[.]json|[a-z0-9]+/[a-z0-9_]+[.](json|list))$")
+        message(FATAL_ERROR "Unexpected profile path: ${entry}")
+    endif()
+    list(APPEND reference_files "${entry}")
+endforeach()
 set(destination "$<TARGET_FILE_DIR:reclone_cli>/resources/format_profiles")
-list(APPEND copy_commands COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}/re3")
 foreach(entry IN LISTS reference_files)
     get_filename_component(folder "${entry}" DIRECTORY)
     list(APPEND copy_commands
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}/${folder}"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${reference_root}/${entry}" "${destination}/${entry}")
     install(FILES "${reference_root}/${entry}" DESTINATION "bin/resources/format_profiles/${folder}")
 endforeach()

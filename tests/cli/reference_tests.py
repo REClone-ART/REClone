@@ -1,4 +1,4 @@
-"""Exercise the compiled version map offline and optionally inspect the five upstream files."""
+"""Exercise installed format profiles and optional external RE3 references."""
 
 import argparse
 import json
@@ -49,6 +49,45 @@ class References(unittest.TestCase):
         (self.directory / "manifest.json").write_text("{}")
         (folder / "efx_structs.json").write_bytes(b" " * 257123)
         self.cli("reference", "inspect", self.directory, *PROFILE, code=1)
+
+    def test_packaged_profiles(self):
+        pins = json.loads((MANIFEST.parent / "catalog.json").read_bytes())
+        self.assertEqual(self.cli("reference", "verify", "--bundled")["verified_files"], 75)
+        games = self.cli("resource", "formats")["games"]
+        for game in games:
+            with self.subTest(game=game):
+                data = self.cli("reference", "inspect", "--bundled", "--game", game,
+                                "--lookup", "mesh")
+                names = ["global/file_extensions.json"] + [
+                    name for name in pins["files"] if name.startswith(game + "/")]
+                self.assertEqual(data["game"], game)
+                self.assertCountEqual(data["verified_files"], names)
+                self.assertEqual(data["patches_applied"], 0)
+                self.assertIn("global_extensions", data["matches"])
+                self.assertEqual("extensions" in data["matches"], game + "/file_extensions.json" in names)
+                if game in ("dd2", "sf6"):
+                    self.assertEqual(data["counts"]["schema_ids"], 175562 if game == "dd2" else 214902)
+                if game in ("mhsto3", "oni2"):
+                    self.assertEqual(len(names), 1)
+        for game in ("re2-legacy", "../re2", "RE3", "missing"):
+            self.cli("reference", "inspect", "--bundled", "--game", game, code=2)
+        self.cli("reference", "verify", self.directory, code=1)
+
+    def test_effect_tables_remain_separate(self):
+        data = self.cli("reference", "inspect", "--bundled", "--game", "mhrise",
+                        "--lookup", "FixRandomGenerator")
+        self.assertEqual(data["counts"]["effect_attributes"], 161)
+        self.assertEqual(data["counts"]["base_effect_attributes"], 182)
+        for label in ("effect_attributes", "base_effect_attributes"):
+            self.assertEqual(data["matches"][label]["TypeID"], 1)
+
+    def test_reject_modified_global_table(self):
+        folder = self.directory / "global"
+        folder.mkdir()
+        data = (MANIFEST.parent / "global/file_extensions.json").read_bytes()
+        (folder / "file_extensions.json").write_bytes(data[:-1] + b"!")
+        (self.directory / "catalog.json").write_bytes(b"{}")
+        self.cli("reference", "inspect", self.directory, "--game", "oni2", code=1)
 
     def test_reference_lookup(self):
         args = ["reference", "inspect", options.root or "--bundled", *PROFILE]

@@ -1,5 +1,6 @@
 #include "reclone/resource/catalog.hpp"
 #include "reclone/resource/path.hpp"
+#include "reclone/resource/format_versions.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -7,6 +8,7 @@
 #include <random>
 #include <stdexcept>
 #include <system_error>
+#include <utility>
 
 namespace
 {
@@ -46,6 +48,28 @@ struct Fixture
         fs::remove_all(dir, error);
     }
 };
+
+void formats()
+{
+    const auto rows = format_versions();
+    require(rows.size() == 1592, "format evidence");
+    std::pair<std::string_view, std::string_view> last;
+    for (const auto& row : rows)
+    {
+        const auto key = std::pair{row.game, row.extension};
+        require(key > last, "duplicate or out-of-order extension");
+        last = key;
+        require(format_version(row.game, row.extension) == row.candidate(), "binary search");
+    }
+    require(format_version("re2", "tex") == 10 && format_version("re2rt", "tex") == 34 &&
+            format_version("re3", "tex") == 190820018, "separate legacy and RT candidates");
+    require(format_version("re9", "mesh") == 250925211, "global hint");
+    require(!format_version("dd2", "mesh") && !format_version("sf6", "lmap") &&
+            !format_version("oniws", "mmtr") && !format_version("dd2", "eem"),
+            "conflicting or nonpositive version");
+    require(!format_version("", "tex") && !format_version("re2", ".tex") &&
+            !format_version("re2-legacy", "tex"), "no fallback");
+}
 
 void paths()
 {
@@ -127,6 +151,7 @@ void session()
 int main()
 try
 {
+    formats();
     paths();
     session();
     return 0;

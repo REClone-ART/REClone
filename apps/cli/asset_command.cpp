@@ -3,8 +3,11 @@
 #include "reclone/render/re2_static_model.hpp"
 
 #include <nlohmann/json.hpp>
+#include <algorithm>
+#include <charconv>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -25,8 +28,51 @@ std::vector<std::uint8_t> input(const std::filesystem::path& path, std::string_v
     return user_io::read_file(path, limit);
 }
 
-Json report(const render::Re2StaticModel& model)
+Json attribute_summary(const render::Re2StaticModel& model)
 {
+    const auto& vertices = model.attributes;
+    auto bounds = [&](auto channel) {
+        auto minimum = vertices.front().*channel;
+        auto maximum = minimum;
+        for (const auto& vertex : vertices)
+        {
+            const auto& uv = vertex.*channel;
+            for (std::size_t axis = 0; axis < uv.size(); ++axis)
+            {
+                minimum[axis] = std::min(minimum[axis], uv[axis]);
+                maximum[axis] = std::max(maximum[axis], uv[axis]);
+            }
+        }
+        return Json{{"minimum", minimum}, {"maximum", maximum}};
+    };
+    std::size_t positive = 0, negative = 0;
+    for (const auto& vertex : vertices)
+    {
+        if (vertex.handedness() > 0) ++positive;
+        if (vertex.handedness() < 0) ++negative;
+    }
+    return {{"count", vertices.size()}, {"direction_encoding", "snorm8"},
+            {"handedness", {{"positive", positive}, {"negative", negative},
+                            {"zero", vertices.size() - positive - negative}}},
+            {"uv0", bounds(&render::StaticVertexAttributes::uv0)},
+            {"uv1", bounds(&render::StaticVertexAttributes::uv1)}};
+}
+
+Json report(const render::Re2StaticModel& model, std::optional<std::size_t> index)
+{
+    Json result = {{"profile", "re2-legacy"}, {"vertices", model.positions.size()},
+                   {"triangles", model.indices.size() / 3}, {"minimum", model.minimum},
+                   {"maximum", model.maximum}, {"attributes", attribute_summary(model)}};
+    if (index)
+    {
+        if (*index >= model.attributes.size()) throw std::runtime_error("Vertex index outside mesh.");
+        const auto& v = model.attributes[*index];
+        result["vertex"] = {{"index", *index}, {"position", model.positions[*index]},
+                            {"normal", v.normal}, {"tangent", v.tangent}, {"handedness", v.handedness()},
+                            {"packed_normal", v.packed_normal}, {"packed_tangent", v.packed_tangent},
+                            {"uv0", v.uv0}, {"uv1", v.uv1}};
+    }
+
     Json draws = Json::array();
     for (const auto& draw : model.draws)
         draws.push_back({{"group", draw.group}, {"material_slot", draw.material_slot},
@@ -53,26 +99,35 @@ Json report(const render::Re2StaticModel& model)
         if (line.ends_with('\r')) line.pop_back();
         if (paths.contains(line)) listed[line] = true;
     }
-    return {{"profile", "re2-legacy"}, {"vertices", model.positions.size()},
-            {"triangles", model.indices.size() / 3}, {"minimum", model.minimum}, {"maximum", model.maximum},
-            {"draws", std::move(draws)}, {"materials", std::move(materials)},
-            {"listed", std::move(listed)}};
+    result["draws"] = std::move(draws);
+    result["materials"] = std::move(materials);
+    result["listed"] = std::move(listed);
+    return result;
 }
 } // namespace
 
 int handle_asset_command(int argc, char* argv[])
 {
-    if (argc != 8 || std::string_view(argv[2]) != "inspect" ||
+    std::optional<std::size_t> index;
+    if (argc == 10 && std::string_view(argv[8]) == "--vertex")
+    {
+        std::string_view token = argv[9];
+        std::size_t value{};
+        const auto end = token.data() + token.size();
+        const auto parsed = std::from_chars(token.data(), end, value);
+        if (parsed.ec == std::errc{} && parsed.ptr == end) index = value;
+    }
+    if ((argc != 8 && !index) || std::string_view(argv[2]) != "inspect" ||
         std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile" ||
         std::string_view(argv[7]) != "re2-legacy")
     {
-        std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy\n";
+        std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy [--vertex <index>]\n";
         return 2;
     }
     const auto mesh = input(argv[3], ".mesh.1808312334", 128u * 1024 * 1024);
     const auto mdf = input(argv[5], ".mdf2.10", 16u * 1024 * 1024);
     const auto model = render::read_re2_static_model(std::as_bytes(std::span(mesh)), std::as_bytes(std::span(mdf)));
-    std::cout << report(model).dump(2) << '\n';
+    std::cout << report(model, index).dump(2) << '\n';
     return 0;
 }
 } // namespace reclone::cli

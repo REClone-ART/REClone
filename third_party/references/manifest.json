@@ -848,8 +848,8 @@
     }
   },
   "seifhassine/REasy": {
-    "review_path": "texture_formats",
-    "root": "texture_formats",
+    "review_path": "asset_formats",
+    "root": "asset_formats",
     "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
     "files": {
       "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",

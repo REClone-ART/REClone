@@ -35,7 +35,7 @@ class AssetReferences(unittest.TestCase):
         version = VERSIONS["tex"]
         self.assertIn(f'"RE3", new ({version}, TexSerializerVersion.Legacy', reader)
         self.assertIn(f"version != {version}", tex)
-        source = (REFS / "texture_formats/file_handlers/tex/dxgi.py").read_text(encoding="utf-8")
+        source = (REFS / "asset_formats/file_handlers/tex/dxgi.py").read_text(encoding="utf-8")
         ids = dict(re.findall(r"^DXGI_FORMAT_(\w+) = (\d+)$", source, re.MULTILINE))
         enum = dict(re.findall(r"^(\w+) = (\d+),?", tex, re.MULTILINE))
         self.assertEqual(len(ids), 47)

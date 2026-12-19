@@ -6,5 +6,5 @@ compression/** -text -whitespace linguist-vendored
 sdk_support/** -text -whitespace linguist-vendored
 structured_data/** -text -whitespace linguist-vendored
 binary_layouts/** -text -whitespace linguist-vendored
-texture_formats/** -text -whitespace linguist-vendored
+asset_formats/** -text -whitespace linguist-vendored
 scene_binding/** -text -whitespace linguist-vendored

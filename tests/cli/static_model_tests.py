@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import struct
 import subprocess
@@ -27,6 +28,10 @@ def mesh_fixture():
         struct.pack_into("<HHI", data, 432 + 8 * i, i, stride, start)
     for i in range(2):
         struct.pack_into("<9f", data, 464 + i * 36, 0, 0, i, 1, 0, i, 0, 1, i)
+    for i in range(6):
+        struct.pack_into("<8b", data, 536 + 8*i, 0, 0, 127, 0, 127, 0, 0, 127 if i < 3 else -128)
+        struct.pack_into("<ee", data, 584 + 4*i, i / 4, 1 - i / 4)
+        struct.pack_into("<ee", data, 608 + 4*i, -i, i + 0.5)
     struct.pack_into("<8H", data, 640, 0, 1, 2, 0, 0, 2, 1, 0)
     return data
 
@@ -59,12 +64,12 @@ class StaticModelTests(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
 
-    def inspect(self, mesh, mdf, code=0, suffix=".mdf2.10", profile="re2-legacy"):
+    def inspect(self, mesh, mdf, code=0, suffix=".mdf2.10", profile="re2-legacy", extra=()):
         left = self.root / "sample.mesh.1808312334"
         right = self.root / ("surface" + suffix)
         left.write_bytes(mesh)
         right.write_bytes(mdf)
-        run = subprocess.run([cli, "asset", "inspect", left, "--material", right, "--profile", profile],
+        run = subprocess.run([cli, "asset", "inspect", left, "--material", right, "--profile", profile, *extra],
                              cwd=self.root, capture_output=True, timeout=30)
         self.assertEqual(run.returncode, code, run.stderr[:300])
         self.assertEqual((left.read_bytes(), right.read_bytes()), (mesh, mdf))
@@ -90,6 +95,61 @@ class StaticModelTests(unittest.TestCase):
         # A reordered MDF must bind by name, independently of mesh slot and string table order.
         result = self.inspect(mesh_fixture(), material_fixture(("Steel", "Stone")))
         self.assertEqual([m["mdf_index"] for m in result["materials"]], [0, 1])
+
+    def test_vertex_planes_across_draws(self):
+        mesh, mdf = mesh_fixture(), material_fixture()
+        report = self.inspect(mesh, mdf)
+        self.assertNotIn("vertex", report)
+        self.assertEqual(report["attributes"], {
+            "count": 6, "direction_encoding": "snorm8",
+            "handedness": {"positive": 3, "negative": 3, "zero": 0},
+            "uv0": {"minimum": [0, -0.25], "maximum": [1.25, 1]},
+            "uv1": {"minimum": [-5, 0.5], "maximum": [0, 5.5]},
+        })
+        for i in range(6):
+            row = self.inspect(mesh, mdf, extra=("--vertex", str(i)))["vertex"]
+            self.assertEqual(row["index"], i)
+            self.assertEqual(row["position"][2], i // 3)
+            self.assertEqual(row["normal"], [0, 0, 1])
+            self.assertEqual(row["tangent"], [1, 0, 0])
+            self.assertEqual(row["handedness"], 1 if i < 3 else -1)
+            self.assertEqual(row["uv0"], [i / 4, 1 - i / 4])
+            self.assertEqual(row["uv1"], [-i, i + 0.5])
+
+    def test_signed_lanes_and_half_boundaries(self):
+        mesh = mesh_fixture()
+        lanes = (-128, -127, 127, -3, 64, -1, 0, 0)
+        struct.pack_into("<8b", mesh, 536, *lanes)
+        struct.pack_into("<4H", mesh, 584, 0x8000, 1, 0x03ff, 0x0400)
+        struct.pack_into("<2H", mesh, 608, 0xfbff, 0x7bff)
+        report = self.inspect(mesh, material_fixture(), extra=("--vertex", "0"))
+        row = report["vertex"]
+        self.assertEqual(row["packed_normal"], list(lanes[:4]))
+        self.assertEqual(row["packed_tangent"], list(lanes[4:]))
+        self.assertEqual(row["normal"], [-1, -1, 1])
+        for value, expected in zip(row["tangent"], [64/127, -1/127, 0]):
+            self.assertAlmostEqual(value, expected)
+        self.assertEqual(row["handedness"], 0)
+        self.assertEqual(report["attributes"]["handedness"]["zero"], 1)
+        self.assertEqual(row["uv0"], [0, 2**-24])
+        self.assertEqual(math.copysign(1, row["uv0"][0]), -1)
+        self.assertEqual(row["uv1"], [-65504, 65504])
+        row = self.inspect(mesh, material_fixture(), extra=("--vertex", "1"))["vertex"]
+        self.assertEqual(row["uv0"], [1023 * 2**-24, 2**-14])
+
+    def test_reject_invalid_attributes(self):
+        for offset, bits in ((584, 0x7c00), (606, 0xfc00), (608, 0x7e00), (630, 0x7c01)):
+            mesh = mesh_fixture()
+            struct.pack_into("<H", mesh, offset, bits)
+            self.inspect(mesh, material_fixture(), 1, extra=("--vertex", "2"))
+        for offset in (442, 450, 458, 460):
+            mesh = mesh_fixture()
+            struct.pack_into("<H", mesh, offset, 7)
+            self.inspect(mesh, material_fixture(), 1)
+        self.inspect(mesh_fixture(), material_fixture(), 1, extra=("--vertex", "6"))
+        for args in (("--vertex",), ("--vertex", "-1"), ("--vertex", "0z"),
+                     ("--vertex", "9" * 24), ("--unknown", "0")):
+            self.inspect(mesh_fixture(), material_fixture(), 2, extra=args)
 
     def test_reject_incompatible_inputs(self):
         mesh = mesh_fixture()

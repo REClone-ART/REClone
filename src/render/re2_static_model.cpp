@@ -200,8 +200,28 @@ Geometry buffers(Bytes mesh, std::uint64_t offset)
     return g;
 }
 
-void read_positions(Re2StaticModel& model, Bytes mesh, const Geometry& g,
-                    std::uint32_t vertices, Position minimum, Position maximum)
+float uv_component(BinaryReader& reader)
+{
+    // IEEE 754 binary16. Every finite value is exactly representable in float.
+    const auto bits = reader.read_u16();
+    const int exponent = (bits >> 10) & 31;
+    const int fraction = bits & 1023;
+    require(exponent != 31, "Nonfinite mesh texture coordinate.");
+    const auto value = exponent == 0 ? std::ldexp(static_cast<float>(fraction), -24)
+                                     : std::ldexp(static_cast<float>(1024 + fraction), exponent - 25);
+    return (bits & 0x8000) ? -value : value;
+}
+
+std::array<float, 3> direction(BinaryReader& reader, std::array<std::int8_t, 4>& packed)
+{
+    for (auto& component : packed) component = reader.read_i8();
+    // SNORM8 maps both -128 and -127 to -1. Preserve W separately.
+    auto snorm = [](std::int8_t value) { return std::max(-1.0f, value / 127.0f); };
+    return {snorm(packed[0]), snorm(packed[1]), snorm(packed[2])};
+}
+
+void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
+                   std::uint32_t vertices, Position minimum, Position maximum)
 {
     auto streams = section(mesh, g.elements, 32);
     constexpr std::array<unsigned, 4> strides{12, 8, 4, 4};
@@ -213,7 +233,7 @@ void read_positions(Re2StaticModel& model, Bytes mesh, const Geometry& g,
         extent += std::uint64_t{vertices} * strides[i];
     }
     require(extent <= g.vertex_bytes && g.vertex_bytes - extent < 16, "Vertex data size mismatch.");
-    auto reader = section(mesh, g.vertices, std::uint64_t{vertices} * 12);
+    auto reader = section(mesh, g.vertices, extent);
     model.positions.reserve(vertices);
     for (std::uint32_t i = 0; i < vertices; ++i)
     {
@@ -228,6 +248,18 @@ void read_positions(Re2StaticModel& model, Bytes mesh, const Geometry& g,
         }
         model.positions.push_back(point);
     }
+
+    // The four planes span the entire mesh, including all groups and draws.
+    model.attributes.resize(vertices);
+    for (auto& vertex : model.attributes)
+    {
+        vertex.normal = direction(reader, vertex.packed_normal);
+        vertex.tangent = direction(reader, vertex.packed_tangent);
+    }
+    for (auto& vertex : model.attributes)
+        vertex.uv0 = {uv_component(reader), uv_component(reader)};
+    for (auto& vertex : model.attributes)
+        vertex.uv1 = {uv_component(reader), uv_component(reader)};
 }
 
 std::uint32_t read_draws(Re2StaticModel& model, Bytes mesh, std::uint64_t lod, std::uint64_t remap,
@@ -326,7 +358,7 @@ Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
     bind_materials(model, mesh, mdf, slots, remap, strings, buffer);
     const auto geometry = buffers(mesh, buffer);
     const auto vertices = read_draws(model, mesh, lod, remap, geometry, draws);
-    read_positions(model, mesh, geometry, vertices, minimum, maximum);
+    read_vertices(model, mesh, geometry, vertices, minimum, maximum);
     return model;
 }
 } // namespace reclone::render

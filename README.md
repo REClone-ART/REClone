@@ -42,7 +42,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Decode RE2 BC7 textures | Linear and sRGB mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
-| Inspect a static RE2 mesh and material | One LOD, positions, triangle indices, material bindings, parameter values and texture path checks | [Static models](docs/development/RE2_STATIC_MODELS.md) |
+| Inspect a static RE2 mesh and material | One LOD, positions, normals, tangents, two UV sets, triangle indices and material bindings | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |

@@ -915,7 +915,18 @@
       "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a",
       "addons/ReachForGodot/Components/REMeshComponent.cs": "1ce7dd51cab52063180d5f10bed91dd02cfeb1b4",
       "addons/ReachForGodot/Components/RETransformComponent.cs": "eeeb3fd13740c27d52fa2b4f92cdd23bf31c9b98",
-      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b"
+      "addons/ReachForGodot/RszInterop/Converters/MdfConverter.cs": "5ed9c34eafeff20cef0734c2337b8abbc1defc3b",
+      "addons/ReachForGodot/game_config/global/rsz_patches.json": "5901d3e3b460be6e7abf0ed2c30cac5a43ac0dcb"
     }
+  },
+  "kagenocookie/REasy": {
+    "review_path": "schema_variants",
+    "root": "schema_variants",
+    "revision": "d146091c39879384d37e688f0e0259252b31ae90",
+    "files": {
+      "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284",
+      "resources/data/dumps/rszdd2.json": "70da50b973eceb8c334ec67c5db5937d61c2ca63"
+    },
+    "shared_license": "resources/metadata/LICENSE.txt"
   }
 }

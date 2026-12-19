@@ -37,6 +37,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Task | Scope | Guide |
 | --- | --- | --- |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Decode RE2 BC7 textures | Linear and sRGB mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
@@ -61,6 +62,7 @@ REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICE
 
 | Project | Contribution | Notice |
 | --- | --- | --- |
+| [bcdec](https://github.com/iOrange/bcdec) | Native BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
 | [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
 | [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture, material and variable layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
 | [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material binding examples | [shadowcookie](third_party/references/scene_binding/LICENSE) |

@@ -56,10 +56,13 @@ Next, validate reconstructed hierarchies against an identified game build and lo
 
 ## Credits & acknowledgements
 
-REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICENSE). Imported files retain their original terms. See the [source inventory](third_party/references/README.md) and [research record](docs/research/RE_ENGINE_RESEARCH.md) for revisions and scope.
+REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICENSE). Imported files retain their original terms. See the [source inventory](third_party/references/README.md) and [research record](docs/research/RE_ENGINE_RESEARCH.md) for revisions and scope. The [source comparison](docs/research/ENGINE_SOURCE_SELECTION.md) records the engine-specific import decisions.
 
 | Project | Contribution | Notice |
 | --- | --- | --- |
+| [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
+| [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture and material layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
+| [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material binding examples | [shadowcookie](third_party/references/scene_binding/LICENSE) |
 | [REasy](https://github.com/seifhassine/REasy) | RSZ schemas, game settings and asset tables | [Battlezone](resources/metadata/LICENSE.txt) |
 | [REE.PAK.Tool](https://github.com/Ekey/REE.PAK.Tool) | Archive path dictionaries | [Ekey and contributors](resources/metadata/path_lists/NOTICE.txt) |
 | [REE-Lib-Resources](https://github.com/kagenocookie/REE-Lib-Resources) | RE3 format versions and metadata | [shadowcookie](resources/format_profiles/LICENSE) |

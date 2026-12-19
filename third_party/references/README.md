@@ -1,8 +1,8 @@
 # Source references for engine development
 
-REClone builds native code from [src](../../src/) and [apps](../../apps/). The 777 source, shader and project files here are offline references. CMake does not compile or install them. Five upstream license files accompany the sources.
+REClone builds native code from [src](../../src/) and [apps](../../apps/). The 796 source, shader and project files here are offline references. CMake does not compile or install them. Nine upstream projects are credited below. The [selection report](../../docs/research/ENGINE_SOURCE_SELECTION.md) explains what each new file adds, including unresolved format differences.
 
-The [manifest](manifest.json) maps each functional directory to its repository and pinned revision. For any entry in `files`, append its original relative path to `root` to locate the local file. The value is its Git blob ID. Use `review_path` for the reconstructed project layout described below.
+The [manifest](manifest.json) maps each functional directory to its repository and pinned revision. For each locally stored entry in `files`, append its original relative path to `root` to locate the local file. The value is its Git blob ID. The REasy notice uses `shared_license` to reuse the verified copy installed with the metadata. Use `review_path` for the reconstructed project layout described below.
 
 ## Where to start
 
@@ -20,6 +20,10 @@ The [manifest](manifest.json) maps each functional directory to its repository a
 
 | Upstream revision | Scope excluding licenses | Terms |
 | --- | --- | --- |
+| [CAPCOM-TD-OSS/REDox](https://github.com/CAPCOM-TD-OSS/REDox/tree/8b4cfb27db29fb24168923cccaaf06851cb33300) | 12 token, document and serialization references | [Apache 2.0, Capcom](structured_data/LICENSE) |
+| [alphazolam/RE-Engine-010-Templates](https://github.com/alphazolam/RE-Engine-010-Templates/tree/96b84be60ba0792b0fab470b505dbbe39143cd77) | 3 binary templates for MESH, TEX and MDF | [MIT, alphaZomega](binary_layouts/LICENSE) |
+| [kagenocookie/ReachForGodot](https://github.com/kagenocookie/ReachForGodot/tree/665d1badcced0b6c45fc35e8713f5490d544504c) | 3 transform, mesh and material binding examples | [MIT, shadowcookie](scene_binding/LICENSE) |
+| [seifhassine/REasy](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da) | 1 texture format and block sizing module | [MIT, Battlezone](../../resources/metadata/LICENSE.txt) |
 | [RE-Engine-Lib](https://github.com/kagenocookie/RE-Engine-Lib/tree/b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9) | 167 C# and project files, including tools and generators | [MIT, shadowcookie](serialization/LICENSE) |
 | [REE-Content-Editor](https://github.com/kagenocookie/REE-Content-Editor/tree/cf63f539f79663825e94812d216860080e4d9ea6) | 529 application, core, patcher, shader and project files | [MIT, shadowcookie](editor/LICENSE) |
 | [GDeflateNet](https://github.com/neptuwunium/GDeflateNet/tree/4e3918f6f6b508210d812b87684528a2c83b93a9) | 5 managed wrapper and project files for the editor | [MIT](compression/LICENSE) |

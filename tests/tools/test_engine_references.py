@@ -49,7 +49,7 @@ class EngineReferences(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "review"
-            self.assertEqual(stage_references.stage(root), 807)
+            self.assertEqual(stage_references.stage(root), 808)
             self.assertEqual((root / "asset_formats/LICENSE.txt").read_bytes(),
                              (stage_references.ROOT.parents[1] / "resources/metadata/LICENSE.txt").read_bytes())
             with self.assertRaises(FileExistsError):

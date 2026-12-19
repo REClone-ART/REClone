@@ -56,3 +56,5 @@ add_custom_target(reclone_offline_data ${copy_commands} VERBATIM)
 add_dependencies(reclone_cli reclone_offline_data)
 install(TARGETS reclone_cli RUNTIME DESTINATION bin)
 install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION bin)
+
+install(FILES "${PROJECT_SOURCE_DIR}/third_party/texture_decoding/LICENSE" DESTINATION bin/licenses/texture_decoding)

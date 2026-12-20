@@ -1,5 +1,6 @@
 """Independent two-joint fixtures for legacy and RT skeletal meshes."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -91,7 +92,7 @@ def material_mesh():
     return data
 
 
-def rt_materials(names=("a", "b")):
+def rt_materials(names=("a", "b"), mask="Test/Mask.rtex"):
     # Two 80-byte rows, two texture slots in the first, no textures in the second.
     data = bytearray(288)
     struct.pack_into("<4sHHQ", data, 0, b"MDF\0", 1, 2, 0)
@@ -104,7 +105,7 @@ def rt_materials(names=("a", "b")):
     labels = [label(name) for name in names]
     master = label("Library/Model.mmtr")
     key = label("Tint")
-    for i, (slot, path) in enumerate((("Color", "Test/Color.tex"), ("Mask", "Test/Mask.rtex"))):
+    for i, (slot, path) in enumerate((("Color", "Test/Color.tex"), ("Mask", mask))):
         struct.pack_into("<Q8xQQ", data, 176+32*i, label(slot), label(path), 0)
     for i in range(2):
         struct.pack_into("<Q8I5Q", data, 16+80*i, labels[i], 100+i, 16, 1, 2-2*i,
@@ -249,6 +250,96 @@ class Skeleton(unittest.TestCase):
                     bad = rt_materials()
                     struct.pack_into("<"+fmt, bad, offset, value)
                     reject(bad)
+
+    def test_rt_texture_mount(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            stm = root / "natives/stm"
+            tex = stm / "Test/Color.tex.34"
+            high = stm / "streaming/test/color.tex.34"
+            target = tex.with_name("Mask.rtex.5")
+            model = root / "model.mesh.2109108288"
+            material = root / "model.mdf2.21"
+            model.write_bytes(material_mesh())
+            material.write_bytes(rt_materials())
+            tex.parent.mkdir(parents=True)
+            high.parent.mkdir(parents=True)
+            block = bytes.fromhex("00f8000000000000")
+
+            def header(w, n, flags):
+                return struct.pack("<4sI3HBBIiII8x", b"TEX\0", 34, w, w, 1, 1, 16*n, 71, -1, 0, flags)
+
+            low = header(4, 1, 0x481) + struct.pack("<QII", 56, 8, 8) + block
+            stream = header(8, 2, 0x480) + struct.pack("<QIIQII", 72, 16, 32, 104, 8, 8) + block*5
+            desc = struct.pack("<4s12I2f4x", b"RTEX", 5, 4, 61, 512, 512, 1, 0, 0, 1, 1, 0, 0, 1., 1.)
+            direct = [cli, "asset", "materials", material, "--profile", "re3-rt"]
+            bound = [cli, "asset", "skeleton", model, "--profile", "re3-rt"]
+            args = [*direct, "--stm", stm]
+
+            def read(command):
+                return json.loads(subprocess.check_output(command, timeout=15))
+
+            def reject(command, code=1):
+                result = subprocess.run(command, capture_output=True, timeout=15)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertFalse(result.stdout)
+                if code == 1:
+                    self.assertIn(b"natives/stm/", result.stderr)
+
+            # No implicit filesystem search, even if a basename or older suffix matches.
+            self.assertNotIn("texture_resources", read(direct))
+            (stm / tex.name).write_bytes(low)
+            tex.with_suffix(".10").write_bytes(low)
+            report = read(args)
+            self.assertEqual(report["missing_textures"], ["natives/stm/test/color.tex.34",
+                                                         "natives/stm/test/mask.rtex.5"])
+            self.assertEqual([r["status"] for r in report["texture_resources"]], ["missing"]*2)
+            tex.write_bytes(low)
+            target.write_bytes(desc)
+            report = read(args)
+            self.assertEqual(report["missing_textures"], [])
+            first, second = report["texture_resources"]
+            self.assertEqual((first["status"], first["width"]), ("resident", 4))
+            self.assertEqual((second["kind"], second["status"]), ("rtex", "descriptor"))
+            self.assertEqual((second["fields"]["Width"], second["fields"]["Format"]), (512, 61))
+            self.assertNotIn("rgba8_sha256", second)
+            high.write_bytes(stream)
+            report = read([*bound, "--stm", stm, "--vertex", "0", "--material", material])
+            self.assertEqual(report["texture_resources"], read(args)["texture_resources"])
+            self.assertEqual([r["texture_bindings"] for r in report["materials"]],
+                             [{}, {"Color": 0, "Mask": 1}])
+            high_row = report["texture_resources"][0]
+            self.assertEqual((high_row["status"], high_row["width"], high_row["shared_levels"]),
+                             ("streaming", 8, 1))
+            self.assertEqual(high_row["streaming_key"], "natives/stm/streaming/test/color.tex.34")
+            self.assertEqual(high_row["rgba8_sha256"], hashlib.sha256(b"\xff\0\0\xff"*64).hexdigest())
+            self.assertEqual((tex.read_bytes(), high.read_bytes(), target.read_bytes()), (low, stream, desc))
+            material.write_bytes(rt_materials(mask="test/color.tex"))
+            report = read(args)
+            self.assertEqual(len(report["texture_resources"]), 1)
+            self.assertEqual(report["materials"][0]["texture_bindings"], {"Color": 0, "Mask": 0})
+            material.write_bytes(rt_materials(mask="Streaming/Test/Color.tex"))
+            reject(args)
+            material.write_bytes(rt_materials())
+            tex.unlink()
+            reject(args)  # A companion alone cannot establish the pair.
+            tex.write_bytes(low)
+            for bad in (stream[:-1], stream[:-1]+b"\x01", stream[:16]+b"H"+stream[17:]):
+                high.write_bytes(bad)
+                reject(args)
+            high.write_bytes(stream)
+            for bad in (desc[:-1], desc+b"\0", b"XXXX"+desc[4:], desc[:4]+b"\4"+desc[5:],
+                        desc[:16]+bytes(4)+desc[20:], desc[:28]+b"\2"+desc[29:],
+                        desc[:52]+struct.pack("<f", float("nan"))+desc[56:]):
+                target.write_bytes(bad)
+                reject(args)
+            target.write_bytes(desc)
+            tex.write_bytes(low[:-1])
+            reject(args)
+            for command in ([*bound, "--stm", stm], [*direct, "--x64", stm], [*direct, "--stm", ""],
+                            [*bound, "--material", material, "--stm", stm, "--stm", stm],
+                            [*direct[:-1], "re3-legacy", "--stm", stm]):
+                reject(command, 2)
 
     def test_bad_mesh(self):
         for at, fmt, value in [(48, "Q", 0), (208, "Q", 2**64-1), (292, "I", 257),

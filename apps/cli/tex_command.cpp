@@ -1,5 +1,5 @@
 #include "asset_io.hpp"
-#include "reclone/render/tex_document.hpp"
+#include "tex_summary.hpp"
 #include "sha256.hpp"
 #include <nlohmann/json.hpp>
 #include <iostream>
@@ -15,6 +15,25 @@ unsigned version(std::string_view name)
     if (name.ends_with(".tex.34")) return 34;
     throw std::runtime_error("Expected .tex.10, .tex.190820018 or .tex.34.");
 }
+}
+
+nlohmann::json tex_summary(const render::TexDocument& doc)
+{
+    return {{"version", doc.version}, {"format", doc.format}, {"width", doc.width},
+            {"height", doc.height}, {"depth", doc.depth}, {"images", doc.images},
+            {"mips", doc.mips}, {"cube", doc.cube}, {"flags", doc.flags}};
+}
+
+void add_slice_digest(nlohmann::json& result, const render::TexPixels& image)
+{
+    result["slice_width"] = image.width;
+    result["slice_height"] = image.height;
+    if (image.rgba8.empty())
+    {
+        result["rgba32f_sha256"] = sha256({reinterpret_cast<const std::uint8_t*>(image.rgba32f.data()),
+                                            image.rgba32f.size() * sizeof(float)});
+    }
+    else result["rgba8_sha256"] = sha256(image.rgba8);
 }
 
 int handle_tex(int argc, char* argv[])
@@ -41,9 +60,7 @@ int handle_tex(int argc, char* argv[])
     const auto encoded = render::write_tex(doc);
     if (!create && !replace && !std::ranges::equal(encoded, bytes))
         throw std::runtime_error("TEX round trip differs.");
-    nlohmann::json result{{"version",doc.version},{"format",doc.format},{"width",doc.width},
-        {"height",doc.height},{"depth",doc.depth},{"images",doc.images},{"mips",doc.mips},
-        {"cube",doc.cube},{"flags",doc.flags}};
+    auto result = tex_summary(doc);
     if (pair)
     {
         if (doc.version != 34 || version(argv[4]) != 34)
@@ -59,14 +76,7 @@ int handle_tex(int argc, char* argv[])
     {
         auto index = [&](int i) { return argc == 7 ? asset_index(argv[i]) : 0u; };
         const auto image = render::decode_tex_slice(doc, index(4), index(5), index(6));
-        result["slice_width"] = image.width;
-        result["slice_height"] = image.height;
-        if (image.rgba8.empty())
-        {
-            result["rgba32f_sha256"] = sha256({reinterpret_cast<const std::uint8_t*>(image.rgba32f.data()),
-                                                image.rgba32f.size() * sizeof(float)});
-        }
-        else result["rgba8_sha256"] = sha256(image.rgba8);
+        add_slice_digest(result, image);
     }
     else
     {

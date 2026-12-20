@@ -30,4 +30,9 @@ Branch `feature/asset-roundtrip-and-motion` starts at [afabd11](https://github.c
 
 [1d53b1d](https://github.com/REClone-ART/REClone/commit/1d53b1dcaef6321c8d66a4d4a1168a6e0c41aa93) adds the [native RE2 scalar evaluator](docs/development/LEGACY_DIRECTORIES.md#evaluate-re2-joint-drivers), CLI and inputs for positive and negative controls. All 35 CTest targets and 192 Python tests passed. A separate calculation agreed on 4,621 values across three original files and 22 evaluations. No new imports. Output composition and simulation remain open.
 
-Next task is to inventory verified capabilities by version and verify the installed binary and pull request.
+
+## Compatibility evidence
+
+[cae149a](https://github.com/REClone-ART/REClone/commit/cae149a37509450e384ee9e19524867ca8dfbeb8) records the [version and operation matrix](docs/research/COMPATIBILITY.md) and CRC exclusions. No new imports. The installed Release CLI repeated all 80 TEX copy checks, 16 independent HDR comparisons, 367 motion entries, 24 assemblies, 22 constraint evaluations, 46 EFX and 14 MMTR directory reads and the exact local static preview. All 35 CTest targets and 192 Python tests passed. Documentation links and table widths were checked.
+
+Next task is to compare JCNS target composition against controlled before-and-after transforms for one supported RE2 rig, then apply validated results before skinning. Keep the two alternate CRCs and three vector layouts isolated. Check original CFIL files when available.

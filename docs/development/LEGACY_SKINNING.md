@@ -1,6 +1,6 @@
 # Legacy skeletal meshes
 
-Use your own local inputs. The file suffix and explicit legacy profile select the reader. Both versions use internal mesh revision 386270720, so the revision alone cannot identify the game.
+For MESH.2109108288 see [RE3 RT models](RE3_RT_MODELS.md). Use your own local inputs. The file suffix and explicit legacy profile select the reader. Both versions use internal mesh revision 386270720, so the revision alone cannot identify the game.
 
 ```sh
 reclone asset skeleton example.mesh.1808312334 --profile re2-legacy --vertex 0

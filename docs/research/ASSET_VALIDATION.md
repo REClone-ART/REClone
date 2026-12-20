@@ -39,6 +39,28 @@ All 57 RE8 candidates have basenames in the [RE8 Steam path list](https://github
 - The [bank graph](../development/RESOURCE_MOUNTS.md#original-bank-checks) followed 35 original RE3 rows. At frame 12.5 the sampler reported 566 direct motions across 38 distinct list payloads. Of 194,632 tracks, 755 reported [disputed vector parameters](../development/MOT78.md#disputed-vector-parameters). A successful directory read does not resolve those codecs.
 - The dedicated EFX readers accepted 48 distinct files and listed 457 entries. All 14 master material directories and three JCNS directories opened. The legacy texture inspector accepted 51 TEX.10 and 31 TEX.190820018 payloads after removing attachment copy suffixes in temporary filenames. The generic metadata command covers a narrower set of [header families](../development/GAME_RESOURCES.md#check-a-file-header).
 
+### RT skeletal models and materials
+
+The [native RE3 RT inspector](../development/RE3_RT_MODELS.md) read six original skeletal files and rejected four static RT files at the skeleton boundary. All ten passed header recognition. The separate comparison used Python little-endian records and the results of a local C++ harness. It covered positions, packed and expanded directions, both UV sets, every joint index and effective weight, triangle indices, draw ranges, bounds, LOD distances, name remaps, material slots, palettes, parent indices and all local, global and inverse-bind matrices. All six matched. Maximum absolute coordinate error after native bind-pose skinning was below 0.00000036.
+
+| Sample | Vertices | Triangles | Bones | Palette | Draws | Nonzero eighth weights |
+|---|---:|---:|---:|---:|---:|---:|
+| Body | 52,055 | 80,390 | 190 | 128 | 23 | 0 |
+| Part A | 41,720 | 43,082 | 260 | 254 | 5 | 354 |
+| Part A auxiliary mesh | 1,323 | 2,431 | 260 | 249 | 1 | 38 |
+| Part B | 44,742 | 41,809 | 36 | 17 | 1 | 0 |
+| Part C | 57,210 | 90,926 | 187 | 127 | 21 | 1 |
+| Part D | 33,278 | 32,485 | 36 | 17 | 2 | 0 |
+| Total across files | 230,328 | 291,123 | 969 | 792 | 53 | 393 |
+
+The 393 positive remainders ranged from 1 to 12. Each affected vertex had seven positive stored weights, eight distinct palette indices and a zero storage tail. The derived value was at most the smallest stored positive weight. The [RE2/RE3 RT profile](../../third_party/references/asset_formats/file_handlers/mesh/profiles/re_rt_profile.py#L43-L58) enables the implicit lane, while the general RT family profile defaults to explicit weights. Keeping this rule specific to the tested layout preserves the legacy sum check. Runtime deformation under animation remains unverified.
+
+Part D also had a legacy counterpart. Its raw vertex planes, padded index bytes, hierarchy links and decoded results matched across the two layouts, including bounds, assignments and matrices. The legacy body file from the earlier comparison was unavailable for this run. The body counts above come from the RT input itself, independently compared against the native reader.
+
+The material check read 17 original MDF2.21 files. All 118 rows matched an independent comparison of names, stored hashes, shader types, flags, master paths, 1,759 texture slots and 4,573 properties containing 8,107 scalar values. The texture slots include 73 render-target references. Three materials were textureless. Twelve character mesh and material combinations resolved all 109 slots by exact name. Eight combinations required reordering. These are row and dependency-name checks. Texture availability and shader execution require additional tests.
+
+[Generated tests](../../tests/cli/skeleton_tests.py) cover two draws with padding, nonidentity bone and material remaps, the implicit last influence, zero texture counts and malformed tables. A local AddressSanitizer and UndefinedBehaviorSanitizer harness tested every proper prefix and single-bit change of the generated pair, plus selected single-bit changes in the private controls. It tried 167,242 inputs, with 69,264 structurally accepted and no sanitizer diagnostic. This is a memory-safety check on those paths only.
+
 ### TEX.34 and legacy static meshes
 
 Seven [TEX.34 documents](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) covered 130 records and 1,714,048 pixels, including a 32-image array. An independent little-endian read confirmed the 40-byte header, 16-byte directory rows, offsets, pitches, sizes and complete coverage through EOF. All seven files reserialized and reopened byte-identically. Replacing the final level of each scratch copy with a one-bit change altered exactly one byte per output. The original inputs remained unchanged.

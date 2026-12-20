@@ -16,6 +16,8 @@ The columns distinguish reference, detection, header validation, binary reading 
 | RE2 UVAR.2 tables | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
 | RE2 static MESH.1808312334 and MDF2.10, CPU preview | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | Skinned MESH.1808312334 and 1902042334, positions and LODs | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| [RE3 RT MESH.2109108288, single-LOD skeleton and CPU bind pose](../development/RE3_RT_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| [RE3 RT MDF2.21, empty GPBF tables and material matching](../development/RE3_RT_MODELS.md#material-binding) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | MESH.1808282334 and TEX.11 | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
 | [RE3 static MESH.1902042334 and MDF2.13](../development/RE2_STATIC_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [TEX.34 tight BC1 UNORM and sRGB, BC5 UNORM and BC7 arrays](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |

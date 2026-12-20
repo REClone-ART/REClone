@@ -1,5 +1,11 @@
 # Development handoff
 
+## RE3 RT skeletal meshes and materials
+
+Based on `d645d47` after PR #51. [Native inspection](docs/development/RE3_RT_MODELS.md) now supports single-LOD inline MESH.2109108288 skeletons and matching MDF2.21 materials with empty GPBF tables. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-skeletal-models-and-materials) covered six skeletal meshes, 17 material files and 12 pairings. Only the smaller legacy and RT pair was available for a direct cross-version comparison. An independent binary read verified the RT body, including all 52,055 vertices and 190 bones.
+
+Keep the implicit final RT influence and the explicit legacy weights separate. Bind materials by name. The next step is to resolve TEX.34 resident and streaming files from an explicit RT root while keeping RTEX.5 allocation descriptors separate. Then check MOTLIST.524 and MOT.492 against the RT skeleton. Runtime sampling, MMTR execution, skinned rendering and physics remain open.
+
 ## Shared archive entries
 
 The [KPKA reader](docs/development/RESOURCE_MOUNTS.md#shared-deflate-payloads) accepts the verified raw DEFLATE records in a plain 4.0 patch. All 116 native reads matched a separate decode, including four hash-only rows. Keep the [two RT manager CRC variants](docs/research/ASSET_VALIDATION.md#rsz-compatibility) separate. Path-list matches alone cannot select a schema.

@@ -127,13 +127,14 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [x] [Legacy MESH, TEX and MDF2 header checks](ASSET_TABLES.md#legacy-render-assets).
 - [x] [RE2 and RE3 static model subsets](RE2_STATIC_MODELS.md) with positions, local indices and name-based MDF2 bindings.
 - [x] [Shared LOD ranges for the supported RE2 and RE3 skinned meshes](LEGACY_SKINNING.md).
+- [x] [Single-LOD RE3 RT skeletal meshes and MDF2.21 material assignment](RE3_RT_MODELS.md).
 - [ ] Additional MESH versions and auxiliary sections.
 - [ ] Vertex and index buffer processing.
 - [x] [Static RE2 and RE3 normals, tangents, handedness and one or two UV sets](RE2_STATIC_MODELS.md#vertex-attributes).
 - [ ] Confirm tangent-space orientation and UV sampling against rendered material references.
 - [x] [Legacy eight-lane skin weights, skeleton reconstruction and CPU position skinning](LEGACY_SKINNING.md).
 - [x] [Legacy motion, constraint, effect and master material directories](LEGACY_DIRECTORIES.md).
-- [ ] MDF2 material processing.
+- [ ] Resolve RT material references into loaded resources and evaluate shader inputs.
 - [x] [Legacy RE2 and RE3 2D texture decoding and streaming mip validation](RE2_TEXTURES.md).
 - [x] [Legacy TEX preservation, RGBA8 creation, floating-point, cube and volume planes](RE2_TEXTURES.md).
 - [x] [TEX.34 tight BC1, BC5 and BC7 arrays and explicit companion comparisons](RE2_TEXTURES.md#tex34-arrays-and-companions).

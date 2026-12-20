@@ -61,17 +61,41 @@ struct Geometry
     std::uint32_t index_bytes;
 };
 
-inline Geometry buffers(Bytes mesh, std::uint64_t offset, unsigned planes = 4)
+enum class MeshLayout { Legacy, Rt };
+
+inline void check_aligned_end(Bytes mesh, std::uint64_t end, std::uint64_t aligned)
 {
-    auto info = section(mesh, offset, 48);
-    Geometry g{info.read_u64(), info.read_u64(), info.read_u64(), info.read_u32(), info.read_u32()};
-    require(info.read_u16() == planes && info.read_u16() == planes && g.elements >= offset + 48,
+    require(end <= mesh.size() && aligned == (end + 15) / 16 * 16, "Unexpected mesh alignment.");
+    auto padding = section(mesh, end, aligned - end);
+    while (!padding.eof()) require(padding.read_u8() == 0, "Nonzero mesh padding.");
+}
+
+inline Geometry buffers(Bytes mesh, std::uint64_t offset, unsigned planes = 4,
+                        MeshLayout layout = MeshLayout::Legacy)
+{
+    const bool rt = layout == MeshLayout::Rt;
+    const auto header_size = rt ? 64u : 48u;
+    auto info = section(mesh, offset, header_size);
+    Geometry g{info.read_u64(), info.read_u64(), info.read_u64(), 0, 0};
+    if (rt) require(info.read_u64() == 0, "Unsupported RT buffer extension.");
+    g.vertex_bytes = info.read_u32();
+    g.index_bytes = info.read_u32();
+    require(info.read_u16() == planes && info.read_u16() == planes && g.elements >= offset + header_size,
             "Unsupported vertex element layout.");
     (void)section(mesh, g.elements, planes * 8);
     (void)section(mesh, g.vertices, g.vertex_bytes);
     (void)section(mesh, g.indices, g.index_bytes);
     require(g.elements + planes * 8 <= g.vertices && g.vertices + g.vertex_bytes <= g.indices && g.index_bytes % 2 == 0,
             "Overlapping or misaligned mesh buffers.");
+    if (rt)
+    {
+        // Observed inline records have no secondary index buffer or blend data.
+        require(info.read_u64() == 0 && info.read_i32() == -static_cast<std::int64_t>(g.vertices) &&
+                info.read_u64() == 0, "Unsupported RT secondary buffers.");
+        require(g.elements == offset + header_size && g.vertices == g.elements + planes * 8 &&
+                g.indices == g.vertices + g.vertex_bytes, "Unexpected RT buffer gap.");
+        check_aligned_end(mesh, g.indices + g.index_bytes, mesh.size());
+    }
     return g;
 }
 
@@ -102,6 +126,7 @@ struct DrawReader
     std::uint32_t vertices = 0;
     std::uint32_t vertex_limit;
     std::size_t slots;
+    MeshLayout layout = MeshLayout::Legacy;
 
     void read(Bytes mesh, std::uint64_t lod, std::uint64_t limit,
               std::vector<StaticDraw>& draws, std::vector<std::uint16_t>& output);
@@ -110,10 +135,18 @@ struct DrawReader
 inline void DrawReader::read(Bytes mesh, std::uint64_t lod, std::uint64_t limit,
                              std::vector<StaticDraw>& draws, std::vector<std::uint16_t>& output)
 {
+    const bool rt = layout == MeshLayout::Rt;
+    const auto stride = rt ? 24u : 16u;
     auto level = section(mesh, lod, 16);
     const auto groups = level.read_u8();
-    level.skip(7);
+    if (rt)
+    {
+        require(level.read_u8() == 0 && level.read_u16() == 0, "Unsupported RT LOD flags.");
+        level.skip(4); // distance
+    }
+    else level.skip(7);
     const auto table = level.read_u64();
+    if (rt) require(table == lod + 16, "Unexpected RT group table offset.");
     auto offsets = section(mesh, table, groups * 8);
     require(groups && table >= lod + 16, "Invalid LOD group table.");
     std::uint64_t end = table + groups * 8;
@@ -123,13 +156,19 @@ inline void DrawReader::read(Bytes mesh, std::uint64_t lod, std::uint64_t limit,
         auto info = section(mesh, start, 16);
         const auto id = info.read_u8();
         const auto count = info.read_u8();
-        info.skip(6);
+        if (rt) require(info.read_u16() == 0 && info.read_u32() == 0, "Unsupported RT group flags.");
+        else info.skip(6);
         const auto vertex_count = info.read_u32();
         const auto index_count = info.read_u32();
         require(count && start >= end && vertex_count && vertex_count <= vertex_limit - vertices,
                 "Invalid mesh group extent or vertex count.");
-        auto rows = section(mesh, start + 16, count * 16);
-        end = start + 16 + count * 16;
+        if (rt)
+        {
+            if (group == 0) check_aligned_end(mesh, end, start);
+            else require(start == end, "Unexpected RT group gap.");
+        }
+        auto rows = section(mesh, start + 16, count * stride);
+        end = start + 16 + count * stride;
         require(end <= limit, "Mesh group overlaps next section.");
         const auto first = indices.position() / 2;
         for (unsigned j = 0; j < count; ++j)
@@ -139,8 +178,9 @@ inline void DrawReader::read(Bytes mesh, std::uint64_t lod, std::uint64_t limit,
             const auto size = rows.read_u32();
             const auto source = rows.read_u32();
             const auto base = rows.read_u32();
+            if (rt) require(rows.read_u64() == 0, "Unsupported RT draw streaming offsets.");
             const auto next = j + 1 == count ? vertices + vertex_count :
-                              section(mesh, start + 16 + (j + 1) * 16 + 12, 4).read_u32();
+                              section(mesh, start + 16 + (j + 1) * stride + 12, 4).read_u32();
             require((j || base == vertices) && base < next && next <= vertices + vertex_count,
                     "Invalid draw vertex range.");
             require(size && size % 3 == 0 && source == indices.position() / 2 && size <= indices.remaining() / 2,
@@ -159,5 +199,6 @@ inline void DrawReader::read(Bytes mesh, std::uint64_t lod, std::uint64_t limit,
         require(indices.position() / 2 - first == index_count, "Group index count mismatch.");
         vertices += vertex_count;
     }
+    if (rt) require(end == limit, "Unexpected data after RT draw groups.");
 }
 } // namespace reclone::render::mesh_detail

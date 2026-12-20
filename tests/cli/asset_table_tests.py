@@ -238,6 +238,24 @@ class AssetTables(unittest.TestCase):
         other.write_bytes(data)
         self.invoke("identify", other, code=1)
 
+    def test_rt_mesh_header(self):
+        data = bytearray(256)
+        struct.pack_into("<4sIIIHHI", data, 0, b"MESH", 21041600, len(data), 0, 3, 2, 0)
+        struct.pack_into("<Q", data, 24, 128)
+        struct.pack_into("<Q", data, 120, 240)
+        path = self.root / "character.mesh.2109108288"
+        path.write_bytes(data)
+        report = self.invoke("identify", path)
+        self.assertEqual(report["candidates"], ["RE2RT", "RE3RT"])
+        self.assertEqual(report["header_size"], 128)
+        self.assertEqual(report["fields"]["internal_version"]["value"], 21041600)
+        self.assertNotIn("trailing_raw", report["fields"])
+        for offset, fmt, value in ((4, "I", 386270720), (8, "I", 255), (24, "Q", 127), (120, "Q", 241)):
+            bad = bytearray(data)
+            struct.pack_into("<" + fmt, bad, offset, value)
+            path.write_bytes(bad)
+            self.invoke("identify", path, code=1)
+
     def test_legacy_texture_headers(self):
         for suffix, candidates in ((10, ["RE2"]), (11, ["DMC5"]), (190820018, ["RE3", "RE Resistance"])):
             path = self.root / f"image.TEX.{suffix}"
@@ -280,10 +298,11 @@ class AssetTables(unittest.TestCase):
             path.write_bytes(data)
             self.invoke("identify", path, code=1)
 
-    def test_legacy_material_headers(self):
-        for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"])):
+    def test_material_headers(self):
+        for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"]),
+                                   (21, ["RE2RT", "RE3RT", "RE7RT"])):
             path = self.root / f"sample.mdf2.{suffix}"
-            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(128)
+            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(160 if suffix == 21 else 128)
             path.write_bytes(data)
             report = self.invoke("identify", path)
             self.assertFalse(report["version_in_header"])

@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-namespace reclone::scene::detail
+namespace reclone::core::detail
 {
 inline void append_utf8(std::string& value, std::uint32_t cp)
 {
@@ -49,4 +49,4 @@ std::string read_utf16_z(ReadUnit unit, Invalid invalid)
     }
     return value;
 }
-} // namespace reclone::scene::detail
+} // namespace reclone::core::detail

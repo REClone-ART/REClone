@@ -1,5 +1,6 @@
 #include "reclone/resource/legacy_directories.hpp"
 #include "reclone/core/binary_reader.hpp"
+#include "../core/utf16.hpp"
 
 #include <bit>
 #include <cmath>
@@ -49,6 +50,25 @@ std::string wide_name(AssetBytes file, std::uint64_t offset)
         name.push_back(static_cast<char>(c));
     }
     throw std::runtime_error("Unterminated motion name.");
+}
+
+// MOTBANK.3 can store dependency strings before or after its fixed rows.
+// Bound the complete string, including the terminator, to one of these regions.
+std::string bank_path(AssetBytes file, std::uint64_t offset, std::uint64_t start, std::uint64_t end)
+{
+    check(offset >= 44 && offset % 2 == 0 && offset < file.size());
+    check(offset < start || offset >= end);
+    const auto limit = offset < start ? start : file.size();
+    auto data = table(file, offset, limit - offset);
+    unsigned units = 0;
+    auto path = core::detail::read_utf16_z([&]() {
+        check(++units <= 1024);
+        const auto unit = data.read_u16();
+        check(!unit || (unit >= 32 && (unit < 127 || unit >= 160)));
+        return unit;
+    }, [](const char* reason) { throw std::runtime_error(reason); });
+    check(!path.empty());
+    return path;
 }
 
 MotionInfo read_motion(AssetBytes file, bool standalone, std::size_t& clip_budget)
@@ -299,14 +319,21 @@ MotionDirectory read_re3_motion_directory(AssetBytes file)
     const auto start = header.read_u64();
     if (version == 3 && magic == "mbnk")
     {
-        header.seek(40);
+        const auto uvar = header.read_u64();
+        const auto jmap = header.read_u64();
         const auto count = header.read_u32();
         check(start >= 44 && count && count <= 4096);
-        auto rows = table(file, start, count * 24);
+        const auto bytes = count * 24;
+        auto rows = table(file, start, bytes);
+        const auto path = [&](std::uint64_t offset) {
+            return bank_path(file, offset, start, start + bytes);
+        };
+        if (uvar) result.uvar_path = path(uvar);
+        if (jmap) result.jmap_path = path(jmap);
         while (!rows.eof())
         {
-            result.list_paths.push_back(wide_name(file, rows.read_u64()));
-            rows.skip(16);
+            result.list_paths.push_back(path(rows.read_u64()));
+            result.bank_fields.push_back({rows.read_i32(), rows.read_u32(), rows.read_u64()});
         }
         return result;
     }

@@ -24,11 +24,27 @@ Choose the [mount and dictionary](RESOURCE_MOUNTS.md) for the actual build. The 
 | JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | See [joint driver evaluation](#evaluate-re2-joint-drivers) for the supported subset. Other expression families and application remain open |
 | MOT.78 | Clip and track headers, frame-index extents, bone indices and standalone hashes using the [motion layout](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) | See [joint sampling](MOT78.md) for decoded tracks. Retargeting remains open |
 | MOTLIST.99 | [Motion pointer and index tables](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs), counts empty and tree slots separately and reads embedded motion directories | Shared skeleton ownership, tree payloads and base-list inheritance |
-| MOTBANK.3 | [24-byte records](../../third_party/references/serialization/REE-Lib/RszFile/MotbankFile.cs) and bounded UTF-16LE paths in the ASCII subset | Opening dependencies and selecting animation states |
+| MOTBANK.3 | [24-byte records and bounded UTF-16LE paths](#re3-motion-bank-records), including optional UVAR and JMAP dependencies | Opening dependencies and selecting animation states |
 
 Private checks covered 25 RE2 and 21 RE3 effects with 438 named entries. The RE2 texture field contained a 44-byte value record followed by a 32-bit UTF-16 length including its terminator. The recovered path matched the legacy RE2 dictionary after adding the native root and version suffix. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
 
 Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empty slots. The standalone motion had 189 bone names. Only 187 matched the selected mesh. Preserve unmatched tracks until a compatible rig or an explicit mapping is available. All 89 references in 17 motion banks matched the legacy RE3 dictionary. They resolved to 71 distinct list paths. Path coverage does not guarantee local file availability.
+
+## RE3 motion bank records
+
+The RE3 non-RT `asset directory` command keeps `list_paths` in file order. Each `bank_entries` item adds the bank ID, bank type and complete mask for the corresponding path. Repeated paths may have different IDs. Zero UVAR and JMAP pointers appear as JSON `null`. Paths are displayed without opening additional files.
+
+| Little-endian position | Interpretation |
+|---|---|
+| Header +0, +4 | Version 3 and `mbnk` |
+| Header +8 | Eight uninterpreted bytes |
+| Header +16, +24, +32 | Absolute 64-bit offsets of the row table, optional UVAR and optional JMAP paths |
+| Header +40 | Positive 32-bit row count, limited to 4,096 by REClone |
+| Row +0, +8, +12, +16 | Path offset (64 bits), signed bank ID (32), unsigned bank type (32), mask bits (64) |
+
+[REasy](../../third_party/references/asset_formats/file_handlers/motbank/motbank_file.py) and [REE-Lib](../../third_party/references/serialization/REE-Lib/RszFile/MotbankFile.cs) agree on the version 3 widths and names. The [010 template](../../third_party/references/binary_layouts/RE_Engine_motbank.bt) also uses a 24-byte stride and leaves several fields unnamed. The [REasy preview](../../third_party/references/asset_formats/file_handlers/motion/banks.py) uses the low 32 mask bits. REClone reports the entire bit pattern in 16 hexadecimal digits to avoid numeric rounding in JSON clients. The runtime meaning of the upper bits remains open.
+
+The reader accepts nonempty, terminated UTF-16LE paths with at most 1,023 code units before the terminator. It rejects control characters, invalid surrogate pairs, odd offsets, paths in the header or rows and strings that cross into the table. The two optional paths may be absent. A null list pointer is outside the supported subset. The [generated controls](../../tests/cli/directory_tests.py) cover shared strings, upper mask bits, before-table and after-table names, malformed inputs and limits. The earlier 17-bank observation covers list paths only. The added fields still need comparison against original banks. No selection policy, playback, editing or serialization is implemented for banks.
 
 ## Experimental GPU cloth topology
 

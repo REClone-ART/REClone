@@ -1,6 +1,6 @@
 #include "reclone/scene/re3_scene_reader.hpp"
 #include "reclone/core/binary_reader.hpp"
-#include "utf16.hpp"
+#include "../core/utf16.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -52,7 +52,7 @@ public:
             --remaining_;
             return text.read_u16();
         };
-        result.utf8 = detail::read_utf16_z(unit, [&](const char* message) {
+        result.utf8 = core::detail::read_utf16_z(unit, [&](const char* message) {
             fail("utf16", "strings", start, message);
         });
         return result;

@@ -691,5 +691,179 @@
         "fmt_RE_MESH.py": "56833c40ddac901c10550af3d1b8d2528ad7062a"
       }
     }
+  },
+  "supplement": {
+    "base": "2ad8646ebb7b4717c82d1559ba7a9c763e49f273",
+    "mode": "link",
+    "repositories": {
+      "Keelhauled/mhr-scripts": {
+        "revision": "935eb246f14086b9acfda8aed6096f83eaa55c09",
+        "paths": 7,
+        "tree_index_sha256": "c6740c49288a035027b46ee52d97a6e4653e82ed1056a67dc9fe48fd747d75d4",
+        "license_hint": "GPL-3.0",
+        "license_files": {
+          "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+        },
+        "entry": "src/weapon_size.lua",
+        "git_blob_sha1": "af225b6fa6a27dbcf1e6735f989c815302add470",
+        "scope": "Rise weapon scale through PlayerWeaponCtrl. No standalone geometry."
+      },
+      "Keelhauled/re4r-scripts": {
+        "revision": "c088804704e724b3d88cc1ed06bee58da5c0d12b",
+        "paths": 4,
+        "tree_index_sha256": "49607ac0ae99645b0de41902fc743b25c0955b81ed04edc2d4bfaf1fc887aac8",
+        "license_hint": "GPL-3.0",
+        "license_files": {
+          "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+        },
+        "entry": "src/manual_flashlight.lua",
+        "git_blob_sha1": "13cdb54b348a0bb0cdb1579268f4327a4de49165",
+        "scope": "RE4 input and light manager calls require a live game."
+      },
+      "Lskate/RE2-DLSS": {
+        "revision": "9ca1381a05ae6461ca8407869076e72a5d86fe70",
+        "paths": 21,
+        "tree_index_sha256": "fd991f0a80c0ffc507bbc27b8eb417599db17ad1a37241dca61cff52d67d9563",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE": "bc8f4689b1d25c1112b0825c55b1cabc1590d988"
+        },
+        "entry": "docs/TECHNICAL.md",
+        "git_blob_sha1": "9f2f008a78481364648e262e3c4ed90d61af6592",
+        "scope": "RE2 frame integration notes. External rendering dependencies."
+      },
+      "NSACloud/Blender-RE-Mesh-Noesis-Wrapper": {
+        "revision": "272a2bf639bad13456fa2999ab30dcf940a9a21a",
+        "paths": 3,
+        "tree_index_sha256": "da400b74c73632c0a4534c982b6469a77514acf6383b5e603c9eb92956e1ce85",
+        "license_hint": "unknown",
+        "license_files": {},
+        "entry": "modules/file_re_mesh_noesis.py",
+        "git_blob_sha1": "3c2a8d7106e2f57b1d1054db755773e869c0b256",
+        "scope": "Delegates mesh conversion to Noesis through FBX."
+      },
+      "SilverEzredes/Advanced-Weapon-Framework": {
+        "revision": "2f8c9bb883e1b30bebc2223f466faae062f66f55",
+        "paths": 32,
+        "tree_index_sha256": "74e2b17983da3a6e232b2bfa564e1341ec19daa76e730613955eb376cfdc373d",
+        "license_hint": "unknown",
+        "license_files": {},
+        "entry": "AWFCore/AWF/RE3R_WeaponData.lua",
+        "git_blob_sha1": "4b46a94c60b2063a9bc8afb256f136523f51b5d8",
+        "scope": "RE3 weapon parameter names. No proof of serialized offsets."
+      },
+      "SilverEzredes/Enhanced-Manual-Flashlight": {
+        "revision": "4c608654f2da4826659b97409e761909c3f9ab4c",
+        "paths": 3,
+        "tree_index_sha256": "fb347fc9a326f4dff713b14b0f433b319b147acc7b7097d996281c986f9b5349",
+        "license_hint": "unknown",
+        "license_files": {},
+        "entry": "SILVER_EnhancedManualFlashlight_RE2.lua",
+        "git_blob_sha1": "72741e749b6cb583d09ea9426ef8239c55d40de5",
+        "scope": "RE2 flashlight controls depend on live game objects."
+      },
+      "ZippoIG/DD2-EFX-Template": {
+        "revision": "fd326f1febfccb5c594ef7d2ffe83db8e4e4233d",
+        "paths": 1,
+        "tree_index_sha256": "bdd00601bf263e663d17c9a640a56cd5837f2387833cbe22d878177c2dc5e3bf",
+        "license_hint": "unknown",
+        "license_files": {},
+        "entry": "DD2_EFX.bt",
+        "git_blob_sha1": "d2e5e9a4a8836e9acfb58afe754483e0d3b3b863",
+        "scope": "DD2 effect segments. No RE2 or RE3 version equivalence."
+      },
+      "alphazolam/EMV-Engine": {
+        "revision": "a8a89961fde640d542afc72bd66fd8e12f3b82b3",
+        "paths": 277,
+        "tree_index_sha256": "c97acff89e0e7237cd93693786af9e0e6665e71990db74df6fcceec4885b9d70",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE.md": "46780a95a19198591e6094b99cd906dc9c7eda80"
+        },
+        "entry": "EMV Engine/reframework/autorun/EMV Engine/BitStream.lua",
+        "git_blob_sha1": "ca5cc92c144eb1927550bf108efc32a849ad1cc8",
+        "scope": "Lua binary stream primitives. General I/O already exists."
+      },
+      "alphazolam/MMDK": {
+        "revision": "831564f1993926a9fff834108f24767748d40c06",
+        "paths": 312,
+        "tree_index_sha256": "f466db085bd3b184741afcfaed273ec1603be4eecea051d63a6d8d2f05c071fc",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE": "9374502bf9b6f3c2afd9089f6bc5354726587a1b"
+        },
+        "entry": "MMDK/reframework/autorun/MMDK.lua",
+        "git_blob_sha1": "2520777dca105ab7b377ef20ed9ff0404aff7ab6",
+        "scope": "SF6 movesets use live MotionInfo objects."
+      },
+      "alphazolam/REE_Chain-Template": {
+        "revision": "c6950d8204fa305fbb5ce0a652704a7c1d3f210e",
+        "paths": 5,
+        "tree_index_sha256": "b487765ce76dfc205021ef62d517694e5069052a751a50f42f7d1bb5d24b5438",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE": "88da52d64e8ed798df301b37b8b377b919c8f5ba"
+        },
+        "entry": "REE_Chain.bt",
+        "git_blob_sha1": "02998679d44656c9d5d49dc1e146d96fba5ef52d",
+        "scope": "Version 21 CHAIN branches for future comparison with RE2 collision samples."
+      },
+      "dtlnor/REMSG_Converter": {
+        "revision": "4289554cd0bdd8eba8c61fa0addbcbe9726a7c0f",
+        "paths": 24,
+        "tree_index_sha256": "596ce383e941557a1b4ce487b923779a9043184870c4c4bc210efc84273de019",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE": "8d094e4fb57350f2e068984133d8c7d377d5c74d"
+        },
+        "entry": "src/REMSG.py",
+        "git_blob_sha1": "340697b446e423e4b1e54dfa5d5a8a6806e0d813",
+        "scope": "MSG entry and language variants for future localization research."
+      },
+      "grayespinoza/REScripts": {
+        "revision": "9e52e87032384a5c8de816e7181707a93565bc51",
+        "paths": 6,
+        "tree_index_sha256": "f48bd919f4c05b9b0181c4c66be3cda9b69c5e8dbdd75bc34bdf14ba238f43f5",
+        "license_hint": "NOASSERTION",
+        "license_files": {
+          "LICENSE": "dca9c652dfab127196357459b8abb40e0be23771"
+        },
+        "entry": "aspect_ratio_fit.lua",
+        "git_blob_sha1": "7cf01d9a6d968bd1f6bc845ba912ccc64c9ce99c",
+        "scope": "Main view display type via SceneManager. No renderer implementation."
+      },
+      "kvasszn/ree-save-editor": {
+        "revision": "3de477f22352fcdd2a88751e794844947f3ebae9",
+        "paths": 171,
+        "tree_index_sha256": "4d55d2bf4ed80741757e6c6337fc96b2b039a53f220d5824d7b1d2b47516ed08",
+        "license_hint": "GPL-3.0",
+        "license_files": {
+          "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+        },
+        "entry": "src/rsz/dump.rs",
+        "git_blob_sha1": "1eeaf902219f41e130ff158663e44d8e7ac610b6",
+        "scope": "RszStruct and hexadecimal CRC loading. Compare dump identities before choosing a variant."
+      },
+      "praydog/re-engine-mcp": {
+        "revision": "aa7754a53e3f5e9034e0b0b57ddf8c0578edd6de",
+        "paths": 20,
+        "tree_index_sha256": "6a72fbaee41f9100edd80ebea3a3fd795c708258b1786b622fb03b716a4f598b",
+        "license_hint": "MIT",
+        "license_files": {
+          "LICENSE": "14fac913ccf80234b1848540089a3bbcb6e5283d"
+        },
+        "entry": "mcp-server/Tools.cs",
+        "git_blob_sha1": "8c15b7a93bbf66b421d03f534b9d84cb7a517e64",
+        "scope": "Live REFramework client. No standalone asset decoder."
+      }
+    },
+    "schema_blob_matches": {
+      "kvasszn/ree-save-editor": {
+        "assets/re2/rszre2.json": "e129af40347328ebdf53355075696a1e2a30b762",
+        "assets/re3/rszre3.json": "8762582984b2c0986e22c8004dba0e495babbc9e",
+        "assets/re7/rszre7.json": "2d3bb8a7311f56cd5734f6ecdbb0ab33b857f989",
+        "assets/re8/rszre8.json": "fc504abfc39c902236ebeae0f2a4556da4df3141"
+      }
+    }
   }
 }

@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+import zlib
 
 from texture_tests import BLUE, RED, texture
 
@@ -127,6 +128,44 @@ class StaticModelTests(unittest.TestCase):
         self.assertEqual(color["mips"][1:], bump["mips"])
         self.assertEqual(color["mips"][0]["rgba_sha256"],
                          hashlib.sha256((RED * 4 + BLUE * 2) * 4).hexdigest())
+
+    def test_static_render(self):
+        x64 = self.root / "x64"
+        (x64 / "Paint").mkdir(parents=True)
+        (x64 / "Paint/Color.tex.10").write_bytes(texture())
+        (x64 / "Paint/Bump.tex.10").write_bytes(texture(fmt=98))
+        mesh = self.root / "sample.mesh.1808312334"
+        mdf = self.root / "sample.mdf2.10"
+        mesh.write_bytes(mesh_fixture())
+        mdf.write_bytes(material_fixture(maps=[
+            ("BaseMetalMap", "Paint/Color.tex"), ("NormalRoughnessMap", "Paint/Bump.tex")]))
+        out = self.root / "preview.png"
+        args = [cli, "asset", "render", mesh, "--material", mdf, "--profile", "re2-legacy",
+                "--x64", x64, "--output", out]
+        report = json.loads(subprocess.check_output(args, timeout=30))
+        self.assertEqual((report["vertices"], report["triangles"], report["textures"]), (6, 2, 2))
+        self.assertTrue(all(report["samples_by_material"]))
+        self.assertEqual(sum(report["samples_by_material"]), report["visible_samples"])
+        png = out.read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        pos, chunks = 8, {}
+        while pos < len(png):
+            length, tag = struct.unpack_from(">I4s", png, pos)
+            end = pos + 8 + length
+            self.assertEqual(struct.unpack_from(">I", png, end)[0], zlib.crc32(png[pos+4:end]))
+            chunks[tag] = png[pos+8:end]
+            pos = end + 4
+        self.assertEqual(list(chunks), [b"IHDR", b"sRGB", b"IDAT", b"IEND"])
+        self.assertEqual(struct.unpack(">IIBBBBB", chunks[b"IHDR"]), (960, 720, 8, 2, 0, 0, 0))
+        pixels = zlib.decompress(chunks[b"IDAT"])
+        stride = 960 * 3 + 1
+        self.assertEqual(len(pixels), 720 * stride)
+        self.assertEqual(pixels[::stride], bytes(720))
+        # The red triangle must be visible against the neutral background.
+        self.assertTrue(any(pixels[i] > pixels[i+1] + 30 for y in range(720)
+                            for i in range(y*stride+1, (y+1)*stride, 3)))
+        self.assertNotEqual(subprocess.run(args, capture_output=True, timeout=30).returncode, 0)
+        self.assertEqual(out.read_bytes(), png)
 
     def test_color_and_mask_bindings(self):
         x64 = self.root / "x64"

@@ -1,3 +1,5 @@
+#include "reclone/render/software_renderer.hpp"
+#include "asset_io.hpp"
 #include "reclone/core/binary_reader.hpp"
 #include "reclone/animation/mot78.hpp"
 #include "asset_command.hpp"
@@ -270,6 +272,7 @@ int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
                  "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
@@ -280,6 +283,39 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "render")
+    {
+        if (argc != 12 || std::string_view(argv[4]) != "--material" ||
+            std::string_view(argv[6]) != "--profile" || std::string_view(argv[7]) != "re2-legacy" ||
+            std::string_view(argv[8]) != "--x64" || !argv[9][0] || std::string_view(argv[10]) != "--output" ||
+            !std::string_view(argv[11]).ends_with(".png"))
+            return usage();
+        const auto mesh = input(argv[3], ".mesh.1808312334", 128u << 20);
+        const auto mdf = input(argv[5], ".mdf2.10", 16u << 20);
+        const auto model =
+            render::read_re2_static_model(std::as_bytes(std::span(mesh)), std::as_bytes(std::span(mdf)));
+        resource::Options options;
+        options.root = resource::PathRoot::X64;
+        options.max_bytes = 32u << 20;
+        options.cache_bytes = 0;
+        resource::Catalog catalog({{resource::Source::X64, argv[9]}}, options);
+        const auto bound = render::load_re2_material_textures(model.materials, catalog);
+        const auto frame = render::render_static(model, bound);
+        if (!frame.visible_samples)
+            throw std::runtime_error("No visible triangles.");
+        const auto png = render::encode_png(frame);
+        publish_asset(argv[11], png, [](auto) {});
+        std::cout << Json{{"vertices", model.positions.size()},
+                          {"triangles", model.indices.size() / 3},
+                          {"textures", bound.textures.size()},
+                          {"visible_samples", frame.visible_samples},
+                          {"samples_by_material", frame.samples_by_material},
+                          {"width", frame.width},
+                          {"height", frame.height}}
+                         .dump(2)
+                  << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "sample")
     {
         if (argc != 8 || std::string_view(argv[4]) != "--profile" ||

@@ -4,6 +4,8 @@ add_library(reclone_core
     animation/mot78.cpp
     render/re2_texture.cpp
     render/tex_document.cpp
+    render/software_renderer.cpp
+    render/preview_png.cpp
     render/re2_material_textures.cpp
     resource/path.cpp
     resource/cfil.cpp

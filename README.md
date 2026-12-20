@@ -4,7 +4,7 @@
 [![Multi-game validation](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-REClone is an independent **C++20 game engine in development** inspired by RE Engine. The goal is to load, edit, render and run 3D scenes. Today the engine core reads resources and scene data through a command-line interface. **Resident Evil 3 Remake, non-RT** is the best-tested format profile.
+REClone is an independent **C++20 game engine in development** inspired by RE Engine. The goal is to load, edit, render and run 3D scenes. Today the engine core reads resources and scene data and renders static model previews from the command line. **Resident Evil 3 Remake, non-RT** is the best-tested format profile.
 
 ## Try it without a game installation
 
@@ -46,6 +46,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Sample MOT.78 | Joint channels, fractional frames and per-track unsupported results | [Sampling](docs/development/MOT78.md) |
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
+| Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |
 | Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Decode legacy RE2 and RE3 skeletal meshes | Bone hierarchies, palette weights, LODs and CPU position skinning | [Skeletal meshes](docs/development/LEGACY_SKINNING.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
@@ -58,7 +59,7 @@ Use `reclone --help` for all commands. See the [command guide](docs/development/
 
 ## Roadmap
 
-Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, broader mesh and texture support, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
+Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, broader mesh and texture support, real-time scene rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
 
 - [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md)
 - [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
@@ -70,7 +71,7 @@ REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICE
 
 | Project | Contribution | Notice |
 | --- | --- | --- |
-| [bcdec](https://github.com/iOrange/bcdec) | Native BC1, BC4 and BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
+| [bcdec](https://github.com/iOrange/bcdec) | Native BC1, BC4, BC6H and BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
 | [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
 | [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture, material and variable layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
 | [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material bindings and shared field patches | [shadowcookie](third_party/references/scene_binding/LICENSE) |

@@ -135,7 +135,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [x] [Legacy motion, constraint, effect and master material directories](LEGACY_DIRECTORIES.md).
 - [ ] MDF2 material processing.
 - [x] [Legacy RE2 and RE3 2D texture decoding and streaming mip validation](RE2_TEXTURES.md).
-- [ ] Additional TEX formats and texture layouts.
+- [x] [Legacy TEX preservation, RGBA8 creation, floating-point, cube and volume planes](RE2_TEXTURES.md).
+- [ ] Additional TEX versions and block compression encoders.
 - [ ] Asset conversion.
 - [ ] glTF interoperability.
 - [ ] External engine integration.
@@ -143,19 +144,18 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 
 ### Animation and Rendering
 
-- [ ] MOT resource parsing.
-- [ ] MOTLIST resource parsing.
-- [ ] Animation track decoding.
+- [x] [MOT.78 and MOTLIST.99 joint sampling](MOT78.md).
+- [ ] Disputed vector layouts and further motion versions.
 - [ ] Skeletal animation.
 - [ ] Animation playback.
 - [ ] Animation blending.
 - [ ] Animation events.
 - [ ] Root motion.
 - [ ] Retargeting.
-- [ ] Graphics backend.
+- [x] [Headless CPU backend for static RE2 models](SOFTWARE_RENDERER.md).
+- [ ] Interactive graphics backend.
 - [ ] Camera system.
-- [ ] Material rendering.
-- [ ] Lighting.
+- [ ] Additional material shaders and scene lighting.
 - [ ] Scene visualization.
 
 ### Independent Runtime

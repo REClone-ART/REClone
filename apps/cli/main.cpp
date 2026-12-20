@@ -71,6 +71,7 @@ void print_help()
         << "  reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
         << "  reclone asset sample <file.mot.78|file.motlist.99> --profile re3-legacy --frame <number>\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
+        << "  reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
         << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
         << "  reclone asset materials <file.mdf2.21> --profile re3-rt [--stm DIR]\n"
         << "  reclone asset materials <file.mdf2.13> --profile re3-legacy\n"

@@ -31,6 +31,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | RTEX.4 dimensions and fields | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
 | MOT.78 standalone pose and CPU skinning | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| [RE3 RT MOT.492 and MOTLIST.524 directories and local skeletons](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | MOTBANK.3 list paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
 | [MOTBANK.3 bank fields, UVAR and JMAP paths](../development/LEGACY_DIRECTORIES.md#re3-motion-bank-records) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [RE3 MOTBANK.3 to mounted MOTLIST.99 directories](../development/RESOURCE_MOUNTS.md#resolve-re3-motion-banks) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
@@ -50,8 +51,8 @@ The following groups share the header-only row. [Asset controls](../../tests/cli
 
 | Family | Header-only suffixes |
 |---|---|
-| MOT | 65, 458, 492, 495, 603, 613, 932, 973, 983, 993 |
-| MOTLIST | 85, 486, 524, 528, 653, 663, 992, 1036, 1047, 1057 |
+| MOT | 65, 458, 495, 603, 613, 932, 973, 983, 993 |
+| MOTLIST | 85, 486, 528, 653, 663, 992, 1036, 1047, 1057 |
 | MOTPACK | 1001, 1012, 1022 |
 | MOTTREE | 4, 5, 10, 13, 14, 19, 21, 22, 28 |
 | JCNS | 12, 16, 19, 22, 35, 36, 102 |

@@ -164,6 +164,23 @@ class TestTex(unittest.TestCase):
             high.write_bytes(wrong)
             self.run_cli("pair", low, high, bad=True)
 
+    def test_rt_pairs_with_two_extra_mips(self):
+        low, high = self.root/"a.tex.34", self.root/"b.tex.34"
+        for fmt, flags in ((98, 0x180), (99, 0x100)):
+            low.write_bytes(self.rt(8, 8, 2, 2, fmt, flags | 1))
+            pair = self.rt(32, 32, 2, 4, fmt, flags)
+            high.write_bytes(pair)
+            self.assertEqual(self.run_cli("pair", low, high)["shared_levels"], 4)
+            for index in (2, 3, 6, 7):
+                bad = bytearray(pair)
+                offset, = struct.unpack_from("<Q", bad, 40+16*index)
+                bad[offset+1] ^= 1  # Valid BC7 mode, different shared data.
+                high.write_bytes(bad)
+                self.run_cli("pair", low, high, bad=True)
+            for width, mips in ((16, 4), (8, 2), (64, 5)):
+                high.write_bytes(self.rt(width, width, 2, mips, fmt, flags))
+                self.run_cli("pair", low, high, bad=True)
+
     def test_rt_linear_planes(self):
         src, dst = self.root / "source.tex.34", self.root / "copy.tex.34"
         for fmt, pixel, decoded, images, depth, cube in (

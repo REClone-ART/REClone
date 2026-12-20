@@ -1,10 +1,14 @@
 # Development handoff
 
+## RE3 RT motion directories
+
+The [native directory reader](docs/development/RE3_RT_MODELS.md#inspect-rt-motion-directories) distinguishes empty slots, trees and repeated offsets. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-motion-directories) found local skeletons in 59 embedded motions. The other 1,184 require independent skeleton evidence. Preserve unresolved entries even when the declared bone count matches a nearby clip.
+
+Next, verify keyframe value encodings and sampling on standalone MOT.492. Compare joint names and parents before applying any pose. Two animated joints have no name match on the tested body. Tree execution, playback, shader execution and RT character rendering remain open.
+
 ## RE3 RT material textures
 
-[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 84 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
-
-Next, check MOTLIST.524 directories against the RT skeleton. Distinguish empty entries and motion trees from MOT.492 clips before attempting pose evaluation. Rendering, shader execution and physics remain open.
+[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 87 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
 
 ## RE3 RT skeletal meshes and materials
 

@@ -176,19 +176,23 @@ void verify_tex34_pair(const TexDocument& low, const TexDocument& high)
     require(low.version == 34 && high.version == 34 && low.images == high.images &&
             !low.cube && !high.cube && low.depth == 1 && high.depth == 1 &&
             low.format == high.format && (low.flags & 1u) && high.flags == (low.flags & ~1u) &&
-            high.mips == low.mips + 1);
+            (high.mips == low.mips + 1 || high.mips == low.mips + 2));
+    const unsigned extra = high.mips - low.mips;
     const auto a = layout(low);
     const auto b = layout(high);
     require(low.levels.size() == a.size() && high.levels.size() == b.size());
     for (unsigned image = 0; image < low.images; ++image)
     {
         const auto first = image * high.mips;
-        require(high.levels[first].size() == b[first].size);
-        validate_blocks(high.levels[first], high.format);
+        for (unsigned mip = 0; mip < extra; ++mip)
+        {
+            require(high.levels[first + mip].size() == b[first + mip].size);
+            validate_blocks(high.levels[first + mip], high.format);
+        }
         for (unsigned mip = 0; mip < low.mips; ++mip)
         {
             const auto i = image * low.mips + mip;
-            const auto j = first + mip + 1;
+            const auto j = first + extra + mip;
             require(a[i].width == b[j].width && a[i].height == b[j].height &&
                     low.levels[i].size() == a[i].size && low.levels[i] == high.levels[j]);
             validate_blocks(low.levels[i], low.format);

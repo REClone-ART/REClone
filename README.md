@@ -47,6 +47,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Evaluate RE2 joint drivers | JCNS.11 cone and rotation drivers, before pose application | [Joint remaps](docs/development/LEGACY_DIRECTORIES.md#evaluate-re2-joint-drivers) |
 | Pose and assemble skeletal meshes | RE3 standalone joint binding, RE2 multipart LOD selection and CPU skinning | [Character evaluation](docs/development/CHARACTER_POSES.md) |
 | Sample MOT.78 | Joint channels, fractional frames and per-track unsupported results | [Sampling](docs/development/MOT78.md) |
+| Inspect RE3 RT motion | MOTLIST.524 slots, MOT.492 track directories and standalone mesh joint comparison | [RT motion](docs/development/RE3_RT_MODELS.md#inspect-rt-motion-directories) |
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |

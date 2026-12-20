@@ -59,6 +59,21 @@ The [native loader](../../include/reclone/render/re3_rt_material_textures.hpp) k
 
 A streaming companion requires its resident file. An ambiguous key, malformed input or inconsistent pair fails the operation. The reader does not guess alternate extensions, substitute a different material or execute the MMTR shader. See the [original mount comparison](../research/ASSET_VALIDATION.md#rt-material-texture-coverage).
 
+## Inspect RT motion directories
+
+```sh
+reclone asset directory moves.motlist.524 --profile re3-rt
+reclone asset directory action.mot.492 --profile re3-rt --mesh body.mesh.2109108288
+```
+
+For a list, read `slots` in file order. Each slot carries the motion number, offset and kind. Only a motion slot has a zero-based `motion_index` into `motions`. Repeated offsets share one entry. Trees are identified by their MOTTree.13 header. Empty lists are valid. The base path is informational and is never opened.
+
+The [C++ reader](../../include/reclone/resource/re3_rt_motion.hpp) bounds each object at the next distinct offset or the index table. It accepts the observed 72-byte [list rows](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs) without overrides and printable ASCII names stored in UTF-16LE. The [motion header](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) leads to 12-byte bone clips and 20-byte track records. A clip can select several channels. The reader checks frame-index spans, value offsets and unpack table ranges. Value payloads and tree behavior remain undecoded.
+
+In the tested lists a zero motion size indicates a local skeleton. Other entries end at their aligned skeleton offset. The reader marks them `unresolved` and never reads the next object as a bone table. For local skeletons it checks parent indices and compares each animated joint hash with its indexed bone.
+
+For standalone motion, `--mesh` optionally compares exact joint names and reports parent differences separately. `matched_animated_names` counts animated joints with name matches. Check `unmatched_animated_names` and `parent_mismatches` before using the results. This diagnostic leaves the mesh unchanged.
+
 ## References
 
 The [REE-Lib mesh layout](../../third_party/references/serialization/REE-Lib/OtherFiles/MeshFile.cs), [Blender mesh reader](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mesh/file_re_mesh.py#L298-L313) and [Noesis buffer reader](https://github.com/alphazolam/fmt_RE_MESH-Noesis-Plugin/blob/7950d27bf521f90bf250a9d43239957018d2a294/fmt_RE_MESH.py#L3689-L3705) support the RT layout comparison. The [REE-Lib material reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs) and [Blender material reader](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py) distinguish the extra material fields. No external reader is needed at runtime.

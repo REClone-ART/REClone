@@ -1,10 +1,16 @@
 # Development handoff
 
+## RE3 RT material textures
+
+[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 84 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
+
+Next, check MOTLIST.524 directories against the RT skeleton. Distinguish empty entries and motion trees from MOT.492 clips before attempting pose evaluation. Rendering, shader execution and physics remain open.
+
 ## RE3 RT skeletal meshes and materials
 
-Based on `d645d47` after PR #51. [Native inspection](docs/development/RE3_RT_MODELS.md) now supports single-LOD inline MESH.2109108288 skeletons and matching MDF2.21 materials with empty GPBF tables. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-skeletal-models-and-materials) covered six skeletal meshes, 17 material files and 12 pairings. Only the smaller legacy and RT pair was available for a direct cross-version comparison. An independent binary read verified the RT body, including all 52,055 vertices and 190 bones.
+Based on `d645d47` after PR #51. [Native inspection](docs/development/RE3_RT_MODELS.md) now supports single-LOD inline MESH.2109108288 skeletons and matching MDF2.21 materials with empty GPBF tables. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-skeletal-models-and-materials) covered six skeletal meshes, 17 material files and 12 pairings. Both the body and a smaller part have now been compared across versions. An independent binary read verified the RT body, including all 52,055 vertices and 190 bones.
 
-Keep the implicit final RT influence and the explicit legacy weights separate. Bind materials by name. The next step is to resolve TEX.34 resident and streaming files from an explicit RT root while keeping RTEX.5 allocation descriptors separate. Then check MOTLIST.524 and MOT.492 against the RT skeleton. Runtime sampling, MMTR execution, skinned rendering and physics remain open.
+Keep the implicit final RT influence and the explicit legacy weights separate. Bind materials by name. The material table defines virtual names. Texture files require the explicit mount above.
 
 ## Shared archive entries
 

@@ -51,7 +51,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |
 | Inspect legacy RE2 and RE3 static models | Match MDF2 materials to mesh draws, inspect normals, tangents and one or two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
-| Inspect skeletal meshes | Legacy RE2 and RE3 skinning, RE3 RT geometry and MDF2.21 material binding | [Legacy](docs/development/LEGACY_SKINNING.md) · [RE3 RT](docs/development/RE3_RT_MODELS.md) |
+| Inspect skeletal meshes | Legacy RE2 and RE3 skinning, RE3 RT geometry, MDF2.21 material binding and mounted TEX.34 and RTEX.5 resources | [Legacy](docs/development/LEGACY_SKINNING.md) · [RE3 RT](docs/development/RE3_RT_MODELS.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |

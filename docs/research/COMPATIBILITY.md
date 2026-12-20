@@ -26,7 +26,8 @@ The columns distinguish reference, detection, header validation, binary reading 
 | RTEX.4 dimensions and fields | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
 | MOT.78 standalone pose and CPU skinning | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
-| MOTBANK.3 paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| MOTBANK.3 list paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| [MOTBANK.3 bank fields, UVAR and JMAP paths](../development/LEGACY_DIRECTORIES.md#re3-motion-bank-records) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
 | JCNS.11 type 15, RE2 driver values | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | GPUC.5 GCLO topology probe | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
 | CFIL.3 and .7 strict layouts | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |

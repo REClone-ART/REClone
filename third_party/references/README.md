@@ -1,6 +1,6 @@
 # Source references for engine development
 
-REClone builds native code from [src](../../src/) and [apps](../../apps/). The 1,096 files here excluding notices are offline references. CMake does not compile or install them. Ten upstream repositories are credited below. The [selection report](../../docs/research/ENGINE_SOURCE_SELECTION.md) explains what each new file adds, including unresolved format differences.
+REClone builds native code from [src](../../src/) and [apps](../../apps/). The 1,103 files listed in the manifest excluding notices are offline references. CMake does not compile or install them. Ten upstream repositories are credited below. The [selection report](../../docs/research/ENGINE_SOURCE_SELECTION.md) explains what each new file adds, including unresolved format differences.
 
 The [manifest](manifest.json) maps each functional directory to its repository and pinned revision. For each locally stored entry in `files`, append its original relative path to `root` to locate the local file. The value is its Git blob ID. Both REasy snapshots use `shared_license` to reuse the verified copy installed with the metadata. Use `review_path` for the reconstructed project layout described below.
 

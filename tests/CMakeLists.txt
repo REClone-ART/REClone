@@ -291,3 +291,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mot78.py"
                 "$<TARGET_FILE:reclone_cli>")
 endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_cfil_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/cfil.py"
+                "$<TARGET_FILE:reclone_cli>")
+endif()

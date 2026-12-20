@@ -63,6 +63,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone cfil inspect|copy|create|edit ...\n"
         << "  reclone tex inspect|copy|replace|create-rgba8 ...\n"
         << "  reclone asset sample <file.mot.78|file.motlist.99> --profile re3-legacy --frame <number>\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
@@ -1148,6 +1149,7 @@ int main(
             }
         }
 
+        if (command == "cfil") return reclone::cli::handle_cfil(argc, argv);
         if (command == "tex") return reclone::cli::handle_tex(argc, argv);
         if (command == "asset")
         {

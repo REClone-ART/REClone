@@ -20,6 +20,7 @@ target_sources(reclone_cli PRIVATE
     asset_tables.cpp
     asset_command.cpp
     tex_command.cpp
+    cfil_command.cpp
     scene_inspector.cpp
     scene_field_report.cpp
     user_inspector.cpp

@@ -11,4 +11,9 @@ Branch `feature/asset-roundtrip-and-motion` starts at [afabd11](https://github.c
 
 [3c3cdcf](https://github.com/REClone-ART/REClone/commit/3c3cdcfb79e712057169cbe59de80f0a1dbea94a) adds the native TEX document API, RGBA8 creation, CLI commands and independent format tests. All 32 CTest targets passed. All 80 private TEX inputs reopened identically, including the ten RE2 and separate nine RE3 cases. See [layout limits](docs/development/RE2_TEXTURES.md). No new upstream code.
 
-Next task is to sample MOT.78 joint channels and isolate disputed vector encodings.
+
+## MOT.78 sampling
+
+[9bc4280](https://github.com/REClone-ART/REClone/commit/9bc4280b4781b224bb77f7db77f421302bbf274a) adds the C++ sampler, source offsets, CLI and curve tests. All 33 CTest targets passed. Compared 127,174 supported channels per frame at 0, 12.5 and a clamped endpoint. The 425 [disputed vector channels](docs/development/MOT78.md) remain explicit. No additional import.
+
+Next task is to resolve the CFIL header conflict, then verify the static renderer.

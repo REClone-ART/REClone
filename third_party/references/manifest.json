@@ -849,7 +849,8 @@
       "RE_Engine_MDF.bt": "c818d2718c0f4b8b9d7da55020d73423038c688f",
       "RE_Engine_MESH.bt": "05db185af06e501be18733f2f86592ba72e9f6c6",
       "RE_Engine_TEX.bt": "c5ba4cb8fb2c1096db4ca1c7fde9523c40f2a6ec",
-      "RE_Engine_UVAR.bt": "4be19dcbeeb603e4c76eca95eaae8a1ec70ed4f3"
+      "RE_Engine_UVAR.bt": "4be19dcbeeb603e4c76eca95eaae8a1ec70ed4f3",
+      "RE_Engine_motbank.bt": "15db7c018bf6c0708b0075e68efde945c972fd2a"
     }
   },
   "seifhassine/REasy": {
@@ -1028,6 +1029,7 @@
       "file_handlers/mmtr/textures_states.py": "1c3d5542d342bb585a5737dee10b57f733751eda",
       "file_handlers/mmtr/user_render_targets.py": "39800079226e65dabf95592e96c11a2761532276",
       "file_handlers/mmtr/vertex_values.py": "8d4b989fe112152625c94a55a645f61a13dcda65",
+      "file_handlers/motbank/motbank_file.py": "8d7a275fc7ded894122cd47aa54b56819ca18d02",
       "file_handlers/motion/banks.py": "d80d2707cf58d23d16b6eb3234b23e42eaa9d07f",
       "file_handlers/motion/controllers.py": "49c33b81a7838a7bf0540bb337fcf882e3987815",
       "file_handlers/motion/decode.py": "b290302b067c9e55f6c8b2e602cc2795edc5f0e3",

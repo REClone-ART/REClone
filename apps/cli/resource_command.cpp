@@ -18,6 +18,7 @@
 #include <filesystem>
 #include <iostream>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -58,6 +59,7 @@ struct Request
         "Usage: reclone resource profiles | formats [--game <key>] | list | inspect <path> | extract <path> | deps <path>\n"
         "  --profile <id> --stm <dir> or --x64 <dir> or --pak <file> (repeatable)\n"
         "  [--names <list> | --bundled-names] [--prefer-last] [--max-bytes <n>] [--json]\n"
+        "  deps: USER.2 or MOTBANK.3 with --profile re3-legacy\n"
         "  list: [--offset <n>] [--limit <1..1000>]\n"
         "  inspect: [--scene [--bundled] [--fields] [--graph]] [--rank-fields <reasy-json>] [--expect-sha256 <digest>]\n"
         "  extract: --output <new-file> [--expect-sha256 <digest>]");
@@ -274,6 +276,44 @@ void list(Json& out, const Catalog& catalog, const Request& r)
     out["entries"] = std::move(rows);
 }
 
+int bank_dependencies(Json& out, Catalog& catalog, const Request& request)
+{
+    const auto graph = load_re3_motion_bank(catalog, request.path);
+    out["scope"] = "motion-bank";
+    out["unresolved"] = graph.unresolved;
+    out["decoded_bytes"] = graph.decoded_bytes;
+    auto edges = Json::array();
+    const auto leaf = [&](const char* table, const std::optional<std::string>& path, const Match& target) {
+        edges.push_back({{"table", table}, {"path", path ? Json(*path) : Json(nullptr)},
+                         {"traversal", target.selected ? "leaf" : "skipped"},
+                         {"target", describe(target, true)}});
+    };
+    leaf("motbank.uvar", graph.bank.uvar_path, graph.uvar);
+    leaf("motbank.jmap", graph.bank.jmap_path, graph.jmap);
+    std::set<std::size_t> seen;
+    auto lists = Json::array();
+    for (std::size_t i = 0; i < graph.targets.size(); ++i)
+    {
+        const auto& target = graph.targets[i];
+        const auto& row = graph.bank.bank_fields.at(i);
+        const bool first = target.selected && seen.insert(*target.selected).second;
+        if (first)
+        {
+            const auto& list = graph.lists.at(*target.selected);
+            lists.push_back({{"entry", *target.selected}, {"motions", list.motions.size()},
+                             {"tree_slots", list.tree_slots}, {"empty_slots", list.empty_slots}});
+        }
+        edges.push_back({{"table", "motbank.lists"}, {"ordinal", i}, {"path", graph.bank.list_paths[i]},
+                         {"bank_id", row.bank_id}, {"bank_type", row.bank_type},
+                         {"bank_type_mask_bits", hex(row.bank_type_mask_bits, 16)},
+                         {"traversal", !target.selected ? "skipped" : first ? "followed" : "shared"},
+                         {"target", describe(target, true)}});
+    }
+    out["edges"] = std::move(edges);
+    out["lists"] = std::move(lists);
+    return graph.unresolved ? 3 : 0;
+}
+
 int dependencies(Json& out, Catalog& catalog, const Request& request)
 {
     const auto graph = trace_user_dependencies(catalog, request.path);
@@ -381,6 +421,7 @@ int run(Json& out, const Request& request)
     out["entry"] = entry_info(catalog, id, request);
     if (request.action == "deps")
     {
+        if (match.key.ends_with(".motbank.3")) return bank_dependencies(out, catalog, request);
         return dependencies(out, catalog, request);
     }
     const auto bytes = catalog.read(id);

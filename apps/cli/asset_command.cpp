@@ -1,6 +1,8 @@
 #include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "game_resources.hpp"
+#include "reclone/render/legacy_skeleton.hpp"
+#include "reclone/resource/legacy_directories.hpp"
 #include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
 
@@ -8,7 +10,6 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
-#include "reclone/render/legacy_skeleton.hpp"
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -136,6 +137,80 @@ void bind_textures(Json& result, std::span<const render::StaticMaterial> materia
     result["decoded_textures"] = std::move(textures);
 }
 
+Json inspect_directory(const std::filesystem::path& path, std::string_view profile,
+                       const std::optional<std::filesystem::path>& mesh)
+{
+    const bool re2 = profile == "re2-legacy";
+    if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected a legacy RE2 or RE3 profile.");
+    const auto name = path.filename().string();
+    const auto effect = re2 ? ".efx.1769669" : ".efx.2228526";
+    const auto master = re2 ? ".mmtr.1808160001" : ".mmtr.1905100741";
+    Json result = {{"profile", profile}, {"evidence", "directory"}};
+    std::vector<std::string> joints;
+    if (re2 && name.ends_with(".jcns.11"))
+    {
+        const auto data = input(path, ".jcns.11", 16u << 20);
+        const auto d = resource::read_re2_joint_directory(std::as_bytes(std::span(data)));
+        result["inputs"] = d.inputs;
+        result["outputs"] = d.outputs;
+        result["cone_drivers"] = d.cone_drivers;
+        result["joint_drivers"] = d.joint_drivers;
+        result["joints"] = d.joints;
+        joints = d.joints;
+    }
+    else if (name.ends_with(effect))
+    {
+        const auto data = input(path, effect, 64u << 20);
+        const auto d = resource::read_effect_directory(std::as_bytes(std::span(data)), re2 ? 1769669 : 2228526);
+        result["entries"] = d.entries;
+        result["actions"] = d.actions;
+        result["bone_count"] = d.bone_count;
+        result["payload_offset"] = d.payload_offset;
+    }
+    else if (name.ends_with(master))
+    {
+        const auto data = input(path, master, 64u << 20);
+        const auto d = resource::read_master_material_directory(std::as_bytes(std::span(data)));
+        result["targets"] = d.targets;
+        result["programs"] = d.programs;
+        result["data_offset"] = d.data_offset;
+    }
+    else
+    {
+        if (re2) throw std::runtime_error("Unsupported RE2 directory.");
+        const auto suffix = name.ends_with(".motlist.99") ? ".motlist.99" :
+                            name.ends_with(".motbank.3") ? ".motbank.3" : ".mot.78";
+        const auto data = input(path, suffix, 128u << 20);
+        const auto version = name.ends_with(".motlist.99") ? 99 : name.ends_with(".motbank.3") ? 3 : 78;
+        if (data.empty() || data.front() != version) throw std::runtime_error("Motion suffix mismatch.");
+        const auto d = resource::read_re3_motion_directory(std::as_bytes(std::span(data)));
+        if (version == 78) joints = d.motions.at(0).bone_names;
+        result["list_paths"] = d.list_paths;
+        result["empty_slots"] = d.empty_slots;
+        result["tree_slots"] = d.tree_slots;
+        result["motions"] = Json::array();
+        for (const auto& m : d.motions)
+            result["motions"].push_back({{"name", m.name}, {"frames", m.frames}, {"fps", m.frame_rate},
+                                         {"bones", m.bones}, {"clips", m.clips}, {"tracks", m.tracks},
+                                         {"bone_names", m.bone_names}});
+    }
+    if (mesh)
+    {
+        if (joints.empty()) throw std::runtime_error("Mesh matching requires JCNS.11 or standalone MOT.78.");
+        const auto bytes = input(*mesh, re2 ? ".mesh.1808312334" : ".mesh.1902042334", 128u << 20);
+        const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(bytes)),
+                                                             re2 ? 1808312334u : 1902042334u);
+        std::set<std::string> names;
+        for (const auto& bone : model.bones) names.insert(bone.name);
+        Json missing = Json::array();
+        for (const auto& name : joints)
+            if (!names.contains(name)) missing.push_back(name);
+        result["matched_names"] = joints.size() - missing.size();
+        result["unmatched_names"] = std::move(missing);
+    }
+    return result;
+}
+
 Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
                   std::optional<std::size_t> index)
 {
@@ -191,6 +266,7 @@ int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
                  "       reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n";
     return 2;
@@ -199,6 +275,18 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "directory")
+    {
+        if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile") return usage();
+        std::optional<std::filesystem::path> mesh;
+        if (argc == 8)
+        {
+            if (std::string_view(argv[6]) != "--mesh") return usage();
+            mesh = argv[7];
+        }
+        std::cout << inspect_directory(argv[3], argv[5], mesh).dump(2) << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "skeleton")
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile") return usage();

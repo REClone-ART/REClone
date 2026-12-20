@@ -6,6 +6,7 @@ add_library(reclone_core
     resource/path.cpp
     resource/game_profile.cpp
     resource/format_versions.cpp
+    resource/legacy_directories.cpp
     render/re2_static_model.cpp
     render/legacy_skeleton.cpp
     render/re3_render_profile.cpp

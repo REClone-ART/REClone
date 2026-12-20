@@ -1,0 +1,105 @@
+"""Generated samples for the legacy directory readers."""
+import argparse
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+
+from skeleton_tests import mesh
+
+
+def motion():
+    b = bytearray(256)
+    struct.pack_into("<I4sIIQQ", b, 0, 78, b"mot ", 0, 164, 164, 124)
+    struct.pack_into("<Q4fHHBBH", b, 80, 116, 10, -1, 0, 10, 1, 1, 0, 0, 60)
+    b[116:124] = "run\0".encode("utf-16le")
+    struct.pack_into("<HBBII5I", b, 124, 0, 1, 255, 123, 136, 2 << 20, 1, 0, 156, 0)
+    struct.pack_into("<QQQ", b, 164, 180, 1, 260)
+    b.extend(bytes(4))
+    struct.pack_into("<I", b, 248, 123)
+    return b + "root\0".encode("utf-16le")
+
+
+class Directories(unittest.TestCase):
+    def run_file(self, suffix, data, game="re3", bad=False, match=False):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            p = folder / ("test." + suffix)
+            p.write_bytes(data)
+            args = [cli, "asset", "directory", p, "--profile", game + "-legacy"]
+            if match:
+                target = folder / ("a.mesh." + ("1808312334" if game == "re2" else "1902042334"))
+                target.write_bytes(mesh())
+                args += ["--mesh", target]
+            run = subprocess.run(args, capture_output=True, timeout=10)
+            self.assertEqual(run.returncode, int(bad), run.stderr)
+            if bad:
+                self.assertFalse(run.stdout)
+            else:
+                return json.loads(run.stdout)
+
+    def test_motion_and_remap(self):
+        data = motion()
+        doc = self.run_file("mot.78", data, match=True)
+        self.assertEqual(doc["matched_names"], 1)
+        self.assertEqual(doc["motions"][0]["tracks"], 1)
+        for offset, value in [(128, 45), (132, 5000), (136, 0), (140, 0), (148, 900), (180, 700)]:
+            bad = bytearray(data)
+            struct.pack_into("<I", bad, offset, value)
+            self.run_file("mot.78", bad, bad=True)
+        self.run_file("motbank.3", data, bad=True)
+
+    def test_bank_and_list(self):
+        bank = bytearray(72)
+        struct.pack_into("<I4s8xQ16xIQ", bank, 0, 3, b"mbnk", 44, 1, 72)
+        bank.extend("dir/run.motlist\0".encode("utf-16le"))
+        self.assertEqual(self.run_file("motbank.3", bank)["list_paths"], ["dir/run.motlist"])
+        self.run_file("motbank.3", bank[:-2], bad=True)
+        clip = motion()
+        data = bytearray(88)
+        struct.pack_into("<I4s8xQQ16xI3QI4s", data, 0, 99, b"mlst", 52, 88 + len(clip),
+                         3, 0, 76, 88, 5, b"mtre")
+        data.extend(clip + bytes(72))
+        doc = self.run_file("motlist.99", data)
+        self.assertEqual((len(doc["motions"]), doc["tree_slots"], doc["empty_slots"]), (1, 1, 1))
+        self.run_file("motlist.99", data[:-1], bad=True)
+
+    def test_effects(self):
+        for suffix, game, extra in [("efx.1769669", "re2", b""),
+                                    ("efx.2228526", "re3", bytes(12))]:
+            header = struct.pack("<4s8I", b"efxr", 1, 1, 5, 0, 0, 0, 0, 0) + extra
+            data = header + b"test\0" + bytes(16)
+            self.assertEqual(self.run_file(suffix, data, game)["entries"], ["test"])
+            self.run_file(suffix, data[:-1], game, bad=True)
+            self.run_file(suffix, header + b"testX" + bytes(16), game, bad=True)
+            self.run_file(suffix, data, "re3" if game == "re2" else "re2", bad=True)
+
+    def test_material(self):
+        end = 16 + 4*264
+        header = struct.pack("<4sHHQ", b"SDF\0", 4, 1, end + 3)
+        data = bytearray(header + struct.pack("<Q256x", end)*4 + b"p0\0" + bytes(4))
+        doc = self.run_file("mmtr.1808160001", data, "re2")
+        self.assertEqual(doc["programs"], ["p0"])
+        struct.pack_into("<Q", data, 280, end + 1)
+        self.run_file("mmtr.1905100741", data, bad=True)
+
+    def test_constraints(self):
+        b = bytearray(276)
+        struct.pack_into("<I4s9Q", b, 0, 11, b"jcns", 0, 48, 0, 64, 1, 15, 0, 80, 0)
+        struct.pack_into("<QQ32xHH", b, 80, 144, 208, 1, 1)
+        struct.pack_into("<Q", b, 152, 276)
+        struct.pack_into("<QQQ8xBB", b, 208, 264, 0, 276, 1, 0)
+        b.extend("root\0".encode("utf-16le"))
+        doc = self.run_file("jcns.11", b, "re2", match=True)
+        self.assertEqual((doc["matched_names"], doc["cone_drivers"]), (1, 1))
+        b[273] = 1
+        self.run_file("jcns.11", b, "re2", bad=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cli", type=Path, required=True)
+    cli = parser.parse_args().cli.resolve()
+    unittest.main(argv=[__file__])

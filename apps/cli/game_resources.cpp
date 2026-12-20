@@ -81,17 +81,19 @@ Json identify(const Path& root, const Path& file)
 
 Json texture_report(const Path& base, const Path& streaming)
 {
-    const auto read = [](const Path& path) {
-        if (!path.filename().string().ends_with(".tex.10") ||
+    const bool re3 = base.filename().string().ends_with(".tex.190820018");
+    const auto read = [re3](const Path& path) {
+        if (!path.filename().string().ends_with(re3 ? ".tex.190820018" : ".tex.10") ||
             !std::filesystem::is_regular_file(std::filesystem::symlink_status(path)))
-            throw std::runtime_error("Expected a regular .tex.10 file.");
+            throw std::runtime_error("Expected a regular texture with the selected legacy suffix.");
         auto bytes = user_io::read_file(path, 32u * 1024 * 1024);
         if (bytes.empty()) throw std::runtime_error("Empty texture file.");
         return bytes;
     };
     const auto low = read(base);
     const auto high = streaming.empty() ? std::vector<std::uint8_t>{} : read(streaming);
-    const auto decoded = render::read_re2_texture(std::as_bytes(std::span(low)), std::as_bytes(std::span(high)));
+    const auto decoded = render::read_legacy_texture(std::as_bytes(std::span(low)), re3 ? 190820018 : 10,
+                                                      std::as_bytes(std::span(high)));
     return texture_summary(decoded, !high.empty());
 }
 
@@ -209,7 +211,7 @@ int usage()
                  "  metadata inspect --game <game> [--enum <name>] [--class <name>] [--root <dir>]\n"
                  "  metadata identify <file.type.version> [--root <dir>]\n"
                  "  metadata identify --resource-version <number>\n"
-                 "  metadata texture <file.tex.10> [--streaming <file.tex.10>]\n"
+                 "  metadata texture <file.tex.10|file.tex.190820018> [--streaming <matching-file>]\n"
                  "  metadata render --game <game> [--pass <name>] [--texture <code>] [--rgb R,G,B] [--root <dir>]\n"
                  "  metadata behavior --game <game> --class <name> [--root <dir>]\n"
                  "  metadata clip --game <game> [--class <name>] [--root <dir>]\n";
@@ -217,7 +219,7 @@ int usage()
 }
 } // namespace
 
-Json texture_summary(const render::Re2Texture& decoded, bool paired)
+Json texture_summary(const render::LegacyTexture& decoded, bool paired)
 {
     Json mips = Json::array();
     for (const auto& mip : decoded.levels)

@@ -134,7 +134,7 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 - [x] [Legacy eight-lane skin weights, skeleton reconstruction and CPU position skinning](LEGACY_SKINNING.md).
 - [x] [Legacy motion, constraint, effect and master material directories](LEGACY_DIRECTORIES.md).
 - [ ] MDF2 material processing.
-- [x] [RE2 BC1, BC4 and BC7 texture decoding and streaming mip validation](RE2_TEXTURES.md).
+- [x] [Legacy RE2 and RE3 2D texture decoding and streaming mip validation](RE2_TEXTURES.md).
 - [ ] Additional TEX formats and texture layouts.
 - [ ] Asset conversion.
 - [ ] glTF interoperability.

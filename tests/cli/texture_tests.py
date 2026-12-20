@@ -1,4 +1,4 @@
-"""Generated BC1, BC4 and BC7 blocks. No third-party image library or game files needed."""
+"""Generated RGBA8 pixels and BC1, BC4 and BC7 blocks. No third-party image library or game files needed."""
 import argparse
 import hashlib
 import json
@@ -43,14 +43,14 @@ def texture(high=False, fmt=99):
 
 
 class LegacyTexture(unittest.TestCase):
-    def run_texture(self, base, high=None, error=False):
+    def run_texture(self, base, high=None, error=False, version=10):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
-            path = folder / "test.tex.10"
+            path = folder / f"test.tex.{version}"
             path.write_bytes(base)
             args = [cli, "metadata", "texture", path]
             if high is not None:
-                sibling = folder / "large.tex.10"
+                sibling = folder / f"large.tex.{version}"
                 sibling.write_bytes(high)
                 args.extend(["--streaming", sibling])
             result = subprocess.run(args, cwd=folder, capture_output=True, timeout=30)
@@ -96,6 +96,39 @@ class LegacyTexture(unittest.TestCase):
                 self.run_texture(low, high, error=True)
                 struct.pack_into("<I", low, 40, 16)
                 self.run_texture(low, error=True)
+
+    def test_re3_streaming_type_and_version(self):
+        version = 190820018
+        low, high = texture(), texture(True)
+        for data, flags in [(low, 1281), (high, 1280)]:
+            struct.pack_into("<I", data, 4, version)
+            struct.pack_into("<I", data, 28, flags)
+        doc = self.run_texture(low, high, version=version)
+        self.assertEqual(doc, self.run_texture(texture(), texture(True)))
+        self.run_texture(low, error=True)
+        self.run_texture(texture(), version=version, error=True)
+        self.run_texture(low, texture(True), version=version, error=True)
+        struct.pack_into("<I", high, 28, 1408)
+        self.run_texture(low, high, version=version, error=True)
+        for flags in (2, 64, 4096, 0x80000000):
+            struct.pack_into("<I", high, 28, flags)
+            self.run_texture(high, version=version, error=True)
+
+    def test_re3_rgba(self):
+        version = 190820018
+        data = bytearray(struct.pack("<4sI3H2BIiIIQII", b"TEX\0", version, 3, 2, 1, 1, 1,
+                                     28, -1, 0, 640, 48, 12, 24) + bytes(range(24)))
+        doc = self.run_texture(data, version=version)
+        self.assertFalse(doc["srgb"])
+        self.assertEqual(doc["mips"][0]["rgba_sha256"], hashlib.sha256(bytes(range(24))).hexdigest())
+        self.run_texture(data[:-1], version=version, error=True)
+        for off, value in [(16, 95), (40, 16), (44, 23)]:
+            bad = bytearray(data)
+            struct.pack_into("<I", bad, off, value)
+            self.run_texture(bad, version=version, error=True)
+        struct.pack_into("<I", data, 4, 10)
+        struct.pack_into("<I", data, 28, 0)
+        self.run_texture(data, error=True)
 
     def test_mismatch(self):
         base, high = texture(), texture(True)

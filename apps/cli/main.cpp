@@ -1,3 +1,4 @@
+#include "asset_io.hpp"
 #include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "scene_inspector.hpp"
@@ -62,6 +63,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone tex inspect|copy|replace|create-rgba8 ...\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
         << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
         << "  reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n"
@@ -1145,6 +1147,7 @@ int main(
             }
         }
 
+        if (command == "tex") return reclone::cli::handle_tex(argc, argv);
         if (command == "asset")
         {
             return reclone::cli::handle_asset_command(argc, argv);

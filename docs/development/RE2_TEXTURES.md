@@ -31,3 +31,20 @@ The [static model reader](RE2_STATIC_MODELS.md#vertex-attributes) supplies both 
 Independent checks covered 51 distinct TEX.10 files, 372 stored mip levels and ten streaming pairs. BC4 red and BC7 RGBA agreed with Pillow exactly. BC1 alpha agreed exactly and RGB rounding differed by at most one level per channel.
 
 For TEX.190820018 the same checks covered 20 distinct inputs with 84 stored levels and two streaming pairs. Raw RGBA8 bytes matched the two uncompressed inputs. The decoder rejected nine other inputs as expected. Four 2D BC6H files, two BC6H cubemaps, one floating-point lookup table and two volume textures require separate handling to preserve their precision or dimensions.
+
+## Editable legacy texture documents
+
+The separate [TEX document API](../../include/reclone/render/tex_document.hpp) preserves the encoded levels. The original 2D material loader retains its narrower RGBA8 contract. The document writer rebuilds the header, mip table and payload and never recompresses blocks. A replacement is one complete encoded level, including all its slices. The CLI writes to new paths and reopens staged outputs before publication.
+
+```sh
+reclone tex inspect input.tex.190820018 0 0 0
+reclone tex copy input.tex.10 output.tex.10
+reclone tex create-rgba8 pixels.rgba 64 32 new.tex.190820018
+reclone tex replace new.tex.190820018 0 edited.rgba updated.tex.190820018
+```
+
+Indices are zero-based in image, mip and depth order. Replace uses a flat image-major mip index. A legacy mip record stores the size of one slice. Multiply by the current depth, halving depth at each level down to one, to locate the next payload. The [REasy reader](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs) informed the layout. The [mesh editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/tex/file_re_tex.py) provides an independent header comparison.
+
+The earlier ten failures were a separate RE2 batch of six DXGI 71, one 72 and three 80 maps. Two hair maps shared a name but had different mip counts. All ten now decode. The nine RE3 inputs comprise 16 BC6H planes including twelve cubemap faces, a binary16 lookup table, 32 RGBA8 sRGB volume slices and 96 BC1 volume slices across two mips. The document reader decoded all 145 planes. The float table matched Python binary16 expansion and the uncompressed volume matched source slices exactly. HDR output uses floating point without clamping. Independent BC6H pixel equivalence remains unverified.
+
+All 51 distinct legacy RE2 and 29 RE3 TEX samples reopened byte-identically. Only tightly packed payloads are accepted. Generated tests cover a two-image array, exact RGBA8 creation against an independent packing, replacement, cubemaps, volumes, malformed extents and output refusal. Array interoperability and in-game acceptance of newly created textures remain unverified.

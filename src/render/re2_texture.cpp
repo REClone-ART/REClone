@@ -1,3 +1,5 @@
+#include "reclone/render/tex_document.hpp"
+#include <cmath>
 #include "reclone/render/re2_texture.hpp"
 #include "reclone/core/binary_reader.hpp"
 #include "reclone/resource/game_profile.hpp"
@@ -170,5 +172,44 @@ LegacyTexture read_legacy_texture(Bytes base, std::uint32_t version, Bytes strea
 Re2Texture read_re2_texture(Bytes base, Bytes streaming, std::size_t max_rgba_bytes)
 {
     return read_legacy_texture(base, 10, streaming, max_rgba_bytes);
+}
+
+TexPixels decode_tex_pixels(std::span<const std::byte> data, unsigned w, unsigned h, unsigned format)
+{
+    TexPixels out{w,h,{},{}};
+    if (format != 10 && format != 95)
+    {
+        out.rgba8 = decode({w,h,data}, format == 29 ? 28 : format).rgba;
+        return out;
+    }
+    out.rgba32f.resize(std::size_t{w} * h * 4, 1.0f);
+    if (format == 10)
+    {
+        core::BinaryReader r(data);
+        for (float& channel : out.rgba32f)
+        {
+            const auto bits = r.read_u16();
+            const int exponent = (bits >> 10) & 31;
+            const int fraction = bits & 1023;
+            if (exponent == 31) throw std::runtime_error("Nonfinite HDR channel.");
+            const float value = std::ldexp(float(exponent ? fraction + 1024 : fraction),
+                                           exponent ? exponent - 25 : -24);
+            channel = bits & 32768 ? -value : value;
+        }
+        return out;
+    }
+    for (unsigned y = 0; y < h; y += 4)
+        for (unsigned x = 0; x < w; x += 4)
+        {
+            alignas(8) std::array<std::byte, 16> block;
+            std::copy_n(data.begin(), 16, block.begin());
+            std::array<float, 48> rgb{};
+            bcdec_bc6h_float(block.data(), rgb.data(), 12, 0);
+            data = data.subspan(16);
+            for (unsigned j = 0; j < 4 && y + j < h; ++j)
+                for (unsigned i = 0; i < 4 && x + i < w; ++i)
+                    std::copy_n(rgb.data() + (j*4+i)*3, 3, out.rgba32f.data() + ((y+j)*w+x+i)*4);
+        }
+    return out;
 }
 } // namespace reclone::render

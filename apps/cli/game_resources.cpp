@@ -222,7 +222,7 @@ Json texture_summary(const render::Re2Texture& decoded, bool paired)
     Json mips = Json::array();
     for (const auto& mip : decoded.levels)
         mips.push_back({{"width", mip.width}, {"height", mip.height}, {"rgba_sha256", sha256(mip.rgba)}});
-    return {{"dxgi_format", decoded.dxgi_format}, {"srgb", decoded.dxgi_format == 99},
+    return {{"dxgi_format", decoded.dxgi_format}, {"srgb", decoded.srgb()},
             {"streaming_flag", decoded.has_streaming_sibling}, {"paired", paired},
             {"mips", std::move(mips)}};
 }

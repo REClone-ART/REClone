@@ -27,7 +27,8 @@ struct Re2MaterialTextures
 };
 
 // Resolve declared BaseMetalMap and NormalRoughnessMap slots against an explicit
-// x64 catalog. A failed binding throws. The result owns all decoded mip data.
+// x64 catalog, plus available ATOS, sphere and mask textures. The result owns
+// all mip data. Missing primary slots and invalid present files throw.
 [[nodiscard]] Re2MaterialTextures load_re2_material_textures(
     std::span<const StaticMaterial> materials, resource::Catalog& catalog);
 } // namespace reclone::render

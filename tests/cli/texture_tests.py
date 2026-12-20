@@ -1,4 +1,4 @@
-"""Generated BC7 mode 6 blocks. No third-party image library or game files needed."""
+"""Generated BC1, BC4 and BC7 blocks. No third-party image library or game files needed."""
 import argparse
 import hashlib
 import json
@@ -27,11 +27,17 @@ def texture(high=False, fmt=99):
     levels = [(3, 2, block(RED)), (1, 1, block(BLUE))]
     if high:
         levels.insert(0, (6, 4, block(RED) + block(BLUE)))
+    if fmt in (71, 72, 80):
+        red = bytes((255, 0)) + bytes(6) if fmt == 80 else struct.pack("<HHI", 0xf800, 0, 0)
+        clear = bytes(8) if fmt == 80 else struct.pack("<HHI", 0, 0xffff, 0xffffffff)
+        levels = [(3, 2, red), (1, 1, clear)]
+        if high:
+            levels.insert(0, (6, 4, red + clear))
     data = bytearray(struct.pack("<4sI3H2BIiII", b"TEX\0", 10, *levels[0][:2], 1,
                                  len(levels), 1, fmt, -1, 0, int(not high)))
     start = 32 + 16 * len(levels)
     for w, _, blocks in levels:
-        data.extend(struct.pack("<QII", start, ((w + 3) // 4) * 16, len(blocks)))
+        data.extend(struct.pack("<QII", start, ((w + 3) // 4) * (8 if fmt in (71, 72, 80) else 16), len(blocks)))
         start += len(blocks)
     return data + b"".join(row[2] for row in levels)
 
@@ -71,6 +77,25 @@ class LegacyTexture(unittest.TestCase):
                 for w, h, pixels in expected])
             self.assertEqual(self.run_texture(base)["mips"], result["mips"][1:])
             self.assertEqual(self.run_texture(high)["mips"], result["mips"])
+
+    def test_eight_byte_blocks(self):
+        for fmt in (71, 72, 80):
+            with self.subTest(fmt=fmt):
+                low, high = texture(False, fmt), texture(True, fmt)
+                result = self.run_texture(low, high)
+                red = bytes((255, 0, 0, 255))
+                clear = bytes((0, 0, 0, 255 if fmt == 80 else 0))
+                pixels = [(red * 4 + clear * 2) * 4, red * 6, clear]
+                self.assertEqual(result["srgb"], fmt == 72)
+                self.assertEqual([x["rgba_sha256"] for x in result["mips"]],
+                                 [hashlib.sha256(x).hexdigest() for x in pixels])
+                self.assertEqual(self.run_texture(low)["mips"], result["mips"][1:])
+                self.run_texture(low[:-1], error=True)
+                self.run_texture(low, texture(True, 71 if fmt != 71 else 72), error=True)
+                high[-1] ^= 1
+                self.run_texture(low, high, error=True)
+                struct.pack_into("<I", low, 40, 16)
+                self.run_texture(low, error=True)
 
     def test_mismatch(self):
         base, high = texture(), texture(True)

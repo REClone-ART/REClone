@@ -39,10 +39,10 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | --- | --- | --- |
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
-| Decode RE2 BC7 textures | Linear and sRGB mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
+| Decode RE2 BC1, BC4 and BC7 textures | Linear and sRGB mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
-| Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional BC7 texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
+| Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |
@@ -65,7 +65,7 @@ REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICE
 
 | Project | Contribution | Notice |
 | --- | --- | --- |
-| [bcdec](https://github.com/iOrange/bcdec) | Native BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
+| [bcdec](https://github.com/iOrange/bcdec) | Native BC1, BC4 and BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
 | [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
 | [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture, material and variable layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
 | [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material bindings and shared field patches | [shadowcookie](third_party/references/scene_binding/LICENSE) |

@@ -22,10 +22,10 @@ With `--x64`, each material's `texture_bindings` maps supported slot names to in
 
 | MDF slot | Required TEX.10 encoding |
 | --- | --- |
-| `BaseMetalMap` | BC7 sRGB, DXGI 99 |
-| `NormalRoughnessMap` | BC7 linear, DXGI 98 |
+| `BaseMetalMap` | BC1 or BC7 sRGB, DXGI 72 or 99 |
+| `NormalRoughnessMap` | BC1 or BC7 linear, DXGI 71 or 98 |
 
-The loader resolves canonical keys through the read-only x64 resource catalog. An absent streaming sibling leaves the base chain in use. A present sibling must pass the [streaming checks](RE2_TEXTURES.md#streaming-rules). Missing declared base textures, ambiguous matches, malformed files and incompatible encodings fail the whole request. Slots absent from a material have no binding. Other slots and render targets remain references. Each input texture is limited to 32 MiB. The total selected file budget is 64 MiB per load, bounding decoded RGBA8 storage to 256 MiB.
+The loader resolves canonical keys through the read-only x64 resource catalog. An absent streaming sibling leaves the base chain in use. A present sibling must pass the [streaming checks](RE2_TEXTURES.md#streaming-rules). Missing declared base textures, ambiguous matches, malformed files and incompatible encodings fail the whole request. Slots absent from a material have no binding. When present, the loader also binds TEX.10 files for AlphaTranslucentOcclusionSSSMap, SphereMap, DetailMaskMap, Rain_WetMask and Rec_Rain_WetMask. Missing optional maps, other slots and render targets remain references. Each input texture is limited to 32 MiB. The total selected file budget is 64 MiB per load. A separate 256 MiB decoded RGBA8 limit is checked before allocation.
 
 ## How to read the report
 

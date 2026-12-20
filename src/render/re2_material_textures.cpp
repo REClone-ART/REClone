@@ -10,7 +10,8 @@ namespace
 {
 constexpr auto root = resource::native_prefix(resource::PathRoot::X64);
 
-Re2BoundTexture load(resource::Catalog& catalog, const std::string& key, std::size_t& remaining)
+Re2BoundTexture load(resource::Catalog& catalog, const std::string& key, std::size_t& remaining,
+                     std::size_t& decoded_remaining)
 {
     if (!key.starts_with(root) || key.starts_with("natives/x64/streaming/") ||
         !key.ends_with(".tex.10") || resource::normalize_path(key, resource::PathRoot::X64) != key)
@@ -38,7 +39,8 @@ Re2BoundTexture load(resource::Catalog& catalog, const std::string& key, std::si
     const auto low = catalog.read(*base.selected);
     const auto sibling = high.selected ? catalog.read(*high.selected) : nullptr;
     const auto streaming = sibling ? std::as_bytes(std::span(*sibling)) : std::span<const std::byte>{};
-    auto texture = read_re2_texture(std::as_bytes(std::span(*low)), streaming);
+    auto texture = read_re2_texture(std::as_bytes(std::span(*low)), streaming, decoded_remaining);
+    for (const auto& mip : texture.levels) decoded_remaining -= mip.rgba.size();
     return {key, sibling ? high.key : std::string{}, std::move(texture)};
 }
 } // namespace
@@ -49,20 +51,28 @@ Re2MaterialTextures load_re2_material_textures(std::span<const StaticMaterial> m
     Re2MaterialTextures result;
     result.material_slots.reserve(materials.size());
     std::map<std::string, std::size_t> indices;
-    // BC7 expands by at most 4x to RGBA8, including edge blocks and every mip.
+    // BC1 and BC4 can expand by 8x. Limit both the selected files and decoded pixels.
+    std::size_t decoded_remaining = 256u << 20;
     std::size_t remaining = 64u << 20;
     for (const auto& material : materials)
     {
         auto& bindings = result.material_slots.emplace_back();
         for (const auto& [slot, key] : material.textures)
         {
-            if (slot != "BaseMetalMap" && slot != "NormalRoughnessMap") continue;
+            const bool primary = slot == "BaseMetalMap" || slot == "NormalRoughnessMap";
+            if (!primary)
+            {
+                if (slot != "AlphaTranslucentOcclusionSSSMap" && slot != "SphereMap" &&
+                    slot != "DetailMaskMap" && slot != "Rain_WetMask" && slot != "Rec_Rain_WetMask")
+                    continue;
+                if (!key.ends_with(".tex.10") || catalog.resolve(key).status == "missing") continue;
+            }
             const auto [it, inserted] = indices.try_emplace(key, result.textures.size());
-            if (inserted) result.textures.push_back(load(catalog, key, remaining));
+            if (inserted) result.textures.push_back(load(catalog, key, remaining, decoded_remaining));
             const auto index = it->second;
-            const auto expected = slot == "BaseMetalMap" ? 99u : 98u;
-            if (result.textures[index].texture.dxgi_format != expected)
-                throw std::runtime_error("Unexpected BC7 color space for " + slot + " in " + material.name);
+            const auto& texture = result.textures[index].texture;
+            if (primary && (texture.dxgi_format == 80 || texture.srgb() != (slot == "BaseMetalMap")))
+                throw std::runtime_error("Unexpected texture format for " + slot + " in " + material.name);
             bindings.emplace(slot, index);
         }
     }

@@ -128,6 +128,20 @@ class StaticModelTests(unittest.TestCase):
         self.assertEqual(color["mips"][0]["rgba_sha256"],
                          hashlib.sha256((RED * 4 + BLUE * 2) * 4).hexdigest())
 
+    def test_color_and_mask_bindings(self):
+        x64 = self.root / "x64"
+        x64.mkdir()
+        (x64 / "color.tex.10").write_bytes(texture(fmt=72))
+        args = ("--x64", x64)
+        maps = [("BaseMetalMap", "Color.tex"), ("Rec_Rain_WetMask", "mask.tex")]
+        mdf = material_fixture(maps=maps)
+        self.assertEqual(len(self.inspect(mesh_fixture(), mdf, extra=args)["decoded_textures"]), 1)
+        (x64 / "mask.tex.10").write_bytes(texture(fmt=80))
+        result = self.inspect(mesh_fixture(), mdf, extra=args)
+        self.assertEqual([x["dxgi_format"] for x in result["decoded_textures"]], [80, 72])
+        (x64 / "color.tex.10").write_bytes(texture(fmt=80))
+        self.inspect(mesh_fixture(), mdf, 1, extra=args)
+
     def test_shared_texture_and_slot_color_space(self):
         x64 = self.root / "x64"
         x64.mkdir()

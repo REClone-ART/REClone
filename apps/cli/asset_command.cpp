@@ -2,6 +2,9 @@
 #include "reclone/animation/character.hpp"
 #include "reclone/render/software_renderer.hpp"
 #include "asset_io.hpp"
+#include "asset_tables.hpp"
+#include "tex_summary.hpp"
+#include "reclone/render/re3_rt_material_textures.hpp"
 #include "reclone/core/binary_reader.hpp"
 #include "reclone/animation/mot78.hpp"
 #include "asset_command.hpp"
@@ -15,6 +18,7 @@
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <bit>
 #include <charconv>
 #include <cmath>
 #include <filesystem>
@@ -159,6 +163,64 @@ void bind_textures(Json& result, std::span<const render::StaticMaterial> materia
     result["decoded_textures"] = std::move(textures);
 }
 
+void bind_rt_textures(Json& result, std::span<const render::StaticMaterial> materials,
+                      const std::filesystem::path& stm)
+{
+    resource::Options options;
+    options.max_bytes = 128u << 20;
+    options.cache_bytes = 0;
+    resource::Catalog catalog({{resource::Source::Stm, stm}}, options);
+    const auto& tables = asset_catalog();
+    const auto layouts = read_offline_table(offline_root(), tables.at("shared").at("rtex.layouts"), tables);
+    const auto bound = render::load_re3_rt_material_textures(materials, catalog, layouts);
+    for (std::size_t i = 0; i < bound.material_slots.size(); ++i)
+        result["materials"][i]["texture_bindings"] = bound.material_slots[i];
+
+    Json resources = Json::array(), missing = Json::array();
+    std::size_t remaining = 256u << 20;
+    for (const auto& entry : bound.resources)
+    {
+        Json row;
+        if (const auto* doc = std::get_if<render::TexDocument>(&entry.data))
+        {
+            // Digest the first plane once per unique key, independent of slot count.
+            const auto pixel_size = doc->format == 10 || doc->format == 95 ? 16u : 4u;
+            const auto bytes = std::size_t{doc->width} * doc->height * pixel_size;
+            if (bytes > remaining) throw std::runtime_error("RT material pixel budget exceeded.");
+            remaining -= bytes;
+            row = tex_summary(*doc);
+            row["status"] = entry.streaming_key.empty() ? "resident" : "streaming";
+            if (!entry.streaming_key.empty())
+            {
+                row["streaming_key"] = entry.streaming_key;
+                row["shared_levels"] = doc->levels.size() - doc->images;
+            }
+            add_slice_digest(row, render::decode_tex_slice(*doc));
+        }
+        else if (const auto* header = std::get_if<resource::AssetHeader>(&entry.data))
+        {
+            row = {{"status", "descriptor"}, {"version", header->match.version}};
+            for (const auto& field : header->fields)
+            {
+                if (field.type == "f32")
+                    row["fields"][field.name] = std::bit_cast<float>(std::uint32_t(field.bits));
+                else
+                    row["fields"][field.name] = field.bits;
+            }
+        }
+        else
+        {
+            row["status"] = "missing";
+            missing.push_back(entry.key);
+        }
+        row["key"] = entry.key;
+        row["kind"] = entry.key.ends_with(".rtex.5") ? "rtex" : "tex";
+        resources.push_back(std::move(row));
+    }
+    result["texture_resources"] = std::move(resources);
+    result["missing_textures"] = std::move(missing);
+}
+
 void describe_chain(const resource::ChainDirectory& d, Json& result, std::vector<std::string>& joints)
 {
     result["header_bytes_94_103"] = d.header_bytes_94_103;
@@ -297,7 +359,8 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
 }
 
 Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
-                  std::optional<std::size_t> index, const std::optional<std::filesystem::path>& material)
+                  std::optional<std::size_t> index, const std::optional<std::filesystem::path>& material,
+                  const std::optional<std::filesystem::path>& stm)
 {
     const bool re2 = profile == "re2-legacy";
     const bool rt = profile == "re3-rt";
@@ -346,6 +409,7 @@ Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
         const auto mdf = input(*material, ".mdf2.21", 16u << 20);
         const auto rows = render::read_re3_rt_materials(std::as_bytes(std::span(mdf)), model.material_names);
         report_materials(result, rows);
+        if (stm) bind_rt_textures(result, rows, *stm);
     }
     if (index)
     {
@@ -387,8 +451,8 @@ int usage()
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
                  "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
-                 "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt> [--x64 <dir> (RE2 only)]\n";
+                 "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
+                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
     return 2;
 }
 } // namespace
@@ -581,16 +645,18 @@ int handle_asset_command(int argc, char* argv[])
     }
     if (argc >= 3 && std::string_view(argv[2]) == "skeleton")
     {
-        if (argc < 6 || argc > 10 || argc % 2 || std::string_view(argv[4]) != "--profile") return usage();
+        if (argc < 6 || argc > 12 || argc % 2 || std::string_view(argv[4]) != "--profile") return usage();
         const std::string_view profile = argv[5];
         std::optional<std::size_t> vertex;
-        std::optional<std::filesystem::path> material;
+        std::optional<std::filesystem::path> material, stm;
         for (int i = 6; i < argc; i += 2)
         {
             const std::string_view option = argv[i];
             const std::string_view token = argv[i + 1];
             if (option == "--material" && !material && !token.empty() && profile == "re3-rt")
                 material = argv[i + 1];
+            else if (option == "--stm" && !stm && !token.empty() && profile == "re3-rt")
+                stm = argv[i + 1];
             else if (option == "--vertex" && !vertex)
             {
                 const auto end = token.data() + token.size();
@@ -599,14 +665,15 @@ int handle_asset_command(int argc, char* argv[])
             }
             else return usage();
         }
-        std::cout << inspect_skin(argv[3], profile, vertex, material).dump(2) << '\n';
+        if (stm && !material) return usage();
+        std::cout << inspect_skin(argv[3], profile, vertex, material, stm).dump(2) << '\n';
         return 0;
     }
     const bool materials = argc >= 3 && std::string_view(argv[2]) == "materials";
     if (materials)
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||
-            (argc == 8 && (std::string_view(argv[6]) != "--x64" || !argv[7][0])))
+            (argc == 8 && !argv[7][0]))
             return usage();
     }
     else if (argc < 8 || argc % 2 || std::string_view(argv[2]) != "inspect" ||
@@ -621,13 +688,18 @@ int handle_asset_command(int argc, char* argv[])
     const auto suffix = re3 ? ".mdf2.13" : ".mdf2.10";
     if (materials)
     {
-        if ((re3 || rt) && argc == 8) return usage();
+        if (argc == 8 && (re3 || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
+            return usage();
         const auto mdf = input(argv[3], rt ? ".mdf2.21" : suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
         const auto rows = rt ? render::read_re3_rt_materials(bytes) : render::read_legacy_materials(bytes, kind);
         Json result = {{"profile", profile}};
         report_materials(result, rows);
-        if (argc == 8) bind_textures(result, rows, argv[7]);
+        if (argc == 8)
+        {
+            if (rt) bind_rt_textures(result, rows, argv[7]);
+            else bind_textures(result, rows, argv[7]);
+        }
         std::cout << result.dump(2) << '\n';
         return 0;
     }

@@ -9,6 +9,7 @@ add_library(reclone_core
     render/software_renderer.cpp
     render/preview_png.cpp
     render/re2_material_textures.cpp
+    render/re3_rt_material_textures.cpp
     resource/path.cpp
     resource/cfil.cpp
     resource/chain.cpp

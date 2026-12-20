@@ -164,6 +164,58 @@ class TestTex(unittest.TestCase):
             high.write_bytes(wrong)
             self.run_cli("pair", low, high, bad=True)
 
+    def test_rt_linear_planes(self):
+        src, dst = self.root / "source.tex.34", self.root / "copy.tex.34"
+        for fmt, pixel, decoded, images, depth, cube in (
+            (49, b"\x31\x82", b"\x31\x82\0\xff", 2, 1, 0),
+            (61, b"\x17", b"\x17\0\0\xff", 2, 1, 0),
+            (28, b"abcd", b"abcd", 1, 1, 0),
+            (29, b"abcd", b"abcd", 1, 2, 0),
+            (10, struct.pack("<4e", 1, -3, 0.5, 2), struct.pack("<4f", 1, -3, 0.5, 2), 1, 2, 0),
+            (10, bytes(8), bytes(16), 6, 1, 4),
+        ):
+            with self.subTest(fmt=fmt, depth=depth, images=images):
+                header = struct.pack("<4sI3HBBIiII8x", b"TEX\0", 34, 2, 2, depth, images, 16,
+                                     fmt, -1, cube, 0)
+                size = 4 * len(pixel)
+                table = b"".join(struct.pack("<QII", 40+16*images+size*i, size//2, size)
+                                 for i in range(images))
+                src.write_bytes(header + table + bytes(size*(images*depth-1)) + pixel*4)
+                self.run_cli("copy", src, dst)
+                self.assertEqual(dst.read_bytes(), src.read_bytes())
+                dst.unlink()
+                doc = self.run_cli("inspect", src, images-1, 0, depth-1)
+                key = "rgba32f_sha256" if fmt == 10 else "rgba8_sha256"
+                self.assertEqual(doc[key], hashlib.sha256(decoded*4).hexdigest())
+                self.assertEqual(doc["cube"], bool(cube))
+                self.run_cli("inspect", src, images-1, 0, depth, bad=True)
+                self.run_cli("inspect", src, images, 0, 0, bad=True)
+                src.write_bytes(src.read_bytes()[:-1])
+                self.run_cli("inspect", src, bad=True)
+
+    def test_rt_bc4_volume_and_bc6h_cube(self):
+        src = self.root / "source.tex.34"
+        volume = struct.pack("<4sI3HBBIiII8xQII", b"TEX\0", 34, 4, 4, 2, 1, 16, 80, -1,
+                             0, 0x300, 56, 8, 8)
+        src.write_bytes(volume + bytes(8) + b"\x48" + bytes(7))
+        doc = self.run_cli("inspect", src, 0, 0, 1)
+        self.assertEqual(doc["rgba8_sha256"], hashlib.sha256(b"\x48\0\0\xff"*16).hexdigest())
+        # Record size describes one slice, even in a volume.
+        src.write_bytes(volume[:-4] + struct.pack("<I", 16) + bytes(16))
+        self.run_cli("inspect", src, bad=True)
+        header = struct.pack("<4sI3HBBIiII8x", b"TEX\0", 34, 4, 4, 1, 6, 16, 95, -1, 4, 0x700)
+        cube = header + b"".join(struct.pack("<QII", 136+16*i, 16, 16) for i in range(6)) + bytes(96)
+        src.write_bytes(cube)
+        doc = self.run_cli("inspect", src, 5, 0, 0)
+        self.assertTrue(doc["cube"])
+        self.assertEqual(doc["rgba32f_sha256"],
+                         hashlib.sha256(struct.pack("<4f", 0, 0, 0, 1)*16).hexdigest())
+        for at, v in ((14, 5), (16, 98), (12, 2), (216, 0x13)):
+            bad = bytearray(cube)
+            bad[at] = v
+            src.write_bytes(bad)
+            self.run_cli("inspect", src, bad=True)
+
     def test_rt_invalid(self):
         src, dst = self.root/"a.tex.34", self.root/"b.tex.34"
         original = self.rt()

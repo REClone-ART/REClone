@@ -34,7 +34,30 @@ The [skeleton reader](../../src/render/legacy_skeleton.cpp) verifies parent orde
 
 [`read_re3_rt_materials`](../../include/reclone/render/re2_static_model.hpp) accepts revision 1, zero header options, 80-byte rows, 32-byte texture descriptors and 24-byte property descriptors. Both GPBF counts must be zero. Their shared empty-table offset must match the end of the property descriptors and start of string storage. The reader accepts tightly packed table regions, zero texture extensions, terminated ASCII labels in UTF-16LE and one to four finite floats per property. It reports name hashes, shader types and flags as stored. It does not infer a shader's semantics from those values.
 
-`asset materials` returns file order. With `asset skeleton --material`, material names must match exactly and uniquely, with no unused rows. The result is in mesh-slot order and `mdf_index` retains the original row. The [RE3 RT profile](../../resources/format_profiles/re3rt/file_extensions.json) supplies TEX.34, RTEX.5 and MMTR.2109101635 suffixes under `natives/stm/`. `listed` reports membership in the path dictionary. No referenced resources are opened. Use [TEX.34 inspection](RE2_TEXTURES.md#tex34-arrays-and-companions) on an explicit file for pixel checks.
+`asset materials` returns file order. With `asset skeleton --material`, material names must match exactly and uniquely, with no unused rows. The result is in mesh-slot order and `mdf_index` retains the original row. The [RE3 RT profile](../../resources/format_profiles/re3rt/file_extensions.json) supplies TEX.34, RTEX.5 and MMTR.2109101635 suffixes under `natives/stm/`. `listed` reports membership in the path dictionary. Referenced files are opened only when a texture root is supplied.
+
+## Load textures from an STM directory
+
+Pass the directory corresponding to `natives/stm` in the same extraction. Preserve relative directories, including the optional `streaming` subtree. The catalog searches by normalized virtual path. Files with the same basename elsewhere in the tree are ignored.
+
+```sh
+stm=/path/to/natives/stm
+reclone asset materials body.mdf2.21 --profile re3-rt --stm "$stm"
+reclone asset skeleton body.mesh.2109108288 --profile re3-rt --material body.mdf2.21 --stm "$stm"
+```
+
+Without `--stm`, both commands retain the previous reference-only output. With a mount, each material's `texture_bindings` maps its slot names to indices in `texture_resources`. Repeated paths share one entry, even across materials. Mesh inspection preserves mesh-slot order and the original `mdf_index`. The `listed` dictionary remains independent of local availability.
+
+| Resource status | Interpretation |
+| --- | --- |
+| `resident` | Read the declared TEX.34 and use its mip chain. |
+| `streaming` | Verify the corresponding file under `streaming/` against the resident document, then use its higher-resolution chain. `streaming_key` and `shared_levels` identify the comparison. |
+| `descriptor` | Read the 64-byte RTEX.5 allocation fields using the [bundled layout](../../resources/metadata/rtex/layouts.json). No pixels are present and no GPU texture is allocated. |
+| `missing` | Preserve the slot and report the absent key once in `missing_textures`. This allows partial extractions to be inspected. |
+
+The [native loader](../../include/reclone/render/re3_rt_material_textures.hpp) keeps the selected encoded levels. The CLI reports a decoded SHA-256 for image 0, mip 0, slice 0 of each selected texture, using the same conversion as `tex inspect`. Use [TEX commands](RE2_TEXTURES.md#tex34-arrays-and-companions) for other slices. The mount accepts up to 128 MiB of unique input files per invocation, counting both sides of each pair. The CLI allows 256 MiB of decoded first planes in total.
+
+A streaming companion requires its resident file. An ambiguous key, malformed input or inconsistent pair fails the operation. The reader does not guess alternate extensions, substitute a different material or execute the MMTR shader. See the [original mount comparison](../research/ASSET_VALIDATION.md#rt-material-texture-coverage).
 
 ## References
 

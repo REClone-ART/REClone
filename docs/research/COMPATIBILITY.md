@@ -20,13 +20,14 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [RE3 RT MDF2.21, empty GPBF tables and material matching](../development/RE3_RT_MODELS.md#material-binding) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | MESH.1808282334 and TEX.11 | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
 | [RE3 static MESH.1902042334 and MDF2.13](../development/RE2_STATIC_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
-| [TEX.34 tight BC1 UNORM and sRGB, BC5 UNORM and BC7 arrays](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
+| [TEX.34 tight linear and BC formats, arrays, cubes and volumes](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | P | Y |
 | TEX.190820018, tight RGBA8 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
 | TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |
 | TEX.190820018 cube and volume planes | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.190820018 2D array fixture | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | – |
 | MMTR.1808160001 and 1905100741 programs | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| [RE3 RT material texture lookup and RTEX.5 allocation fields](../development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | RTEX.4 dimensions and fields | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
 | MOT.78 standalone pose and CPU skinning | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
@@ -54,7 +55,7 @@ The following groups share the header-only row. [Asset controls](../../tests/cli
 | MOTPACK | 1001, 1012, 1022 |
 | MOTTREE | 4, 5, 10, 13, 14, 19, 21, 22, 28 |
 | JCNS | 12, 16, 19, 22, 35, 36, 102 |
-| GUI, JNTEXPRGRAPH, RTEX | GUI 270020, JNTEXPRGRAPH 6, RTEX 5 and 6 |
+| GUI, JNTEXPRGRAPH, RTEX | GUI 270020, JNTEXPRGRAPH 6, RTEX 6 |
 | FSM and MOTFSM | FSM 16, MOTFSM 17 |
 | BHVT and FSMV2 | BHVT 30, 34, 40, 41 and FSMV2 30, 34, 40, 41, 42 |
 | MOTFSM2 | 30, 31, 36, 42, 43, 45 |

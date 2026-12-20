@@ -189,6 +189,19 @@ Re2Texture read_re2_texture(Bytes base, Bytes streaming, std::size_t max_rgba_by
 TexPixels decode_tex_pixels(std::span<const std::byte> data, unsigned w, unsigned h, unsigned format)
 {
     TexPixels out{w,h,{},{}};
+    if (format == 49 || format == 61)
+    {
+        const auto channels = format == 49 ? 2u : 1u;
+        out.rgba8.resize(std::size_t{w} * h * 4);
+        for (std::size_t i = 0; i < out.rgba8.size(); i += 4)
+        {
+            out.rgba8[i] = std::to_integer<std::uint8_t>(data[0]);
+            if (channels == 2) out.rgba8[i + 1] = std::to_integer<std::uint8_t>(data[1]);
+            out.rgba8[i + 3] = 255;
+            data = data.subspan(channels);
+        }
+        return out;
+    }
     if (format != 10 && format != 95)
     {
         out.rgba8 = decode({w,h,data}, format == 29 ? 28 : format).rgba;

@@ -55,11 +55,28 @@ The [native RE3 RT inspector](../development/RE3_RT_MODELS.md) read six original
 
 The 393 positive remainders ranged from 1 to 12. Each affected vertex had seven positive stored weights, eight distinct palette indices and a zero storage tail. The derived value was at most the smallest stored positive weight. The [RE2/RE3 RT profile](../../third_party/references/asset_formats/file_handlers/mesh/profiles/re_rt_profile.py#L43-L58) enables the implicit lane, while the general RT family profile defaults to explicit weights. Keeping this rule specific to the tested layout preserves the legacy sum check. Runtime deformation under animation remains unverified.
 
-Part D also had a legacy counterpart. Its raw vertex planes, padded index bytes, hierarchy links and decoded results matched across the two layouts, including bounds, assignments and matrices. The legacy body file from the earlier comparison was unavailable for this run. The body counts above come from the RT input itself, independently compared against the native reader.
+Part D also had a legacy counterpart. Its raw vertex planes, padded index bytes, hierarchy links and decoded results matched across the two layouts, including bounds, assignments and matrices. A later comparison recovered the legacy body sample and confirmed the same five vertex planes, index buffer, hierarchy, palette, bone remap and three matrix arrays as the RT body. Native skeleton reports agreed on bones, material names, draw count, LODs, palette and bind error. The RT body's final influence is zero throughout. The other parts above still require the implicit-weight rule.
 
-The material check read 17 original MDF2.21 files. All 118 rows matched an independent comparison of names, stored hashes, shader types, flags, master paths, 1,759 texture slots and 4,573 properties containing 8,107 scalar values. The texture slots include 73 render-target references. Three materials were textureless. Twelve character mesh and material combinations resolved all 109 slots by exact name. Eight combinations required reordering. These are row and dependency-name checks. Texture availability and shader execution require additional tests.
+The material check read 17 original MDF2.21 files. All 118 rows matched an independent comparison of names, stored hashes, shader types, flags, master paths, 1,759 texture slots and 4,573 properties containing 8,107 scalar values. The texture slots include 73 render-target references. Three materials were textureless. Twelve character mesh and material combinations resolved all 109 slots by exact name. Eight combinations required reordering. These are row and dependency-name checks. The next comparison measures texture availability.
 
 [Generated tests](../../tests/cli/skeleton_tests.py) cover two draws with padding, nonidentity bone and material remaps, the implicit last influence, zero texture counts and malformed tables. A local AddressSanitizer and UndefinedBehaviorSanitizer harness tested every proper prefix and single-bit change of the generated pair, plus selected single-bit changes in the private controls. It tried 167,242 inputs, with 69,264 structurally accepted and no sanitizer diagnostic. This is a memory-safety check on those paths only.
+
+### RT material texture coverage
+
+A separate pass reconstructed an STM directory from original TEX.34 and RTEX.5 files. Several files arrived without their full directory. Each selected resident name matched one declared material path and one non-streaming dictionary candidate. Retained directory suffixes agreed. For the two pairs with duplicate names, the larger files matched the corresponding streaming paths and passed byte comparisons on all 15 shared mip records. This tests a reconstructed mount, without establishing the original install locations or load order.
+
+The 17 MDF2.21 files contained 1,759 texture slots and 126 distinct paths. All 126 appeared in the RE3 RT dictionary. An independent Python walk compared every slot with the [native loader](../development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory). Three material files had every referenced input present.
+
+| Result | Distinct paths | Slot references |
+| --- | ---: | ---: |
+| Resident TEX.34 | 78 | 714 |
+| Verified streaming pair | 2 | 27 |
+| RTEX.5 descriptor | 4 | 68 |
+| Missing TEX.34 or RTEX.5 | 42 | 950 |
+
+The missing paths comprised 40 textures and two descriptors. The 12 matching mesh and material combinations reproduced their bindings in mesh order, including missing items. All input files remained unchanged. No shader behavior is inferred from a slot name.
+
+Across the broader collection, 137 distinct TEX.34 files round-tripped byte for byte. The 1,078 image and mip records held 1,177 slices. All 105,724,650 pixels matched separate checks using a Python directory walk, RGB565 and BC4 interpolation, channel expansion, binary16 conversion, Pillow BC7 decoding and Mesa OpenGL unsigned BC6H readback. The comparison used RGBA8 or RGBA32F in stored color space. A local AddressSanitizer and UndefinedBehaviorSanitizer run exercised the loader on all 17 materials and 91,186 texture probes including truncated inputs and header and directory mutations. No sanitizer diagnostic occurred.
 
 ### TEX.34 and legacy static meshes
 

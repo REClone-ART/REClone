@@ -63,6 +63,7 @@ Use `reclone --help` for all commands. See the [command guide](docs/development/
 
 Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, broader mesh and texture support, real-time scene rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
 
+- [Compatibility by format and operation](docs/research/COMPATIBILITY.md) and [verified checkpoints](DEVELOPMENT_HANDOFF.md)
 - [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md)
 - [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
 - [RSZ binary observations](docs/research/RSZ_BINARY_FORMAT.md), [metadata validation](docs/research/METADATA_VALIDATION.md) and [scene evidence](docs/research/RE3_SCENE_EVIDENCE.md)

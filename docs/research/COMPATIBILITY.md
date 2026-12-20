@@ -1,0 +1,65 @@
+# Compatibility evidence
+
+These are independent capabilities. Each cell covers **only the named subset**. A check in the last column means a private retail input exercised at least the documented operation. It never certifies all versions, all cells or in-game behavior. A dash means no positive claim. P means a partial operation, Y means tested for the stated subset and T means an offline research tool. Detection may require a profile and filename suffix. Run means REClone can use decoded data for the named operation. There is no retail game execution here.
+
+The columns distinguish reference, detection, header validation, binary reading beyond the header, semantic decoding, edit, write, creation, reopening output, lossless no-op round trip, conversion to another file format, execution and retail evidence. A public fixture is enough to test rejection and serialization. Only original data counts in the last column.
+
+| Format and scope | Ref | Detect | Header | Read | Decode | Edit | Write | Create | Reopen | Lossless | Convert | Run | Retail |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Plain KPKA 4.0, stored, raw DEFLATE, Zstandard | Y | Y | Y | Y | P | – | – | – | – | – | – | P | – |
+| RSZ v16 standard span, verbatim output | Y | Y | Y | Y | P | – | P | – | Y | Y | – | – | Y |
+| RE3 SCN.20 objects, hierarchy and fields | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
+| RE3 USER.2 game-rank scalar subset | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
+| RE3 PFB.17 research controls | Y | T | T | T | P | – | – | – | – | – | – | – | – |
+| RE2 SCN.19, PFB.16, WCC.2 and RSZ v8 tables | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
+| RE2 UVAR.2 tables | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
+| RE2 static MESH.1808312334 and MDF2.10, CPU preview | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| Skinned MESH.1808312334 and 1902042334, positions and LODs | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| MESH.1808282334 and TEX.11 | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
+| MDF2.13 | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
+| TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | P | Y |
+| TEX.190820018, tight RGBA8 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
+| TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |
+| TEX.190820018 cube and volume planes | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
+| TEX.190820018 2D array fixture | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | – |
+| MMTR.1808160001 and 1905100741 programs | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| RTEX.4 dimensions and fields | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
+| MOT.78 standalone pose and CPU skinning | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| MOTBANK.3 paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| JCNS.11 type 15, RE2 driver values | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| GPUC.5 GCLO topology probe | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
+| CFIL.3 and .7 strict layouts | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |
+| EFX.1769669 and .2228526 directories | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| Other checked header rules below | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
+| Profile hints and reference-only families below | P | – | – | – | – | – | – | – | – | – | – | – | – |
+
+## Version boundaries
+
+The following groups share the header-only row. [Asset controls](../../tests/cli/asset_table_tests.py) and [behavior controls](../../tests/cli/game_resources_tests.py) exercise the rules. Some require only signature, version and minimum length. Suffixes with a stronger capability above take precedence.
+
+| Family | Header-only suffixes |
+|---|---|
+| MOT | 65, 458, 492, 495, 603, 613, 932, 973, 983, 993 |
+| MOTLIST | 85, 486, 524, 528, 653, 663, 992, 1036, 1047, 1057 |
+| MOTPACK | 1001, 1012, 1022 |
+| MOTTREE | 4, 5, 10, 13, 14, 19, 21, 22, 28 |
+| JCNS | 12, 16, 19, 22, 35, 36, 102 |
+| GUI, JNTEXPRGRAPH, RTEX | GUI 270020, JNTEXPRGRAPH 6, RTEX 5 and 6 |
+| FSM and MOTFSM | FSM 16, MOTFSM 17 |
+| BHVT and FSMV2 | BHVT 30, 34, 40, 41 and FSMV2 30, 34, 40, 41, 42 |
+| MOTFSM2 | 30, 31, 36, 42, 43, 45 |
+| TMLFSM2 | 41053002, 41054003, 41085004, 42089004, 42090004, 42091004 |
+| CLIP | 27, 34, 40, 43, 53, 54, 62, 72, 85, 86, 89, 90, 91 |
+
+For any other entry in the [18-game version catalog](../development/FORMAT_PROFILES.md), assume at most a filename hint unless its capability is established separately. The [upstream inventory](UPSTREAM_RECOVERY.md) records evidence and import terms. A reference can be a version hint, layout or external source. P in the reference-only row makes no claim that every requested system has a documented layout.
+
+## Boundaries by system
+
+- **Archives and scene data.** [Mounts](../development/RESOURCE_MOUNTS.md) read selected entries and resolve explicit dictionaries. The uploaded patch is outside this validation. [RE3 scene fields](../development/RE3_SCENE_FIELDS.md) preserve unresolved spans. [USER exports](../development/RE3_RANK_EXPORT.md) cover one guarded scalar at a time. MSG, UVS.7, general PFB authoring and UVAR expression execution are open.
+- **Historical compatibility.** Only the three [approved manager CRCs](RE2_TABLES.md) extend the RE2 outer table check. ContextSteam type ffd9eaab has pinned CRC b813ddec and observed alternate 72a59ec7. The two payloads differ. GroundFixer type 6b5ed204 has pinned CRC 5e41d29f and observed alternate f1cbc52d. All 15 tested alternate prefabs reached the end with the 11-field walk. This cannot prove field meanings. Neither alternate is enabled.
+- **Rendering.** [Texture documents](../development/RE2_TEXTURES.md) replace complete encoded levels. Creation from raw pixels is restricted to single-image RE3 RGBA8. Block encoding, DDS interchange, STMESH and morph targets remain open. The [preview](../development/SOFTWARE_RENDERER.md) uses two material slots on the tested prop. Shader definitions, compiled stages, reflection, render states, constants, sampler and light metadata remain distinct from executing MMTR, SDF and RTEX.
+- **Motion.** [Three vector IDs](../development/MOT78.md#disputed-vector-parameters) remain unsupported. [Character assembly](../development/CHARACTER_POSES.md) is explicit and pose evaluation is partial. MOTCLIP, UCURVE, FBXSKEL, REFSKEL, blending across clips, retargeting and root-motion extraction remain open.
+- **Physics and effects.** [Driver evaluation](../development/LEGACY_DIRECTORIES.md) stops before target composition. CHAIN.21, CHAIN2, CLSP, RCOL and GPUC require further native work. [CFIL](../development/CFIL.md) needs original inputs. The pinned fastefx.cpp and fastparticles.cpp are references. Emitters, particles, curves, hierarchy execution and GPU simulation remain open.
+- **Gameplay, interface and sound.** NAV, TML, DLGTML and behavior execution are open. Sound indexes map sources to events. They do not play BNK, PCK, WEM, WEL or WCC. GUI.340020 and interactive UI and localization remain open.
+- **Runtime.** A resource catalog, transform hierarchy and a callable CPU renderer exist. TDB runtime reflection, managed and native object lifetime, live GameObjects, component updates, simulation, input, camera control and a standalone interactive game loop are open.

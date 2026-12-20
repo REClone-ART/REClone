@@ -1,18 +1,24 @@
 # Development handoff
 
+## Checkpoint after PR #45
+
+Base [ca471bc](https://github.com/REClone-ART/REClone/commit/ca471bc497106ecae452e23de5d522c1487708aa) merged the bank reader. All 62 upstream default branch heads matched the previous review. [The new loader](https://github.com/REClone-ART/REClone/commit/7c095d85bc934affccf7d212e0f1e77994db75ba) extends the native dependency API and `resource deps` with RE3 MOTBANK.3 to MOTLIST.99 traversal. It keeps JMAP and UVAR as indexed leaves. No new runtime dependency, upstream source copy or game file was added.
+
+Release validation passed 35 CTest targets and 193 offline Python tests. The 14 resource CLI cases include compressed mounts, ambiguous and shared references, limits and rejected layouts. The [four public mod banks](docs/development/RESOURCE_MOUNTS.md#evidence) supplied 241 distinct paths. An independent read agreed on all rows. All paths resolved to generated lists in test archives. No matching original banks or lists were available.
+
+### Next small checkpoints
+
+1. Recheck an original RE3 non-RT bank with a nonzero UVAR or JMAP pointer and its matching MOTLIST. Compare every row, path and mask. The community bank pointers were zero.
+2. With one matching RE2 rig, measure local transforms before and after a single JCNS driver. Compare the [REasy target operations](third_party/references/asset_formats/native/fastjcns.cpp#L1595-L1633) against the measured transforms before changing skinning. The scalar evaluator alone cannot establish composition order.
+3. Without rig controls, start with the [CHAIN.21 table bounds and malformed cases](docs/development/LEGACY_DIRECTORIES.md#re2-chain21-layout-comparison). Preserve the disputed header bytes. Keep the two alternate CRCs and three vector layouts isolated until their own evidence is available.
+
 ## Checkpoint after PR #44
 
-Start from [2ad8646](https://github.com/REClone-ART/REClone/commit/2ad8646ebb7b4717c82d1559ba7a9c763e49f273). The merged TEX, CFIL, motion, software preview, character and joint work below supersedes the earlier local experiments. The merged baseline passed 35 Release CTest targets and 192 Python tests.
+The previous baseline was [2ad8646](https://github.com/REClone-ART/REClone/commit/2ad8646ebb7b4717c82d1559ba7a9c763e49f273). The merged TEX, CFIL, motion, software preview, character and joint work below supersedes the earlier local experiments. The merged baseline passed 35 Release CTest targets and 192 Python tests.
 
 - [Source comparison](https://github.com/REClone-ART/REClone/commit/4b6245200dc1e7b2974ab012eda5277f453ebd1e) extends the [upstream inventory](docs/research/UPSTREAM_RECOVERY.md#review-after-pr-44) to 62 pinned trees. The external RE3 and RE7 dump names hide RT identities. No new game profile or CRC exception was enabled.
 - [Two pinned references](https://github.com/REClone-ART/REClone/commit/9008b3be2bc1d3724120dd5bf227bb029f3e5af3) and [the native reader](https://github.com/REClone-ART/REClone/commit/7aa8c7d81d6474e3adaee9850b6a7275e373c6bc) cover [RE3 MOTBANK.3 records](docs/development/LEGACY_DIRECTORIES.md#re3-motion-bank-records). Tests use generated banks. Earlier retail evidence covers list names only.
 - Validation passed all 35 Release CTest targets, including ten directory cases, and 193 Python tests. The shared UTF-16 reader also passed the private 48-scene RE3 regression with both schema sources, including 44 populated scenes and four empty scenes. This checks scene reading only.
-
-### Next small checkpoints
-
-1. Check one original non-RT RE3 bank with nonzero UVAR or JMAP pointers and a matching MOTLIST. Compare every row, path and mask with independent reads. Record discrepancies before adding dependency loading.
-2. With one matching RE2 rig, measure local transforms before and after a single JCNS driver. Determine composition order before applying results to skinning. The scalar evaluator alone cannot establish that order.
-3. Keep the two alternate CRCs and three vector layouts isolated until their own evidence is available. If character samples are unavailable, compare the pinned CHAIN.21 layouts and design malformed-input controls first.
 
 ## PR #44 history
 

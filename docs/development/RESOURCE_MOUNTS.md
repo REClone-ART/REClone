@@ -102,7 +102,9 @@ names=/path/to/RE3_STM_Release.list
 
 ## Trace dependencies
 
-`resource deps` takes a resolvable USER.2 root. It uses the structural reader first, then walks three tables. Each edge retains its source entry, table, row ordinal, file-relative record and string offsets, original path and target resolution. Repeated occurrences stay separate. Inner UserData also carries its instance index.
+### Trace USER tables
+
+For USER.2 roots, `resource deps` follows table references. It uses the structural reader first, then walks three tables. Each edge retains its source entry, table, row ordinal, file-relative record and string offsets, original path and target resolution. Repeated occurrences stay separate. Inner UserData also carries its instance index.
 
 | Table | Record stride | String pointer |
 | --- | ---: | --- |
@@ -118,6 +120,42 @@ Unversioned table paths receive one candidate from the [81-entry RE3 non-RT prof
 
 An absent pointer produces `absent`. Non-ASCII UTF-16 paths retain their original code units and stay unresolved. Invalid paths never become filesystem accesses. A selected USER.2 is followed once. `cycle` marks an active ancestor and `shared` marks a previously visited child. Other formats are leaves whose existence is indexed. No mesh, scene or prefab contents are inferred. Empty tables do not establish that the object fields contain no dependencies.
 
+### Resolve RE3 motion banks
+
+Use a virtual path relative to the mounted `natives/stm` directory. Substitute a bank that exists in your installation. A bank may also come from a supported archive.
+
+```sh
+reclone resource deps path/to/animation.motbank.3 --profile re3-legacy --stm /path/to/natives/stm
+reclone resource deps path/to/animation.motbank.3 --profile re3-legacy --pak base.pak --stm /path/to/overrides --prefer-last
+```
+
+[The native loader](../../src/resource/dependencies.cpp) returns a `MotionBankDependencies` object. Bank fields and ordered target matches share row indices. Each selected entry ID owns one parsed MOTLIST.99 directory in `lists`. The CLI reports one summary per distinct entry with motion, tree and empty slot counts. Entry IDs are local to the catalog. Repeated paths retain their individual bank IDs and masks. The first occurrence is `followed` and subsequent references are `shared`.
+
+The first two edges represent optional UVAR.2 and JMAP.11 paths. They are indexed leaves. Null pointers are `absent` and do not count as unresolved. Each MOTLIST row follows in file order. The loader uses the explicit RE3 non-RT profile and never substitutes another version. Non-ASCII names remain visible but the ASCII catalog cannot resolve them. A mismatched target family or suffix yields `unsupported-target`. Unresolved edges produce a partial report and exit code 3. Malformed selected banks or motion lists fail with exit code 1. This operation does not choose a clip, evaluate a pose or modify a file.
+
+| Budget | Limit per motion bank |
+|---|---:|
+| Bank rows | 4,096 |
+| Candidate indices | 65,536 |
+| Distinct selected lists | 1,024 |
+| Slots across selected lists | 65,535 |
+| Decoded bank and list input | 128 MiB total, also subject to the per-entry read limit |
+
+#### Evidence
+
+Four community banks in [EMV-Engine](https://github.com/alphazolam/EMV-Engine/tree/a8a89961fde640d542afc72bd66fd8e12f3b82b3/Enhanced%20Model%20Viewer/natives/stm/escape/character/player) also appear byte-identically in [EMV-Engine-SILVER](https://github.com/SilverEzredes/EMV-Engine-SILVER/tree/bf19509bf3aaaa6b60d26dc255e258b203ad0b96/Enhanced%20Model%20Viewer/natives/stm/escape/character/player). Each path below is relative to that player directory. Count each Git blob once.
+
+| Community bank | Rows | Bank ID range |
+|---|---:|---:|
+| `pl0000/animation/pl0000body_cutscenes.motbank.3` | 33 | 644–676 |
+| `pl0000/animation/pl0000face_cutscenes.motbank.3` | 32 | 710–741 |
+| `pl2000/animation/pl2000body_cutscenes.motbank.3` | 89 | 335–423 |
+| `pl2000/animation/pl2000face_cutscenes.motbank.3` | 87 | 0–86 |
+
+An independent Python `struct` read of the [bank layout](LEGACY_DIRECTORIES.md#re3-motion-bank-records) matched all 241 ordered paths, IDs, types and masks. The types, masks and optional pointers were zero. All 241 distinct names occur with `.99` in the legacy RE3 dictionary and `.524` in the RT dictionary. A bare name cannot select a build.
+
+With only the four banks mounted, all 241 targets were missing. With generated MOTLIST.99 controls at the same virtual paths in raw-DEFLATE test archives, all 241 resolved and parsed. Input bytes remained unchanged. [Regression tests](../../tests/cli/resource_tests.py) use generated files only, including nonzero optional pointers, duplicate rows, overlay collisions and malformed lists. Original paired bank and list validation remains open. No community or retail binaries are bundled.
+
 ## Read limits and supported layouts
 
 | Item | Policy |
@@ -129,7 +167,7 @@ An absent pointer produces `absent`. Non-ASCII UTF-16 paths retain their origina
 | Codecs | 0 stored with equal sizes, 1 raw DEFLATE, 2 one standard Zstandard frame. No fallback guessing. Reject extra compressed bytes or output-length mismatch. Zstandard window capped at 8 MiB |
 | Read budget | 64 KiB chunks. Both encoded and decoded sizes must fit `--max-bytes`, default 64 MiB, ceiling 256 MiB. Listing does not decompress or verify all entries |
 | Cache | Per-session FIFO, up to 256 resources and 32 MiB by default. Extraction bypasses the cache. Library callers may keep returned immutable byte buffers after eviction |
-| Graph | 32 active levels, 1,024 USER nodes, 16,384 edges, 65,536 candidate indices, 2,097,152 UTF-16 code units and 128 MiB of decoded USER input. The existing per-USER limit is 64 MiB |
+| USER graph | 32 active levels, 1,024 USER nodes, 16,384 edges, 65,536 candidate indices, 2,097,152 UTF-16 code units and 128 MiB of decoded USER input. The existing per-USER limit is 64 MiB |
 
 Use stationary, trusted local mounts. The catalog retains open archive streams and checks size and modification time before and after reading. Loose files open on demand. A same-size replacement with a preserved timestamp can escape those checks. Use a trusted digest for identity. Library callers can supply a `std::stop_token` in `Options` for cooperative cancellation between records, chunks and graph steps. A single catalog is for one thread. The code does not interrupt blocked filesystem operations.
 

@@ -21,4 +21,9 @@ Branch `feature/asset-roundtrip-and-motion` starts at [afabd11](https://github.c
 
 [ebd20a1](https://github.com/REClone-ART/REClone/commit/ebd20a1f26856d36e32206db5cca03e7ecf2fa6a) adds the [versioned CFIL API](docs/development/CFIL.md), CLI and preservation tests. All 34 CTest targets passed. No CFIL retail sample was available. No additional import.
 
-Next task is to render the supplied static model locally and validate materials.
+
+## Software renderer
+
+[41b21bf](https://github.com/REClone-ART/REClone/commit/41b21bf86749c40242174750f037fa5788c188a5) adds the [native preview](docs/development/SOFTWARE_RENDERER.md), PNG encoder, CLI and synthetic render regression. All 34 CTest targets passed. The private RE2 prop rendered twice identically, with both materials and four streaming pairs. Five independent lighting and parameter changes affected pixels with constant coverage. No new upstream code. Full MMTR execution and interactive rendering remain open.
+
+Next task is to bind the standalone RE3 MOT.78 by bone name, evaluate a local pose and compare the skinned positions independently.

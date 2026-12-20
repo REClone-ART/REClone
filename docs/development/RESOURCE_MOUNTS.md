@@ -93,7 +93,7 @@ names=/path/to/RE3_STM_Release.list
 "$cli" resource extract "$rank" --profile re3-legacy --pak "$pak" --output ./rank-copy.user.2
 ```
 
-- **List.** The default page contains up to 200 rows. Use `next_offset` with `--offset` to continue. `--limit` accepts 1 through 1,000. IDs are local to the current catalog. Mount order follows the command. Loose rows sort by their original relative spelling. Archive rows retain table order. An unknown archive hash is still visible.
+- **List.** The default page contains up to 200 rows. Use `next_offset` with `--offset` to continue. `--limit` accepts 1 through 1,000. IDs are local to the current catalog. Mount order follows the command. Loose rows sort by their original relative spelling. Archive rows retain table order and report the full 64-bit `attributes` word in hex alongside the decoded `codec`. An unknown archive hash is still visible.
 - **Names.** Use one full or root-relative path per line. A leading UTF-8 BOM and CRLF are accepted. Duplicate normalized keys are counted. The CLI reports names without indexed matches and retains distinct candidate names. `name_evidence` distinguishes `loose-file`, `list-candidate` and `hash-only`. Hash agreement cannot establish unique original spelling. `profile_suffix` is a path hint and is empty for unknown suffixes.
 - **Overlays.** Repeated `--pak` and `--stm` mounts default to ambiguity on a duplicate hit. `--prefer-last` permits selection of one unique entry in the last matching mount. A duplicate in that mount or a known collision between different keys still blocks selection. Inspect `match.candidates` and `match.selected`. The order is an explicit user choice. It does not claim to reproduce game load order.
 - **Inspect.** The SHA-256 covers decoded bytes. Only `.user.2` invokes the existing RE3 USER.2 reader and requires inner RSZ v16. A `.user.3` or `.mesh` entry can be read as bytes without receiving a field interpretation. The CLI never chooses a schema from a path alone.
@@ -169,8 +169,8 @@ For the RE3 test, put the original lists at the exact virtual paths requested by
 | Mounts | Up to 32 sources, 500,000 total entries and 1,000,000 directory visits. Depth at most 64 below a root. Reject symlinks, Windows reparse points and special files encountered in a tree |
 | Paths | Relative ASCII, at most 1,024 bytes including prefix. Fold ASCII case and separators. Reject absolute paths, drive names, dot segments, trailing spaces or dots, and invalid characters. Preserve internal leading spaces |
 | Names | Up to 32 MiB, 500,000 lines and 16 distinct candidates per hash |
-| PAK | Little-endian `KPKA` 4.0 only, 16-byte header, zero feature flags, 48-byte records. Require disjoint nonempty spans after the table. Reject unsupported attributes, embedded child footer, negative or out-of-range extents and truncation |
-| Codecs | 0 stored with equal sizes, 1 raw DEFLATE, 2 one standard Zstandard frame. No fallback guessing. Reject extra compressed bytes or output-length mismatch. Zstandard window capped at 8 MiB |
+| PAK | Little-endian `KPKA` 4.0 only, 16-byte header, zero feature flags, 48-byte records. Require disjoint nonempty spans after the table except for the exact shared DEFLATE records below. Reject unsupported attributes, embedded child footer, negative or out-of-range extents and truncation |
+| Codecs | `0` stored with equal sizes, `0x1`, `0x801` and `0x1001` raw DEFLATE, `2` one standard Zstandard frame. No fallback guessing. Reject extra compressed bytes or output-length mismatch. Zstandard window capped at 8 MiB |
 | Read budget | 64 KiB chunks. Both encoded and decoded sizes must fit `--max-bytes`, default 64 MiB, ceiling 256 MiB. Listing does not decompress or verify all entries |
 | Cache | Per-session FIFO, up to 256 resources and 32 MiB by default. Extraction bypasses the cache. Library callers may keep returned immutable byte buffers after eviction |
 | USER graph | 32 active levels, 1,024 USER nodes, 16,384 edges, 65,536 candidate indices, 2,097,152 UTF-16 code units and 128 MiB of decoded USER input. The existing per-USER limit is 64 MiB |
@@ -186,7 +186,23 @@ CMake prefers installed zlib and Zstandard. The [codec configuration](../../cmak
 - In an earlier comparison, all **40,386** names in the [pinned RE3 STM list](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/lists/RE3_STM.list) matched the independent Python mmh3 results. Four names contain significant leading spaces in a component. The list also supplies the seven candidate suffixes above.
 - Local comparison used four resources, including the private RE3 sample, in each of three generated archives. A Python 3.12 harness used REasy's reader, writer and hash functions, adapted import and worker setup, and used Python zlib for raw DEFLATE compression. All **12** extractions matched the originals and reader output. The loose file and all three archives reproduced the earlier **641-row** game-rank inspection. The private file had no rows in the three dependency tables.
 - Additional local checks compared 60 cases across chunk boundaries and read an entry at a sparse offset above 4 GiB. Generated cross-mount USER controls exercise missing paths, aliases and cycles. See [the earlier evidence](../research/RE_ENGINE_RESEARCH.md#dependencies-and-archives) for why empty tables and path lists need cautious interpretation.
-- Local Release, sanitizer and bundled-codec builds each passed 14 tests. The core-only build passed 10. The 131 Python tool tests and 18 existing CLI integration tests passed. Public tests use generated files. No retail PAK was supplied. Encrypted, remapped, chunked, overlapping or other archive layouts, game load order and installation behavior remain unverified. Archive writing stays out of scope.
+- Local Release, sanitizer and bundled-codec builds each passed 14 tests. The core-only build passed 10. The 131 Python tool tests and 18 existing CLI integration tests passed. These earlier checks used generated archives.
+
+### Shared DEFLATE payloads
+
+The [REE-Lib reader](../../third_party/references/serialization/REE-Lib/Pak/PakFile.cs#L89-L106) and [REasy reader](https://github.com/seifhassine/REasy/blob/97d2435db38e0a5c826453ba58fd3952c8af518a/file_handlers/pak/pakfile.py) take the codec from the low four bits. REClone checks the entire word. One original plain KPKA 4.0 patch provided the following evidence.
+
+| Attributes | Rows | Reader rule |
+| --- | ---: | --- |
+| `0x1` | 34 | 31 independent payloads and three that other rows also reference |
+| `0x801` | 64 | Require exactly one `0x1` row in the same archive with identical offset, stored size, decoded size and checksum word |
+| `0x1001` | 18 | Read as independent raw DEFLATE streams with no overlap |
+
+The shared groups contained 60, 4 and 3 rows including their respective `0x1` rows. The catalog checks ranges independently of table order. Each path keeps its own row ID. A duplicate path hash still requires the usual ambiguity checks. Equality of checksum words is a consistency check only.
+
+A separate Python table walk and raw zlib decode agreed with all 116 native reads by SHA-256. The 52 distinct payloads totaled 90,827,846 decoded bytes. The bundled `re3-rt` list supplied 112 candidate paths. Four rows remained hash-only and were read by catalog index. Single-file extraction reproduced the original decoded bytes for one row of each attribute value and left the archive unchanged.
+
+These rules cover the observed records. Other attribute combinations, partial overlaps, encrypted or remapped archives, game load order and archive writing remain outside this check. [Generated tests](../../tests/cli/resource_tests.py) exercise sharing and rejection without distributing game files.
 
 ## Commit guide
 

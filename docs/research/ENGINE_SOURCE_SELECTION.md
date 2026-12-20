@@ -136,3 +136,16 @@ Terms reflect the pinned root license where found. Unconfirmed means the review 
 | [maxhorng/sf6-mod-viewer](https://github.com/maxhorng/sf6-mod-viewer/tree/410bdf38f0082c0e11cfc68bb5bade6cc539b687) | GPL-3.0 | 90 | 0 | 0 | SF6-specific material and mesh editing is outside the RE3 profile. |
 | [nfh994/MHRUnpack](https://github.com/nfh994/MHRUnpack/tree/68baa6fcd32f476a0ec2e3c7bed297eaf2fa4fcb) | Unconfirmed | 42 | 0 | 0 | Separate Monster Hunter archive utility. |
 | [praydog/RE-BHVT-Editor](https://github.com/praydog/RE-BHVT-Editor/tree/f1e16efaad83c6add1f51e9faa351ecfb8db6cae) | MIT | 9 | 0 | 0 | Defer runtime behavior-tree editing until the engine has an execution model. |
+
+## Scene posing, lit draws and compressed texture pages
+
+These four offline files come from the [existing REasy revision](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da) under its [MIT license](../../resources/metadata/LICENSE.txt). Their original paths and Git blob IDs are in the [manifest](../../third_party/references/manifest.json).
+
+| Reference | What to compare in REClone |
+|---|---|
+| [ScenePoser](../../third_party/references/asset_formats/file_handlers/motion/scene_poser.py) | How sampled layers, rig constraints and joint transforms feed a skinned pose. Validate constraint order against controlled transforms before applying JCNS. |
+| [SceneLitDrawer](../../third_party/references/asset_formats/file_handlers/mesh/scene_lit.py) | How posed meshes, bounds, visible LODs, material passes and render targets enter a frame. The upstream preview also requires Qt, NumPy and rendering modules. |
+| [Resource lookup](../../third_party/references/asset_formats/utils/resource_file_utils.py) | Both modules use this helper. Its comparison key strips the native root and version suffix. Retain the original path and game profile when resolving physical files in REClone. |
+| [GDeflate](../../third_party/references/asset_formats/file_handlers/tex/gdeflate.py) | The texture reader uses this wrapper for compressed pages. Compare its eight-byte header and 64 KiB tile size with [GDeflateNet](../../third_party/references/compression/GDeflateNet/). The wrapper requires a separate native codec. |
+
+The [offline tests](../../tests/tools/test_asset_references.py) compare declarations without importing Python modules or loading native libraries. The C++ build and installed dependencies are unchanged.

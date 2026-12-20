@@ -61,3 +61,15 @@ Compared the default branch trees of the [62 indexed projects](upstream_inventor
 | [DD2 Content Editor](https://github.com/kagenocookie/dd2-content-editor/tree/12e6c0fc80c66b70e974cf3f39e9e33b7c04d211) | REFramework-dependent editing and JSON serialization |
 
 None supplies the missing RE2 hit-filter control or measured JCNS transforms. The implementation uses existing C++ utilities and adds no third-party dependency.
+
+## RE3 RT body material checks
+
+An independent read of two MDF2.21 body materials resolved the same six logical resources against the RE3 RT path list. Eight distinct private files cover those resources because two textures have both a resident file and a higher-resolution companion. The following observations apply to these samples only.
+
+| Resource | Observation |
+|---|---|
+| MMTR.2109101635 | The SDF header gives five targets and 692 programs per target. All 3,460 rows fit a 264-byte stride. The five tables share the same 692 name offsets, with terminated names between the tables and the data section. The legacy native reader requires four targets. |
+| RTEX.5 | Both 64-byte [descriptors](../../resources/metadata/rtex/layouts.json) specify 512 by 512, with format codes 28 and 61. The render-target and unordered-access flags are set. These are allocation descriptors without pixel data. |
+| TEX.34 | The five files contain 38 bounded mip records. The 1,024 and 2,048 pixel dirt pair shares eight identical levels. The 512 and 1,024 pixel blood-mask pair shares seven. Each larger file adds one top level. The remaining mask is a single 256 pixel texture. |
+
+Match companions by logical path, dimensions, format and overlapping mip bytes, preserving both physical files. The observed data fits ordinary block-compressed mip sizes. These samples do not validate [GDeflate decompression](ENGINE_SOURCE_SELECTION.md#scene-posing-lit-draws-and-compressed-texture-pages), shader execution or native RT rendering.

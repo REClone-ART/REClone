@@ -19,6 +19,39 @@ def template(kind):
 
 
 class AssetReferences(unittest.TestCase):
+    def test_scene_resource_lookup_references(self):
+        helper = (HANDLERS.parent / "utils/resource_file_utils.py").read_text(encoding="utf-8")
+        for path, symbols in [
+            ("motion/scene_poser.py", {"resource_key"}),
+            ("mesh/scene_lit.py", {"PrefetchedFiles", "held_folder_lookups"}),
+        ]:
+            with self.subTest(path=path):
+                source = (HANDLERS / path).read_text(encoding="utf-8")
+                imports = re.search(r"from utils\.resource_file_utils import ([^\n]+)", source)
+                self.assertIsNotNone(imports)
+                self.assertEqual({name.strip() for name in imports[1].split(",")}, symbols)
+                for name in symbols:
+                    self.assertRegex(helper, rf"(?m)^(?:class|def) {name}\(")
+
+    def test_gdeflate_tile_header_agreement(self):
+        # Compare declarations without importing the Python wrapper or loading a DLL.
+        managed = REFS / "compression/GDeflateNet"
+        wrapper = (HANDLERS / "tex/gdeflate.py").read_text(encoding="utf-8")
+        header = (managed / "TileStreamHeader.cs").read_text(encoding="utf-8-sig")
+        codec = (managed / "GDeflate.cs").read_text(encoding="utf-8-sig")
+        ids = (managed / "TileStreamCompressor.cs").read_text(encoding="utf-8-sig")
+        self.assertIn("GDeflate = 4", ids)
+        self.assertIn("0xFF ^ (byte) value", header)
+        self.assertIn("_GDEFLATE_ID = 4", wrapper)
+        self.assertIn("GDEFLATE_MAGIC = 0xFB04", wrapper)
+        self.assertIn("TileSize = 0x10000", codec)
+        self.assertIn("_TILE_SIZE = 0x10000", wrapper)
+        self.assertIn("(Flags >> 2) & 0x3FFFFU", header)
+        self.assertIn("(flags >> 2) & 0x3FFFF", wrapper)
+        self.assertIn("Pack = 1, Size = 8", header)
+        self.assertIn("int.from_bytes(view[2:4], \"little\")", wrapper)
+        self.assertIn("int.from_bytes(view[4:8], \"little\")", wrapper)
+
     def test_mesh_internal_version_is_shared(self):
         source = (LIB / "MeshFile.cs").read_text(encoding="utf-8-sig")
         entries = re.findall(r'\{\s*"([^"]+)",\s*new\s*\((\d+),\s*(\d+),', source)

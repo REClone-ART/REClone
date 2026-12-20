@@ -24,7 +24,7 @@ Choose the [mount and dictionary](RESOURCE_MOUNTS.md) for the actual build. The 
 | JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | See [joint driver evaluation](#evaluate-re2-joint-drivers) for the supported subset. Other expression families and application remain open |
 | MOT.78 | Clip and track headers, frame-index extents, bone indices and standalone hashes using the [motion layout](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) | See [joint sampling](MOT78.md) for decoded tracks. Retargeting remains open |
 | MOTLIST.99 | [Motion pointer and index tables](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs), counts empty and tree slots separately and reads embedded motion directories | Shared skeleton ownership, tree payloads and base-list inheritance |
-| MOTBANK.3 | [24-byte records and bounded UTF-16LE paths](#re3-motion-bank-records), including optional UVAR and JMAP dependencies | Opening dependencies and selecting animation states |
+| MOTBANK.3 | [24-byte records and bounded UTF-16LE paths](#re3-motion-bank-records), including optional UVAR and JMAP dependencies | See [mounted list loading](RESOURCE_MOUNTS.md#resolve-re3-motion-banks). State selection remains open |
 
 Private checks covered 25 RE2 and 21 RE3 effects with 438 named entries. The RE2 texture field contained a 44-byte value record followed by a 32-bit UTF-16 length including its terminator. The recovered path matched the legacy RE2 dictionary after adding the native root and version suffix. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
 
@@ -32,7 +32,7 @@ Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empt
 
 ## RE3 motion bank records
 
-The RE3 non-RT `asset directory` command keeps `list_paths` in file order. Each `bank_entries` item adds the bank ID, bank type and complete mask for the corresponding path. Repeated paths may have different IDs. Zero UVAR and JMAP pointers appear as JSON `null`. Paths are displayed without opening additional files.
+The RE3 non-RT `asset directory` command keeps `list_paths` in file order. Each `bank_entries` item adds the bank ID, bank type and complete mask for the corresponding path. Repeated paths may have different IDs. Zero UVAR and JMAP pointers appear as JSON `null`. This command displays paths without opening additional files. Use [resource deps](RESOURCE_MOUNTS.md#resolve-re3-motion-banks) to load matching list directories.
 
 | Little-endian position | Interpretation |
 |---|---|
@@ -66,3 +66,12 @@ The [REasy record definitions](../../resources/metadata/jcns/layouts.json), [RE2
 The result gives summed scalar channels before target composition, in metres, radians and scale factors. Only BasePose, LOD zero, identity output offsets, orders XYZ or YXZ and the observed channels are supported. Other modes, extra expression tables, missing joints, mismatched parents and invalid driver extents fail. The CLI reports applied as false. It does not update a pose, enforce an evaluation order between outputs or run a physics solver.
 
 Private validation used the three matching RE2 rigs with 108 cone inputs, 3,907 cone drivers, 65 joint drivers and 602 outputs. Bind controls and one deterministic rotation per distinct input joint on each rig gave 22 evaluations. Independent Python struct reads and SciPy axis rotations, cross-product angles and Euler extraction agreed on 4,621 scalar outputs within 0.00000007. This verifies the selected math and layouts. Game-side output composition remains unverified.
+
+## RE2 CHAIN.21 layout comparison
+
+[REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/ChainFile.cs), the [010 template](https://github.com/alphazolam/REE_Chain-Template/blob/c6950d8204fa305fbb5ce0a652704a7c1d3f210e/REE_Chain.bt) and the [Blender editor](https://github.com/NSACloud/RE-Chain-Editor/blob/54ed5d41a6360511b4b314c80e9b459032b32688/modules/file_re_chain.py) provide comparison points. REE-Lib is a local MIT reference. The MIT template and GPL editor stay external. No native CHAIN reader or simulation is enabled by these findings.
+
+- For version 21, the little-endian prefix starts with 21 and `chan`. The group, link, setting and wind table offsets occur at bytes 40, 48, 56 and 64. Five one-byte counts at 72–76 cover groups, settings, model collisions, wind settings and links.
+- The template and editor agree on 128-byte settings, 56-byte model collisions, 48-byte groups and 64-byte nodes. RE3 uses version 24 with 160-byte settings. Do not select the RE2 stride by magic alone.
+- The editor's `ChainHeaderData.read` places eight hit bytes immediately after two bytes for collision search and legacy version, starting at 94. Its `SIZE_DATA` reserves 104 header bytes. The template places two padding bytes before the flags. REE-Lib `Header.ReadWrite` has two additional bytes there before `ChainFile.DoRead` reads its flags. Preserve bytes 94–103 as opaque until a sample distinguishes the layouts.
+- For a first bounded reader, test a truncated header, wrong version, nonempty counts with null or out-of-range pointers, overlapping tables, a truncated node array and a version 24 control. Use distinct marker bytes at positions 94–103 to detect accidental semantic assumptions. Original files with known collision filters are needed to settle the offset.

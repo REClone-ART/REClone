@@ -3,6 +3,7 @@
 #include "reclone/resource/path.hpp"
 #include "reclone/user/re3_user_reader.hpp"
 
+#include <algorithm>
 #include <set>
 #include <span>
 #include <stdexcept>
@@ -192,5 +193,93 @@ private:
 DependencyGraph trace_user_dependencies(Catalog& catalog, std::string_view root)
 {
     return Walk(catalog).run(root);
+}
+
+MotionBankDependencies load_re3_motion_bank(Catalog& catalog, std::string_view root)
+{
+    const auto source = catalog.resolve(root);
+    if (!source.selected || !source.key.ends_with(".motbank.3"))
+    {
+        throw std::runtime_error("Expected a resolved RE3 MOTBANK.3 root.");
+    }
+    MotionBankDependencies graph;
+    std::size_t candidates_left = 65536;
+    std::size_t slots_left = 65535;
+    const auto read = [&](std::size_t id, std::uint32_t expected) {
+        catalog.checkpoint();
+        const auto size = catalog.entries().at(id).size;
+        if (size > (128u << 20) - graph.decoded_bytes)
+        {
+            throw std::runtime_error("Motion dependency byte budget exceeded.");
+        }
+        const auto bytes = catalog.read(id);
+        const auto data = std::as_bytes(std::span(*bytes));
+        if (core::BinaryReader(data).read_u32() != expected)
+        {
+            throw std::runtime_error("Motion dependency version does not match its filename.");
+        }
+        graph.decoded_bytes += bytes->size();
+        return read_re3_motion_directory(data);
+    };
+    graph.bank = read(*source.selected, 3);
+
+    const auto resolve = [&](std::string_view path, std::string_view suffix) {
+        catalog.checkpoint();
+        Match match;
+        if (path.empty())
+        {
+            match.status = "absent";
+        }
+        else if (std::any_of(path.begin(), path.end(), [](unsigned char c) { return c >= 128; }))
+        {
+            match.status = "unsupported-encoding";
+        }
+        else
+        {
+            try
+            {
+                const auto key = re3_dependency_key(path);
+                if (key.ends_with(suffix))
+                {
+                    match = catalog.resolve(key);
+                }
+                else
+                {
+                    match.status = "unsupported-target";
+                }
+            }
+            catch (const std::invalid_argument&)
+            {
+                match.status = "invalid-path";
+            }
+        }
+        if (match.candidates.size() > candidates_left)
+        {
+            throw std::runtime_error("Motion dependency candidate budget exceeded.");
+        }
+        candidates_left -= match.candidates.size();
+        if (!match.selected && match.status != "absent") ++graph.unresolved;
+        return match;
+    };
+    graph.uvar = resolve(graph.bank.uvar_path.value_or(""), ".uvar.2");
+    graph.jmap = resolve(graph.bank.jmap_path.value_or(""), ".jmap.11");
+    for (const auto& path : graph.bank.list_paths)
+    {
+        auto& target = graph.targets.emplace_back(resolve(path, ".motlist.99"));
+        if (!target.selected || graph.lists.contains(*target.selected)) continue;
+        if (graph.lists.size() >= 1024)
+        {
+            throw std::runtime_error("Motion dependency list budget exceeded.");
+        }
+        auto directory = read(*target.selected, 99);
+        const auto slots = directory.motions.size() + directory.tree_slots + directory.empty_slots;
+        if (slots > slots_left)
+        {
+            throw std::runtime_error("Motion dependency slot budget exceeded.");
+        }
+        slots_left -= slots;
+        graph.lists.emplace(*target.selected, std::move(directory));
+    }
+    return graph;
 }
 } // namespace reclone::resource

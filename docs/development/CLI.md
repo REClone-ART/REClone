@@ -66,6 +66,7 @@ See the [offline import instructions](RE3_REFERENCES.md) for the ZIP and expecte
 
 ```bash
 ./build/apps/cli/reclone resource profiles
+./build/apps/cli/reclone resource deps path/to/animation.motbank.3 --profile re3-legacy --stm /path/to/natives/stm
 ./build/apps/cli/reclone resource list --profile re3-legacy --stm /path/to/natives/stm --limit 10
 ./build/apps/cli/reclone resource inspect escape/userdata/system/gamerankparameterdata.user.2 --profile re3-legacy --stm /path/to/natives/stm
 ```

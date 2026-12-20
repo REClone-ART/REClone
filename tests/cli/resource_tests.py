@@ -10,8 +10,12 @@ import tempfile
 import unittest
 import zlib
 
+from directory_tests import motion
+
 
 # mmh3_x86_32 on the upper and lower UTF-16LE names with seed 0xffffffff.
+BANK = 0x164350EDEDC8B3EC  # natives/stm/root.motbank.3
+LIST = 0xC00160E76577EBBB  # natives/stm/dir/run.motlist.99
 FILE = 0x25419873149E38BA  # natives/stm/sub/file.bin
 CHILD = 0x62AD02B2B970E441  # natives/stm/child.user.2
 EMPTY = 0xF578D80001A39CFE  # natives/stm/empty.bin
@@ -65,6 +69,30 @@ def user(resources=(), outside=(), inside=()):
     return prefix + tables + outer_strings + inner + inner_rows + pool
 
 
+def motion_bank(names, uvar=None, jmap=None):
+    pool = bytearray()
+
+    def put(text):
+        if text is None:
+            return 0
+        pos = 48 + 24 * len(names) + len(pool)
+        pool.extend((text + "\0").encode("utf-16le"))
+        return pos
+
+    header = struct.pack("<I4s8xQQQI4x", 3, b"mbnk", 48, put(uvar), put(jmap), len(names))
+    rows = b"".join(struct.pack("<QiIQ", put(name), i - 1, i, 0x8000000000000001)
+                    for i, name in enumerate(names))
+    return header + rows + pool
+
+
+def motion_list():
+    # Empty, tree and actual MOT.78 slots followed by three 24-byte index entries.
+    clip = motion()
+    directory = struct.pack("<I4s8xQQ16xI3QI4s4x", 99, b"mlst", 52, 88 + len(clip),
+                            3, 0, 76, 88, 5, b"mtre")
+    return directory + clip + bytes(72)
+
+
 class Resources(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -80,7 +108,7 @@ class Resources(unittest.TestCase):
 
     def run_cli(self, *args, code=0):
         result = subprocess.run([cli, "resource", *args, "--profile", "re3-legacy"],
-                                text=True, capture_output=True, timeout=30)
+                                encoding="utf-8", capture_output=True, timeout=30)
         self.assertEqual(result.returncode, code, result.stderr)
         if code in (1, 2):
             self.assertTrue(result.stderr)
@@ -220,6 +248,81 @@ class Resources(unittest.TestCase):
         self.assertEqual([edge["target"]["key"] for edge in report["edges"]],
                          ["natives/stm/" + name for name in files + ["run.mot.79"]])
         self.assertEqual([edge["traversal"] for edge in report["edges"]], ["leaf"] * 5 + ["skipped"])
+
+    def test_motion_bank_mounts(self):
+        names = ["Dir\\Run.motlist", "dir/run.motlist.99"]
+        bank = motion_bank(names, "data.uvar", "map.jmap")
+        payload = motion_list()
+        (self.stm / "map.jmap.11").write_bytes(b"indexed")
+        (self.stm / "data.uvar.2").write_bytes(b"indexed")
+        self.pak.write_bytes(pak((BANK, 1, deflate(bank), len(bank)),
+                                 (LIST, 1, deflate(payload), len(payload))))
+        args = ["deps", "root.motbank.3", "--stm", self.stm, "--pak", self.pak]
+        report = self.run_cli(*args)
+        self.assertEqual(report["scope"], "motion-bank")
+        self.assertEqual(report["decoded_bytes"], len(bank) + len(payload))
+        self.assertEqual(report["unresolved"], 0)
+        edges = report["edges"]
+        self.assertEqual([e["target"]["key"] for e in edges],
+                         ["natives/stm/" + s for s in ("data.uvar.2", "map.jmap.11",
+                                                        "dir/run.motlist.99", "dir/run.motlist.99")])
+        self.assertEqual([e["traversal"] for e in edges], ["leaf", "leaf", "followed", "shared"])
+        self.assertEqual([e["path"] for e in edges[2:]], names)
+        self.assertEqual([e["bank_id"] for e in edges[2:]], [-1, 0])
+        self.assertEqual(edges[2]["bank_type_mask_bits"], "0x8000000000000001")
+        self.assertEqual(report["lists"], [{"entry": edges[2]["target"]["selected"],
+                                           "motions": 1, "tree_slots": 1, "empty_slots": 1}])
+        (self.stm / "dir").mkdir()
+        (self.stm / "dir/run.motlist.99").write_bytes(b"invalid")
+        ambiguous = self.run_cli(*args, code=3)
+        self.assertEqual(ambiguous["unresolved"], 2)
+        self.assertEqual(ambiguous["lists"], [])
+        self.assertEqual(ambiguous["edges"][2]["target"]["status"], "ambiguous")
+        overlay = self.run_cli(*args, "--prefer-last")
+        selected = overlay["edges"][2]["target"]
+        self.assertEqual(selected["status"], "overlay")
+        self.assertEqual(overlay["lists"], [{"entry": selected["selected"], "motions": 1,
+                                             "tree_slots": 1, "empty_slots": 1}])
+        self.run_cli("deps", "root.motbank.3", "--pak", self.pak, "--stm", self.stm,
+                     "--prefer-last", code=1)
+
+    def test_motion_bank_slot_budget(self):
+        def empty_slots(count):
+            return struct.pack("<I4s8xQQ16xI", 99, b"mlst", 52, 52 + 8 * count, count) + bytes(32 * count)
+
+        (self.stm / "root.motbank.3").write_bytes(motion_bank(["a.motlist", "b.motlist", "a.motlist"]))
+        (self.stm / "a.motlist.99").write_bytes(empty_slots(32768))
+        second = self.stm / "b.motlist.99"
+        second.write_bytes(empty_slots(32767))
+        args = ["deps", "root.motbank.3", "--stm", self.stm]
+        report = self.run_cli(*args)
+        self.assertEqual([entry["empty_slots"] for entry in report["lists"]], [32768, 32767])
+        second.write_bytes(empty_slots(32768))
+        self.run_cli(*args, code=1)
+
+    def test_motion_bank_limits_and_variants(self):
+        root = self.stm / "root.motbank.3"
+        root.write_bytes(motion_bank(["gone.motlist", "x.motlist.524", "../outside.motlist",
+                                      "a.user", "走.motlist"]))
+        (self.stm / "x.motlist.524").write_bytes(motion_list())
+        (self.stm / "a.user.2").write_bytes(b"wrong type")
+        args = ["deps", root.name, "--stm", self.stm]
+        doc = self.run_cli(*args, code=3)
+        self.assertEqual(doc["unresolved"], 5)
+        self.assertEqual([e["target"]["status"] for e in doc["edges"]],
+                         ["absent", "absent", "missing", "unsupported-target", "invalid-path",
+                          "unsupported-target", "unsupported-encoding"])
+        self.assertEqual(doc["edges"][-1]["path"], "走.motlist")
+        root.write_bytes(motion_list())
+        self.run_cli(*args, code=1)
+        root.write_bytes(motion_bank(["run.motlist"]))
+        target = self.stm / "run.motlist.99"
+        target.write_bytes(root.read_bytes())
+        self.run_cli(*args, code=1)
+        target.write_bytes(motion_list()[:-1])
+        self.run_cli(*args, code=1)
+        target.write_bytes(motion_list())
+        self.assertEqual(self.run_cli(*args)["unresolved"], 0)
 
     def test_dependency_bounds(self):
         args = ["deps", "0.user.2", "--stm", self.stm]

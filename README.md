@@ -4,7 +4,7 @@
 [![Multi-game validation](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml/badge.svg)](https://github.com/REClone-ART/REClone/actions/workflows/multi-schema-validation.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-REClone is an independent **C++20 game engine in development** inspired by RE Engine. The goal is to load, edit, render and run 3D scenes. Today the engine core reads resources and scene data through a command-line interface. **Resident Evil 3 Remake, non-RT** is the best-tested format profile.
+REClone is an independent **C++20 game engine in development** inspired by RE Engine. The goal is to load, edit, render and run 3D scenes. Today the engine core reads resources and scene data and renders static model previews from the command line. **Resident Evil 3 Remake, non-RT** is the best-tested format profile.
 
 ## Try it without a game installation
 
@@ -39,10 +39,16 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | --- | --- | --- |
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
+| Read and write legacy TEX | Preserve encoded levels, inspect HDR, volume and cube slices, create RE3 RGBA8 | [Texture documents](docs/development/RE2_TEXTURES.md#editable-legacy-texture-documents) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
+| Edit collision filters | CFIL.3 byte indices and CFIL.7 GUID tables with staged, verified writes | [CFIL](docs/development/CFIL.md) |
+| Evaluate RE2 joint drivers | JCNS.11 cone and rotation drivers, before pose application | [Joint remaps](docs/development/LEGACY_DIRECTORIES.md#evaluate-re2-joint-drivers) |
+| Pose and assemble skeletal meshes | RE3 standalone joint binding, RE2 multipart LOD selection and CPU skinning | [Character evaluation](docs/development/CHARACTER_POSES.md) |
+| Sample MOT.78 | Joint channels, fractional frames and per-track unsupported results | [Sampling](docs/development/MOT78.md) |
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
+| Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |
 | Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Decode legacy RE2 and RE3 skeletal meshes | Bone hierarchies, palette weights, LODs and CPU position skinning | [Skeletal meshes](docs/development/LEGACY_SKINNING.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
@@ -55,8 +61,9 @@ Use `reclone --help` for all commands. See the [command guide](docs/development/
 
 ## Roadmap
 
-Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, broader mesh and texture support, rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
+Next, validate reconstructed hierarchies against an identified game build and load the referenced meshes, textures and materials. Scene editing, prefab construction, broader mesh and texture support, real-time scene rendering and a graphical editor remain open. The [roadmap and checklist](docs/development/DEVELOPMENT_ROADMAP.md) track the evidence required for each capability.
 
+- [Compatibility by format and operation](docs/research/COMPATIBILITY.md) and [verified checkpoints](DEVELOPMENT_HANDOFF.md)
 - [Architecture and component contracts](docs/architecture/ENGINE_ARCHITECTURE.md)
 - [Technical baseline](docs/development/VALIDATION.md) and [source audit](docs/development/BASELINE_AUDIT.md)
 - [RSZ binary observations](docs/research/RSZ_BINARY_FORMAT.md), [metadata validation](docs/research/METADATA_VALIDATION.md) and [scene evidence](docs/research/RE3_SCENE_EVIDENCE.md)
@@ -67,7 +74,7 @@ REClone is independent of Capcom. Our [native code](src/) is [MIT licensed](LICE
 
 | Project | Contribution | Notice |
 | --- | --- | --- |
-| [bcdec](https://github.com/iOrange/bcdec) | Native BC1, BC4 and BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
+| [bcdec](https://github.com/iOrange/bcdec) | Native BC1, BC4, BC6H and BC7 block decoding | [Sergii Kudlai](third_party/texture_decoding/LICENSE) |
 | [RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) | Structured document and serialization references | [Capcom](third_party/references/structured_data/LICENSE) |
 | [RE Engine 010 Templates](https://github.com/alphazolam/RE-Engine-010-Templates) | Geometry, texture, material and variable layouts | [alphaZomega, Che and Darkness](third_party/references/binary_layouts/LICENSE) |
 | [ReachForGodot](https://github.com/kagenocookie/ReachForGodot) | Scene and material bindings and shared field patches | [shadowcookie](third_party/references/scene_binding/LICENSE) |

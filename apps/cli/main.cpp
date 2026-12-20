@@ -1,3 +1,4 @@
+#include "asset_io.hpp"
 #include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "scene_inspector.hpp"
@@ -62,6 +63,13 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone cfil inspect|copy|create|edit ...\n"
+        << "  reclone tex inspect|copy|replace|create-rgba8 ...\n"
+        << "  reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
+        << "  reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
+        << "  reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
+        << "  reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
+        << "  reclone asset sample <file.mot.78|file.motlist.99> --profile re3-legacy --frame <number>\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
         << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
         << "  reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n"
@@ -1145,6 +1153,8 @@ int main(
             }
         }
 
+        if (command == "cfil") return reclone::cli::handle_cfil(argc, argv);
+        if (command == "tex") return reclone::cli::handle_tex(argc, argv);
         if (command == "asset")
         {
             return reclone::cli::handle_asset_command(argc, argv);

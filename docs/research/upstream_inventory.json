@@ -1,0 +1,695 @@
+{
+  "base": "afabd118ed022371b491bde22051a3bc7edca8fc",
+  "method": "Reconstructed from repository pins and cited upstream projects. Counts are blob paths, excluding trees and submodule commits.",
+  "repositories": {
+    "Aclios/AJT-Tools": {
+      "revision": "86e8ddac0ea26102e88adef5d043051f95daa58a",
+      "paths": 51,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "76f881c86de942fa57898049d23fd9cebe72f2e314a076b0fe26db565195f9b7",
+      "license_files": {
+        "LICENSE": "857017cade761ddaf8d5d72017ef748a5c26e02e"
+      }
+    },
+    "CAPCOM-TD-OSS/REDox": {
+      "revision": "8b4cfb27db29fb24168923cccaaf06851cb33300",
+      "paths": 432,
+      "present_by_blob_at_base": 13,
+      "tree_index_sha256": "99de78ecf90dabc429e24beb2202542574c81e93cec077d87d439fcc335ca9f9",
+      "license_files": {
+        "LICENSE": "aae9e8975b4748e8950d452cef5394fe8b2de5b2"
+      }
+    },
+    "Ekey/REE.PAK.Tool": {
+      "revision": "d22c15314e84eecd31480acfe692092c48043ac0",
+      "paths": 161,
+      "present_by_blob_at_base": 8,
+      "tree_index_sha256": "bfb2af3185bd305a5bfbd4fad882cd602111fdf772343fa23eafe6d60d456312",
+      "license_files": {}
+    },
+    "Gabarsolon/re2-hdr10": {
+      "revision": "ba3a81bff18291fa112afe37aca1650552fc1824",
+      "paths": 15,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "1191003ca685659568fbb0d38b444636ee8c24bab0e32782860b3fe0b68c286f",
+      "license_files": {
+        "LICENSE": "fccfe811715d3451ba3cd6789b2952e0f54e3782"
+      }
+    },
+    "Havens-Night/REEngine-Modding-Documentation": {
+      "revision": "f4da2d63d92fa154e6f1d7bf1cf2cc82ecad3484",
+      "paths": 59,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "e6704de14f086d9d25adb903ea67333740510793f3762a8f17c4b18373167ab8",
+      "license_files": {}
+    },
+    "IAmTheWang/re4re-ada-mercenaries-mods": {
+      "revision": "a3ac098b85b835baa081dcdb4ea71dbfbc87cb83",
+      "paths": 23,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "eb6d5a36b9608059f20fc57c653d5754c0ab5e613d0695e2b46504563f13be71",
+      "license_files": {}
+    },
+    "King-of-the-all-Cookies/henshuusha": {
+      "revision": "3988f2de84c2ce3fce46f56b3253fe2d7b84db44",
+      "paths": 80,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "3291ea785dbf1ef947cd0dd4c15c2862ad60349e118c6013f16517474a634ee6",
+      "license_files": {
+        "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+      }
+    },
+    "LartTyler/rsz": {
+      "revision": "3aea6a2c1eaf40e3552a864e8f827d8f8764970b",
+      "paths": 23,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "036f806260846fb06f725f2923878636b19593831f78c28b54b54a4564fe7a91",
+      "license_files": {
+        "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+      }
+    },
+    "Moehammered/re3r-tools-da-modifier": {
+      "revision": "4402a6d63ced26729cf290e8cec3f4588e21da4e",
+      "paths": 20,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "bdad7d7a6159f47ebc95afeed921132b261c56e0a10653cb3ec25b0a881ff395",
+      "license_files": {
+        "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+      }
+    },
+    "MrMoonKr/ree-lib": {
+      "revision": "7f22f040f85a136e8423f02d226393e65d193aa6",
+      "paths": 150,
+      "present_by_blob_at_base": 39,
+      "tree_index_sha256": "ba0f2df0df596d757ddfb9d5a85c5561f6e64336833a26561a269c7a6cab1ce3",
+      "license_files": {
+        "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+      }
+    },
+    "NLboom0258/re-material-toolkit": {
+      "revision": "964495e6c866549158e7bdd56b929422fcbe5f5a",
+      "paths": 165,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "90cc862878a534e92deb61aa9262c1776e2170235e7d32456b6433b071e4a0a4",
+      "license_files": {
+        "LICENSE": "2005bf7ea994e69c2f520f8e93d4eef8a368573f"
+      }
+    },
+    "NSACloud/RE-Asset-Library": {
+      "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+      "paths": 55,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28",
+      "license_files": {
+        "LICENSE.GPL": "aba44a50533faeead97a7822f8030361214b1d69"
+      }
+    },
+    "NSACloud/RE-Chain-Editor": {
+      "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+      "paths": 60,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450",
+      "license_files": {
+        "LICENSE.GPL": "37774c128efb518e3ebfdef205992174db0517b1"
+      }
+    },
+    "NSACloud/RE-Mesh-Editor": {
+      "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+      "paths": 169,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1",
+      "license_files": {
+        "LICENSE.GPL": "2005bf7ea994e69c2f520f8e93d4eef8a368573f"
+      }
+    },
+    "NSACloud/RE-Toolbox": {
+      "revision": "89b53cfc0e0d2f70c96ac5b038de14f324a07e54",
+      "paths": 10,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "ec3d215f51f2210c145a33729d5038106fbacc902be788e4ec3ec4621b721b51",
+      "license_files": {}
+    },
+    "SilverEzredes/EMV-Engine-SILVER": {
+      "revision": "bf19509bf3aaaa6b60d26dc255e258b203ad0b96",
+      "paths": 278,
+      "present_by_blob_at_base": 1,
+      "tree_index_sha256": "c9202a17c55d14afd0773aef12d8dc8c5646a7104bb8ac8bd5f6f9e8041331a3",
+      "license_files": {
+        "LICENSE.md": "46780a95a19198591e6094b99cd906dc9c7eda80"
+      }
+    },
+    "SilverEzredes/Frame-Debugger": {
+      "revision": "c85d6fdd043e83cb6781f179a0bcdda569d617ec",
+      "paths": 4,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "e7c28505b1cc9a9173e0d196c83b7aa2e6796232ddfbf4493f2b3013872aeb95",
+      "license_files": {}
+    },
+    "SilverEzredes/MDF-Manager": {
+      "revision": "63815f611d7372f9a9fbe00c51bbfbef7df79c6d",
+      "paths": 41,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "692a8094a660db745975c468585f117fba9de6479f30aa46dc2c267df49d7f51",
+      "license_files": {}
+    },
+    "SilverEzredes/MDF-XL": {
+      "revision": "ebfac8420e2a2fe0d9801e25273f55801fa68bce",
+      "paths": 4,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "8e02f967d9abbb062e854a39695e56845fbe0e4155f17732a79b30d14f47858f",
+      "license_files": {}
+    },
+    "Silvris/MDF-Manager": {
+      "revision": "fa24960ee32ad0c4971c5a668b9efd8354647e13",
+      "paths": 32,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "bf133ebdaba564eb1d843a0e0f12b3d7e46b32386269782ff54b9ee3b5a50218",
+      "license_files": {}
+    },
+    "Twelve-eight/rise-to-gu": {
+      "revision": "07b3694b11781d0b21a38423f1647d379ea6f387",
+      "paths": 85,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "75cc18004feedbbd87b38c730ecfc554ec2c4e101443ee7088b7bc4371be5bb7",
+      "license_files": {
+        "LICENSE": "8fd718e89960a6ce2ae89b77adf62e69764f6ed5"
+      }
+    },
+    "alphazolam/RE-Engine-010-Templates": {
+      "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+      "paths": 19,
+      "present_by_blob_at_base": 5,
+      "tree_index_sha256": "e0465168faccd00ad1774eea5848242c520422d76b67298d9e97db5e31bc405c",
+      "license_files": {
+        "LICENSE": "46780a95a19198591e6094b99cd906dc9c7eda80"
+      }
+    },
+    "alphazolam/RE_RSZ": {
+      "revision": "871a1d5c4c7b81c60c966d73ee63f4c4413ab56e",
+      "paths": 31,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "0edd91a2ce6c48ebf589f5e56d503e556169cb2d5b3d846f0f26cbf397eed5c0",
+      "license_files": {
+        "LICENSE": "9a26a1100843114e3c718700b2f613cd82c3c181"
+      }
+    },
+    "alphazolam/fmt_RE_MESH-Noesis-Plugin": {
+      "revision": "7950d27bf521f90bf250a9d43239957018d2a294",
+      "paths": 5,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "f069eadbee17715595430f3fe7acb3eea34152c5adcfc04fb309c9cd7965216c",
+      "license_files": {}
+    },
+    "beeequeue/remsg": {
+      "revision": "10fc9dd35c38d8101a2f609bad9370752cf6f6da",
+      "paths": 32,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "8ec137aeca06c0847bc09e9e7c726ab8da407e145b3368c5315154295ce6e9aa",
+      "license_files": {
+        "LICENSE": "fe95fa9f63e17d9b3add8bfadb46c9f77eee1777"
+      }
+    },
+    "beeequeue/remsg-editor": {
+      "revision": "23f9217432b9845c4e0adbc72ab3fe559a80c495",
+      "paths": 23,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "7ee5e625f94d1e79582178dd06f90341a3ae02b066a514da3a55280e3b254689",
+      "license_files": {}
+    },
+    "ca1e/REngine-MSG-Tool": {
+      "revision": "365d9801bb736752beef070dab103b20586a0a19",
+      "paths": 12,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "822b09df0d7284ed1aaacd2b2bf625f5870163d4f67bbbd4be08e7d3a445e5f6",
+      "license_files": {
+        "LICENSE": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+      }
+    },
+    "cerroverb/REFramework-HDR": {
+      "revision": "598f5730a0c001984f5421add98e5392a869162c",
+      "paths": 1488,
+      "present_by_blob_at_base": 60,
+      "tree_index_sha256": "7a9f32e24fe1058144deb547f8a5f4d114a574490832c4a346eed81a7c276fa1",
+      "license_files": {
+        "LICENSE": "9f81dbf17de2e32d9bd85f6def2cde42f2a908af"
+      }
+    },
+    "cursey/kananlib": {
+      "revision": "2fa8346776be7117e9530ba88d3a6e474e18c0f6",
+      "paths": 96,
+      "present_by_blob_at_base": 8,
+      "tree_index_sha256": "3655089d5cf11865b2f2c77c43c799f38afc609b8851b59ffe3373583d71a12f",
+      "license_files": {
+        "LICENSE": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
+      }
+    },
+    "cursey/reframework-book": {
+      "revision": "acf44b336bdedb44afd6830fcc2dc2c4cf1eaaf0",
+      "paths": 55,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "3acdbb05e6ab856e1feb4e13ab984a113551ec85c232be44c6a7014642e7a6d0",
+      "license_files": {}
+    },
+    "czastack/RszTool": {
+      "revision": "4b6a0f403c99952f12bd0e3f67184c01a9c9dabc",
+      "paths": 123,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "5bfab9dddc2de8577ef53262fa28937938ccd9dbe9f8d7e4539c1836a46ac24f",
+      "license_files": {}
+    },
+    "eigeen/ree-pak-rs": {
+      "revision": "efc189627a9fcfd3a0771f621014653afe60f73e",
+      "paths": 39,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "68aee0ff82d6b1602f59b403fb41448da09c4574819725d9c15d9a15c9ed8391",
+      "license_files": {
+        "LICENSE": "3171ec740c80f83c825070031115800d88f6d201"
+      }
+    },
+    "henryxiao709/reasy-mcp": {
+      "revision": "958a88042e0ba391438c602695e486ae288284aa",
+      "paths": 19,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "0b1e246d32d4a4aa2952bd1c6f4ab3b2da4aabb91631c39f52b3f76ce79ab1a3",
+      "license_files": {
+        "LICENSE": "51b909c207dd894b8808d423467ed1213d140a8c"
+      }
+    },
+    "iOrange/bcdec": {
+      "revision": "80859ed3b7afb1c527a2a99d70c61457bea72d0c",
+      "paths": 15,
+      "present_by_blob_at_base": 2,
+      "tree_index_sha256": "573204067542f6dfb33b2e90eb3b9bc39a0ab58fb6f5a3cdb3e0e723cbbedef5",
+      "license_files": {
+        "LICENSE": "78e53f197c01c91da1c2564eb45ea29e40177606"
+      }
+    },
+    "kagenocookie/RE-Engine-Lib": {
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "paths": 172,
+      "present_by_blob_at_base": 172,
+      "tree_index_sha256": "73041366628084453849156e0799504a98247e08af19e4a4cf9b5a016a684872",
+      "license_files": {
+        "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+      }
+    },
+    "kagenocookie/REE-Content-Editor": {
+      "revision": "d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1",
+      "paths": 671,
+      "present_by_blob_at_base": 530,
+      "tree_index_sha256": "17db512ca39f64e3841c3fdba4e753194758b22a0ae587755606bf76583ca51f",
+      "license_files": {
+        "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+      }
+    },
+    "kagenocookie/REE-EFX-Unified": {
+      "revision": "f2502114ebbc94d8f468f63bac13ac65770a4ef4",
+      "paths": 6,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "5caa6a1b9c23df8bdec2c35c86f56e0793c2d3ca649a57213df72e2202171828",
+      "license_files": {}
+    },
+    "kagenocookie/REE-Lib-Resources": {
+      "revision": "3f14ace91dff014b3767f124e5c67212e35c02e1",
+      "paths": 78,
+      "present_by_blob_at_base": 78,
+      "tree_index_sha256": "55a3d56747c8f32d367ccae8433039d34a6ea8e4b8924424e56fc7468124b24a",
+      "license_files": {
+        "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+      }
+    },
+    "kagenocookie/REasy": {
+      "revision": "d146091c39879384d37e688f0e0259252b31ae90",
+      "paths": 1128,
+      "present_by_blob_at_base": 52,
+      "tree_index_sha256": "02548fc1f3addb985e77915f5a041e92cb0f3314180191c65839cb83a40d4df4",
+      "license_files": {
+        "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284"
+      }
+    },
+    "kagenocookie/ReachForGodot": {
+      "revision": "665d1badcced0b6c45fc35e8713f5490d544504c",
+      "paths": 595,
+      "present_by_blob_at_base": 5,
+      "tree_index_sha256": "6306187e4c23ce2ff33c364379e600e314c6a29e9de26e425208e008e8ed2180",
+      "license_files": {
+        "LICENSE": "98a749a64549c2b7bc2534ae2f26cf3790f3a87a"
+      }
+    },
+    "kagenocookie/RszTool": {
+      "revision": "281f2e379cd7fc59e14b7d9c6141a479517d80cf",
+      "paths": 198,
+      "present_by_blob_at_base": 2,
+      "tree_index_sha256": "0ad71de696a6c9f271de2a60a5995554314e318484f64cb9a728308b7c5cf925",
+      "license_files": {}
+    },
+    "maxhorng/sf6-mod-viewer": {
+      "revision": "410bdf38f0082c0e11cfc68bb5bade6cc539b687",
+      "paths": 90,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "2092642a809892d28a6decd60f4ba2d6f347d6c3cfc157b413f31cabe83d240b",
+      "license_files": {
+        "LICENSE": "53d1f3d01864c35841739c55aeba9700657627b7"
+      }
+    },
+    "neptuwunium/GDeflateNet": {
+      "revision": "4e3918f6f6b508210d812b87684528a2c83b93a9",
+      "paths": 19,
+      "present_by_blob_at_base": 6,
+      "tree_index_sha256": "5f32e19d79f88bb50fa8c9eefc1dbe4127764479f347c15d502197149b3588bf",
+      "license_files": {
+        "LICENSE": "c13f99117e366fd54b4c097b67ca34dfb1fb8ba1"
+      }
+    },
+    "nfh994/MHRUnpack": {
+      "revision": "68baa6fcd32f476a0ec2e3c7bed297eaf2fa4fcb",
+      "paths": 42,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "28bb61592311c13069dcb5a0fe261a250ab917603e042f9cf40f89f2c3b466a0",
+      "license_files": {}
+    },
+    "praydog/RE-BHVT-Editor": {
+      "revision": "f1e16efaad83c6add1f51e9faa351ecfb8db6cae",
+      "paths": 9,
+      "present_by_blob_at_base": 0,
+      "tree_index_sha256": "0ac27768baa9a098fa9eff46330bc3e3614fb04c84c1b528345836e3e85729f1",
+      "license_files": {
+        "LICENSE": "566b2a33fcdae086c79da6fc2ec089b96707d8cc"
+      }
+    },
+    "praydog/REFramework": {
+      "revision": "19a0010086fe5a9d03288cfa69e88e1ccfe96ef5",
+      "paths": 1509,
+      "present_by_blob_at_base": 70,
+      "tree_index_sha256": "0f92bee8925353f7fe29a417bdced8c2a48b08c6a07169accaea4867f18af3f7",
+      "license_files": {
+        "LICENSE": "9f81dbf17de2e32d9bd85f6def2cde42f2a908af"
+      }
+    },
+    "seifhassine/REasy": {
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "paths": 1836,
+      "present_by_blob_at_base": 313,
+      "tree_index_sha256": "6814a8bd3201ccbbcf3d9ec98021166d970b50d2ac5771eed6cd5ae69da50e1c",
+      "license_files": {
+        "LICENSE.txt": "e6880e27df8308d46f3e877a7efd4fe6783ae284"
+      }
+    },
+    "seifhassine/REasy-Wiki": {
+      "revision": "37cecd9d4fb7910f0cf27086c06974532012482d",
+      "paths": 98,
+      "present_by_blob_at_base": 1,
+      "tree_index_sha256": "238928c2316fa25fc589d84394f08d848f9004fdd837c4bbf492de7da8599df7",
+      "license_files": {
+        "LICENSE": "e6880e27df8308d46f3e877a7efd4fe6783ae284"
+      }
+    }
+  },
+  "differential": {
+    "seifhassine/REasy": {
+      "mode": "offline",
+      "files": {
+        "file_handlers/bhvt/files.py": "b931e343c778976d2cd300e5d1e4be4c455ceabc",
+        "file_handlers/bhvt/hfsm_codec.py": "427c46bd661ccc6267f241e86b1f514201504031",
+        "file_handlers/bhvt/model.py": "10c69666b9f793f113039bafe68d06525450b485",
+        "file_handlers/bhvt/motion_fsm.py": "e7b15a4e65e5c3aadc329439c1d3048a813dcc36",
+        "file_handlers/bhvt/references.py": "3d93c65465887e89efcf681460db3518d4cde3ba",
+        "file_handlers/bhvt/rsz_blocks.py": "6d4af0bcbd17a3cc79e4dbf16b5616c3d1b3feb9",
+        "file_handlers/bhvt/rules.py": "b0386a65194764f7f169d1370f2591bde90b596b",
+        "file_handlers/bhvt/sections.py": "60250c618d796f934afa10fafb71e8fc8d2f4835",
+        "file_handlers/bhvt/structure.py": "79e1d11d6f84513320375d74d1e9b91390657077",
+        "file_handlers/bhvt/timeline_fsm.py": "33787357e84ab59adb252ff67929a03638b99b23",
+        "file_handlers/bhvt/tree_codec.py": "9cac95880502b3e45325130260a15749e2fa6d19",
+        "file_handlers/bhvt/validation.py": "ce48f4d4631469e6516d1dd7b9071b1c03882e39",
+        "file_handlers/cfil/cfil_file.py": "0a166e6c60fd6bdf2c51e4dc47ba22969f2eb108",
+        "file_handlers/clip/bake.py": "f79f2f640bf0f6b8c2e4d69df74b2cf1ec346140",
+        "file_handlers/clip/box_keys.py": "5d13297351263aaffdaaa5583a26e140c61f12f6",
+        "file_handlers/clip/decode.py": "4f1ab010d2ed103375d46312382ecf43c9041cb0",
+        "file_handlers/clip/encode.py": "97b1cea2eb0b0043a59a9e47d6829fbfbc39e21c",
+        "file_handlers/clip/errors.py": "dca46dbcaae4beeb7684a5c832fe7f880b7a1926",
+        "file_handlers/clip/evaluation.py": "d2cfb33ac21c64bf1e299af753a6383b2c42693a",
+        "file_handlers/clip/model.py": "c5b06533600b2f51c6c74d9dd58ee677c30f0273",
+        "file_handlers/clip/play.py": "93b1cc211d5b85b4442065b7bd386bc4eaf89379",
+        "file_handlers/clip/rules.py": "b19f9ed5063ab945973bfe1a004a316df3b7dccb",
+        "file_handlers/clip/sequences.py": "7e279904b2c6cd472cd935d979b08c2f60b5519d",
+        "file_handlers/clip/validation.py": "66f46a95a4c9f3b07c30a89af3adfd5e514c3acd",
+        "file_handlers/clip/values.py": "2c62e3c89a0f1792b6a84fd8c57b9d50baf94a3c",
+        "file_handlers/clsp/clsp_file.py": "429dd104483d86b81f7c2e526f33f99b2f035f41",
+        "file_handlers/clsp/geometry.py": "a5bebb44274ef2557412e1b6310fb0f530a64daf",
+        "file_handlers/clsp/placement.py": "46d71cda2ea2cede7c8138f35a7668bcb4957ce7",
+        "file_handlers/clsp/registered.py": "1583018b72e7208ad26fec8f40a9b812797a85ee",
+        "file_handlers/clsp/wrappers.py": "1205427df9c78805c2b3223493895353d4ad3647",
+        "file_handlers/efx/behavior.py": "0632e77d6435a0ec62289155916ead39522923cc",
+        "file_handlers/efx/codec.py": "3f45745ffc04b51b79ee5b690f06d90782b0cb8c",
+        "file_handlers/efx/curves.py": "0dfaba63ba01608b266b27a1742f4728730d6786",
+        "file_handlers/efx/equation.py": "e0940de4edba1f7c25e8405e4ef46f27a3dcf7dd",
+        "file_handlers/efx/errors.py": "c964212d712d6bcc91c262c6c9c68d2b6672b558",
+        "file_handlers/efx/expression.py": "6b1326d0a1ff06523c4b3deaf65d78b7ec2b724a",
+        "file_handlers/efx/items.py": "3d7854e8bd1cbb8d82c632909e07f59ae28533c6",
+        "file_handlers/efx/materials.py": "14b2e12e5a5478507b6cf3de8d99c3c4a82364cc",
+        "file_handlers/efx/model.py": "5c700ae82e56c0aa4d7d42f2f2524289b8c08c23",
+        "file_handlers/efx/outside.py": "93e5f3ce53be4c90caf6a284d38352a647467311",
+        "file_handlers/efx/records.py": "d7df9c73918845f3349a52cd9a44e2a777f98d80",
+        "file_handlers/efx/rules.py": "3fca60771b7c9477ca459d41c8c39add76c359f9",
+        "file_handlers/efx/schema.py": "f13a46daa1e9e00569ad763c3f0a01484b4c4e86",
+        "file_handlers/efx/stream.py": "af9365fedc77278761e28b8d0759bdeb0da2839d",
+        "file_handlers/efx/structure.py": "9d7cdc68ea24a0907aca1d8e383a80f33e5d076b",
+        "file_handlers/efx/validation.py": "7c6fbeeaca1f400f95334176a471838808c8cdc9",
+        "file_handlers/engine_math.py": "dfbc540b192a5e427b685f667b69132fe4c89cfd",
+        "file_handlers/gcf/codec.py": "690062a6e5cef7e298057019ad2c841f85ba9a4a",
+        "file_handlers/gcf/gcf_file.py": "054fb4d38c07bb52060d1f8a751f5c4db35d65cb",
+        "file_handlers/gcf/model.py": "13134d014d23a3c4ee12b90befb593ce93943e2c",
+        "file_handlers/gcf/profiles.py": "d9708e85834a2340e45fae94efa2189e7e09c87a",
+        "file_handlers/gcp/gcp_file.py": "f9b738d5171ce87340eef06b469c68ea8ede5ec6",
+        "file_handlers/gui/assets.py": "cea79609c589d4faa54ecd5df427b3a4c0f4b153",
+        "file_handlers/gui/authoring.py": "c589364ea0371aaa6b44b6a2679ced09c69ef512",
+        "file_handlers/gui/codec.py": "4df91d81e330170ff926eb35e77da40cfe26bee4",
+        "file_handlers/gui/dependencies.py": "9e74e93f2819f4019d89865ffb17365c2e1fb7fa",
+        "file_handlers/gui/errors.py": "7bcbfdde840555b67f9d002223995d0b7f4b9c0a",
+        "file_handlers/gui/model.py": "291ed7121f94a865797b066031987dfafcb725d8",
+        "file_handlers/gui/passes.py": "ea909a2fe02c1d9aab192739b31d21fd7523afe1",
+        "file_handlers/gui/profiles.py": "6ae1cd1675308abf92de32893025bab880c8988b",
+        "file_handlers/gui/rules.py": "1931e73c87d8c6ea3a71a8dc73f529ac84e8f072",
+        "file_handlers/gui/scene.py": "a7a691c4857048babb2569cf0c17a6f171cce7c3",
+        "file_handlers/gui/serializer.py": "46bd11cdb52a0a1a174dbe717b145240ffa677e2",
+        "file_handlers/gui/states.py": "4cca6f07cae0acd0ca99ad1064dbf19c3d3da512",
+        "file_handlers/gui/storage.py": "c6fd16606a3783b4bed012e23b3b2d04e53b1944",
+        "file_handlers/gui/structure.py": "fc9e35365d792e0772bdf5d8b5b6b041f58834e2",
+        "file_handlers/gui/validation.py": "8580433ef92117d11bc491a941b0ccf475042acb",
+        "file_handlers/gui/world.py": "c39add0ef6deda3c49d5d1a20b6b6bad76dfb14b",
+        "file_handlers/jcns/derived.py": "cd0e1c761a9134b21e90701de01ddca467c32eb6",
+        "file_handlers/jcns/encode.py": "cf9528ce51c5ac05dd84f7e9a38c2c3b21066641",
+        "file_handlers/jcns/errors.py": "e9ff2688b58a6e04313e3b4ce9cf3617b6faaa5e",
+        "file_handlers/jcns/joints.py": "7424d1c8d9869212f2af7a04b6c5746e14532129",
+        "file_handlers/jcns/model.py": "a7cd4632c6c19cece759b432c0db218155415cac",
+        "file_handlers/jcns/rig.py": "bb9f8aed42f139f6184ffbfd738bbaccd1ffd250",
+        "file_handlers/jcns/rules.py": "59fe3b364094347411416e6c9773ca1b4c7697f2",
+        "file_handlers/jntexprgraph/decode.py": "ad49f40fb9a5f12e53aaa3bbd7f4fe9e5cf3bee9",
+        "file_handlers/jntexprgraph/encode.py": "e4cc2afc952a5af741048108b8adefcf762a6c74",
+        "file_handlers/jntexprgraph/errors.py": "851b011c7fbd948f029a9bd243a6b331f15cb870",
+        "file_handlers/jntexprgraph/model.py": "230f44bf67171afd77f6bc824e7db5c817429db6",
+        "file_handlers/jntexprgraph/rules.py": "2fcaed946708cb92c84b3b94cb4a27cf8a0c83de",
+        "file_handlers/layout_codec.py": "3536d3bfbbac731ad04e17f185dfbb3946aba13f",
+        "file_handlers/mdf/material_graph.py": "8f9fa6a099377eaaa5d2d4a5715ba774f4a8550a",
+        "file_handlers/mdf/material_sync.py": "424e13c063d1a618905af777a5818d80016ba750",
+        "file_handlers/mdf/parameter_model.py": "0480a0616689b72ab7bf6db9c2ec1f7d83fc5b20",
+        "file_handlers/mdf/texture_list.py": "81ac7a2ede3425683b34c61e627bd9c4fac24054",
+        "file_handlers/mesh/blend_shape.py": "f0e0df29922ff1e9d34104cb69b495f9fcb1c2dd",
+        "file_handlers/mesh/canonical_writer.py": "3979d30d7ba96f64b2c50e43bf6bb64ed9b49a66",
+        "file_handlers/mesh/conversion.py": "d87038e260a1513b9c72e5dd5bfee052deee8c69",
+        "file_handlers/mesh/conversion_allocations.py": "73a0412121fa9b799c2a27998f1210e288b043bf",
+        "file_handlers/mesh/conversion_coordinates.py": "9156ffabd12553f0bdc566a3a6789869c69f6374",
+        "file_handlers/mesh/conversion_geometry.py": "c06f59fddab29a639a7c4c88a738dd17ea9d6907",
+        "file_handlers/mesh/conversion_indices.py": "bbd5221e0412e70a1ce3e6e506acb4e237d86b3e",
+        "file_handlers/mesh/conversion_lods.py": "4623e88ddd939afbc2fb672b96703b41d8fcca3c",
+        "file_handlers/mesh/conversion_morphs.py": "ed93c638a777a89a1375e9e2522a4a7928e17cf6",
+        "file_handlers/mesh/conversion_normals.py": "f639634322a38c32c0afbc37b76023ee31288ae9",
+        "file_handlers/mesh/conversion_parts.py": "74f99d9e00bea425d0c61d7d1b7ea79167f18eb4",
+        "file_handlers/mesh/conversion_skin.py": "4c827edd839a07b41c08b7b53e65a93bb0da9dd1",
+        "file_handlers/mesh/conversion_visibility.py": "cdfa521dcaf92c23680128385e0c06b4b0497c1e",
+        "file_handlers/mesh/lod_settings.py": "d40aa454fd307ac46b9a4f8840b58048bc50a0df",
+        "file_handlers/mesh/material_resolver.py": "f87b47b31c8f5c5d515bffb5f15f44fe8e604275",
+        "file_handlers/mesh/meshlet_clusters.py": "6e7911804d41485b2e9fcf3015f77d224ff194e3",
+        "file_handlers/mesh/normal_recalc.py": "26681c7bdd23d6d211cc9d34dd58088bcb75c1a5",
+        "file_handlers/mesh/scene_lods.py": "8b20107e578b52a498e944f8d4fca3cce4c2df0f",
+        "file_handlers/mesh/scene_render_targets.py": "2421cd0be095f2cdc683c53cba7b37a7262782e5",
+        "file_handlers/mesh/scene_textures.py": "99fd69b60f1c8d1f4dc5869e31ac38c457bc7d16",
+        "file_handlers/mesh/scene_wrinkles.py": "cf6cc4838fddfd4a86604de6dff191c6ed1dec31",
+        "file_handlers/mesh/skinning_contract.py": "f42a072d8a974fccda1de18dbdab764089a35f40",
+        "file_handlers/mmtr/draw_order.py": "81933d64a224c01318a420f573abbb5b39538617",
+        "file_handlers/mmtr/draw_rules.py": "f792a1c98bd14105a77c78e5bda3b57629be2a1a",
+        "file_handlers/mmtr/engine_buffers.py": "9e5f88421fc8a44fe0db8ecdd4b550b956606db2",
+        "file_handlers/mmtr/engine_inputs.py": "eb3b87fabdc1aacfcf7dcb53edcac7467f3d512c",
+        "file_handlers/mmtr/frame_constants.py": "6ddd24ed1a361dd9f38851eb4ffd636defdebe6f",
+        "file_handlers/mmtr/game_light.py": "b6fbe4073bce94a1ce4ab090a15a9a6155514a56",
+        "file_handlers/mmtr/gbuffer_order.py": "6937fe89249e2f3233ab0114a132ebabbdb87039",
+        "file_handlers/mmtr/hull_behavior.py": "221f747d3f9f827f55cc9df10a6787c87e9973c4",
+        "file_handlers/mmtr/light_passes.py": "58f5c555ca7a1fe6a506c4f9a6fb0eb65f316423",
+        "file_handlers/mmtr/material_branch.py": "f5b0b36b5fa438661ba6c42edfb6d9a357da1866",
+        "file_handlers/mmtr/material_channels.py": "c71594a3b8530a001592b8cca67e402137d60509",
+        "file_handlers/mmtr/material_context.py": "c7080143bd7716c0ace8f3639633df22877fb0ce",
+        "file_handlers/mmtr/material_family.py": "49d053a7c946b90a4419716fb501eb40e8724dfb",
+        "file_handlers/mmtr/material_usage.py": "e361a9c4df624156a2529a3594ec4784ce76a8ad",
+        "file_handlers/mmtr/mesh_draw.py": "54b3d59c301e1e2c835c2643a4af1814d187f447",
+        "file_handlers/mmtr/mesh_render.py": "77936584ac1a7c8df7bd1408982dba262894429d",
+        "file_handlers/mmtr/mmtr_file.py": "5e0720e459da016905ce8afc86c39150bef9a319",
+        "file_handlers/mmtr/mmtrs_file.py": "5efb65f206e5c386ec30e3cdd8248c824096e8d2",
+        "file_handlers/mmtr/models.py": "571d5a33ad1bba2714dc9677cfdd5f8b5f383330",
+        "file_handlers/mmtr/pass_choice.py": "c40037f59c3b20cade6dd4019f9ad4ea355cfed1",
+        "file_handlers/mmtr/pass_purpose.py": "3ec409729f00eeb82e4c2d6bee9885599b4e2049",
+        "file_handlers/mmtr/pipeline_settings.py": "6eb71d2be1102131bf4ab6b24907c019e132fe84",
+        "file_handlers/mmtr/render_settings.py": "03229a2a5868880b37db7d0bc640b40d5801c378",
+        "file_handlers/mmtr/sampler_states.py": "0e7d72fa69778e6eb4f1927f81f9591a3252b736",
+        "file_handlers/mmtr/sss_profiles.py": "efe23cf8d10e7032ecf1fd917da51f6e7af81725",
+        "file_handlers/mmtr/surface_data.py": "eff81033571d7bebd6d38ebc7db5bc2b87349ca5",
+        "file_handlers/mmtr/surface_flow.py": "ca0db51324901c09100c281c991cdb855f5bc644",
+        "file_handlers/mmtr/surface_meaning.py": "c3582f76d62813835aa5f5c86e28263023063939",
+        "file_handlers/mmtr/surface_outputs.py": "ec29de35e952e6edadc18393146bb09f3190292a",
+        "file_handlers/mmtr/textures_states.py": "1c3d5542d342bb585a5737dee10b57f733751eda",
+        "file_handlers/mmtr/user_render_targets.py": "39800079226e65dabf95592e96c11a2761532276",
+        "file_handlers/mmtr/vertex_values.py": "8d4b989fe112152625c94a55a645f61a13dcda65",
+        "file_handlers/motion/banks.py": "d80d2707cf58d23d16b6eb3234b23e42eaa9d07f",
+        "file_handlers/motion/controllers.py": "49c33b81a7838a7bf0540bb337fcf882e3987815",
+        "file_handlers/motion/decode.py": "b290302b067c9e55f6c8b2e602cc2795edc5f0e3",
+        "file_handlers/motion/encode.py": "212bc00a63a67107d99e9ce3fb8c305a9da43857",
+        "file_handlers/motion/errors.py": "52ff654540e2c4cc5c685dd1d0e3dd16104168c1",
+        "file_handlers/motion/keys.py": "a7d97d4ba8aed98c63ff3252921a7b615e829824",
+        "file_handlers/motion/layers.py": "8cdef87124856872c1046cf694b480e0ac871871",
+        "file_handlers/motion/model.py": "a6c9361f5fa79119ccb61aace04ed629bfc4886f",
+        "file_handlers/motion/pose.py": "275ccac4cbf2da579a9208aa3cb17588ede0cde2",
+        "file_handlers/motion/pose_blend.py": "08567a28e3bb71b6747265da1f7f55e368c4cc46",
+        "file_handlers/motion/retarget.py": "f42e844d6fa03a64a81f3b21215bec9ce0ab36ab",
+        "file_handlers/motion/rules.py": "325737d88115c629872a7dad039a817f0847249a",
+        "file_handlers/motion/sequence_tracks.py": "3e58a12ef6d134aa6ac19df17eadf473b50e3458",
+        "file_handlers/motion/tree.py": "eaddf4428a1ab7a457d2013aaeaf6259a0504ecb",
+        "file_handlers/motion/tree_pose.py": "b15bd7792676d97eb5baf69a5741e0592117ceb4",
+        "file_handlers/motion/tree_runtime.py": "07b0a7cc281b9ac91d0b5ad68e573aaea5141321",
+        "file_handlers/motion/tree_sampler.py": "c92e605d180357ead0207f4bb0c399671c459d1f",
+        "file_handlers/rcol/base_model.py": "9e128e220c69dd22edb8eacece3753f598af5629",
+        "file_handlers/rcol/names.py": "7a0c5f4683e17b255e9ed2280e529b988185ccfc",
+        "file_handlers/rcol/rcol_file.py": "e12aa492759655f8a99ce494bda5410fed37cb8b",
+        "file_handlers/rcol/rcol_structures.py": "ad68ac8323457a100aa46b81ac7cf671b9360a79",
+        "file_handlers/rcol/request_set.py": "e857d9beb31ef2986c808f7277080422b8343a6a",
+        "file_handlers/rcol/shape_types.py": "4c00dfe7eb0b7b7a2de1f5b2d1db3a1046deab5d",
+        "file_handlers/rsz/character_catalogs.py": "c486410895c400cb6e71cd89f66f88c0cbc700ea",
+        "file_handlers/rsz/game_registry.py": "ef0ee8839221b2575efdd270a8f57c312d20c019",
+        "file_handlers/rsz/material_variations.py": "43fefd380d9c8f3a107668b1a247d5c97354fdd9",
+        "file_handlers/rsz/model_conditions.py": "6c1b47443eb80646f819415402cc6db386dca294",
+        "file_handlers/rsz/part_swapper.py": "0a9538ad05c98772fd4d7382cb0caa93659ea508",
+        "file_handlers/rsz/plain_values.py": "631b3f061c9181064d0c34e9c4cfa1f2084273bd",
+        "file_handlers/rsz/scene_assembly.py": "8391515409261383f7fe700501db4cefea82288d",
+        "file_handlers/rsz/scene_joints.py": "8696e0226f24061e6949115b0b2e1f10d6759446",
+        "file_handlers/rsz/scene_startup.py": "76274c5d1765cdca1ea8e4e3cb74b235f13d263a",
+        "file_handlers/rsz/scene_startup_conditions.py": "6a982de901d062aa5a4f11c2a6681b1a1a4e04b2",
+        "file_handlers/rsz/scene_startup_materials.py": "7c48214c195c6aa0153749a84b773c2278e43356",
+        "file_handlers/rsz/scene_startup_transforms.py": "81fb65e0c5488d7a89890e152e7170b2a8dbf817",
+        "file_handlers/rsz/scn_scene_graph.py": "92bcdbeeaffabf283e861bb6a856cc1808ecc860",
+        "file_handlers/rsz/scn_scene_loader.py": "105404f68329776ef6a86b78e7e538de4ba1170a",
+        "file_handlers/rsz/scn_scene_references.py": "48fc6482454ab623c324d3df99133ea54cf706cd",
+        "file_handlers/rsz/scn_scene_timelines.py": "b1d0227600a3f222f4ad5d0e82faaaf8d4f832e4",
+        "file_handlers/rsz/spawn_rules.py": "b6392f90d8afbeabb32cf7bca18bc98bb76b16cd",
+        "file_handlers/rtex/rtex_file.py": "df4d61d3857b831e080943ba37758af341eb1458",
+        "file_handlers/sdf/binary_reader.py": "cfaa3e4f0045dcd209a4c9f2cacf415c14ed5335",
+        "file_handlers/sdf/canonical_writer.py": "474be4749a73a7baf4affc80889b15aca59bfa91",
+        "file_handlers/sdf/contracts.py": "f024e1fa867f1c1975730ee4b093a932dbb9d8a6",
+        "file_handlers/sdf/dxbc.py": "5915950b0a3ae666485f54727bbb5c2c47ffd9d3",
+        "file_handlers/sdf/dxil_metadata.py": "1f7add2e72c95c7f77aca483809b68b362341750",
+        "file_handlers/sdf/hlsl_contract.py": "4ca23fa3ee9e71df23794f425ff9dd98e74dad19",
+        "file_handlers/sdf/models.py": "26285d06ce88cdcfb21446c69fc1c318065ee81d",
+        "file_handlers/sdf/sdf_file.py": "f5013c521b73d8593ede87a06e80ffde038ed2ca",
+        "file_handlers/sdf/shader_graph_constant_buffer.py": "19b80d531a76a74d64874b8fb2b2255d6b62b665",
+        "file_handlers/sdf/shader_graph_layout.py": "51f0fe680296cbde8bc139dbbcd70499d110389b",
+        "file_handlers/sdf/shader_graph_resource.py": "1875a5e62029a1a1861af3fe0b70298acb2c1e16",
+        "file_handlers/sdf/shader_graph_texture.py": "7d4e599ac9a7890cfdc598d36b6c90136b10c9cd",
+        "file_handlers/sdf/shader_storage.py": "26e7905ccbf9b502d357591c1f4b827ccf88fb3c",
+        "file_handlers/sdf/storage_codec.py": "5030321b7d6b83c620a7cb500fcc83a0d06b85ca",
+        "file_handlers/skeleton/document.py": "dd9c16d9016f37cc246a7bcbee7308d95ca687f0",
+        "file_handlers/skeleton/pose.py": "e3da87066ca6036e0f9fdc0157d34f0b546308f1",
+        "file_handlers/skeleton/skeleton_file.py": "cabead4e7457993a4535e511aa650fdf193da8e0",
+        "file_handlers/sound/bnk_parser.py": "9b511d380a78e8d761738fa08b1c8392d98627dd",
+        "file_handlers/sound/indexed_sound_metadata.py": "c5a03977c47da9fc59406c52f10559377895a87b",
+        "file_handlers/sound/pck_codec.py": "e2096769ab15a6e224e914cda62fd6f4c0bce3db",
+        "file_handlers/sound/pcm.py": "98cc43150acc4eee4f083fb58be55032f0a0aabe",
+        "file_handlers/sound/re2_profile.py": "e057dbba3d7c899637c3f2bf543eed0b3a2f331d",
+        "file_handlers/sound/re3_profile.py": "1263b2a17501be4d0ded18e31e65436aeee2cd19",
+        "file_handlers/sound/re_engine_profile.py": "e1246469ac6e9f9bc742bbb816515c439234d8f9",
+        "file_handlers/sound/runtime_sound_index.py": "fc683a32cdf781cd64ebd2dd40aa3caacb385e31",
+        "file_handlers/sound/sound_graph.py": "805bc6300a6011cfd9e20bf2fbc1ddc6a40316d0",
+        "file_handlers/sound/sound_media.py": "b25564ef27c4ba3dd3e85d496dc0a4a72ce90501",
+        "file_handlers/sound/sound_metadata.py": "0bef8d6df9b684bdd257e49ab37acd1a5e031eba",
+        "file_handlers/sound/sound_profile.py": "afd77a9f471798aac082977cb0fae7a0801a227a",
+        "file_handlers/sound/sound_resources.py": "74c9851ce540d7ef393c62cdc05c5ed94b3e10e4",
+        "file_handlers/sound/wwise_media.py": "cc8f3ce380710588b20579b3ae84e9701b937199",
+        "file_handlers/sound/wwise_schema.py": "a793e41072b726688f11ff7ceefa043397cea87b",
+        "file_handlers/sound/wwise_v132.py": "27a5a8c5ee6f49d540814cd292b8c63a0bdbf92b",
+        "file_handlers/stmesh/geometry.py": "f2ccb3079b5ce1fe71866aa9010abd9e1d55b36d",
+        "file_handlers/stmesh/lit.py": "6c870bb039dc90be85be1fa5ff4b18e8f5a65f59",
+        "file_handlers/stmesh/meshlets.py": "9793350166bbb5c9e3d712137d06fa23eb9230a3",
+        "file_handlers/stmesh/stmesh_file.py": "4db719d9db252bfeaa67fbcdb4bfb31a1cf7de2e",
+        "file_handlers/stmesh/stmesh_writer.py": "63c35c6eb688d3fa94590517e1245b6f17df6fa3",
+        "file_handlers/stmesh/wind.py": "ea15400c1ca2c3b595d7ffbb6aca91597c8cfd3d",
+        "file_handlers/strands/binding_skin.py": "b8a7041fd07095161d1b60058c9fe8c4b89749e2",
+        "file_handlers/strands/binding_surface.py": "e16faf15ae1a6d16469c6e4268defc4b2e1ef9e7",
+        "file_handlers/strands/bindings.py": "664375e702e32f5574b1937e28a5435de9a33c25",
+        "file_handlers/strands/colliders.py": "bbb477a4792cfe174cfedb61308d653595c5ff4b",
+        "file_handlers/strands/spring_chain.py": "c4928b40e18a9e3e6370c227b56990304552c34c",
+        "file_handlers/strands/spring_constants.py": "8c1c386bab4daa8ab20a0033cb7c92c45168d520",
+        "file_handlers/strands/strands_file.py": "d10ba859950d4b3ff47c8f5fdc85a8f9faf3700b",
+        "file_handlers/tex/authoring.py": "3a1ed257f2900406a78d8046b88e28129740658f",
+        "file_handlers/tex/dds.py": "4c10f100843eb60654068c3fed7cc10423420eb4",
+        "file_handlers/tex/encoding.py": "8cd49b6021eefa067933ae237f0fff28303914cf",
+        "file_handlers/tex/images.py": "e64a2bc18c7b748bb98efee0105442af1cd0e9d6",
+        "file_handlers/tex/kinds.py": "6d1555c03b4f37a59ca3520d4db82044108a20b1",
+        "file_handlers/tex/lanes.py": "2d41a59e936cb7c8ebc9b892afb814d73ee85a34",
+        "file_handlers/tex/texture_decoder.py": "b1935732c4fee8fb45fa53b7aa64161967001a1c",
+        "file_handlers/uvar/base_model.py": "bb8efce1cd7019f86839422e667afffa2a1e09dc",
+        "file_handlers/uvar/config.py": "d33654b81d18455907dd41c022f2d18f894fbebc",
+        "file_handlers/uvar/expression_nodes.py": "569f58ec1af3e7b930ed6168f5dd3f6bfe99a391",
+        "file_handlers/uvar/header.py": "d3f1b3ab8aabca3ed25bef8ae95ca488284c1f03",
+        "file_handlers/uvar/node_parameter.py": "a215c5be827fbe34fbc4383565821c4fe641c037",
+        "file_handlers/uvar/uvar_expression.py": "ebdfb7f15cdbce8a29c98c67469268925719d0fa",
+        "file_handlers/uvar/uvar_file.py": "1e4c27b16d2a6f1c03aa547e184d80a6044c7308",
+        "file_handlers/uvar/uvar_node.py": "4cd3f2657ddfa6ea75396838f89a30e9f86c0fbd",
+        "file_handlers/uvar/uvar_types.py": "4a438f2b31b66b5832b880f66e2dfb0ff0cf8d82",
+        "file_handlers/uvar/variable.py": "119bd7e1f8a32011d7c8a133e1ce35fd75dac80f",
+        "file_handlers/uvs/uvs_file.py": "d0f0cfdf589746508d1368898a670d85df6e34d1",
+        "file_handlers/wel/wel_file.py": "2e4e535f7780f0521b3813bcbfedb3ae6579e7df",
+        "utils/binary_handler.py": "c509e47a938e518146505ff40ec139aa409ef8c2"
+      }
+    },
+    "NSACloud/RE-Chain-Editor": {
+      "mode": "link",
+      "files": {
+        "modules/file_re_chain.py": "0d7597b54fec328e96c7a74355af48de349d3cd1",
+        "modules/file_re_chain2.py": "5550b6664f15830047d7d1ca29bb8a9739328713",
+        "modules/file_re_clsp.py": "b7878b111b9c05d127aa5b9dac3236b85bb5758a"
+      }
+    },
+    "NSACloud/RE-Mesh-Editor": {
+      "mode": "link",
+      "files": {
+        "modules/fbxskel/file_re_fbxskel.py": "6574068a18b729972cc4a97f86364935b878cb15",
+        "modules/mdf/file_re_mdf.py": "08d9d75042e761a83b644cb598efbdf22e598201",
+        "modules/mesh/file_re_mesh.py": "c7d5def095e8804e0385f706da25172d0f3cdb5e",
+        "modules/mesh/file_re_mesh_mply.py": "42d8b7c68831c0dce34c6f3ba70c39f6df84e9aa",
+        "modules/tex/file_re_tex.py": "19499d630e020aea2e42fc940c98cf578fec829d"
+      }
+    },
+    "kagenocookie/REE-EFX-Unified": {
+      "mode": "link",
+      "files": {
+        "EFX_Fixed_structs.bt": "41a657027197712e1b20207093b9443463504779",
+        "RE_EFX_ENUMS.bt": "399197096516688b450f1d5eacaa8c57351f5845",
+        "RE_EFX_STRUCTS.bt": "d64002e30bd690e86922cbff2bcf527e644550ea",
+        "RE_EFX_TYPES.bt": "8c66a5bae7e7ce97510961f20cc3c516ce3ed11f",
+        "RE_Engine_EFX_UNIFIED.bt": "0e33a2cb06dbda35d0f63ccd560f1fdbe309040c"
+      }
+    },
+    "alphazolam/fmt_RE_MESH-Noesis-Plugin": {
+      "mode": "link",
+      "files": {
+        "fmt_RE_MESH.py": "56833c40ddac901c10550af3d1b8d2528ad7062a"
+      }
+    }
+  }
+}

@@ -35,7 +35,9 @@ struct MotionInfo
     std::string name;
     float frames;
     std::uint16_t frame_rate, bones, clips;
+    std::size_t source_offset = 0;
     std::size_t tracks;
+    std::vector<std::int16_t> bone_parents;
     std::vector<std::string> bone_names; // Only populated for standalone MOT.78.
 };
 

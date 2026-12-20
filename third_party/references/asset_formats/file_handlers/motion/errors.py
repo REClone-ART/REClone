@@ -1,0 +1,2 @@
+class MotionFormatError(ValueError):
+    pass

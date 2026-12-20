@@ -84,7 +84,14 @@ MotionInfo read_motion(AssetBytes file, bool standalone, std::size_t& clip_budge
         for (unsigned i = 0; i < info.bones; ++i)
         {
             info.bone_names.push_back(wide_name(file, bones.read_u64()));
-            bones.skip(60);
+            const auto parent = bones.read_u64();
+            if (parent)
+            {
+                check(parent >= start && (parent - start) % 80 == 0 && (parent - start) / 80 < i);
+                info.bone_parents.push_back(static_cast<std::int16_t>((parent - start) / 80));
+            }
+            else info.bone_parents.push_back(-1);
+            bones.skip(52);
             hashes.push_back(bones.read_u32());
             bones.skip(8);
         }
@@ -324,6 +331,7 @@ MotionDirectory read_re3_motion_directory(AssetBytes file)
         }
         result.motions.push_back(read_motion(file.subspan(static_cast<std::size_t>(at),
             static_cast<std::size_t>(indices - at)), false, clip_budget));
+        result.motions.back().source_offset = static_cast<std::size_t>(at);
     }
     return result;
 }

@@ -279,3 +279,25 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/skeleton_tests.py"
                 --cli "$<TARGET_FILE:reclone_cli>")
 endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_tex_document_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_document.py"
+                "$<TARGET_FILE:reclone_cli>")
+endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_mot78_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mot78.py"
+                "$<TARGET_FILE:reclone_cli>")
+endif()
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_cfil_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/cfil.py"
+                "$<TARGET_FILE:reclone_cli>")
+endif()
+
+add_executable(reclone_character_tests render/character_tests.cpp)
+target_link_libraries(reclone_character_tests PRIVATE reclone_core)
+add_test(NAME reclone_character_tests COMMAND reclone_character_tests)

@@ -126,14 +126,15 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 
 - [x] [Legacy MESH, TEX and MDF2 header checks](ASSET_TABLES.md#legacy-render-assets).
 - [x] [RE2 static model subset](RE2_STATIC_MODELS.md) with positions, local indices and name-based MDF2 bindings.
-- [ ] Additional MESH versions, multiple LODs and auxiliary sections.
+- [x] [Shared LOD ranges for the supported RE2 and RE3 skinned meshes](LEGACY_SKINNING.md).
+- [ ] Additional MESH versions and auxiliary sections.
 - [ ] Vertex and index buffer processing.
 - [x] [Static RE2 normals, tangents, handedness and both UV sets](RE2_STATIC_MODELS.md#vertex-attributes).
 - [ ] Confirm tangent-space orientation and UV sampling against rendered material references.
-- [ ] Skin weights.
-- [ ] Skeleton reconstruction.
+- [x] [Legacy eight-lane skin weights, skeleton reconstruction and CPU position skinning](LEGACY_SKINNING.md).
+- [x] [Legacy motion, constraint, effect and master material directories](LEGACY_DIRECTORIES.md).
 - [ ] MDF2 material processing.
-- [x] [RE2 BC7 texture decoding and streaming mip validation](RE2_TEXTURES.md).
+- [x] [RE2 BC1, BC4 and BC7 texture decoding and streaming mip validation](RE2_TEXTURES.md).
 - [ ] Additional TEX formats and texture layouts.
 - [ ] Asset conversion.
 - [ ] glTF interoperability.

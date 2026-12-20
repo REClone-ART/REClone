@@ -11,7 +11,7 @@ namespace reclone::resource
 // These readers stop at the indicated directories. They do not execute content.
 struct EffectDirectory
 {
-    std::vector<std::string> entries, actions;
+    std::vector<std::string> entries, actions, field_names, field_textures;
     std::uint32_t bone_count;
     std::size_t payload_offset;
 };

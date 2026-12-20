@@ -164,6 +164,8 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
         const auto d = resource::read_effect_directory(std::as_bytes(std::span(data)), re2 ? 1769669 : 2228526);
         result["entries"] = d.entries;
         result["actions"] = d.actions;
+        result["field_names"] = d.field_names;
+        result["field_textures"] = d.field_textures;
         result["bone_count"] = d.bone_count;
         result["payload_offset"] = d.payload_offset;
     }

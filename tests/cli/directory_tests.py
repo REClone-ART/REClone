@@ -76,6 +76,22 @@ class Directories(unittest.TestCase):
             self.run_file(suffix, header + b"testX" + bytes(16), game, bad=True)
             self.run_file(suffix, data, "re3" if game == "re2" else "re2", bad=True)
 
+    def test_re2_effect_texture_field(self):
+        names = "map\0光\0".encode("utf-8")
+        header = struct.pack("<4s8I", b"efxr", 1, 1, len(names), 0, 1, 0, 0, 0)
+        path = "test.tex\0".encode("utf-16le")
+        prefix = header + names
+        data = prefix + struct.pack("<12xI28xI", 110, len(path)//2) + path + bytes(16)
+        doc = self.run_file("efx.1769669", data, "re2")
+        self.assertEqual(doc["entries"], ["光"])
+        self.assertEqual(doc["field_names"], ["map"])
+        self.assertEqual(doc["field_textures"], ["test.tex"])
+        for offset, value in [(12, 196), (44, 1), (44, 0xffffffff), (48, 0), (48 + len(path) - 2, 1)]:
+            bad = bytearray(data)
+            struct.pack_into("<I", bad, len(prefix) + offset, value)
+            self.run_file("efx.1769669", bad, "re2", bad=True)
+        self.run_file("efx.1769669", data[:-1], "re2", bad=True)
+
     def test_material(self):
         end = 16 + 4*264
         header = struct.pack("<4sHHQ", b"SDF\0", 4, 1, end + 3)

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <set>
 #include <stdexcept>
+#include <utility>
 
 namespace reclone::resource
 {
@@ -125,8 +126,11 @@ EffectDirectory read_effect_directory(AssetBytes file, std::uint32_t version)
     const auto count = header.read_u32();
     const auto length = header.read_u32();
     const auto actions = header.read_u32();
-    // Field parameters, expression parameters and group tables need other samples.
-    for (unsigned i = 0; i < 4; ++i) check(!header.read_u32());
+    const auto fields = header.read_u32();
+    // Only the RE2 type-110 texture field without preceding action records
+    // has been checked. Expression parameters and groups remain unsupported.
+    check(!fields || (version == 1769669 && fields == 1 && !actions));
+    for (unsigned i = 0; i < 3; ++i) check(!header.read_u32());
     EffectDirectory result{};
     std::uint32_t relations = 0;
     if (version == 2228526)
@@ -150,11 +154,31 @@ EffectDirectory read_effect_directory(AssetBytes file, std::uint32_t version)
         }
     };
     read(result.actions, actions);
+    read(result.field_names, fields);
     read(result.entries, count);
     check(names.eof());
     (void)table(file, header.position(), result.bone_count * 8ull + relations * 2ull + actions * 12ull + count * 16ull);
     header.skip(result.bone_count * 8 + static_cast<std::size_t>(relations) * 2);
     result.payload_offset = header.position();
+    if (fields)
+    {
+        // REE-Lib EFXFieldParameterValue stores the UTF-16 unit count at
+        // byte 44, including the terminator. The string can be unaligned.
+        header.skip(12);
+        check(header.read_u32() == 110);
+        header.skip(28);
+        const auto units = header.read_u32();
+        check(units >= 2 && units <= 1024);
+        std::string path;
+        for (std::uint32_t i = 1; i < units; ++i)
+        {
+            const auto c = header.read_u16();
+            check(c >= 32 && c <= 126);
+            path.push_back(static_cast<char>(c));
+        }
+        check(header.read_u16() == 0 && header.remaining() >= count * 16ull);
+        result.field_textures.push_back(std::move(path));
+    }
     return result;
 }
 

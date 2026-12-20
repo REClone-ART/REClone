@@ -19,16 +19,16 @@ Choose the [mount and dictionary](RESOURCE_MOUNTS.md) for the actual build. The 
 
 | Reader | What it checks | What remains open |
 |---|---|---|
-| EFX | The [versioned header and string table](../../third_party/references/serialization/REE-Lib/OtherFiles/EfxFile.cs), entry and action names, RE3 bone names and relation extents, minimum space for records | Variable attributes, groups, expression and field parameters, emitter execution |
+| EFX | The [versioned header and string table](../../third_party/references/serialization/REE-Lib/OtherFiles/EfxFile.cs), entry and action names, RE3 bone name and relation extents, one RE2 type-110 texture field without actions, minimum space for records | Variable attributes, groups, expressions, other field layouts and emitter execution |
 | MMTR | Four SDF targets with 264-byte records and shared program-name pointers. Each name terminates before the data section | Shader instructions, material permutations and rendering |
 | JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | Other expression families, parent semantics and evaluation |
 | MOT.78 | Clip and track headers, frame-index extents, bone indices and standalone hashes using the [motion layout](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) | Compressed key values, interpolation and retargeting |
 | MOTLIST.99 | [Motion pointer and index tables](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs), counts empty and tree slots separately and reads embedded motion directories | Shared skeleton ownership, tree payloads and base-list inheritance |
 | MOTBANK.3 | [24-byte records](../../third_party/references/serialization/REE-Lib/RszFile/MotbankFile.cs) and bounded UTF-16LE paths in the ASCII subset | Opening dependencies and selecting animation states |
 
-Private checks covered 24 RE2 and 17 RE3 effects with 393 named entries. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
+Private checks covered 25 RE2 and 21 RE3 effects with 438 named entries. The RE2 texture field contained a 44-byte value record followed by a 32-bit UTF-16 length including its terminator. The recovered path matched the legacy RE2 dictionary after adding the native root and version suffix. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
 
-Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empty slots. The standalone motion had 189 bone names. Only 187 matched the selected mesh. Preserve unmatched tracks until a compatible rig or an explicit mapping is available. The 69 list paths in 15 motion banks matched the legacy RE3 dictionary. Path coverage does not guarantee local file availability.
+Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empty slots. The standalone motion had 189 bone names. Only 187 matched the selected mesh. Preserve unmatched tracks until a compatible rig or an explicit mapping is available. All 89 references in 17 motion banks matched the legacy RE3 dictionary. They resolved to 71 distinct list paths. Path coverage does not guarantee local file availability.
 
 ## Experimental GPU cloth topology
 

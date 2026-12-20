@@ -1130,6 +1130,7 @@
       "file_handlers/tex/dxgi.py": "bbd4d2526f752a911bdc311c7468451ffb818556",
       "file_handlers/tex/encoding.py": "8cd49b6021eefa067933ae237f0fff28303914cf",
       "file_handlers/tex/flags.py": "15f1d3afa631c68d165418ec6e0e81355485dc8e",
+      "file_handlers/tex/gdeflate.py": "0e54a4f2367e8822a356ed50ddad35e3f33df42b",
       "file_handlers/tex/images.py": "e64a2bc18c7b748bb98efee0105442af1cd0e9d6",
       "file_handlers/tex/kinds.py": "6d1555c03b4f37a59ca3520d4db82044108a20b1",
       "file_handlers/tex/lanes.py": "2d41a59e936cb7c8ebc9b892afb814d73ee85a34",

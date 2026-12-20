@@ -297,3 +297,7 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/cfil.py"
                 "$<TARGET_FILE:reclone_cli>")
 endif()
+
+add_executable(reclone_character_tests render/character_tests.cpp)
+target_link_libraries(reclone_character_tests PRIVATE reclone_core)
+add_test(NAME reclone_character_tests COMMAND reclone_character_tests)

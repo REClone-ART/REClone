@@ -1,3 +1,4 @@
+#include "bone_math.hpp"
 #include "reclone/render/legacy_skeleton.hpp"
 #include "reclone/resource/game_profile.hpp"
 #include "mesh_streams.hpp"
@@ -15,16 +16,6 @@ BoneMatrix matrix(BinaryReader& reader)
 {
     BoneMatrix result;
     for (auto& value : result) value = scalar(reader);
-    return result;
-}
-
-BoneMatrix multiply(const BoneMatrix& a, const BoneMatrix& b)
-{
-    BoneMatrix result{};
-    for (unsigned i = 0; i < 4; ++i)
-        for (unsigned j = 0; j < 4; ++j)
-            for (unsigned k = 0; k < 4; ++k)
-                result[i * 4 + j] += a[i * 4 + k] * b[k * 4 + j];
     return result;
 }
 

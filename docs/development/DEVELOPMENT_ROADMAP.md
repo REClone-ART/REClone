@@ -146,7 +146,8 @@ The [tested RE3 subset](RESOURCE_MOUNTS.md) includes the following.
 
 - [x] [MOT.78 and MOTLIST.99 joint sampling](MOT78.md).
 - [ ] Disputed vector layouts and further motion versions.
-- [ ] Skeletal animation.
+- [x] [Standalone RE3 pose evaluation and explicit RE2 multipart binding](CHARACTER_POSES.md).
+- [ ] Shared list skeletons and animated tangent frames.
 - [ ] Animation playback.
 - [ ] Animation blending.
 - [ ] Animation events.

@@ -99,6 +99,29 @@ class Sampler(unittest.TestCase):
         q = fixture(2, 0, [], struct.pack("<8f", 0,0,0,1, 0,0,0,-1))
         self.assertEqual(self.sample(q)["value"], [0,0,0,1])
 
+    def test_motion_to_mesh(self):
+        from skeleton_tests import mesh
+        with tempfile.TemporaryDirectory() as work:
+            animation = Path(work) / "action.mot.78"
+            model = Path(work) / "character.mesh.1902042334"
+            model.write_bytes(mesh())
+            data = fixture(1, 0, [], struct.pack("<6f", 0, 0, 0, 4, 2, 0))
+            animation.write_bytes(data)
+            args = [cli, "asset", "pose", animation, "--mesh", model, "--profile", "re3-legacy",
+                    "--frame", "5", "--vertex", "1"]
+            report = json.loads(subprocess.check_output(args))
+            self.assertFalse(report["partial"])
+            self.assertEqual(report["vertex"]["bind"], [1, 0, 0])
+            self.assertEqual(report["vertex"]["posed"], [3, 1, 0])
+            animation.write_bytes(fixture(1, 67, [0,0,0], bytes(8)))
+            report = json.loads(subprocess.check_output(args))
+            self.assertTrue(report["partial"])
+            self.assertEqual(report["unresolved"][0]["encoding"], 67)
+            self.assertEqual(report["vertex"]["posed"], report["vertex"]["bind"])
+            struct.pack_into("<Q", data, 188, 180)  # root as its own parent
+            animation.write_bytes(data)
+            self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+
     def test_bad_tracks(self):
         good = fixture(1, 32, [1]*6, bytes(4))
         for off, value in [(136, 0x200112), (140, 0xffffffff), (144, 1), (148, 0), (152, 0)]:

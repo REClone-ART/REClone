@@ -65,6 +65,8 @@ void print_help()
         << "  reclone --version\n"
         << "  reclone cfil inspect|copy|create|edit ...\n"
         << "  reclone tex inspect|copy|replace|create-rgba8 ...\n"
+        << "  reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
+        << "  reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
         << "  reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
         << "  reclone asset sample <file.mot.78|file.motlist.99> --profile re3-legacy --frame <number>\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"

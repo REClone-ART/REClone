@@ -184,7 +184,7 @@ std::vector<MotionSample> sample_mot78(Bytes file, float frame)
         BinaryReader h(bytes);
         h.seek(24);
         auto clips = table(bytes, h.read_u64(), motion.clips*12);
-        MotionSample pose{motion.name, std::min(frame, motion.frames), {}};
+        MotionSample pose{motion.name, std::min(frame, motion.frames), {}, motion.bone_names, motion.bone_parents};
         while (!clips.eof())
         {
             const auto joint = clips.read_u16();

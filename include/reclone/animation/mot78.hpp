@@ -26,6 +26,9 @@ struct MotionSample
     std::string name;
     float frame;
     std::vector<TrackSample> tracks;
+    // Empty for embedded motions whose skeleton ownership is unresolved.
+    std::vector<std::string> bone_names;
+    std::vector<std::int16_t> bone_parents;
 };
 
 // Standalone MOT.78 or the motion entries of MOTLIST.99, in directory order.

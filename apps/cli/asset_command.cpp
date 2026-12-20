@@ -1,3 +1,4 @@
+#include "reclone/animation/character.hpp"
 #include "reclone/render/software_renderer.hpp"
 #include "asset_io.hpp"
 #include "reclone/core/binary_reader.hpp"
@@ -268,10 +269,23 @@ Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
     return result;
 }
 
+constexpr const char* channel_names[]{"translation", "rotation", "scale"};
+
+float frame_value(std::string_view text)
+{
+    float frame{};
+    const auto end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, frame);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) throw std::runtime_error("Invalid motion frame.");
+    return frame;
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
+                 "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
                  "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
@@ -283,6 +297,87 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "pose")
+    {
+        if ((argc != 10 && argc != 12) || std::string_view(argv[4]) != "--mesh" ||
+            std::string_view(argv[6]) != "--profile" || std::string_view(argv[7]) != "re3-legacy" ||
+            std::string_view(argv[8]) != "--frame" ||
+            (argc == 12 && std::string_view(argv[10]) != "--vertex"))
+            return usage();
+        const auto source = input(argv[3], ".mot.78", 128u << 20);
+        const auto bytes = std::as_bytes(std::span(source));
+        if (core::BinaryReader(bytes).read_u32() != 78)
+            throw std::runtime_error("Expected standalone MOT.78.");
+        const auto motion = animation::sample_mot78(bytes, frame_value(argv[9])).at(0);
+        const auto mesh = input(argv[5], ".mesh.1902042334", 128u << 20);
+        const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(mesh)), 1902042334u);
+        const auto pose = animation::evaluate_pose(model, motion);
+        const auto points = render::skin_positions(model, pose.global);
+        Json unresolved = Json::array();
+        for (const auto &track : pose.unresolved)
+            unresolved.push_back({{"bone", motion.bone_names.at(track.joint)},
+                                  {"encoding", track.encoding},
+                                  {"channel", channel_names[static_cast<unsigned>(track.channel)]}});
+        Json result = {{"name", motion.name},
+                       {"frame", motion.frame},
+                       {"matched_bones", pose.matched_bones},
+                       {"unmatched_bones", pose.unmatched},
+                       {"applied_channels", pose.applied_channels},
+                       {"unmatched_channels", pose.unmatched_channels},
+                       {"unresolved", unresolved},
+                       {"vertices", points.size()},
+                       {"root_global", pose.global.at(0)},
+                       {"partial", !pose.unmatched.empty() || !pose.unresolved.empty()}};
+        if (argc == 12)
+        {
+            const auto v = asset_index(argv[11]);
+            result["vertex"] = {{"index", v}, {"bind", model.positions.at(v)}, {"posed", points.at(v)}};
+        }
+        std::cout << result.dump(2) << '\n';
+        return 0;
+    }
+    if (argc >= 3 && std::string_view(argv[2]) == "assemble")
+    {
+        if (argc < 10 || argc > 16 || argc % 2 || std::string_view(argv[4]) != "--profile" ||
+            std::string_view(argv[5]) != "re2-legacy" || std::string_view(argv[6]) != "--lod")
+            return usage();
+        const auto lod = asset_index(argv[7]);
+        std::vector<render::LegacySkinnedModel> models;
+        auto load = [&](const char *path) {
+            const auto data = input(path, ".mesh.1808312334", 32u << 20);
+            models.push_back(render::read_legacy_skinned_model(std::as_bytes(std::span(data)), 1808312334u));
+        };
+        load(argv[3]);
+        for (int i = 8; i < argc; i += 2)
+        {
+            if (std::string_view(argv[i]) != "--part")
+                return usage();
+            load(argv[i + 1]);
+        }
+        const auto character = animation::assemble_character(models, {}, lod);
+        Json parts = Json::array();
+        for (std::size_t i = 0; i < models.size(); ++i)
+        {
+            const auto &m = models[i];
+            const auto &part = character.parts[i];
+            float error = 0;
+            for (std::size_t v = 0; v < part.positions.size(); ++v)
+                for (unsigned j = 0; j < 3; ++j)
+                    error = std::max(error, std::abs(m.positions[v][j] - part.positions[v][j]));
+            std::size_t triangles = 0;
+            for (std::size_t j = 0; j < part.selected.draw_count; ++j)
+                triangles += m.draws[part.selected.first_draw + j].index_count / 3;
+            parts.push_back({{"root", m.bones.front().name},
+                             {"shared_bones", part.shared_bones},
+                             {"triangles", triangles},
+                             {"max_bind_error", error},
+                             {"draws", part.selected.draw_count}});
+        }
+        std::cout << Json{{"lod", lod}, {"distinct_bones", character.distinct_bones}, {"parts", parts}}.dump(
+                         2)
+                  << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "render")
     {
         if (argc != 12 || std::string_view(argv[4]) != "--material" ||
@@ -321,11 +416,7 @@ int handle_asset_command(int argc, char* argv[])
         if (argc != 8 || std::string_view(argv[4]) != "--profile" ||
             std::string_view(argv[5]) != "re3-legacy" || std::string_view(argv[6]) != "--frame")
             return usage();
-        const std::string_view token = argv[7];
-        float frame{};
-        const auto end = token.data() + token.size();
-        const auto parsed = std::from_chars(token.data(), end, frame);
-        if (parsed.ec != std::errc{} || parsed.ptr != end) return usage();
+        const auto frame = frame_value(argv[7]);
         const bool list = std::string_view(argv[3]).ends_with(".motlist.99");
         const auto source = input(argv[3], list ? ".motlist.99" : ".mot.78", 128u << 20);
         const auto bytes = std::as_bytes(std::span(source));
@@ -333,7 +424,6 @@ int handle_asset_command(int argc, char* argv[])
         if (signature.read_u32() != (list ? 99u : 78u)) throw std::runtime_error("MOT version mismatch.");
         auto poses = animation::sample_mot78(bytes, frame);
         Json result = Json::array();
-        constexpr const char* labels[]{"translation","rotation","scale"};
         std::size_t remaining = 200000;
         for (const auto& pose : poses)
         {
@@ -343,7 +433,7 @@ int handle_asset_command(int argc, char* argv[])
             for (const auto& t : pose.tracks)
             {
                 Json row{{"joint", t.joint}, {"hash", t.name_hash}, {"encoding", t.encoding},
-                         {"channel", labels[static_cast<unsigned>(t.channel)]}};
+                         {"channel", channel_names[static_cast<unsigned>(t.channel)]}};
                 if (t.value)
                 {
                     row["value"] = *t.value;

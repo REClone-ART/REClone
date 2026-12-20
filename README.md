@@ -43,6 +43,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Edit collision filters | CFIL.3 byte indices and CFIL.7 GUID tables with staged, verified writes | [CFIL](docs/development/CFIL.md) |
+| Evaluate RE2 joint drivers | JCNS.11 cone and rotation drivers, before pose application | [Joint remaps](docs/development/LEGACY_DIRECTORIES.md#evaluate-re2-joint-drivers) |
 | Pose and assemble skeletal meshes | RE3 standalone joint binding, RE2 multipart LOD selection and CPU skinning | [Character evaluation](docs/development/CHARACTER_POSES.md) |
 | Sample MOT.78 | Joint channels, fractional frames and per-track unsupported results | [Sampling](docs/development/MOT78.md) |
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |

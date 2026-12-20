@@ -21,7 +21,7 @@ Choose the [mount and dictionary](RESOURCE_MOUNTS.md) for the actual build. The 
 |---|---|---|
 | EFX | The [versioned header and string table](../../third_party/references/serialization/REE-Lib/OtherFiles/EfxFile.cs), entry and action names, RE3 bone name and relation extents, one RE2 type-110 texture field without actions, minimum space for records | Variable attributes, groups, expressions, other field layouts and emitter execution |
 | MMTR | Four SDF targets with 264-byte records and shared program-name pointers. Each name terminates before the data section | Shader instructions, material permutations and rendering |
-| JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | Other expression families, parent semantics and evaluation |
+| JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | See [joint driver evaluation](#evaluate-re2-joint-drivers) for the supported subset. Other expression families and application remain open |
 | MOT.78 | Clip and track headers, frame-index extents, bone indices and standalone hashes using the [motion layout](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) | See [joint sampling](MOT78.md) for decoded tracks. Retargeting remains open |
 | MOTLIST.99 | [Motion pointer and index tables](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs), counts empty and tree slots separately and reads embedded motion directories | Shared skeleton ownership, tree payloads and base-list inheritance |
 | MOTBANK.3 | [24-byte records](../../third_party/references/serialization/REE-Lib/RszFile/MotbankFile.cs) and bounded UTF-16LE paths in the ASCII subset | Opening dependencies and selecting animation states |
@@ -35,3 +35,18 @@ Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empt
 Run `python tools/check_gpuc.py sample.gpuc.5` from the source checkout. This independent probe has **one distinct sample**. It does not modify the [game profile](../../resources/format_profiles/re2/file_extensions.json) or register a runtime layout. The [later GPUC layouts](../../third_party/references/serialization/REE-Lib/OtherFiles/GpucFile.cs) differ.
 
 The tested GCLO file begins with three counts at byte 4 and a table of 64-bit offsets at byte 80. The observed point stride is 96 bytes. Each 12-byte link candidate consists of two unsigned 16-bit indices and two floats. Three 10-bit indices occupy each triangle word. The 190 triangles had 307 unique edges. These matched exactly the subset of 739 links with a final float of 1.0. All 402 active pairs from the padded groups also occurred in the link table. No group reused a point internally. The physical meanings of the floats, control point fields, collision data and solver behavior remain unverified.
+
+## Evaluate RE2 joint drivers
+
+```sh
+reclone asset constraints rig.jcns.11 --mesh body.mesh.1808312334 --profile re2-legacy
+reclone asset constraints rig.jcns.11 --mesh body.mesh.1808312334 --profile re2-legacy --delta arm 0 0 0.38268343 0.92387953
+```
+
+[The evaluator](../../src/animation/joint_remap.cpp) takes one type-15 multi-remap block and its mesh. The optional CLI argument supplies one **local rotation delta** relative to the joint's bind orientation, in XYZW order. Substitute a real bone name for arm. [The C++ API](../../include/reclone/animation/joint_remap.hpp) accepts multiple deltas. Absent deltas mean identity. A delta should give the current local orientation when composed before the bind rotation in row-vector convention.
+
+The [REasy record definitions](../../resources/metadata/jcns/layouts.json), [RE2 enumerations](../../resources/metadata/enums/re2_enums.json) and [upstream evaluator](../../third_party/references/asset_formats/native/fastjcns.cpp) define the tested subset. For BasePose inputs with the actual parent, common bind and parent rotations cancel in the dot product. Compare the selected offset and delta axes. The cone response falls from one at alignment to zero at the stored half angle. Exactly opposite axes are rejected pending independent controls. Cone drivers accept linear and smooth interpolation. Joint drivers use the local XYZ Euler angle in degrees with linear ranges, including descending ones.
+
+The result gives summed scalar channels before target composition, in metres, radians and scale factors. Only BasePose, LOD zero, identity output offsets, orders XYZ or YXZ and the observed channels are supported. Other modes, extra expression tables, missing joints, mismatched parents and invalid driver extents fail. The CLI reports applied as false. It does not update a pose, enforce an evaluation order between outputs or run a physics solver.
+
+Private validation used the three matching RE2 rigs with 108 cone inputs, 3,907 cone drivers, 65 joint drivers and 602 outputs. Bind controls and one deterministic rotation per distinct input joint on each rig gave 22 evaluations. Independent Python struct reads and SciPy axis rotations, cross-product angles and Euler extraction agreed on 4,621 scalar outputs within 0.00000007. This verifies the selected math and layouts. Game-side output composition remains unverified.

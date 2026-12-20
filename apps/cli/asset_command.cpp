@@ -1,3 +1,4 @@
+#include "reclone/animation/joint_remap.hpp"
 #include "reclone/animation/character.hpp"
 #include "reclone/render/software_renderer.hpp"
 #include "asset_io.hpp"
@@ -271,12 +272,12 @@ Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
 
 constexpr const char* channel_names[]{"translation", "rotation", "scale"};
 
-float frame_value(std::string_view text)
+float real_value(std::string_view text)
 {
     float frame{};
     const auto end = text.data() + text.size();
     const auto parsed = std::from_chars(text.data(), end, frame);
-    if (parsed.ec != std::errc{} || parsed.ptr != end) throw std::runtime_error("Invalid motion frame.");
+    if (parsed.ec != std::errc{} || parsed.ptr != end) throw std::runtime_error("Invalid numeric argument.");
     return frame;
 }
 
@@ -284,6 +285,7 @@ int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
@@ -297,6 +299,28 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "constraints")
+    {
+        if ((argc != 8 && argc != 14) || std::string_view(argv[4]) != "--mesh" ||
+            std::string_view(argv[6]) != "--profile" || std::string_view(argv[7]) != "re2-legacy" ||
+            (argc == 14 && std::string_view(argv[8]) != "--delta"))
+            return usage();
+        const auto source = input(argv[3], ".jcns.11", 16u << 20);
+        const auto mesh = input(argv[5], ".mesh.1808312334", 128u << 20);
+        const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(mesh)), 1808312334u);
+        std::map<std::string, animation::Quaternion> deltas;
+        if (argc == 14)
+            for (unsigned i = 0; i < 4; ++i) deltas[argv[9]][i] = real_value(argv[10 + i]);
+        const auto result = animation::evaluate_re2_remap(std::as_bytes(std::span(source)), model, deltas);
+        constexpr const char* types[]{"translation", "rotation", "scale"};
+        Json outputs = Json::array();
+        for (const auto& out : result.outputs)
+            outputs.push_back({{"joint", out.joint}, {"channel", types[out.element]}, {"axis", out.axis},
+                               {"order", out.order}, {"value", out.value}});
+        std::cout << Json{{"cones", result.cone_values}, {"outputs", outputs}, {"applied", false}}.dump(2)
+                  << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "pose")
     {
         if ((argc != 10 && argc != 12) || std::string_view(argv[4]) != "--mesh" ||
@@ -308,7 +332,7 @@ int handle_asset_command(int argc, char* argv[])
         const auto bytes = std::as_bytes(std::span(source));
         if (core::BinaryReader(bytes).read_u32() != 78)
             throw std::runtime_error("Expected standalone MOT.78.");
-        const auto motion = animation::sample_mot78(bytes, frame_value(argv[9])).at(0);
+        const auto motion = animation::sample_mot78(bytes, real_value(argv[9])).at(0);
         const auto mesh = input(argv[5], ".mesh.1902042334", 128u << 20);
         const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(mesh)), 1902042334u);
         const auto pose = animation::evaluate_pose(model, motion);
@@ -416,7 +440,7 @@ int handle_asset_command(int argc, char* argv[])
         if (argc != 8 || std::string_view(argv[4]) != "--profile" ||
             std::string_view(argv[5]) != "re3-legacy" || std::string_view(argv[6]) != "--frame")
             return usage();
-        const auto frame = frame_value(argv[7]);
+        const auto frame = real_value(argv[7]);
         const bool list = std::string_view(argv[3]).ends_with(".motlist.99");
         const auto source = input(argv[3], list ? ".motlist.99" : ".mot.78", 128u << 20);
         const auto bytes = std::as_bytes(std::span(source));

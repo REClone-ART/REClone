@@ -22,4 +22,4 @@ Choose one body and one to four attachments, in dependency order. Each part must
 
 [The API](../../include/reclone/animation/character.hpp) accepts a body pose and returns per-part global matrices, deformed positions and the selected draw range. The CLI measures bind error. In private checks all three body variants accepted the head and hair parts at each of eight LOD slots. The head shared ten bones and hair shared six. The resulting skeletons contained 450, 520 and 450 distinct names. Maximum bind error stayed below 0.0000005. The [generated test](../../tests/render/character_tests.cpp) moves an attachment through a nonuniform scale, rotation and translation.
 
-These are explicit assemblies. The checks do not infer costume ownership, apply facial morphs, skin tangent frames, render characters, transfer motion between games, evaluate JCNS or simulate hair or clothing.
+These are explicit assemblies. The checks do not infer costume ownership, apply facial morphs, skin tangent frames, render characters, transfer motion between games, apply JCNS results or simulate hair or clothing.

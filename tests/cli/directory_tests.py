@@ -101,6 +101,41 @@ class Directories(unittest.TestCase):
         struct.pack_into("<Q", data, 280, end + 1)
         self.run_file("mmtr.1905100741", data, bad=True)
 
+    def test_remap_values(self):
+        import math
+        b = bytearray(364)
+        struct.pack_into("<I4s9Q", b, 0, 11, b"jcns", 0, 48, 0, 64, 1, 15, 0, 80, 0)
+        struct.pack_into("<QQ32xHH", b, 80, 144, 232, 1, 1)
+        struct.pack_into("<QQ4f12xfBxB", b, 152, 208, 220, 0, 0, 0, 1, math.pi/2, 0, 1)
+        b[208:220] = "child\0".encode("utf-16le")
+        b[220:230] = "root\0".encode("utf-16le")
+        struct.pack_into("<QQQ8x8B4f", b, 232, 288, 300, 208, 1, 1, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1)
+        struct.pack_into("<ffBB", b, 288, 0, 100, 3, 0)
+        struct.pack_into("<Q4x6f5B3x4f", b, 300, 208, 0, 0, -90, 0, 0, 100,
+                         1, 1, 2, 0, 0, 0, 0, 0, 1)
+        with tempfile.TemporaryDirectory() as folder:
+            model = Path(folder) / "body.mesh.1808312334"
+            model.write_bytes(mesh())
+            path = Path(folder) / "test.jcns.11"
+            path.write_bytes(b)
+            args = [cli, "asset", "constraints", path, "--mesh", model, "--profile", "re2-legacy"]
+            rest = json.loads(subprocess.check_output(args))
+            self.assertFalse(rest["applied"])
+            self.assertEqual(rest["outputs"][0]["value"], 1)
+            angle = -math.pi / 16
+            delta = ["--delta", "child", "0", "0", str(math.sin(angle)), str(math.cos(angle))]
+            moved = json.loads(subprocess.check_output(args + delta))
+            self.assertAlmostEqual(moved["cones"][0], 0.75, places=5)
+            self.assertAlmostEqual(moved["outputs"][0]["value"], 0.84375 + 0.25, places=5)
+            for offset, fmt, value in [(160, "Q", 208), (196, "f", 0), (266, "B", 2),
+                                       (296, "B", 9), (300, "Q", 290), (320, "f", float("nan")),
+                                       (337, "B", 2)]:
+                bad = bytearray(b)
+                struct.pack_into("<" + fmt, bad, offset, value)
+                path.write_bytes(bad)
+                result = subprocess.run(args, capture_output=True)
+                self.assertEqual((result.returncode, result.stdout), (1, b""), offset)
+
     def test_constraints(self):
         b = bytearray(276)
         struct.pack_into("<I4s9Q", b, 0, 11, b"jcns", 0, 48, 0, 64, 1, 15, 0, 80, 0)

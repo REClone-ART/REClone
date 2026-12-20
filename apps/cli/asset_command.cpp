@@ -193,7 +193,7 @@ void bind_rt_textures(Json& result, std::span<const render::StaticMaterial> mate
             if (!entry.streaming_key.empty())
             {
                 row["streaming_key"] = entry.streaming_key;
-                row["shared_levels"] = doc->levels.size() - doc->images;
+                row["shared_levels"] = entry.shared_levels;
             }
             add_slice_digest(row, render::decode_tex_slice(*doc));
         }

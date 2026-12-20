@@ -81,6 +81,7 @@ Re3RtTextureResource load(resource::Catalog& catalog, const std::string& key,
         auto companion = document(*high.selected);
         verify_tex34_pair(selected, companion);
         result.streaming_key = high.key;
+        result.shared_levels = selected.levels.size();
         selected = std::move(companion);
     }
     result.data = std::move(selected);

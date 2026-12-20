@@ -21,6 +21,7 @@ struct Re3RtTextureResource
     std::string streaming_key; // Set only after verifying the resident chain.
     // Missing, selected TEX.34 document, or RTEX.5 allocation descriptor.
     std::variant<std::monostate, TexDocument, resource::AssetHeader> data;
+    std::size_t shared_levels = 0; // Across all images in the verified resident chain.
 };
 
 struct Re3RtMaterialTextures

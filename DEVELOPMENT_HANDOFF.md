@@ -2,7 +2,7 @@
 
 ## RE3 RT material textures
 
-[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 84 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
+[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 87 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
 
 Next, check MOTLIST.524 directories against the RT skeleton. Distinguish empty entries and motion trees from MOT.492 clips before attempting pose evaluation. Rendering, shader execution and physics remain open.
 

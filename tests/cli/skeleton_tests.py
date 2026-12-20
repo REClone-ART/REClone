@@ -314,6 +314,11 @@ class Skeleton(unittest.TestCase):
             self.assertEqual(high_row["streaming_key"], "natives/stm/streaming/test/color.tex.34")
             self.assertEqual(high_row["rgba8_sha256"], hashlib.sha256(b"\xff\0\0\xff"*64).hexdigest())
             self.assertEqual((tex.read_bytes(), high.read_bytes(), target.read_bytes()), (low, stream, desc))
+            high.write_bytes(header(16, 3, 0x480) + struct.pack(
+                "<QIIQIIQII", 88, 32, 128, 216, 16, 32, 248, 8, 8) + block*21)
+            row = read(args)["texture_resources"][0]
+            self.assertEqual((row["width"], row["shared_levels"]), (16, 1))
+            high.write_bytes(stream)
             material.write_bytes(rt_materials(mask="test/color.tex"))
             report = read(args)
             self.assertEqual(len(report["texture_resources"]), 1)

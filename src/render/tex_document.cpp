@@ -39,7 +39,7 @@ std::vector<Layout> layout(const TexDocument& d)
     switch (d.format)
     {
     case 71: case 72: case 80: unit = 8; break;
-    case 83: require(rt); [[fallthrough]];
+    case 83: require(rt); unit = 16; break;
     case 98: case 99: unit = 16; break;
     case 95: require(d.version == 190820018); unit = 16; break;
     case 10: case 28: case 29:
@@ -47,7 +47,7 @@ std::vector<Layout> layout(const TexDocument& d)
         unit = d.format == 10 ? 8 : 4;
         edge = 1;
         break;
-    default: throw std::runtime_error("Unsupported legacy TEX format.");
+    default: throw std::runtime_error("Unsupported TEX format.");
     }
     std::size_t offset = (rt ? 40 : 32) + 16 * d.images * d.mips;
     std::vector<Layout> result;
@@ -176,12 +176,14 @@ void verify_tex34_pair(const TexDocument& low, const TexDocument& high)
     {
         const auto first = image * high.mips;
         require(high.levels[first].size() == b[first].size);
+        validate_blocks(high.levels[first], high.format);
         for (unsigned mip = 0; mip < low.mips; ++mip)
         {
             const auto i = image * low.mips + mip;
             const auto j = first + mip + 1;
             require(a[i].width == b[j].width && a[i].height == b[j].height &&
                     low.levels[i].size() == a[i].size && low.levels[i] == high.levels[j]);
+            validate_blocks(low.levels[i], low.format);
         }
     }
 }

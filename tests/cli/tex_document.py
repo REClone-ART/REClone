@@ -101,6 +101,20 @@ class TestTex(unittest.TestCase):
         self.assertEqual(self.run_cli("inspect", src)["rgba8_sha256"],
                          hashlib.sha256(bytes([255, 0, 0, 255])*6).hexdigest())
 
+    def test_rt_bc1_round_after_interpolation(self):
+        src = self.root / "a.tex.34"
+        doc = bytearray(self.rt(4, 4, 1, 1, 72))
+        # Repeated row of selectors 0,1,2,3. Compare against linear interpolation
+        # of the unexpanded RGB565 endpoints before rounding once to UNORM8.
+        doc[-8:] = struct.pack("<HHI", (5 << 11) + (9 << 5) + 2, 0, 0xe4e4e4e4)
+        src.write_bytes(doc)
+        row = bytearray()
+        for scale in (3, 0, 2, 1):
+            row.extend(round(255 * scale * value / (3 * limit))
+                       for value, limit in ((5, 31), (9, 63), (2, 31)))
+            row.append(255)
+        self.assertEqual(self.run_cli("inspect", src)["rgba8_sha256"], hashlib.sha256(row*4).hexdigest())
+
     def test_rt_edit_one_array_level(self):
         src, dst = self.root/"a.tex.34", self.root/"b.tex.34"
         original = self.rt()

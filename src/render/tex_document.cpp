@@ -31,8 +31,10 @@ std::vector<Layout> layout(const TexDocument& d)
     require(d.depth == 1 || d.images == 1);
     if (rt)
     {
-        require(!d.cube && d.depth == 1);
-        require(d.format == 71 || d.format == 72 || d.format == 83 || d.format == 98 || d.format == 99);
+        // Restrict cube and volume layouts to the verified RT formats.
+        if (d.cube) require(d.format == 10 || d.format == 95);
+        if (d.depth > 1)
+            require(d.format == 10 || d.format == 29 || d.format == 72 || d.format == 80);
     }
     if (d.version == 10) require(d.images == 1 && d.depth == 1);
     unsigned unit = 0, edge = 4;
@@ -41,9 +43,14 @@ std::vector<Layout> layout(const TexDocument& d)
     case 71: case 72: case 80: unit = 8; break;
     case 83: require(rt); unit = 16; break;
     case 98: case 99: unit = 16; break;
-    case 95: require(d.version == 190820018); unit = 16; break;
+    case 95: require(rt || d.version == 190820018); unit = 16; break;
+    case 49: case 61:
+        require(rt);
+        unit = d.format == 49 ? 2 : 1;
+        edge = 1;
+        break;
     case 10: case 28: case 29:
-        require(d.version == 190820018);
+        require(rt || d.version == 190820018);
         unit = d.format == 10 ? 8 : 4;
         edge = 1;
         break;
@@ -167,6 +174,7 @@ std::vector<std::byte> write_tex(const TexDocument& doc)
 void verify_tex34_pair(const TexDocument& low, const TexDocument& high)
 {
     require(low.version == 34 && high.version == 34 && low.images == high.images &&
+            !low.cube && !high.cube && low.depth == 1 && high.depth == 1 &&
             low.format == high.format && (low.flags & 1u) && high.flags == (low.flags & ~1u) &&
             high.mips == low.mips + 1);
     const auto a = layout(low);

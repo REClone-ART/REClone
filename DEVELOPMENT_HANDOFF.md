@@ -1,5 +1,13 @@
 # Development handoff
 
+## Scene posing, lit meshes and texture compression references
+
+Branch `feature/scene-pose-texture-references` starts at [05164e7](https://github.com/REClone-ART/REClone/commit/05164e7fe2042f122c248859e51a98197819a382) after PR #47. [36af3a5](https://github.com/REClone-ART/REClone/commit/36af3a5a4e4c2d19d6c967490a189c220c124740) adds the scene and resource lookup references. [fe9c5f9](https://github.com/REClone-ART/REClone/commit/fe9c5f96aba17d0d3845101ed990407db4ad4f6e) adds the GDeflate wrapper. [4ead960](https://github.com/REClone-ART/REClone/commit/4ead9609d0a1e4c4bf965d954cc6a169b7baab65) records [RT material checks](docs/research/ASSET_VALIDATION.md#re3-rt-body-material-checks) and [dependency boundaries](docs/research/ENGINE_SOURCE_SELECTION.md#scene-posing-lit-draws-and-compressed-texture-pages). All four files match the pinned MIT source. The build remains native. Release validation passed 35 CTest targets and 195 Python tests.
+
+- The two RE3 RT body materials reference all six requested logical resources. Eight distinct files cover them. Both texture pairs have identical overlapping levels. Start native TEX.34 work with the 40-byte header, 16-byte mip records, arrays and companion validation. GDeflate still needs a confirmed compressed sample and a native decoder.
+- The RT and legacy body meshes had identical position, normal/tangent, UV, weight, index and bind matrix bytes. The RT container and material offsets differ. Match materials by name. Keep the five-target RT master separate from the four-target legacy reader.
+- Two different UVAR.2 payloads each closed five reconstructed bank graphs at the same virtual path. Ten variable GUIDs unique to the 93-record sample appeared in an RE3 motion list. Path resolution alone cannot identify the 47-record sample or prove variable semantics.
+
 ## RE2 physics chains and cross-game validation
 
 Branch `feature/legacy-asset-validation` starts at [5f8f922](https://github.com/REClone-ART/REClone/commit/5f8f922587c5013926ecf1b5e7e3b02a897b7de7), the merge of PR #46. [0ed9f54](https://github.com/REClone-ART/REClone/commit/0ed9f54354d86b3480a16bd7cffad5eb1d0ece5a) adds the [CHAIN.21 directory and joint comparison](docs/development/LEGACY_DIRECTORIES.md#re2-chain21-layout-comparison). The two original pairs covered 11 groups, 30 nodes and three collisions. The ten disputed bytes remain opaque. Physics and writes remain open.

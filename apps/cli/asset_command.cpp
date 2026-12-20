@@ -97,6 +97,17 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
     result["listed"] = std::move(listed);
 }
 
+Json draw_ranges(std::span<const render::StaticDraw> ranges)
+{
+    Json draws = Json::array();
+    for (const auto& draw : ranges)
+        draws.push_back({{"group", draw.group}, {"material_slot", draw.material_slot},
+                         {"first_index", draw.first_index}, {"index_count", draw.index_count},
+                         {"base_vertex", draw.base_vertex}, {"vertex_count", draw.vertex_count}});
+
+    return draws;
+}
+
 Json report(const render::Re2StaticModel& model, std::optional<std::size_t> index, std::string_view profile)
 {
     Json result = {{"profile", profile}, {"uv_sets", model.has_uv1 ? 2 : 1},
@@ -114,13 +125,7 @@ Json report(const render::Re2StaticModel& model, std::optional<std::size_t> inde
         if (model.has_uv1) result["vertex"]["uv1"] = v.uv1;
     }
 
-    Json draws = Json::array();
-    for (const auto& draw : model.draws)
-        draws.push_back({{"group", draw.group}, {"material_slot", draw.material_slot},
-                         {"first_index", draw.first_index}, {"index_count", draw.index_count},
-                         {"base_vertex", draw.base_vertex}, {"vertex_count", draw.vertex_count}});
-
-    result["draws"] = std::move(draws);
+    result["draws"] = draw_ranges(model.draws);
     report_materials(result, model.materials);
     return result;
 }
@@ -288,10 +293,12 @@ Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
                   std::optional<std::size_t> index)
 {
     const bool re2 = profile == "re2-legacy";
-    if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected a legacy RE2 or RE3 profile.");
-    const auto bytes = input(path, re2 ? ".mesh.1808312334" : ".mesh.1902042334", 128u << 20);
-    const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(bytes)),
-                                                         re2 ? 1808312334u : 1902042334u);
+    const bool rt = profile == "re3-rt";
+    if (!re2 && !rt && profile != "re3-legacy")
+        throw std::runtime_error("Expected re2-legacy, re3-legacy or re3-rt.");
+    const auto version = rt ? 2109108288u : re2 ? 1808312334u : 1902042334u;
+    const auto bytes = input(path, ".mesh." + std::to_string(version), 128u << 20);
+    const auto model = render::read_skinned_model(std::as_bytes(std::span(bytes)), version);
     Json bones = Json::array(), lods = Json::array();
     std::vector<render::BoneMatrix> pose;
     for (const auto& bone : model.bones)
@@ -316,6 +323,17 @@ Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
                    {"palette", model.palette}, {"material_names", model.material_names},
                    {"lods", std::move(lods)}, {"uv_sets", model.has_uv1 ? 2 : 1},
                    {"draws", model.draws.size()}, {"max_bind_error", error}};
+    if (model.bounds)
+    {
+        const auto& bounds = *model.bounds;
+        result["bounds"] = {{"minimum", bounds.model.minimum}, {"maximum", bounds.model.maximum},
+                            {"center", bounds.center}, {"radius", bounds.radius},
+                            {"palette_boxes", bounds.palette_boxes.size()}};
+        result["draw_ranges"] = draw_ranges(model.draws);
+        result["implicit_last_weight"] = model.implicit_last_weight;
+        result["nonzero_eighth_weights"] = std::count_if(model.skin.begin(), model.skin.end(),
+            [](const auto& skin) { return skin.weights.back() != 0; });
+    }
     if (index)
     {
         if (*index >= model.skin.size()) throw std::runtime_error("Vertex index outside mesh.");
@@ -356,7 +374,7 @@ int usage()
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
                  "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
-                 "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
+                 "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy> [--x64 <dir> (RE2 only)]\n";
     return 2;
 }

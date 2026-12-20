@@ -135,6 +135,12 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         magic = 0x4853454d; // MESH
         match.header_size = 136;
         match.layout = "mesh-legacy";
+        if (version == 2109108288)
+        {
+            match.header_size = 128;
+            match.layout = "mesh-rt";
+            match.candidates = {"RE2RT", "RE3RT"};
+        }
         if (version == 1808312334) match.candidates = {"RE2"};
         if (version == 1808282334) match.candidates = {"DMC5"};
         if (version == 1902042334) match.candidates = {"RE3", "RE Resistance"};
@@ -178,8 +184,10 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
     if (kind == "mesh")
     {
         // Keep the observed internal version. Never replace it with a guess from the suffix.
-        if (field("internal_version", "u32") != 386270720 || field("file_size", "u32") != file_size)
-            throw std::runtime_error("Legacy mesh version or size mismatch.");
+        const bool rt = version == 2109108288;
+        if (field("internal_version", "u32") != (rt ? 21041600u : 386270720u) ||
+            field("file_size", "u32") != file_size)
+            throw std::runtime_error("Mesh version or size mismatch.");
         field("lod_hash", "u32");
         field("flags", "u16");
         const auto names = field("name_count", "u16");
@@ -197,7 +205,7 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         if ((names && !table) || (table && (table < match.header_size || table > file_size ||
                                             names > (file_size - table) / 8)))
             throw std::runtime_error("Invalid mesh name table extent.");
-        field("trailing_raw", "u64");
+        if (!rt) field("trailing_raw", "u64");
     }
     else if (kind == "tex")
     {

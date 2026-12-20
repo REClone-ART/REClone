@@ -1,4 +1,4 @@
-"""Small two-joint legacy mesh with a shared LOD and one triangle."""
+"""Independent two-joint fixtures for legacy and RT skeletal meshes."""
 import argparse
 import json
 from pathlib import Path
@@ -39,13 +39,57 @@ def mesh():
     return data
 
 
+def rt_mesh():
+    # One group with two 24-byte draws. The second uses its own local indices.
+    data = bytearray(1392)
+
+    def put(at, fmt, *values):
+        struct.pack_into("<" + fmt, data, at, *values)
+
+    put(0, "4sIIIHHI13Q", b"MESH", 21041600, len(data), 0, 3, 3, 0,
+        128, 0, 0, 304, 0, 0, 864, 944, 0, 784, 800, 0, 816)
+    put(128, "4BHBB", 1, 1, 2, 18, 2, 0, 0)
+    put(136, "4f", 0, 0, 0, 2)
+    box = (0, 0, 0, 1, 1, 1, 1, 1)
+    put(152, "8fQQ", *box, 192, 208)
+    put(208, "B3xfQQ", 1, 0.25, 224, 240)
+    put(240, "BB6xII", 7, 2, 7, 10)
+    put(256, "6I", 0, 3, 0, 0, 0, 0)
+    put(280, "6I", 0, 6, 4, 3, 0, 0)
+    put(304, "II8x4Q2H", 2, 2, 368, 400, 528, 656, 1, 0)
+    put(368, "Hh12xHh", 0, -1, 1, 0)
+    for group in range(3):
+        for bone in range(2):
+            x = bone * (-1 if group == 2 else 1)
+            put(400 + 128*group + 64*bone, "16f", 1,0,0,0, 0,1,0,0, 0,0,1,0, x,0,0,1)
+    put(784, "H", 0)
+    put(800, "2H", 2, 1)
+    put(816, "3Q", 840, 845, 851)
+    put(840, "16s", b"body\0child\0root\0")
+    put(864, "2Q", 2, 880)
+    put(880, "16f", *box, *box)
+    put(944, "4QIIHHIIiQ", 1008, 1048, 1360, 0, 312, 20, 5, 5, 0, 0, -1048, 0)
+    for i, row in enumerate([(0, 12, 0), (1, 8, 84), (2, 4, 140), (3, 4, 168), (4, 16, 196)]):
+        put(1008 + 8*i, "HHI", *row)
+    put(1048, "21f", 0,0,0, 1,0,0, 0,1,0, 0,0,1, 1,0,1, 0,1,1, 1,1,1)
+    for i in range(7):
+        put(1132 + i*8, "8b", 0,0,127,0, 127,0,0,-128)
+        put(1188 + i*4, "ee", 0.25, 0.5)
+        put(1216 + i*4, "ee", -1, 2)
+        put(1244 + i*16, "16B", 0,1,255,0,0,0,0,0, 127,128,0,0,0,0,0,0)
+    put(1360, "10H", 0,1,2,0, 0,1,2, 1,3,2)
+    return data
+
+
 class Skeleton(unittest.TestCase):
     def run_mesh(self, data, profile="re2-legacy", vertex="1", fail=False):
         with tempfile.TemporaryDirectory() as work:
-            path = Path(work) / ("sample.mesh.1808312334" if profile == "re2-legacy" else "sample.mesh.1902042334")
+            suffix = {"re2-legacy": 1808312334, "re3-legacy": 1902042334, "re3-rt": 2109108288}[profile]
+            path = Path(work) / f"sample.mesh.{suffix}"
             path.write_bytes(data)
             run = subprocess.run([cli, "asset", "skeleton", path, "--profile", profile, "--vertex", vertex],
                                  capture_output=True, timeout=15)
+            self.assertEqual(path.read_bytes(), data)
             self.assertEqual(run.returncode, int(fail), run.stderr)
             if fail:
                 self.assertFalse(run.stdout)
@@ -62,6 +106,73 @@ class Skeleton(unittest.TestCase):
             self.assertEqual(result["vertex"]["position"], [1, 0, 0])
             self.assertEqual([x["bone"] for x in result["vertex"]["influences"]], [1, 0])
             self.assertNotIn("uv1", result["vertex"])
+
+    def test_rt_model(self):
+        result = self.run_mesh(rt_mesh(), "re3-rt", "6")
+        self.assertEqual(result["profile"], "re3-rt")
+        self.assertEqual(result["vertices"], 7)
+        self.assertEqual(result["material_names"], ["body"])
+        self.assertEqual(result["bones"], [{"name": "root", "parent": -1}, {"name": "child", "parent": 0}])
+        self.assertEqual(result["palette"], [1, 0])
+        self.assertEqual(result["max_bind_error"], 0)
+        self.assertEqual(result["lods"], [{"first_draw": 0, "draw_count": 2, "distance": 0.25, "triangles": 3}])
+        self.assertEqual(result["draw_ranges"][1], {"group": 7, "material_slot": 0, "first_index": 3,
+                                                   "index_count": 6, "base_vertex": 3, "vertex_count": 4})
+        self.assertEqual(result["bounds"]["maximum"], [1, 1, 1])
+        self.assertEqual(result["bounds"]["radius"], 2)
+        self.assertEqual(result["bounds"]["palette_boxes"], 2)
+        vertex = result["vertex"]
+        self.assertEqual(vertex["position"], [1, 1, 1])
+        self.assertEqual(vertex["uv0"], [0.25, 0.5])
+        self.assertEqual(vertex["uv1"], [-1, 2])
+        self.assertEqual(vertex["handedness"], -1)
+        self.assertEqual([x["bone"] for x in vertex["influences"]], [1, 0])
+
+    def test_rt_implicit_weight(self):
+        data = rt_mesh()
+        data[1251] = 1
+        data[1252:1260] = bytes([100, 60, 40, 30, 12, 8, 3, 0])
+        data[1246] = 0
+        result = self.run_mesh(data, "re3-rt", "0")
+        self.assertTrue(result["implicit_last_weight"])
+        self.assertEqual(result["nonzero_eighth_weights"], 1)
+        self.assertEqual(result["vertex"]["weights"], [100, 60, 40, 30, 12, 8, 3, 2])
+        last = struct.unpack("<f", struct.pack("<f", 2/255))[0]
+        self.assertEqual(result["vertex"]["influences"][-1], {"bone": 0, "weight": last})
+        data[1251] = 2  # Invalid index in the now active final lane.
+        self.run_mesh(data, "re3-rt", fail=True)
+        old = mesh()
+        old[1048] = 126
+        self.run_mesh(old, "re3-legacy", fail=True)
+        old[1055] = 1  # Legacy stores all eight weights explicitly.
+        self.assertEqual(self.run_mesh(old, "re3-legacy", "0")["vertex"]["weights"][-1], 1)
+
+    def test_bad_rt_mesh(self):
+        self.run_mesh(mesh(), "re3-rt", fail=True)
+        self.run_mesh(rt_mesh(), "re3-legacy", fail=True)
+        self.run_mesh(rt_mesh(), "re3-rt", "7", True)
+        for offset, fmt, value in (
+                (4, "I", 386270720), (16, "H", 5), (24, "Q", 136), (32, "Q", 208), (56, "Q", 192),
+                (64, "Q", 304), (72, "Q", 0), (80, "Q", 928), (128, "B", 2), (130, "B", 1),
+                (131, "B", 1), (132, "H", 3), (134, "B", 1), (135, "B", 1),
+                (148, "f", 0.1), (152, "f", float("nan")), (168, "f", 0.5), (184, "Q", 200),
+                (192, "Q", 2**64-1), (216, "Q", 208), (224, "Q", 244), (240+8, "I", 8),
+                (256, "H", 1), (272, "I", 16), (292, "I", 2), (300, "I", 1),
+                (308, "I", 3), (352, "H", 2), (386, "h", 1), (400, "f", float("nan")),
+                (800, "H", 3), (832, "Q", 880), (864, "Q", 3), (872, "Q", 888), (880, "f", 2),
+                (944, "Q", 992), (952, "Q", 1056), (960, "Q", 1364), (968, "Q", 1),
+                (976, "I", 308), (980, "I", 24), (984, "H", 4), (986, "H", 4), (988, "I", 4),
+                (996, "i", -1), (1000, "Q", 8), (1040, "H", 5), (1044, "I", 198),
+                (1244, "B", 2), (1252, "B", 128), (1259, "B", 1), (1359, "B", 1), (1366, "H", 2),
+                (1376, "H", 4), (1391, "B", 1)):
+            with self.subTest(offset=offset):
+                data = rt_mesh()
+                struct.pack_into("<" + fmt, data, offset, value)
+                self.run_mesh(data, "re3-rt", fail=True)
+        for size in (127, 192, 303, 879, 1000, 1379, 1380, 1391, 1408):
+            data = (rt_mesh() + bytes(16))[:size]
+            struct.pack_into("<I", data, 8, size)
+            self.run_mesh(data, "re3-rt", fail=True)
 
     def test_bad_mesh(self):
         for at, fmt, value in [(48, "Q", 0), (208, "Q", 2**64-1), (292, "I", 257),

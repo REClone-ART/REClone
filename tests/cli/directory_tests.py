@@ -66,6 +66,61 @@ class Directories(unittest.TestCase):
         self.assertEqual((len(doc["motions"]), doc["tree_slots"], doc["empty_slots"]), (1, 1, 1))
         self.run_file("motlist.99", data[:-1], bad=True)
 
+    def test_motion_bank_dependencies_and_exact_masks(self):
+        bank = bytearray(144)
+        struct.pack_into("<I4s8xQQQI", bank, 0, 3, b"mbnk", 96, 44, 68, 2)
+        bank[44:62] = "変数A.uvar\0".encode("utf-16le")
+        bank[68:86] = "骨😀.jmap\0".encode("utf-16le")
+        path = "歩行/run.motlist"
+        struct.pack_into("<QiIQ", bank, 96, 144, -2147483648, 0xffffffff, 0xfedcba9876543210)
+        struct.pack_into("<QiIQ", bank, 120, 144, 2147483647, 0, 1)
+        bank.extend((path + "\0").encode("utf-16le"))
+        doc = self.run_file("motbank.3", bank)
+        self.assertEqual((doc["uvar_path"], doc["jmap_path"]), ("変数A.uvar", "骨😀.jmap"))
+        self.assertEqual(doc["list_paths"], [path, path])
+        self.assertEqual(doc["bank_entries"], [
+            {"path": path, "bank_id": -2147483648, "bank_type": 4294967295,
+             "bank_type_mask_bits": "0xfedcba9876543210"},
+            {"path": path, "bank_id": 2147483647, "bank_type": 0,
+             "bank_type_mask_bits": "0x0000000000000001"},
+        ])
+        self.run_file("motbank.3", bank, game="re2", bad=True)
+
+    def test_bank_table_limits(self):
+        def pack(count, start=44):
+            header = struct.pack("<I4s8xQ16xI", 3, b"mbnk", start, count)
+            row = struct.pack("<QiIQ", 44 + 24 * count, -1, 0, 0)
+            return header + row * count + b"x\0\0\0"
+
+        self.assertEqual(len(self.run_file("motbank.3", pack(4096))["bank_entries"]), 4096)
+        for data in (pack(0), pack(4097), pack(1, 43), pack(1, 2**64 - 1),
+                     pack(1)[:67], pack(1)[:43], pack(1)[:4] + b"mlst" + pack(1)[8:]):
+            self.run_file("motbank.3", data, bad=True)
+
+    def test_bank_path_boundaries(self):
+        bank = bytearray(88)
+        struct.pack_into("<I4s8xQQQI", bank, 0, 3, b"mbnk", 64, 0, 0, 1)
+        struct.pack_into("<Q", bank, 64, 88)
+        bank.extend("ok\0".encode("utf-16le"))
+        doc = self.run_file("motbank.3", bank)
+        self.assertIsNone(doc["uvar_path"])
+        self.assertIsNone(doc["jmap_path"])
+        for at, ptr in ((24, 42), (24, 65), (24, 64), (32, 86), (32, 89), (32, len(bank)),
+                        (32, 2**64 - 1), (64, 0), (64, 4), (64, 72), (64, 92)):
+            with self.subTest(at=at, ptr=ptr):
+                bad = bank.copy()
+                struct.pack_into("<Q", bad, at, ptr)
+                self.run_file("motbank.3", bad, bad=True)
+        for text in (b"\x00\xd8", b"\x00\xdc", b"\x1f\x00", b"\x7f\x00", b"A\x00" * 1024):
+            self.run_file("motbank.3", bank[:88] + text + bytes(2), bad=True)
+        self.run_file("motbank.3", bank[:88] + b"A\x00" * 1023 + bytes(2))
+        # Bytes in a row must never terminate a path starting before it.
+        struct.pack_into("<Q", bank, 24, 60)
+        bank[60:64] = "xy".encode("utf-16le")
+        self.run_file("motbank.3", bank, bad=True)
+        bank[62:64] = bytes(2)
+        self.assertEqual(self.run_file("motbank.3", bank)["uvar_path"], "x")
+
     def test_effects(self):
         for suffix, game, extra in [("efx.1769669", "re2", b""),
                                     ("efx.2228526", "re3", bytes(12))]:

@@ -194,6 +194,19 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
         const auto d = resource::read_re3_motion_directory(std::as_bytes(std::span(data)));
         if (version == 78) joints = d.motions.at(0).bone_names;
         result["list_paths"] = d.list_paths;
+        if (version == 3)
+        {
+            result["uvar_path"] = d.uvar_path ? Json(*d.uvar_path) : Json(nullptr);
+            result["jmap_path"] = d.jmap_path ? Json(*d.jmap_path) : Json(nullptr);
+            result["bank_entries"] = Json::array();
+            for (std::size_t i = 0; i < d.bank_fields.size(); ++i)
+            {
+                const auto& row = d.bank_fields[i];
+                result["bank_entries"].push_back({
+                    {"path", d.list_paths.at(i)}, {"bank_id", row.bank_id}, {"bank_type", row.bank_type},
+                    {"bank_type_mask_bits", user_io::hex(row.bank_type_mask_bits, 16)}});
+            }
+        }
         result["empty_slots"] = d.empty_slots;
         result["tree_slots"] = d.tree_slots;
         result["motions"] = Json::array();

@@ -1,6 +1,6 @@
 #include "reclone/scene/re3_scene_fields.hpp"
 #include "reclone/core/binary_reader.hpp"
-#include "utf16.hpp"
+#include "../core/utf16.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -189,7 +189,7 @@ private:
         }
         units_left_ -= count;
         const auto end = reader_.position() + count * 2;
-        auto text = detail::read_utf16_z([&]() {
+        auto text = core::detail::read_utf16_z([&]() {
             if (reader_.position() == end)
             {
                 fail("utf16", "Counted string has no terminator.", pos);

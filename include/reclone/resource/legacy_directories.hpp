@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -41,11 +42,21 @@ struct MotionInfo
     std::vector<std::string> bone_names; // Only populated for standalone MOT.78.
 };
 
+struct MotionBankFields
+{
+    std::int32_t bank_id;
+    std::uint32_t bank_type;
+    std::uint64_t bank_type_mask_bits;
+};
+
 struct MotionDirectory
 {
     std::vector<std::string> list_paths;
     std::vector<MotionInfo> motions;
     std::size_t tree_slots = 0, empty_slots = 0;
+    // MOTBANK.3 only. Each record corresponds to list_paths at the same index.
+    std::vector<MotionBankFields> bank_fields;
+    std::optional<std::string> uvar_path, jmap_path;
 };
 
 using AssetBytes = std::span<const std::byte>;

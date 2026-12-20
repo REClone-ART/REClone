@@ -31,4 +31,9 @@ Branch `feature/asset-roundtrip-and-motion` starts at [afabd11](https://github.c
 
 [19bf5ae](https://github.com/REClone-ART/REClone/commit/19bf5aed36c573cd47ea34a0e8b7a953552faa72) adds [MOT-to-MESH pose evaluation and explicit attachment binding](docs/development/CHARACTER_POSES.md), CLI commands and regressions. All 35 CTest targets passed. Private checks covered 24 RE2 assembly and LOD combinations and four partial RE3 poses. No new imports. The standalone motion still has four unmatched channels and one disputed translation. Mesa independently verified all 16 BC6H planes.
 
-Next task is to record evidence by format, check the installed build and resolve the remaining verification gaps.
+
+## JCNS driver evaluation
+
+[1d53b1d](https://github.com/REClone-ART/REClone/commit/1d53b1dcaef6321c8d66a4d4a1168a6e0c41aa93) adds the [native RE2 scalar evaluator](docs/development/LEGACY_DIRECTORIES.md#evaluate-re2-joint-drivers), CLI and inputs for positive and negative controls. All 35 CTest targets and 192 Python tests passed. A separate calculation agreed on 4,621 values across three original files and 22 evaluations. No new imports. Output composition and simulation remain open.
+
+Next task is to inventory verified capabilities by version and verify the installed binary and pull request.

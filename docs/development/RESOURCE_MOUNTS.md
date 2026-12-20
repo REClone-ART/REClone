@@ -154,7 +154,13 @@ Four community banks in [EMV-Engine](https://github.com/alphazolam/EMV-Engine/tr
 
 An independent Python `struct` read of the [bank layout](LEGACY_DIRECTORIES.md#re3-motion-bank-records) matched all 241 ordered paths, IDs, types and masks. The types, masks and optional pointers were zero. All 241 distinct names occur with `.99` in the legacy RE3 dictionary and `.524` in the RT dictionary. A bare name cannot select a build.
 
-With only the four banks mounted, all 241 targets were missing. With generated MOTLIST.99 controls at the same virtual paths in raw-DEFLATE test archives, all 241 resolved and parsed. Input bytes remained unchanged. [Regression tests](../../tests/cli/resource_tests.py) use generated files only, including nonzero optional pointers, duplicate rows, overlay collisions and malformed lists. Original paired bank and list validation remains open. No community or retail binaries are bundled.
+With only the four banks mounted, all 241 targets were missing. With generated MOTLIST.99 controls at the same virtual paths in raw-DEFLATE test archives, all 241 resolved and parsed. Input bytes remained unchanged. [Regression tests](../../tests/cli/resource_tests.py) use generated files only, including nonzero optional pointers, duplicate rows, overlay collisions and malformed lists. No community or retail binaries are bundled.
+
+#### Original bank checks
+
+An independent read of 18 distinct original banks agreed with the CLI on all 93 paths, IDs, types, masks and optional pointers. Every bank had a UVAR path and none had a JMAP path. Of these, 17 banks referenced 89 rows in the RE3 legacy list. The four rows of another bank matched only the Resistance list among the five dictionaries checked. That bank shares a filename with a different RE3 bank. Keep their contents and profiles separate.
+
+For the RE3 test, put the original lists at the exact virtual paths requested by each bank when a single distinct payload was available for that filename. The loose files had lost their original directories, so this tests a reconstructed mount. Preserve multiple names for byte-identical data. The installed CLI followed 35 of 89 rows, covering 31 of 71 distinct paths and 207 direct motion slots. Five banks had every list. All 17 correctly reported incomplete graphs with exit code 3 because the referenced UVAR files were absent. This checks directory traversal. It does not establish a binding to the original archive, clip selection or playback.
 
 ## Read limits and supported layouts
 

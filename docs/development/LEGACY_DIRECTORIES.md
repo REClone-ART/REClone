@@ -7,6 +7,7 @@ reclone asset directory smoke.efx.1769669 --profile re2-legacy
 reclone asset directory effect.efx.2228526 --profile re3-legacy
 reclone asset directory master.mmtr.1808160001 --profile re2-legacy
 reclone asset directory master.mmtr.1905100741 --profile re3-legacy
+reclone asset directory rig.chain.21 --profile re2-legacy --mesh body.mesh.1808312334
 reclone asset directory constraints.jcns.11 --profile re2-legacy --mesh body.mesh.1808312334
 reclone asset directory motion.mot.78 --profile re3-legacy --mesh body.mesh.1902042334
 reclone asset directory moves.motlist.99 --profile re3-legacy
@@ -21,12 +22,13 @@ Choose the [mount and dictionary](RESOURCE_MOUNTS.md) for the actual build. The 
 |---|---|---|
 | EFX | The [versioned header and string table](../../third_party/references/serialization/REE-Lib/OtherFiles/EfxFile.cs), entry and action names, RE3 bone name and relation extents, one RE2 type-110 texture field without actions, minimum space for records | Variable attributes, groups, expressions, other field layouts and emitter execution |
 | MMTR | Four SDF targets with 264-byte records and shared program-name pointers. Each name terminates before the data section | Shader instructions, material permutations and rendering |
+| [CHAIN.21](#re2-chain21-layout-comparison) | Group terminals, node fields, settings, model collisions and optional mesh joint matches | Hit flags, collision subrecords, wind and link behavior, simulation |
 | JCNS.11 | One type-15 multi-remap expression, cone input indices and driver table extents using the [v11 layout](../../resources/metadata/jcns/layouts.json). Compares distinct joint names with a supplied mesh | See [joint driver evaluation](#evaluate-re2-joint-drivers) for the supported subset. Other expression families and application remain open |
 | MOT.78 | Clip and track headers, frame-index extents, bone indices and standalone hashes using the [motion layout](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) | See [joint sampling](MOT78.md) for decoded tracks. Retargeting remains open |
 | MOTLIST.99 | [Motion pointer and index tables](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs), counts empty and tree slots separately and reads embedded motion directories | Shared skeleton ownership, tree payloads and base-list inheritance |
 | MOTBANK.3 | [24-byte records and bounded UTF-16LE paths](#re3-motion-bank-records), including optional UVAR and JMAP dependencies | See [mounted list loading](RESOURCE_MOUNTS.md#resolve-re3-motion-banks). State selection remains open |
 
-Private checks covered 25 RE2 and 21 RE3 effects with 438 named entries. The RE2 texture field contained a 44-byte value record followed by a 32-bit UTF-16 length including its terminator. The recovered path matched the legacy RE2 dictionary after adding the native root and version suffix. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
+Private checks covered 26 RE2 and 22 RE3 effects with 457 named entries. The RE2 texture field contained a 44-byte value record followed by a 32-bit UTF-16 length including its terminator. The recovered path matched the legacy RE2 dictionary after adding the native root and version suffix. Four RE2 and ten RE3 master materials had 20,224 program records in total. Three JCNS files contained 602 outputs. Each file's distinct joint names matched its paired mesh (45, 20 and 43 respectively).
 
 Nineteen motion lists contained 366 MOT slots, 50 motion-tree slots and 852 empty slots. The standalone motion had 189 bone names. Only 187 matched the selected mesh. Preserve unmatched tracks until a compatible rig or an explicit mapping is available. All 89 references in 17 motion banks matched the legacy RE3 dictionary. They resolved to 71 distinct list paths. Path coverage does not guarantee local file availability.
 
@@ -44,7 +46,7 @@ The RE3 non-RT `asset directory` command keeps `list_paths` in file order. Each 
 
 [REasy](../../third_party/references/asset_formats/file_handlers/motbank/motbank_file.py) and [REE-Lib](../../third_party/references/serialization/REE-Lib/RszFile/MotbankFile.cs) agree on the version 3 widths and names. The [010 template](../../third_party/references/binary_layouts/RE_Engine_motbank.bt) also uses a 24-byte stride and leaves several fields unnamed. The [REasy preview](../../third_party/references/asset_formats/file_handlers/motion/banks.py) uses the low 32 mask bits. REClone reports the entire bit pattern in 16 hexadecimal digits to avoid numeric rounding in JSON clients. The runtime meaning of the upper bits remains open.
 
-The reader accepts nonempty, terminated UTF-16LE paths with at most 1,023 code units before the terminator. It rejects control characters, invalid surrogate pairs, odd offsets, paths in the header or rows and strings that cross into the table. The two optional paths may be absent. A null list pointer is outside the supported subset. The [generated controls](../../tests/cli/directory_tests.py) cover shared strings, upper mask bits, before-table and after-table names, malformed inputs and limits. The earlier 17-bank observation covers list paths only. The added fields still need comparison against original banks. No selection policy, playback, editing or serialization is implemented for banks.
+The reader accepts nonempty, terminated UTF-16LE paths with at most 1,023 code units before the terminator. It rejects control characters, invalid surrogate pairs, odd offsets, paths in the header or rows and strings that cross into the table. The two optional paths may be absent. A null list pointer is outside the supported subset. The [generated controls](../../tests/cli/directory_tests.py) cover shared strings, upper mask bits, before-table and after-table names, malformed inputs and limits. An [independent comparison](RESOURCE_MOUNTS.md#original-bank-checks) covered every field in 18 original banks. Nonzero JMAP pointers have only generated coverage. No selection policy, playback, editing or serialization is implemented for banks.
 
 ## Experimental GPU cloth topology
 
@@ -69,9 +71,23 @@ Private validation used the three matching RE2 rigs with 108 cone inputs, 3,907 
 
 ## RE2 CHAIN.21 layout comparison
 
-[REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/ChainFile.cs), the [010 template](https://github.com/alphazolam/REE_Chain-Template/blob/c6950d8204fa305fbb5ce0a652704a7c1d3f210e/REE_Chain.bt) and the [Blender editor](https://github.com/NSACloud/RE-Chain-Editor/blob/54ed5d41a6360511b4b314c80e9b459032b32688/modules/file_re_chain.py) provide comparison points. REE-Lib is a local MIT reference. The MIT template and GPL editor stay external. No native CHAIN reader or simulation is enabled by these findings.
+[REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/ChainFile.cs), the [010 template](https://github.com/alphazolam/REE_Chain-Template/blob/c6950d8204fa305fbb5ce0a652704a7c1d3f210e/REE_Chain.bt) and the [Blender editor](https://github.com/NSACloud/RE-Chain-Editor/blob/54ed5d41a6360511b4b314c80e9b459032b32688/modules/file_re_chain.py) provide comparison points. REE-Lib is a local MIT reference. The MIT template and GPL editor stay external. The [native reader](../../src/resource/chain.cpp) accepts version 21 and the `chan` signature with the explicit RE2 legacy profile. Version 24 has a different settings stride. The CLI limits input to 16 MiB.
 
-- For version 21, the little-endian prefix starts with 21 and `chan`. The group, link, setting and wind table offsets occur at bytes 40, 48, 56 and 64. Five one-byte counts at 72–76 cover groups, settings, model collisions, wind settings and links.
-- The template and editor agree on 128-byte settings, 56-byte model collisions, 48-byte groups and 64-byte nodes. RE3 uses version 24 with 160-byte settings. Do not select the RE2 stride by magic alone.
-- The editor's `ChainHeaderData.read` places eight hit bytes immediately after two bytes for collision search and legacy version, starting at 94. Its `SIZE_DATA` reserves 104 header bytes. The template places two padding bytes before the flags. REE-Lib `Header.ReadWrite` has two additional bytes there before `ChainFile.DoRead` reads its flags. Preserve bytes 94–103 as opaque until a sample distinguishes the layouts.
-- For a first bounded reader, test a truncated header, wrong version, nonempty counts with null or out-of-range pointers, overlapping tables, a truncated node array and a version 24 control. Use distinct marker bytes at positions 94–103 to detect accidental semantic assumptions. Original files with known collision filters are needed to settle the offset.
+| Region | Absolute pointer in header | Count byte | Stride |
+|---|---:|---:|---:|
+| Model collisions | 24 | 74 | 56 |
+| Groups | 40 | 72 | 48 |
+| Links | 48 | 76 | 32 |
+| Settings | 56 | 73 | 128 |
+| Wind settings | 64 | 75 | 184 |
+
+The 104-byte header owns bytes 0–103. A nonempty span must start beyond it and fit without overlapping another span. Empty tables can point at the next region or EOF. A string may share the same starting offset with another string. Names and optional filter paths use terminated UTF-16LE with up to 1,023 code units. A filter path is never opened.
+
+- A group has a terminal name pointer at +0, node array pointer at +8, raw setting ID at +16, node count at +20 and terminal hash at +24. Each 64-byte node exposes its collision radius at +32, constraint joint hash at +52 and mode and shape bytes at +60 and +61.
+- Model collision rows expose position and paired position, two joint hashes, radius, interpolation value, shape code and filter flags. The two bytes at +50 must both be zero. References disagree on whether the high byte is padding. Collision subrecords and header extensions at 16 and 32 are outside the reader.
+- Settings expose filter paths and IDs. Wind and link tables have bounds checks only, including 8-byte link nodes. Their nonempty layouts and nonzero filter paths have generated coverage.
+- The editor starts hit flags at byte 94. The template and REE-Lib leave two additional bytes there. Both original files contain zero throughout this range. The reader returns `header_bytes_94_103` unchanged. The [tests](../../tests/cli/directory_tests.py) use distinct markers, invalid pointers, overlaps, truncation, nonfinite floats and a version 24 control.
+
+With `--mesh`, `matched_names` counts exact terminal names per group. `joint_hashes` reports each distinct nonzero hash from groups, nodes and collisions. It compares case-sensitive ASCII mesh names encoded as UTF-16LE using MurmurHash3 x86_32 with seed 0xffffffff. Only a single matching bone yields a zero-based index. Zero candidates and ambiguous matches both retain a null index. The comparison neither reconstructs node ancestry nor applies forces.
+
+Two original files contained 11 groups, 30 nodes, two settings and three model collisions. Independent little-endian reads agreed on every reported field. All 11 terminal names and hashes and all five nonzero collision joint references matched their paired meshes. The five references use two distinct joints. No simulation or write support is implied.

@@ -1,5 +1,19 @@
 # Development handoff
 
+## RE2 physics chains and cross-game validation
+
+Branch `feature/legacy-asset-validation` starts at [5f8f922](https://github.com/REClone-ART/REClone/commit/5f8f922587c5013926ecf1b5e7e3b02a897b7de7), the merge of PR #46. [0ed9f54](https://github.com/REClone-ART/REClone/commit/0ed9f54354d86b3480a16bd7cffad5eb1d0ece5a) adds the [CHAIN.21 directory and joint comparison](docs/development/LEGACY_DIRECTORIES.md#re2-chain21-layout-comparison). The two original pairs covered 11 groups, 30 nodes and three collisions. The ten disputed bytes remain opaque. Physics and writes remain open.
+
+Release verification passed 35 CTest targets and 193 offline Python tests. The installed CLI repeated the original chain and motion dependency checks. AddressSanitizer and UndefinedBehaviorSanitizer reported no diagnostic on 3,488 strict prefixes and 20,000 single-byte mutations of the chains. Generated tests cover ambiguity, bad offsets, overlaps, version mismatches and truncated records.
+
+The [asset review](docs/research/ASSET_VALIDATION.md) compares 66 upstream trees, 30 schemas and the archive with prior loose inputs. No schema or upstream snapshot changed. The [bank checks](docs/development/RESOURCE_MOUNTS.md#original-bank-checks) now cover 18 original banks including nonzero UVAR pointers. Five RE3 banks resolved all list rows in reconstructed mounts. UVAR targets and an original nonzero JMAP pointer are still missing.
+
+### Next validation work
+
+1. Start with the seven TEX.34 controls. Check the 40-byte header and every image and mip extent independently before enabling decoding. Preserve the legacy readers.
+2. Use original relative paths to close one bank graph with its UVAR and verify motion selection. Keep the Resistance names separate. Leave the three disputed vector encodings unsupported.
+3. For physics, obtain a known nonzero collision filter and controlled joint transforms before assigning hit flags or applying JCNS drivers. The current reader reports candidates only. Keep the RT manager differences and the existing RE2 CRC questions separate.
+
 ## Checkpoint after PR #45
 
 Base [ca471bc](https://github.com/REClone-ART/REClone/commit/ca471bc497106ecae452e23de5d522c1487708aa) merged the bank reader. All 62 upstream default branch heads matched the previous review. [The new loader](https://github.com/REClone-ART/REClone/commit/7c095d85bc934affccf7d212e0f1e77994db75ba) extends the native dependency API and `resource deps` with RE3 MOTBANK.3 to MOTLIST.99 traversal. It keeps JMAP and UVAR as indexed leaves. No new runtime dependency, upstream source copy or game file was added.

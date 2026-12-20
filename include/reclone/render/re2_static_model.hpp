@@ -47,6 +47,7 @@ struct StaticMaterial
     std::string master;
     std::map<std::string, std::string> textures;
     std::map<std::string, std::vector<float>> parameters;
+    std::uint32_t name_hash = 0, shader_type = 0, flags = 0; // Stored values, no shader execution.
 };
 
 struct Re2StaticModel
@@ -71,6 +72,11 @@ enum class StaticProfile { Re2Legacy, Re3Legacy };
     std::span<const std::byte> mdf, StaticProfile profile);
 [[nodiscard]] Re2StaticModel read_legacy_static_model(
     std::span<const std::byte> mesh, std::span<const std::byte> mdf, StaticProfile profile);
+
+// MDF2.21 with empty GPBF tables. Supply mesh slots to require an exact,
+// one-to-one name match and return rows in mesh order. Otherwise use file order.
+[[nodiscard]] std::vector<StaticMaterial> read_re3_rt_materials(
+    std::span<const std::byte> mdf, std::span<const std::string> mesh_slots = {});
 
 // MDF2.10 rows in file order. Texture and render-target names are references only.
 [[nodiscard]] std::vector<StaticMaterial> read_re2_materials(std::span<const std::byte> mdf);

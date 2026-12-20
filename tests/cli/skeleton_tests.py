@@ -81,6 +81,39 @@ def rt_mesh():
     return data
 
 
+def material_mesh():
+    data = rt_mesh()
+    struct.pack_into("<H", data, 18, 4)
+    data[129] = 2
+    data[280] = 1
+    struct.pack_into("<2H", data, 784, 3, 0)
+    struct.pack_into("<4Q16s", data, 816, 848, 850, 856, 861, b"a\0child\0root\0b\0")
+    return data
+
+
+def rt_materials(names=("a", "b")):
+    # Two 80-byte rows, two texture slots in the first, no textures in the second.
+    data = bytearray(288)
+    struct.pack_into("<4sHHQ", data, 0, b"MDF\0", 1, 2, 0)
+
+    def label(value):
+        at = len(data)
+        data.extend((value + "\0").encode("utf-16le"))
+        return at
+
+    labels = [label(name) for name in names]
+    master = label("Library/Model.mmtr")
+    key = label("Tint")
+    for i, (slot, path) in enumerate((("Color", "Test/Color.tex"), ("Mask", "Test/Mask.rtex"))):
+        struct.pack_into("<Q8xQQ", data, 176+32*i, label(slot), label(path), 0)
+    for i in range(2):
+        struct.pack_into("<Q8I5Q", data, 16+80*i, labels[i], 100+i, 16, 1, 2-2*i,
+                         0, 0, 9, 0x80000000, 240+24*i, 176+64*i, 288, len(data), master)
+        struct.pack_into("<Q8xIHH", data, 240+24*i, key, 4, 3, 0)
+        data.extend(struct.pack("<4f", 0, 0.125, 0.5, i))
+    return data
+
+
 class Skeleton(unittest.TestCase):
     def run_mesh(self, data, profile="re2-legacy", vertex="1", fail=False):
         with tempfile.TemporaryDirectory() as work:
@@ -173,6 +206,49 @@ class Skeleton(unittest.TestCase):
             data = (rt_mesh() + bytes(16))[:size]
             struct.pack_into("<I", data, 8, size)
             self.run_mesh(data, "re3-rt", fail=True)
+
+    def test_rt_material_binding(self):
+        with tempfile.TemporaryDirectory() as work:
+            model = Path(work) / "model.mesh.2109108288"
+            material = Path(work) / "model.mdf2.21"
+            model.write_bytes(material_mesh())
+            material.write_bytes(rt_materials())
+            options = ["--profile", "re3-rt"]
+            args = [cli, "asset", "skeleton", model, *options, "--material", material, "--vertex", "6"]
+            bound = json.loads(subprocess.check_output(args))
+            direct = json.loads(subprocess.check_output([cli, "asset", "materials", material, *options]))
+            self.assertEqual(bound["materials"], list(reversed(direct["materials"])))
+            self.assertEqual(bound["material_names"], ["b", "a"])
+            self.assertEqual([m["mdf_index"] for m in bound["materials"]], [1, 0])
+            self.assertEqual(bound["draw_ranges"][1]["material_slot"], 1)
+            self.assertEqual(bound["materials"][0]["textures"], {})
+            row = bound["materials"][1]
+            self.assertEqual(row["master"], "natives/stm/library/model.mmtr.2109101635")
+            self.assertEqual(row["textures"], {"Color": "natives/stm/test/color.tex.34",
+                                                "Mask": "natives/stm/test/mask.rtex.5"})
+            self.assertEqual(row["properties"]["Tint"], [0.125, 0.5, 0])
+            self.assertEqual((row["name_hash"], row["shader_type"], row["flags"]), (100, 9, 0x80000000))
+            self.assertEqual(material.read_bytes(), rt_materials())
+            self.assertEqual(model.read_bytes(), material_mesh())
+
+            def reject(data):
+                material.write_bytes(data)
+                run = subprocess.run(args, capture_output=True, timeout=15)
+                self.assertEqual(run.returncode, 1, run.stderr)
+                self.assertFalse(run.stdout)
+                self.assertEqual(material.read_bytes(), data)
+
+            reject(rt_materials(("a", "A")))
+            reject(rt_materials(("a", "a")))
+            reject(rt_materials()[:-1])
+            reject(rt_materials()+b"\0")
+            for offset, fmt, value in ((6, "H", 1), (40, "I", 1), (44, "I", 1), (56, "Q", 176),
+                                       (64, "Q", 175), (72, "Q", 289), (80, "Q", 2**64-1),
+                                       (144, "Q", 176), (200, "Q", 9), (256, "I", 8), (260, "I", 5)):
+                with self.subTest(offset=offset):
+                    bad = rt_materials()
+                    struct.pack_into("<"+fmt, bad, offset, value)
+                    reject(bad)
 
     def test_bad_mesh(self):
         for at, fmt, value in [(48, "Q", 0), (208, "Q", 2**64-1), (292, "I", 257),

@@ -167,6 +167,7 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         match.layout = "mdf2-" + std::to_string(version);
         if (version == 10) match.candidates = {"RE2", "DMC5"};
         if (version == 13) match.candidates = {"RE3", "RE Resistance"};
+        if (version == 21) match.candidates = {"RE2RT", "RE3RT", "RE7RT"};
     }
     if (match.candidates.empty()) throw std::runtime_error("Unsupported legacy render asset version.");
     if (prefix.size() < match.header_size || prefix.size() > file_size)
@@ -236,7 +237,8 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         // The signed 16-bit header revision is independent of the .mdf2 suffix.
         field("revision_raw", "u16");
         const auto count = field("material_count", "u16");
-        if (count > 32767 || count > (file_size - match.header_size) / 64)
+        const auto stride = version == 21 ? 80u : 64u;
+        if (count > 32767 || count > (file_size - match.header_size) / stride)
             throw std::runtime_error("Invalid material table extent.");
         field("options_raw", "u64");
     }

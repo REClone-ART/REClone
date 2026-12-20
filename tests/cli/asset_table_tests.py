@@ -298,10 +298,11 @@ class AssetTables(unittest.TestCase):
             path.write_bytes(data)
             self.invoke("identify", path, code=1)
 
-    def test_legacy_material_headers(self):
-        for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"])):
+    def test_material_headers(self):
+        for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"]),
+                                   (21, ["RE2RT", "RE3RT", "RE7RT"])):
             path = self.root / f"sample.mdf2.{suffix}"
-            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(128)
+            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(160 if suffix == 21 else 128)
             path.write_bytes(data)
             report = self.invoke("identify", path)
             self.assertFalse(report["version_in_header"])

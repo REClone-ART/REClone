@@ -61,6 +61,14 @@ The material check read 17 original MDF2.21 files. All 118 rows matched an indep
 
 [Generated tests](../../tests/cli/skeleton_tests.py) cover two draws with padding, nonidentity bone and material remaps, the implicit last influence, zero texture counts and malformed tables. A local AddressSanitizer and UndefinedBehaviorSanitizer harness tested every proper prefix and single-bit change of the generated pair, plus selected single-bit changes in the private controls. It tried 167,242 inputs, with 69,264 structurally accepted and no sanitizer diagnostic. This is a memory-safety check on those paths only.
 
+### RT motion directories
+
+An independent Python read compared [native directory output](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) with 109 distinct MOTLIST.524 files from 120 occurrences. Two lists had no slots. All 4,055 slots agreed on number, kind and offset. There were 2,507 empty slots, 234 tree entries and 1,314 motion entries. The latter included 71 aliases. Within each list, repeated offsets referred to a single parsed motion.
+
+Across 1,243 distinct embedded motions the two reads agreed on names, frame counts, playback rates, bone counts, 217,596 bone clips and 423,422 channel tracks. There were 59 local skeletons. The remaining 1,184 motions ended at their aligned skeleton offset and stayed unresolved.
+
+The standalone MOT.492 supplied 189 bones and 186 animated joints across 366 channel tracks. All animated indices and hashes agreed with the local table. The tested MESH.2109108288 shared 187 bone names and all their immediate parent names. Of the animated joints, 184 matched by name. Two remained unmatched. These checks cover directories and skeleton comparisons only.
+
 ### RT material texture coverage
 
 A separate pass reconstructed an STM directory from original TEX.34 and RTEX.5 files. Several files arrived without their full directory. Each resident file was placed at its declared material path. Retained directory suffixes agreed. Where the basename alone was ambiguous, the reconstruction used the requested virtual path. All four streaming pairs matched on all 29 shared mip records. Two larger files added one level each. The two additional BC7 pairs (DXGI 98 and 99) each supplied a 2,048 and a 1,024 pixel level above seven resident levels starting at 512 pixels. This tests a reconstructed mount, without establishing the original install locations or load order.

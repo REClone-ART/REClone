@@ -13,6 +13,7 @@
 #include "reclone/render/legacy_skeleton.hpp"
 #include "reclone/resource/chain.hpp"
 #include "reclone/resource/legacy_directories.hpp"
+#include "reclone/resource/re3_rt_motion.hpp"
 #include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
 
@@ -23,6 +24,7 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
+#include <map>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -251,11 +253,84 @@ void describe_chain(const resource::ChainDirectory& d, Json& result, std::vector
     }
 }
 
+Json inspect_rt_motion(const std::filesystem::path& path, const std::optional<std::filesystem::path>& mesh)
+{
+    const bool list = path.filename().string().ends_with(".motlist.524");
+    if (list && mesh) throw std::runtime_error("RT mesh comparison requires a standalone MOT.492.");
+    const auto data = input(path, list ? ".motlist.524" : ".mot.492", 128u << 20);
+    const auto bytes = std::as_bytes(std::span(data));
+    if (core::BinaryReader(bytes).read_u32() != (list ? 524u : 492u))
+        throw std::runtime_error("RT motion suffix mismatch.");
+    const auto directory = resource::read_re3_rt_motion_directory(bytes);
+    Json result = {{"profile", "re3-rt"}, {"evidence", "directory"}, {"motions", Json::array()}};
+    for (const auto& m : directory.motions)
+        result["motions"].push_back({{"offset", m.offset}, {"name", m.name}, {"frames", m.frames},
+            {"fps", m.fps}, {"bones", m.bone_count}, {"clips", m.clips.size()}, {"tracks", m.track_count},
+            {"skeleton", m.bones.empty() ? "unresolved" : "local"}});
+    if (list)
+    {
+        using Kind = resource::RtMotionSlot::Kind;
+        result["list_name"] = directory.list_name;
+        result["base_list_path"] = directory.base_list_path;
+        result["slots"] = Json::array();
+        std::size_t empty = 0, trees = 0;
+        for (const auto& slot : directory.slots)
+        {
+            empty += slot.kind == Kind::empty;
+            trees += slot.kind == Kind::tree;
+            Json row = {{"offset", slot.offset}, {"number", slot.number},
+                        {"kind", slot.kind == Kind::empty ? "empty" : slot.kind == Kind::tree ? "tree" : "motion"}};
+            if (slot.motion_index) row["motion_index"] = *slot.motion_index;
+            result["slots"].push_back(std::move(row));
+        }
+        result["empty_slots"] = empty;
+        result["tree_slots"] = trees;
+        return result;
+    }
+
+    const auto& motion = directory.motions.front();
+    auto& summary = result["motions"][0];
+    for (const auto& bone : motion.bones)
+    {
+        summary["bone_names"].push_back(bone.name);
+        summary["bone_parents"].push_back(bone.parent);
+    }
+    for (const auto& clip : motion.clips) summary["animated_joints"].push_back(clip.joint);
+    if (mesh)
+    {
+        const auto raw = input(*mesh, ".mesh.2109108288", 128u << 20);
+        const auto model = render::read_skinned_model(std::as_bytes(std::span(raw)), 2109108288u);
+        std::map<std::string, std::string> parents;
+        for (const auto& bone : model.bones)
+        {
+            const auto parent = bone.parent < 0 ? std::string{} : model.bones.at(bone.parent).name;
+            if (!parents.emplace(bone.name, parent).second) throw std::runtime_error("Ambiguous RT mesh bone.");
+        }
+        Json missing = Json::array(), mismatch = Json::array(), animated = Json::array();
+        for (const auto& bone : motion.bones)
+        {
+            const auto it = parents.find(bone.name);
+            if (it == parents.end()) missing.push_back(bone.name);
+            else if (it->second != (bone.parent < 0 ? std::string{} : motion.bones.at(bone.parent).name))
+                mismatch.push_back(bone.name);
+        }
+        for (const auto& clip : motion.clips)
+            if (!parents.contains(motion.bones[clip.joint].name)) animated.push_back(motion.bones[clip.joint].name);
+        result["matched_names"] = motion.bones.size() - missing.size();
+        result["unmatched_names"] = std::move(missing);
+        result["parent_mismatches"] = std::move(mismatch);
+        result["matched_animated_names"] = motion.clips.size() - animated.size();
+        result["unmatched_animated_names"] = std::move(animated);
+    }
+    return result;
+}
+
 Json inspect_directory(const std::filesystem::path& path, std::string_view profile,
                        const std::optional<std::filesystem::path>& mesh)
 {
+    if (profile == "re3-rt") return inspect_rt_motion(path, mesh);
     const bool re2 = profile == "re2-legacy";
-    if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected a legacy RE2 or RE3 profile.");
+    if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected re2-legacy, re3-legacy or re3-rt.");
     const auto name = path.filename().string();
     const auto effect = re2 ? ".efx.1769669" : ".efx.2228526";
     const auto master = re2 ? ".mmtr.1808160001" : ".mmtr.1905100741";

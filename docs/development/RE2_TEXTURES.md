@@ -1,19 +1,20 @@
-# Decode an RE2 BC7 texture
+# Decode legacy RE2 and RE3 textures
 
-Use the [build instructions](../../README.md#requirements) and files from your own extraction. Both commands are read-only. Either file can be inspected on its own.
+Use the [build instructions](../../README.md#requirements) and files from your own extraction. These commands are read-only. Either file can be inspected on its own. The suffix must agree with the header and both files must have the same version.
 
 ```bash
 ./build/apps/cli/reclone metadata texture sample.tex.10
 ./build/apps/cli/reclone metadata texture sample.tex.10 --streaming streaming/sample.tex.10
+./build/apps/cli/reclone metadata texture sample.tex.190820018 --streaming streaming/sample.tex.190820018
 ```
 
-The [C++ reader](../../src/render/re2_texture.cpp) returns one tightly packed RGBA8 buffer per mip, largest first. The CLI reports dimensions and the SHA-256 of each decoded buffer. It writes no images. DXGI 98 is BC7 UNORM. DXGI 99 is BC7 UNORM sRGB. Bytes retain their source encoding. Only RGB needs sRGB interpretation for format 99. The material slot determines how the channels are used.
+The [C++ reader](../../src/render/re2_texture.cpp) returns one tightly packed RGBA8 buffer per mip, largest first. Use `read_legacy_texture` with version 10 or 190820018. The existing `read_re2_texture` API still requires version 10. The CLI reports dimensions and the SHA-256 of each decoded buffer. It writes no images. RE3 DXGI 28 stores uncompressed RGBA8. DXGI 71/72 use BC1 and 98/99 use BC7. Formats 72 and 99 retain sRGB encoding in RGB. BC1 preserves transparent pixels. DXGI 80 uses unsigned BC4 and expands to (R, 0, 0, 255). The material slot determines how the channels are used.
 
 ## Streaming rules
 
-The observed base files advertise a streaming sibling with flag 1. Each matching higher-resolution file has flag 0 and contains a complete chain with one extra level at the front. The API accepts a pair only when the format, flags, level counts, dimensions and compressed bytes of **every shared level** agree. It selects the complete larger chain. Concatenation would duplicate the smaller levels. The first file's flag is reported as `streaming_flag`. Only a successful two-file comparison sets `paired`.
+The observed base files advertise a streaming sibling with bit 0 set. Each matching higher-resolution file clears bit 0 and contains a complete chain with one extra level at the front. The API accepts a pair only when the format, texture type, dimensions and stored bytes of **every shared level** agree. It selects the complete larger chain. Concatenation would duplicate the smaller levels. The first file's flag is reported as `streaming_flag`. Only a successful two-file comparison sets `paired`.
 
-Supported inputs are legacy TEX.10 files with a single 2D image, depth 1, no cube marker, swizzle word 0xffffffff, flags 0 or 1, dimensions up to 4096 and tightly packed 16-byte BC7 blocks. The CLI caps each input at 32 MiB. The reader validates the 32-byte header, all 16-byte mip records, pitch, file extent and block mode bits. Mip chains may end before 1×1. Other variants need separate evidence.
+Supported inputs are legacy TEX.10 and TEX.190820018 files with a single 2D image, depth 1, no cube marker, swizzle word 0xffffffff, dimensions up to 4096 and tightly packed rows. Block sizes are 8 bytes for BC1/BC4 and 16 bytes for BC7. RE3 RGBA8 uses 4 bytes per pixel. TEX.10 accepts only flags 0 and 1. TEX.190820018 also permits the [texture type](../../third_party/references/asset_formats/file_handlers/tex/flags.py) in bits 7 through 11. The type must agree across both files in a pair. The CLI caps each input at 32 MiB. The reader validates the 32-byte header, all 16-byte mip records, pitch, file extent and BC7 mode bits. Mip chains may end before 1×1. Other variants need separate evidence.
 
 ## Source selection and compatibility
 
@@ -26,3 +27,7 @@ Four private pairs covered two color/metal maps and two normal/roughness maps. E
 A separate private MMTR.1808160001 sample matched the [RE2 MDF2.10 association](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L258-L265), [SDF profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/sdf/profiles/re_engine_profiles.py#L283-L289) and [uniform header](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/sdf/sdf_file.py#L193-L243). Four targets each declared 272 program records of 264 bytes. All 1,088 name pointers resolved to terminated strings between the table end and shader data. The four targets repeated the same name offsets. This was an offline structural check. The texture reader does not load or execute shaders.
 
 The [static model reader](RE2_STATIC_MODELS.md#vertex-attributes) supplies both UV sets and tangent frames. The [material loader](RE2_STATIC_MODELS.md#load-material-textures) binds both pairs of maps. Rendering checks are still needed to verify the complete sample surface. Keep game inputs and generated images out of Git.
+
+Independent checks covered 51 distinct TEX.10 files, 372 stored mip levels and ten streaming pairs. BC4 red and BC7 RGBA agreed with Pillow exactly. BC1 alpha agreed exactly and RGB rounding differed by at most one level per channel.
+
+For TEX.190820018 the same checks covered 20 distinct inputs with 84 stored levels and two streaming pairs. Raw RGBA8 bytes matched the two uncompressed inputs. The decoder rejected nine other inputs as expected. Four 2D BC6H files, two BC6H cubemaps, one floating-point lookup table and two volume textures require separate handling to preserve their precision or dimensions.

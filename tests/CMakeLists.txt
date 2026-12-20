@@ -266,3 +266,16 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     )
     set_tests_properties(reclone_static_model_tests PROPERTIES TIMEOUT 120)
 endif()
+
+add_executable(reclone_skin_tests render/skin_tests.cpp)
+target_link_libraries(reclone_skin_tests PRIVATE reclone_core)
+add_test(NAME reclone_skin_tests COMMAND reclone_skin_tests)
+
+if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_directory_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/directory_tests.py"
+                --cli "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_skeleton_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/skeleton_tests.py"
+                --cli "$<TARGET_FILE:reclone_cli>")
+endif()

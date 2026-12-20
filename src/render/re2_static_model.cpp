@@ -1,5 +1,5 @@
 #include "reclone/render/re2_static_model.hpp"
-#include "reclone/core/binary_reader.hpp"
+#include "mesh_streams.hpp"
 #include "reclone/resource/game_profile.hpp"
 #include "reclone/resource/format_versions.hpp"
 #include "reclone/resource/path.hpp"
@@ -14,48 +14,7 @@ namespace reclone::render
 {
 namespace
 {
-using Bytes = std::span<const std::byte>;
-using core::BinaryReader;
-
-void require(bool ok, const char* message)
-{
-    if (!ok) throw std::runtime_error(message);
-}
-
-// Every table is relative to the file. Check both ends before converting to
-// size_t. Advance the lower bound only for physically consecutive sections.
-BinaryReader section(Bytes bytes, std::uint64_t offset, std::uint64_t size)
-{
-    require(offset <= bytes.size() && size <= bytes.size() - offset, "Invalid asset section extent.");
-    return BinaryReader(bytes.subspan(static_cast<std::size_t>(offset), static_cast<std::size_t>(size)));
-}
-
-std::string label(Bytes bytes, std::uint64_t offset, bool wide)
-{
-    require(offset < bytes.size() && (!wide || offset % 2 == 0), "Invalid asset string offset.");
-    BinaryReader reader(bytes.subspan(static_cast<std::size_t>(offset)));
-    std::string result;
-    for (unsigned i = 0; i < 1024; ++i)
-    {
-        const auto c = wide ? reader.read_u16() : reader.read_u8();
-        if (c == 0 && !result.empty()) return result;
-        require(c >= 32 && c <= 126, "Expected a nonempty ASCII asset label.");
-        result.push_back(static_cast<char>(c));
-    }
-    throw std::runtime_error("Unterminated or oversized asset label.");
-}
-
-float scalar(BinaryReader& reader)
-{
-    const auto value = reader.read_f32();
-    require(std::isfinite(value), "Nonfinite asset value.");
-    return value;
-}
-
-Position position(BinaryReader& reader)
-{
-    return {scalar(reader), scalar(reader), scalar(reader)};
-}
+using namespace mesh_detail;
 
 std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix)
 {
@@ -198,49 +157,6 @@ void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t c
     }
 }
 
-struct Geometry
-{
-    std::uint64_t elements;
-    std::uint64_t vertices;
-    std::uint64_t indices;
-    std::uint32_t vertex_bytes;
-    std::uint32_t index_bytes;
-};
-
-Geometry buffers(Bytes mesh, std::uint64_t offset)
-{
-    auto info = section(mesh, offset, 48);
-    Geometry g{info.read_u64(), info.read_u64(), info.read_u64(), info.read_u32(), info.read_u32()};
-    require(info.read_u16() == 4 && info.read_u16() == 4 && g.elements >= offset + 48,
-            "Unsupported vertex element layout.");
-    (void)section(mesh, g.elements, 32);
-    (void)section(mesh, g.vertices, g.vertex_bytes);
-    (void)section(mesh, g.indices, g.index_bytes);
-    require(g.elements + 32 <= g.vertices && g.vertices + g.vertex_bytes <= g.indices && g.index_bytes % 2 == 0,
-            "Overlapping or misaligned mesh buffers.");
-    return g;
-}
-
-float uv_component(BinaryReader& reader)
-{
-    // IEEE 754 binary16. Every finite value is exactly representable in float.
-    const auto bits = reader.read_u16();
-    const int exponent = (bits >> 10) & 31;
-    const int fraction = bits & 1023;
-    require(exponent != 31, "Nonfinite mesh texture coordinate.");
-    const auto value = exponent == 0 ? std::ldexp(static_cast<float>(fraction), -24)
-                                     : std::ldexp(static_cast<float>(1024 + fraction), exponent - 25);
-    return (bits & 0x8000) ? -value : value;
-}
-
-std::array<float, 3> direction(BinaryReader& reader, std::array<std::int8_t, 4>& packed)
-{
-    for (auto& component : packed) component = reader.read_i8();
-    // SNORM8 maps both -128 and -127 to -1. Preserve W separately.
-    auto snorm = [](std::int8_t value) { return std::max(-1.0f, value / 127.0f); };
-    return {snorm(packed[0]), snorm(packed[1]), snorm(packed[2])};
-}
-
 void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
                    std::uint32_t vertices, Position minimum, Position maximum)
 {
@@ -283,63 +199,6 @@ void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
         vertex.uv1 = {uv_component(reader), uv_component(reader)};
 }
 
-std::uint32_t read_draws(Re2StaticModel& model, Bytes mesh, std::uint64_t lod, std::uint64_t remap,
-                         const Geometry& g, std::uint16_t draw_count)
-{
-    auto level = section(mesh, lod, 16);
-    const auto groups = level.read_u8();
-    level.skip(7);
-    const auto table = level.read_u64();
-    auto offsets = section(mesh, table, groups * 8);
-    require(groups && table >= lod + 16, "Invalid LOD group table.");
-    auto indices = section(mesh, g.indices, g.index_bytes);
-    std::uint64_t end = table + groups * 8;
-    std::uint32_t vertices = 0;
-    for (unsigned group = 0; group < groups; ++group)
-    {
-        const auto start = offsets.read_u64();
-        auto info = section(mesh, start, 16);
-        const auto id = info.read_u8();
-        const auto count = info.read_u8();
-        info.skip(6);
-        const auto vertex_count = info.read_u32();
-        const auto index_count = info.read_u32();
-        require(count && start >= end && vertex_count && vertex_count <= g.vertex_bytes / 28 - vertices,
-                "Invalid mesh group extent or vertex count.");
-        auto rows = section(mesh, start + 16, count * 16);
-        end = start + 16 + count * 16;
-        require(end <= remap, "Mesh group overlaps material table.");
-        const auto first = indices.position() / 2;
-        for (unsigned j = 0; j < count; ++j)
-        {
-            const auto slot = rows.read_u16();
-            require(slot < model.materials.size() && rows.read_u16() == 0, "Invalid draw material or flags.");
-            const auto size = rows.read_u32();
-            const auto source = rows.read_u32();
-            const auto base = rows.read_u32();
-            const auto next = j + 1 == count ? vertices + vertex_count :
-                              section(mesh, start + 16 + (j + 1) * 16 + 12, 4).read_u32();
-            require((j || base == vertices) && base < next && next <= vertices + vertex_count,
-                    "Invalid draw vertex range.");
-            require(size && size % 3 == 0 && source == indices.position() / 2 && size <= indices.remaining() / 2,
-                    "Invalid draw index range.");
-            model.draws.push_back({id, slot, static_cast<std::uint32_t>(model.indices.size()),
-                                   size, base, next - base});
-            for (std::uint32_t k = 0; k < size; ++k)
-            {
-                const auto local = indices.read_u16();
-                require(local < next - base, "Draw index outside local vertex range.");
-                model.indices.push_back(local);
-            }
-            // Source draws occupy an even number of words. Padding is not a triangle index.
-            if (size % 2) require(indices.read_u16() == 0, "Nonzero draw padding.");
-        }
-        require(indices.position() / 2 - first == index_count, "Group index count mismatch.");
-        vertices += vertex_count;
-    }
-    require(indices.eof() && model.draws.size() == draw_count, "Unaccounted draw or index data.");
-    return vertices;
-}
 } // namespace
 
 Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
@@ -378,8 +237,10 @@ Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
     Re2StaticModel model{};
     bind_materials(model, mesh, mdf, slots, remap, strings, buffer);
     const auto geometry = buffers(mesh, buffer);
-    const auto vertices = read_draws(model, mesh, lod, remap, geometry, draws);
-    read_vertices(model, mesh, geometry, vertices, minimum, maximum);
+    DrawReader reader{section(mesh, geometry.indices, geometry.index_bytes), 0, geometry.vertex_bytes / 28, slots};
+    reader.read(mesh, lod, remap, model.draws, model.indices);
+    require(reader.indices.eof() && model.draws.size() == draws, "Unaccounted draw or index data.");
+    read_vertices(model, mesh, geometry, reader.vertices, minimum, maximum);
     return model;
 }
 } // namespace reclone::render

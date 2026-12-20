@@ -27,13 +27,26 @@ struct Level
 struct Chain
 {
     std::uint32_t format;
+    std::uint32_t texture_type;
     bool streaming_flag;
     std::vector<Level> levels;
 };
 
-Chain inspect(Bytes file)
+std::size_t block_size(std::uint32_t format)
 {
-    (void)resource::read_legacy_render_header("tex", 10, file, file.size());
+    switch (format)
+    {
+    case 71: case 72: case 80: return 8;
+    case 98: case 99: return 16;
+    default: throw std::runtime_error("Unsupported legacy texture compression format.");
+    }
+}
+
+Chain inspect(Bytes file, std::uint32_t version)
+{
+    if (version != 10 && version != 190820018)
+        throw std::runtime_error("Unsupported legacy texture version.");
+    (void)resource::read_legacy_render_header("tex", version, file, file.size());
     core::BinaryReader data(file);
     data.seek(8);
     std::uint32_t width = data.read_u16();
@@ -45,21 +58,27 @@ Chain inspect(Bytes file)
     const auto swizzle = data.read_u32();
     const auto cube = data.read_u32();
     const auto flags = data.read_u32();
-    if (depth != 1 || images != 1 || cube || swizzle != 0xffffffffu || flags > 1 ||
-        (format != 98 && format != 99) || width > 4096 || height > 4096)
-        throw std::runtime_error("Expected a supported 2D BC7 TEX.10 layout.");
+    // RE3 also carries a five-bit texture type at bits 7-11. It must
+    // survive selection of a higher resolution sibling unchanged.
+    const auto allowed_flags = version == 10 ? 1u : 0xf81u;
+    if (depth != 1 || images != 1 || cube || swizzle != 0xffffffffu || (flags & ~allowed_flags) ||
+        width > 4096 || height > 4096)
+        throw std::runtime_error("Expected a supported legacy 2D texture layout.");
 
-    Chain chain{format, flags == 1, {}};
+    const bool raw = version == 190820018 && format == 28;
+    const auto stride = raw ? 4u : block_size(format);
+    Chain chain{format, flags >> 7, (flags & 1u) != 0, {}};
     std::size_t next = 32 + 16 * count;
     for (unsigned i = 0; i < count; ++i)
     {
         const auto offset = data.read_u64();
         const auto pitch = data.read_u32();
         const auto size = data.read_u32();
-        const auto row = ((width + 3) / 4) * 16;
-        if (offset != next || pitch != row || size != row * ((height + 3) / 4) ||
+        const auto row = (raw ? width : (width + 3) / 4) * stride;
+        const auto rows = raw ? height : (height + 3) / 4;
+        if (offset != next || pitch != row || size != row * rows ||
             next > file.size() || size > file.size() - next)
-            throw std::runtime_error("Invalid BC7 mip extent or pitch.");
+            throw std::runtime_error("Invalid texture mip extent or pitch.");
         chain.levels.push_back({width, height, file.subspan(next, size)});
         next += size;
         if (width == 1 && height == 1 && i + 1 < count)
@@ -71,20 +90,43 @@ Chain inspect(Bytes file)
     return chain;
 }
 
-TextureMip decode(const Level& level)
+TextureMip decode(const Level& level, std::uint32_t format)
 {
     TextureMip mip{level.width, level.height, {}};
     mip.rgba.resize(static_cast<std::size_t>(level.width) * level.height * 4);
-    std::array<std::uint8_t, 64> tile{};
+    if (format == 28)
+    {
+        std::ranges::copy(level.blocks, std::as_writable_bytes(std::span(mip.rgba)).begin());
+        return mip;
+    }
+    alignas(8) std::array<std::uint8_t, 64> tile{};
+    const auto stride = block_size(format);
+    // bcdec reads native words. The public input span may be unaligned.
+    alignas(8) std::array<std::byte, 16> block{};
     auto blocks = level.blocks;
     for (std::uint32_t y = 0; y < level.height; y += 4)
     {
         for (std::uint32_t x = 0; x < level.width; x += 4)
         {
-            // A BC7 mode is selected by the first set bit of byte zero.
-            if (blocks.front() == std::byte{0}) throw std::runtime_error("Missing BC7 mode bit.");
-            bcdec_bc7(blocks.data(), tile.data(), 16);
-            blocks = blocks.subspan(16);
+            std::copy_n(blocks.begin(), stride, block.begin());
+            if (format == 80)
+            {
+                std::array<std::uint8_t, 16> red{};
+                bcdec_bc4(block.data(), red.data(), 4);
+                for (std::size_t i = 0; i < red.size(); ++i)
+                {
+                    tile[i * 4] = red[i];
+                    tile[i * 4 + 3] = 255;
+                }
+            }
+            else if (format == 71 || format == 72)
+                bcdec_bc1(block.data(), tile.data(), 16);
+            else
+            {
+                if (block.front() == std::byte{0}) throw std::runtime_error("Missing BC7 mode bit.");
+                bcdec_bc7(block.data(), tile.data(), 16);
+            }
+            blocks = blocks.subspan(stride);
             const auto bytes = std::min(4u, level.width - x) * 4;
             for (std::uint32_t j = 0; j < std::min(4u, level.height - y); ++j)
                 std::copy_n(tile.data() + j * 16, bytes, mip.rgba.data() + ((y + j) * level.width + x) * 4);
@@ -94,16 +136,17 @@ TextureMip decode(const Level& level)
 }
 } // namespace
 
-Re2Texture read_re2_texture(Bytes base, Bytes streaming)
+LegacyTexture read_legacy_texture(Bytes base, std::uint32_t version, Bytes streaming, std::size_t max_rgba_bytes)
 {
-    auto chain = inspect(base);
+    auto chain = inspect(base, version);
     const bool advertised = chain.streaming_flag;
     if (!streaming.empty())
     {
-        auto high = inspect(streaming);
+        auto high = inspect(streaming, version);
         if (!advertised || high.streaming_flag || high.format != chain.format ||
+            high.texture_type != chain.texture_type ||
             high.levels.size() != chain.levels.size() + 1)
-            throw std::runtime_error("Incompatible BC7 streaming pair.");
+            throw std::runtime_error("Incompatible texture streaming pair.");
         for (std::size_t i = 0; i < chain.levels.size(); ++i)
         {
             const auto& a = chain.levels[i];
@@ -113,8 +156,19 @@ Re2Texture read_re2_texture(Bytes base, Bytes streaming)
         }
         chain = std::move(high);
     }
-    Re2Texture result{chain.format, advertised, {}};
-    for (const auto& level : chain.levels) result.levels.push_back(decode(level));
+    for (const auto& level : chain.levels)
+    {
+        const auto size = static_cast<std::size_t>(level.width) * level.height * 4;
+        if (size > max_rgba_bytes) throw std::runtime_error("Decoded texture budget exceeded.");
+        max_rgba_bytes -= size;
+    }
+    LegacyTexture result{chain.format, advertised, {}};
+    for (const auto& level : chain.levels) result.levels.push_back(decode(level, chain.format));
     return result;
+}
+
+Re2Texture read_re2_texture(Bytes base, Bytes streaming, std::size_t max_rgba_bytes)
+{
+    return read_legacy_texture(base, 10, streaming, max_rgba_bytes);
 }
 } // namespace reclone::render

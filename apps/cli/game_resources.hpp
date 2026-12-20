@@ -7,7 +7,7 @@
 
 namespace reclone::cli
 {
-nlohmann::json texture_summary(const render::Re2Texture& decoded, bool paired);
+nlohmann::json texture_summary(const render::LegacyTexture& decoded, bool paired);
 const nlohmann::json& game_catalog();
 std::string read_offline_table(const std::filesystem::path& root, const std::string& name,
                                const nlohmann::json& catalog);

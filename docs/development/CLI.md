@@ -2,7 +2,7 @@
 
 Start with the [build steps](../../README.md#requirements). Run examples from the repository root. See [offline resources](OFFLINE_METADATA.md) for the bundled options and examples without downloads.
 
-For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
+For local assets, see [skeletal mesh decoding](LEGACY_SKINNING.md) and [directory inspection](LEGACY_DIRECTORIES.md). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
 
 For paired RE2 geometry and material validation, see [static model inspection](RE2_STATIC_MODELS.md).
 

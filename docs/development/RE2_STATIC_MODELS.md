@@ -22,10 +22,10 @@ With `--x64`, each material's `texture_bindings` maps supported slot names to in
 
 | MDF slot | Required TEX.10 encoding |
 | --- | --- |
-| `BaseMetalMap` | BC7 sRGB, DXGI 99 |
-| `NormalRoughnessMap` | BC7 linear, DXGI 98 |
+| `BaseMetalMap` | BC1 or BC7 sRGB, DXGI 72 or 99 |
+| `NormalRoughnessMap` | BC1 or BC7 linear, DXGI 71 or 98 |
 
-The loader resolves canonical keys through the read-only x64 resource catalog. An absent streaming sibling leaves the base chain in use. A present sibling must pass the [streaming checks](RE2_TEXTURES.md#streaming-rules). Missing declared base textures, ambiguous matches, malformed files and incompatible encodings fail the whole request. Slots absent from a material have no binding. Other slots and render targets remain references. Each input texture is limited to 32 MiB. The total selected file budget is 64 MiB per load, bounding decoded RGBA8 storage to 256 MiB.
+The loader resolves canonical keys through the read-only x64 resource catalog. An absent streaming sibling leaves the base chain in use. A present sibling must pass the [streaming checks](RE2_TEXTURES.md#streaming-rules). Missing declared base textures, ambiguous matches, malformed files and incompatible encodings fail the whole request. Slots absent from a material have no binding. When present, the loader also binds TEX.10 files for AlphaTranslucentOcclusionSSSMap, SphereMap, DetailMaskMap, Rain_WetMask and Rec_Rain_WetMask. Missing optional maps, other slots and render targets remain references. Each input texture is limited to 32 MiB. The total selected file budget is 64 MiB per load. A separate 256 MiB decoded RGBA8 limit is checked before allocation.
 
 ## How to read the report
 
@@ -63,4 +63,4 @@ A private non-RT RE2 sample contained 18,225 vertices, 45,873 drawable indices, 
 
 A separate Python read matched all 18,225 decoded attribute records, including 18,204 positive and 21 negative tangent signs. All 45,873 indices remained unchanged. A local conversion check compared every finite binary16 pattern with Python's `struct` decoder. The signed-byte conversion still needs a rendered comparison to establish the original shader convention.
 
-[Generated tests](../../tests/cli/static_model_tests.py) exercise vertex indexing across draws, both signed endpoints, half-precision boundaries, reordered materials, malformed pointers, nonfinite data, missing and duplicate names, unsupported profiles, path traversal, padding and local index bounds. No private asset is needed for testing. A single measured pair cannot establish compatibility across builds. See [BC7 texture decoding](RE2_TEXTURES.md) for separate pixel checks. Material sampling and visible rendering remain open.
+[Generated tests](../../tests/cli/static_model_tests.py) exercise vertex indexing across draws, both signed endpoints, half-precision boundaries, reordered materials, malformed pointers, nonfinite data, missing and duplicate names, unsupported profiles, path traversal, padding and local index bounds. No private asset is needed for testing. A single measured pair cannot establish compatibility across builds. See [Texture decoding](RE2_TEXTURES.md) for separate pixel checks. Material sampling and visible rendering remain open.

@@ -10,6 +10,22 @@ import unittest
 from skeleton_tests import mesh
 
 
+def chain():
+    # Two groups share a terminal string. Only the second group has two nodes.
+    b = bytearray(608)
+    struct.pack_into("<I4s", b, 0, 21, b"chan")
+    struct.pack_into("<7Q5B", b, 16, 0, 240, 0, 304, 0, 112, len(b), 2, 1, 1, 0, 0)
+    b[94:104] = bytes(range(1, 11))
+    struct.pack_into("<Q16xI", b, 112, 0, 17)
+    struct.pack_into("<Q6fIIffBBHI", b, 240, 0, 1, 2, 3, 4, 5, 6, 0xffaa0123,
+                     0x7, 0.125, 0.25, 2, 0, 0, 0x80000001)
+    for i, (start, count) in enumerate([(416, 1), (480, 2)]):
+        struct.pack_into("<QQIB3xI", b, 304 + i * 48, 400, start, 17, count, 0x80000042)
+    b[400:410] = "root\0".encode("utf-16le")
+    struct.pack_into("<f16xI4xBB", b, 544 + 32, 0.5, 0x98765432, 1, 3)
+    return b
+
+
 def motion():
     b = bytearray(256)
     struct.pack_into("<I4sIIQQ", b, 0, 78, b"mot ", 0, 164, 164, 124)
@@ -23,7 +39,7 @@ def motion():
 
 
 class Directories(unittest.TestCase):
-    def run_file(self, suffix, data, game="re3", bad=False, match=False):
+    def run_file(self, suffix, data, game="re3", bad=False, match=False, mesh_data=None):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
             p = folder / ("test." + suffix)
@@ -31,7 +47,7 @@ class Directories(unittest.TestCase):
             args = [cli, "asset", "directory", p, "--profile", game + "-legacy"]
             if match:
                 target = folder / ("a.mesh." + ("1808312334" if game == "re2" else "1902042334"))
-                target.write_bytes(mesh())
+                target.write_bytes(mesh() if mesh_data is None else mesh_data)
                 args += ["--mesh", target]
             run = subprocess.run(args, capture_output=True, timeout=10)
             self.assertEqual(run.returncode, int(bad), run.stderr)
@@ -39,6 +55,82 @@ class Directories(unittest.TestCase):
                 self.assertFalse(run.stdout)
             else:
                 return json.loads(run.stdout)
+
+    def test_chain_directory(self):
+        doc = self.run_file("chain.21", chain(), "re2", match=True)
+        self.assertEqual(doc["header_bytes_94_103"], list(range(1, 11)))
+        self.assertEqual(doc["matched_names"], 2)
+        self.assertEqual(doc["settings"], [{"id": 17, "filter_path": None}])
+        self.assertEqual(doc["collisions"], [{
+            "position": [1, 2, 3], "pair_position": [4, 5, 6],
+            "joint_hash": "0xffaa0123", "pair_joint_hash": "0x00000007",
+            "radius": 0.125, "lerp": 0.25, "shape": 2, "filter_flags": 0x80000001}])
+        self.assertEqual([len(g["nodes"]) for g in doc["groups"]], [1, 2])
+        group = doc["groups"][1]
+        self.assertEqual(group["terminal_name"], "root")
+        self.assertEqual(group["terminal_hash"], "0x80000042")
+        self.assertEqual(group["setting_id"], 17)
+        self.assertEqual(group["nodes"][1], {"angle_mode": 1, "collision_shape": 3,
+                         "collision_radius": 0.5, "constraint_joint_hash": "0x98765432"})
+
+    def test_chain_hash_candidates(self):
+        b = chain()
+        # Case-sensitive MurmurHash3 over UTF-16LE names. Zero means no request.
+        struct.pack_into("<II", b, 272, 0xaba7de3c, 0)  # root
+        struct.pack_into("<I", b, 328, 0xaba7de3c)
+        struct.pack_into("<I", b, 376, 0xf8dfd3bb)  # Root
+        struct.pack_into("<I", b, 596, 0xa3913c81)  # child
+        self.assertNotIn("joint_hashes", self.run_file("chain.21", b, "re2"))
+        doc = self.run_file("chain.21", b, "re2", match=True)
+        self.assertEqual(doc["joint_hashes"], [
+            {"hash": "0xa3913c81", "candidates": 1, "bone_index": 1},
+            {"hash": "0xaba7de3c", "candidates": 1, "bone_index": 0},
+            {"hash": "0xf8dfd3bb", "candidates": 0, "bone_index": None}])
+        duplicate = mesh()
+        duplicate[845:851] = b"root\0\0"
+        doc = self.run_file("chain.21", b, "re2", match=True, mesh_data=duplicate)
+        self.assertEqual(doc["joint_hashes"][1],
+                         {"hash": "0xaba7de3c", "candidates": 2, "bone_index": None})
+
+    def test_chain_optional_tables(self):
+        b = chain() + bytes(248)
+        struct.pack_into("<Q", b, 48, 792)
+        b[75:77] = bytes([1, 1])
+        struct.pack_into("<Q20xB", b, 792, 824, 2)
+        struct.pack_into("<Q", b, 112, 840)
+        b[840:] = "α.cfil\0".encode("utf-16le")
+        b[400:410] = "test\0".encode("utf-16le")
+        doc = self.run_file("chain.21", b, "re2", match=True)
+        self.assertEqual(doc["link_node_counts"], [2])
+        self.assertEqual(doc["wind_count"], 1)
+        self.assertEqual(doc["settings"][0]["filter_path"], "α.cfil")
+        self.assertEqual(doc["unmatched_names"], ["test", "test"])
+        for at, val in [(48, 784), (64, 0), (64, 800), (792, 0), (792, 832), (112, 838)]:
+            broken = b.copy()
+            struct.pack_into("<Q", broken, at, val)
+            self.run_file("chain.21", broken, "re2", bad=True)
+
+    def test_chain_invalid_regions(self):
+        b = chain()
+        self.run_file("chain.21", b, "re3", bad=True)
+        self.run_file("chain.24", b, "re2", bad=True)
+        for size in (0, 103, 239, 295, 399, 607):
+            self.run_file("chain.21", b[:size], "re2", bad=True)
+        for offset in (24, 40, 56, 304, 312):
+            for value in (0, 96, len(b), 2**64 - 1):
+                broken = b.copy()
+                struct.pack_into("<Q", broken, offset, value)
+                self.run_file("chain.21", broken, "re2", bad=True)
+        for at, fmt, val in [(0, "I", 24), (4, "I", 0), (16, "Q", 112), (32, "Q", 240),
+                             (40, "Q", 232), (56, "Q", 120), (112, "Q", 402),
+                             (240, "Q", 416), (290, "H", 1), (290, "H", 256),
+                             (280, "f", float("nan")), (304, "Q", 401), (304, "Q", 606),
+                             (312, "Q", 320), (312, "Q", 408), (324, "B", 2),
+                             (400, "H", 0xd800), (576, "f", float("inf"))]:
+            with self.subTest(offset=at, value=val):
+                broken = b.copy()
+                struct.pack_into("<" + fmt, broken, at, val)
+                self.run_file("chain.21", broken, "re2", bad=True)
 
     def test_motion_and_remap(self):
         data = motion()

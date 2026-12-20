@@ -8,6 +8,7 @@
 #include "offline_data.hpp"
 #include "game_resources.hpp"
 #include "reclone/render/legacy_skeleton.hpp"
+#include "reclone/resource/chain.hpp"
 #include "reclone/resource/legacy_directories.hpp"
 #include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
@@ -143,6 +144,36 @@ void bind_textures(Json& result, std::span<const render::StaticMaterial> materia
     result["decoded_textures"] = std::move(textures);
 }
 
+void describe_chain(const resource::ChainDirectory& d, Json& result, std::vector<std::string>& joints)
+{
+    result["header_bytes_94_103"] = d.header_bytes_94_103;
+    result["wind_count"] = d.wind_count;
+    result["link_node_counts"] = d.link_node_counts;
+    result["settings"] = Json::array();
+    for (const auto& s : d.settings)
+        result["settings"].push_back({{"id", s.id},
+            {"filter_path", s.filter_path ? Json(*s.filter_path) : Json(nullptr)}});
+    result["collisions"] = Json::array();
+    for (const auto& c : d.collisions)
+        result["collisions"].push_back({
+            {"position", c.position}, {"pair_position", c.pair_position},
+            {"joint_hash", user_io::hex(c.joint_hash, 8)}, {"pair_joint_hash", user_io::hex(c.pair_joint_hash, 8)},
+            {"radius", c.radius}, {"lerp", c.lerp}, {"shape", c.shape}, {"filter_flags", c.filter_flags}});
+    result["groups"] = Json::array();
+    for (const auto& group : d.groups)
+    {
+        joints.push_back(group.terminal_name);
+        auto nodes = Json::array();
+        for (const auto& node : group.nodes)
+            nodes.push_back({{"collision_radius", node.collision_radius},
+                             {"constraint_joint_hash", user_io::hex(node.constraint_joint_hash, 8)},
+                             {"angle_mode", node.angle_mode}, {"collision_shape", node.collision_shape}});
+        result["groups"].push_back({{"terminal_name", group.terminal_name},
+                                    {"terminal_hash", user_io::hex(group.terminal_hash, 8)},
+                                    {"setting_id", group.setting_id}, {"nodes", std::move(nodes)}});
+    }
+}
+
 Json inspect_directory(const std::filesystem::path& path, std::string_view profile,
                        const std::optional<std::filesystem::path>& mesh)
 {
@@ -153,7 +184,14 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
     const auto master = re2 ? ".mmtr.1808160001" : ".mmtr.1905100741";
     Json result = {{"profile", profile}, {"evidence", "directory"}};
     std::vector<std::string> joints;
-    if (re2 && name.ends_with(".jcns.11"))
+    std::optional<resource::ChainDirectory> chain;
+    if (re2 && name.ends_with(".chain.21"))
+    {
+        const auto data = input(path, ".chain.21", 16u << 20);
+        chain = resource::read_re2_chain_directory(std::as_bytes(std::span(data)));
+        describe_chain(*chain, result, joints);
+    }
+    else if (re2 && name.ends_with(".jcns.11"))
     {
         const auto data = input(path, ".jcns.11", 16u << 20);
         const auto d = resource::read_re2_joint_directory(std::as_bytes(std::span(data)));
@@ -217,7 +255,8 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
     }
     if (mesh)
     {
-        if (joints.empty()) throw std::runtime_error("Mesh matching requires JCNS.11 or standalone MOT.78.");
+        if (!chain && joints.empty())
+            throw std::runtime_error("Mesh matching requires CHAIN.21, JCNS.11 or standalone MOT.78.");
         const auto bytes = input(*mesh, re2 ? ".mesh.1808312334" : ".mesh.1902042334", 128u << 20);
         const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(bytes)),
                                                              re2 ? 1808312334u : 1902042334u);
@@ -228,6 +267,16 @@ Json inspect_directory(const std::filesystem::path& path, std::string_view profi
             if (!names.contains(name)) missing.push_back(name);
         result["matched_names"] = joints.size() - missing.size();
         result["unmatched_names"] = std::move(missing);
+        if (chain)
+        {
+            std::vector<std::string_view> bones;
+            for (const auto& bone : model.bones) bones.push_back(bone.name);
+            auto matches = Json::array();
+            for (const auto& match : resource::match_chain_joints(*chain, bones))
+                matches.push_back({{"hash", user_io::hex(match.hash, 8)}, {"candidates", match.candidates},
+                                   {"bone_index", match.bone_index ? Json(*match.bone_index) : Json(nullptr)}});
+            result["joint_hashes"] = std::move(matches);
+        }
     }
     return result;
 }

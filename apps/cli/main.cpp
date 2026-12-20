@@ -62,6 +62,7 @@ void print_help()
         << "Usage:\n"
         << "  reclone --help\n"
         << "  reclone --version\n"
+        << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
         << "  reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n"
         << "  reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
         << "  reclone metadata tables [--game <game>]\n"

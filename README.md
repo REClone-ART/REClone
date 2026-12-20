@@ -43,6 +43,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
+| Decode legacy RE2 and RE3 skeletal meshes | Bone hierarchies, palette weights, LODs and CPU position skinning | [Skeletal meshes](docs/development/LEGACY_SKINNING.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |
 | Inspect a USER file | RE3 USER.2 tables and a limited game-rank field trace | [USER](docs/development/RE3_USER.md) · [Field trace](docs/development/RE3_RANK_FIELDS.md) |

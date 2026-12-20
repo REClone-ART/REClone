@@ -7,6 +7,8 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <charconv>
+#include <cmath>
+#include "reclone/render/legacy_skeleton.hpp"
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -134,10 +136,62 @@ void bind_textures(Json& result, std::span<const render::StaticMaterial> materia
     result["decoded_textures"] = std::move(textures);
 }
 
+Json inspect_skin(const std::filesystem::path& path, std::string_view profile,
+                  std::optional<std::size_t> index)
+{
+    const bool re2 = profile == "re2-legacy";
+    if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected a legacy RE2 or RE3 profile.");
+    const auto bytes = input(path, re2 ? ".mesh.1808312334" : ".mesh.1902042334", 128u << 20);
+    const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(bytes)),
+                                                         re2 ? 1808312334u : 1902042334u);
+    Json bones = Json::array(), lods = Json::array();
+    std::vector<render::BoneMatrix> pose;
+    for (const auto& bone : model.bones)
+    {
+        bones.push_back({{"name", bone.name}, {"parent", bone.parent}});
+        pose.push_back(bone.global);
+    }
+    const auto skinned = render::skin_positions(model, pose);
+    float error = 0;
+    for (std::size_t i = 0; i < skinned.size(); ++i)
+        for (unsigned j = 0; j < 3; ++j)
+            error = std::max(error, std::abs(skinned[i][j] - model.positions[i][j]));
+    for (const auto& lod : model.lods)
+    {
+        std::size_t indices = 0;
+        for (std::size_t i = 0; i < lod.draw_count; ++i)
+            indices += model.draws[lod.first_draw + i].index_count;
+        lods.push_back({{"first_draw", lod.first_draw}, {"draw_count", lod.draw_count},
+                        {"distance", lod.distance}, {"triangles", indices / 3}});
+    }
+    Json result = {{"profile", profile}, {"vertices", model.positions.size()}, {"bones", std::move(bones)},
+                   {"palette", model.palette}, {"material_names", model.material_names},
+                   {"lods", std::move(lods)}, {"uv_sets", model.has_uv1 ? 2 : 1},
+                   {"draws", model.draws.size()}, {"max_bind_error", error}};
+    if (index)
+    {
+        if (*index >= model.skin.size()) throw std::runtime_error("Vertex index outside mesh.");
+        const auto& skin = model.skin[*index];
+        const auto& v = model.attributes[*index];
+        Json influences = Json::array();
+        for (unsigned i = 0; i < 8; ++i)
+            if (skin.weights[i])
+                influences.push_back({{"bone", model.palette[skin.palette_indices[i]]},
+                                       {"weight", skin.weights[i] / 255.f}});
+        result["vertex"] = {{"index", *index}, {"position", model.positions[*index]},
+                            {"normal", v.normal}, {"tangent", v.tangent}, {"handedness", v.handedness()},
+                            {"uv0", v.uv0}, {"palette_indices", skin.palette_indices},
+                            {"weights", skin.weights}, {"influences", std::move(influences)}};
+        if (model.has_uv1) result["vertex"]["uv1"] = v.uv1;
+    }
+    return result;
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
                  "       reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n";
     return 2;
 }
@@ -145,6 +199,21 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "skeleton")
+    {
+        if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile") return usage();
+        std::optional<std::size_t> vertex;
+        if (argc == 8)
+        {
+            if (std::string_view(argv[6]) != "--vertex") return usage();
+            const std::string_view token = argv[7];
+            const auto end = token.data() + token.size();
+            const auto parsed = std::from_chars(token.data(), end, vertex.emplace());
+            if (parsed.ec != std::errc{} || parsed.ptr != end) return usage();
+        }
+        std::cout << inspect_skin(argv[3], argv[5], vertex).dump(2) << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "materials")
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||

@@ -324,6 +324,7 @@ MotionDirectory read_re3_motion_directory(AssetBytes file)
         }
         result.motions.push_back(read_motion(file.subspan(static_cast<std::size_t>(at),
             static_cast<std::size_t>(indices - at)), false, clip_budget));
+        result.motions.back().source_offset = static_cast<std::size_t>(at);
     }
     return result;
 }

@@ -1,3 +1,5 @@
+#include "reclone/core/binary_reader.hpp"
+#include "reclone/animation/mot78.hpp"
 #include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "game_resources.hpp"
@@ -268,6 +270,7 @@ int usage()
 {
     std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
                  "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+                 "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
                  "       reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n";
@@ -277,6 +280,47 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "sample")
+    {
+        if (argc != 8 || std::string_view(argv[4]) != "--profile" ||
+            std::string_view(argv[5]) != "re3-legacy" || std::string_view(argv[6]) != "--frame")
+            return usage();
+        const std::string_view token = argv[7];
+        float frame{};
+        const auto end = token.data() + token.size();
+        const auto parsed = std::from_chars(token.data(), end, frame);
+        if (parsed.ec != std::errc{} || parsed.ptr != end) return usage();
+        const bool list = std::string_view(argv[3]).ends_with(".motlist.99");
+        const auto source = input(argv[3], list ? ".motlist.99" : ".mot.78", 128u << 20);
+        const auto bytes = std::as_bytes(std::span(source));
+        core::BinaryReader signature(bytes);
+        if (signature.read_u32() != (list ? 99u : 78u)) throw std::runtime_error("MOT version mismatch.");
+        auto poses = animation::sample_mot78(bytes, frame);
+        Json result = Json::array();
+        constexpr const char* labels[]{"translation","rotation","scale"};
+        std::size_t remaining = 200000;
+        for (const auto& pose : poses)
+        {
+            if (pose.tracks.size() > remaining) throw std::runtime_error("Motion report too large.");
+            remaining -= pose.tracks.size();
+            Json tracks = Json::array();
+            for (const auto& t : pose.tracks)
+            {
+                Json row{{"joint", t.joint}, {"hash", t.name_hash}, {"encoding", t.encoding},
+                         {"channel", labels[static_cast<unsigned>(t.channel)]}};
+                if (t.value)
+                {
+                    row["value"] = *t.value;
+                    if (t.channel != animation::Channel::rotation) row["value"].erase(3);
+                }
+                else row["unsupported"] = "disputed vector parameters";
+                tracks.push_back(std::move(row));
+            }
+            result.push_back({{"name", pose.name}, {"frame", pose.frame}, {"tracks", std::move(tracks)}});
+        }
+        std::cout << result.dump() << '\n';
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "directory")
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile") return usage();

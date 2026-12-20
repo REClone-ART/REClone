@@ -1,6 +1,7 @@
 add_library(reclone_core
     core/binary_reader.cpp
     core/binary_writer.cpp
+    animation/mot78.cpp
     render/re2_texture.cpp
     render/tex_document.cpp
     render/re2_material_textures.cpp

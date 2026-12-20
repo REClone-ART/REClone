@@ -45,6 +45,16 @@ def pak(*entries):
     return header + index + data
 
 
+def shared_pak(*rows):
+    """Write all rows against a single nonempty raw DEFLATE payload."""
+    header = struct.pack("<4sBBHII", b"KPKA", 4, 0, 0, len(rows), 0)
+    start = len(header) + 48 * len(rows)
+    payload = deflate(DATA)
+    table = b"".join(struct.pack("<6Q", key, start, len(payload), len(DATA), attributes, 123)
+                     for key, attributes in rows)
+    return header + table + payload
+
+
 def user(resources=(), outside=(), inside=()):
     """Two independent string pools. Outer pointers are file-relative."""
     def put(pool, start, text):
@@ -151,6 +161,7 @@ class Resources(unittest.TestCase):
 
     def test_codec_round_trips(self):
         for codec, stored, raw in ((0, DATA, DATA), (1, deflate(DATA), DATA), (2, ZSTD, DATA),
+                                   (0x1001, deflate(DATA), DATA),
                                    (0, b"", b""), (1, deflate(b""), b""),
                                    (2, bytes.fromhex("28b52ffd2000010000"), b"")):
             with self.subTest(codec=codec, size=len(raw)):
@@ -159,13 +170,61 @@ class Resources(unittest.TestCase):
                 report = self.run_cli("extract", "sub/file.bin", "--pak", self.pak,
                                       "--expect-sha256", sha(raw), "--output", self.output)
                 self.assertEqual(report["entry"]["name_evidence"], "hash-only")
+                self.assertEqual(report["entry"]["attributes"], f"0x{codec:016x}")
                 self.assertEqual(report["sha256"], sha(raw))
                 self.assertEqual(self.output.read_bytes(), raw)
                 self.assertEqual(self.pak.read_bytes(), original)
                 self.output.unlink()
 
+    def test_shared_deflate_preserves_table_and_paths(self):
+        original = shared_pak((FILE, 0x801), (BANK, 1), (LIST, 0x801))
+        self.pak.write_bytes(original)
+        args = ["--pak", self.pak]
+        rows = self.run_cli("list", *args)["entries"]
+        self.assertEqual([int(row["attributes"], 16) for row in rows], [0x801, 1, 0x801])
+        self.assertEqual({row["offset"] for row in rows}, {16 + 3 * 48})
+        for i, path in enumerate(("sub/file.bin", "root.motbank.3", "dir/run.motlist.99")):
+            report = self.run_cli("inspect", path, *args)
+            self.assertEqual(report["entry"]["id"], i)
+            self.assertEqual(report["entry"]["codec"], "deflate")
+            self.assertEqual(report["sha256"], sha(DATA))
+        self.run_cli("extract", "sub/file.bin", *args, "--output", self.output,
+                     "--expect-sha256", sha(DATA))
+        self.assertEqual(self.output.read_bytes(), DATA)
+        self.assertEqual(self.pak.read_bytes(), original)
+        self.run_cli("inspect", "sub/file.bin", *args, "--max-bytes", "1024", code=1)
+        self.pak.write_bytes(shared_pak((FILE, 1), (FILE, 0x801)))
+        duplicate = self.run_cli("inspect", "sub/file.bin", *args, "--prefer-last", code=3)
+        self.assertEqual(duplicate["match"]["status"], "ambiguous")
+
+    def test_reject_invalid_payload_sharing(self):
+        for attributes in (0x800, 0x802, 0x1000, 0x1801, 0x10801, 2**63 + 1):
+            with self.subTest(attributes=attributes):
+                self.pak.write_bytes(shared_pak((FILE, attributes)))
+                self.run_cli("list", "--pak", self.pak, code=1)
+                self.pak.write_bytes(shared_pak((FILE, 1), (BANK, attributes)))
+                self.run_cli("list", "--pak", self.pak, code=1)
+        for attributes in (1, 2, 0x1001):
+            self.pak.write_bytes(shared_pak((FILE, 1), (BANK, attributes), (LIST, 0x801)))
+            self.run_cli("list", "--pak", self.pak, code=1)
+        for attributes in (2, 0x801, 0x1001):
+            self.pak.write_bytes(shared_pak((FILE, attributes), (BANK, 0x801)))
+            self.run_cli("list", "--pak", self.pak, code=1)
+        for field in (1, 2, 3, 5):  # offset, stored size, decoded size, checksum word
+            with self.subTest(field=field):
+                raw = bytearray(shared_pak((FILE, 1), (BANK, 0x801)))
+                raw.append(0)  # keep the altered span in bounds
+                raw[16 + 48 + 8 * field] ^= 1
+                self.pak.write_bytes(raw)
+                self.run_cli("list", "--pak", self.pak, code=1)
+        # A matching range from a different mount cannot supply the owner.
+        other = self.root / "other.pak"
+        other.write_bytes(shared_pak((BANK, 1)))
+        self.pak.write_bytes(shared_pak((FILE, 0x801)))
+        self.run_cli("list", "--pak", other, "--pak", self.pak, code=1)
+
     def test_reject_bad_streams_and_limits(self):
-        for codec, stored in ((1, deflate(DATA)), (2, ZSTD)):
+        for codec, stored in ((1, deflate(DATA)), (0x1001, deflate(DATA)), (2, ZSTD)):
             for payload, size in ((stored[:-1], len(DATA)), (stored + b"x", len(DATA)),
                                   (stored + stored, 2 * len(DATA)), (b"bad", 10),
                                   (stored, len(DATA) - 1), (stored, len(DATA) + 1),

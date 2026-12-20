@@ -43,6 +43,7 @@ struct Entry
     std::uint64_t size;
     Codec codec;
     std::uint64_t checksum; // retained archive word, not an integrity guarantee
+    std::uint64_t attributes{}; // full PAK entry word, zero for loose files
 };
 
 struct Match

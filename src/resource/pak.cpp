@@ -17,6 +17,25 @@ namespace reclone::resource::detail
 namespace
 {
 constexpr std::size_t chunk = 64 * 1024;
+constexpr std::uint64_t plain_deflate = 0x1;
+constexpr std::uint64_t shared_deflate = 0x801;
+constexpr std::uint64_t standalone_deflate = 0x1001;
+
+// Accept only observed whole words. Other attributes can change how a
+// payload is stored even when the low nibble names a familiar codec.
+Codec entry_codec(std::uint64_t attributes, std::uint32_t row)
+{
+    switch (attributes)
+    {
+    case 0: return Codec::Stored;
+    case plain_deflate:
+    case shared_deflate:
+    case standalone_deflate: return Codec::Deflate;
+    case 2: return Codec::Zstd;
+    default:
+        throw std::runtime_error("Unsupported PAK attributes at row " + std::to_string(row));
+    }
+}
 
 void seek(std::ifstream& file, std::uint64_t offset)
 {
@@ -147,8 +166,8 @@ std::uint32_t index_pak(std::ifstream& file, std::uint64_t length, std::size_t m
 
     seek(file, header.size());
     const auto data_start = header.size() + stride * count;
-    std::vector<std::pair<std::uint64_t, std::uint64_t>> spans;
-    spans.reserve(count);
+    std::vector<std::size_t> payloads;
+    payloads.reserve(count);
     for (std::uint32_t i = 0; i < count; ++i)
     {
         checkpoint(stop);
@@ -161,29 +180,45 @@ std::uint32_t index_pak(std::ifstream& file, std::uint64_t length, std::size_t m
         const auto decoded = row.read_u64();
         const auto attributes = row.read_u64();
         const auto checksum = row.read_u64();
-        if (attributes > 2 || (decoded >> 63) || (stored >> 63) || (offset >> 63) ||
+        const auto codec = entry_codec(attributes, i);
+        if ((decoded >> 63) || (stored >> 63) || (offset >> 63) ||
             offset < data_start || offset > length || stored > length - offset ||
-            (attributes == 0 ? stored != decoded : stored == 0))
+            (codec == Codec::Stored ? stored != decoded : stored == 0))
         {
-            throw std::runtime_error("Invalid range, size or unsupported PAK attributes at row " +
-                                     std::to_string(i));
+            throw std::runtime_error("Invalid PAK range or size at row " + std::to_string(i));
         }
         if (stored)
         {
-            spans.emplace_back(offset, offset + stored);
+            payloads.push_back(entries.size());
         }
-        const auto codec = attributes == 0 ? Codec::Stored :
-                           attributes == 1 ? Codec::Deflate : Codec::Zstd;
-        entries.push_back({mount, hash, {}, offset, stored, decoded, codec, checksum});
+        entries.push_back({mount, hash, {}, offset, stored, decoded, codec, checksum, attributes});
     }
-    std::sort(spans.begin(), spans.end());
-    for (std::size_t i = 1; i < spans.size(); ++i)
+    // Validate this mount in offset order without reordering catalog IDs.
+    // At an equal offset the 0x1 owner sorts before all its 0x801 aliases.
+    std::sort(payloads.begin(), payloads.end(), [&](std::size_t a, std::size_t b) {
+        return std::pair{entries[a].offset, entries[a].attributes} <
+               std::pair{entries[b].offset, entries[b].attributes};
+    });
+    const Entry* owner = nullptr;
+    for (const auto index : payloads)
     {
         checkpoint(stop);
-        if (spans[i].first < spans[i - 1].second)
+        const auto& entry = entries[index];
+        if (entry.attributes == shared_deflate)
+        {
+            if (!owner || owner->attributes != plain_deflate || entry.offset != owner->offset ||
+                entry.stored_size != owner->stored_size || entry.size != owner->size ||
+                entry.checksum != owner->checksum)
+            {
+                throw std::runtime_error("Shared PAK entry has no matching DEFLATE payload.");
+            }
+            continue;
+        }
+        if (owner && entry.offset < owner->offset + owner->stored_size)
         {
             throw std::runtime_error("Overlapping PAK payloads are unsupported.");
         }
+        owner = &entry;
     }
     return fingerprint;
 }

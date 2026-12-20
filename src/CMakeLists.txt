@@ -11,6 +11,7 @@ add_library(reclone_core
     render/re2_material_textures.cpp
     resource/path.cpp
     resource/cfil.cpp
+    resource/chain.cpp
     resource/game_profile.cpp
     resource/format_versions.cpp
     resource/legacy_directories.cpp

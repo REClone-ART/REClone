@@ -60,14 +60,24 @@ struct Re2StaticModel
     Position maximum;
     // One entry per position. Both arrays use draw.base_vertex + local index.
     std::vector<StaticVertexAttributes> attributes;
+    bool has_uv1 = true; // Ignore attributes[].uv1 if absent.
 };
+
+enum class StaticProfile { Re2Legacy, Re3Legacy };
+
+// One static LOD with one or two UV planes. The caller selects the suffix pair.
+// RE2 uses MESH.1808312334 and MDF2.10, RE3 uses MESH.1902042334 and MDF2.13.
+[[nodiscard]] std::vector<StaticMaterial> read_legacy_materials(
+    std::span<const std::byte> mdf, StaticProfile profile);
+[[nodiscard]] Re2StaticModel read_legacy_static_model(
+    std::span<const std::byte> mesh, std::span<const std::byte> mdf, StaticProfile profile);
 
 // MDF2.10 rows in file order. Texture and render-target names are references only.
 [[nodiscard]] std::vector<StaticMaterial> read_re2_materials(std::span<const std::byte> mdf);
 
 // Strict subset of RE2 MESH.1808312334 and MDF2.10. One LOD, planar position,
-// packed normal/tangent and two UV streams, 16-bit triangle indices.
-// Reads all four vertex planes and material bindings. Never opens referenced paths.
+// packed normal/tangent and one or two UV streams, 16-bit triangle indices.
+// Reads all declared vertex planes and material bindings. Never opens referenced paths.
 [[nodiscard]] Re2StaticModel read_re2_static_model(std::span<const std::byte> mesh,
                                                    std::span<const std::byte> mdf);
 } // namespace reclone::render

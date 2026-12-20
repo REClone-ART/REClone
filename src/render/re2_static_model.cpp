@@ -16,23 +16,27 @@ namespace
 {
 using namespace mesh_detail;
 
-std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix)
+std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix, bool re3)
 {
-    auto path = resource::normalize_path(label(bytes, offset, true), resource::PathRoot::X64);
+    auto path = resource::normalize_path(label(bytes, offset, true),
+                                         re3 ? resource::PathRoot::Stm : resource::PathRoot::X64);
     if (suffix == ".tex" && path.ends_with(".rtex")) suffix = ".rtex";
-    require(path.ends_with(suffix), "Unexpected RE2 material resource extension.");
-    const auto version = resource::format_version("re2", suffix.substr(1));
-    require(version.has_value(), "Unresolved RE2 material resource version.");
+    require(path.ends_with(suffix), "Unexpected material resource extension.");
+    const auto version = resource::format_version(re3 ? "re3" : "re2", suffix.substr(1));
+    require(version.has_value(), "Unresolved material resource version.");
     path += "." + std::to_string(*version);
     return path;
 }
 
 } // namespace
 
-std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
+std::vector<StaticMaterial> read_legacy_materials(Bytes bytes, StaticProfile profile)
 {
+    const bool re3 = profile == StaticProfile::Re3Legacy;
+    require(re3 || profile == StaticProfile::Re2Legacy, "Unsupported material profile.");
+    const auto texture_stride = re3 ? 32u : 24u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
-    (void)resource::read_legacy_render_header("mdf2", 10, bytes, bytes.size());
+    (void)resource::read_legacy_render_header("mdf2", re3 ? 13 : 10, bytes, bytes.size());
     auto header = section(bytes, 4, 12);
     const auto revision = header.read_u16();
     const auto slots = header.read_u16();
@@ -65,7 +69,7 @@ std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
                 "Unsupported material descriptor counts or size.");
         entries += properties + textures;
         require(entries <= 8192, "Material descriptor budget exceeded.");
-        auto tex = section(bytes, texture_table, textures * 24);
+        auto tex = section(bytes, texture_table, textures * texture_stride);
         auto params = section(bytes, property_table, properties * 24);
         const auto data = section(bytes, values, size);
         if (!i)
@@ -84,22 +88,23 @@ std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
         }
         require(texture_table >= next_texture && property_table >= next_property && values >= next_value,
                 "Overlapping or unordered MDF tables.");
-        next_texture = texture_table + textures * 24;
+        next_texture = texture_table + textures * texture_stride;
         next_property = property_table + properties * 24;
         next_value = values + size;
         first_string = std::min({first_string, name, master});
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
         const auto strings = bytes.first(static_cast<std::size_t>(first_value));
         StaticMaterial material{i, label(strings, name, true),
-                                resource_key(strings, master, ".mmtr"), {}, {}};
+                                resource_key(strings, master, ".mmtr", re3), {}, {}};
         for (std::uint32_t t = 0; t < textures; ++t)
         {
             const auto type = tex.read_u64();
             tex.skip(8);
             const auto path = tex.read_u64();
+            if (re3) require(tex.read_u64() == 0, "Unsupported MDF2.13 texture extension.");
             first_string = std::min({first_string, type, path});
             const auto inserted = material.textures.emplace(label(strings, type, true),
-                                                             resource_key(strings, path, ".tex"));
+                                                             resource_key(strings, path, ".tex", re3));
             require(inserted.second, "Duplicate material texture slot.");
         }
         for (std::uint32_t p = 0; p < properties; ++p)
@@ -107,9 +112,12 @@ std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
             const auto key = params.read_u64();
             first_string = std::min(first_string, key);
             params.skip(8);
-            // MDF2.10 stores the count before the relative byte offset.
-            const auto count = params.read_u32();
-            const auto relative = params.read_u32();
+            // MDF2.13 moves the offset before the component count. Only the
+            // zero extension of the 16-bit count is supported by this reader.
+            const auto first = params.read_u32();
+            const auto second = params.read_u32();
+            const auto count = re3 ? second : first;
+            const auto relative = re3 ? first : second;
             require(count && count <= 4 && relative % 4 == 0 && relative <= data.size() &&
                     count <= (data.size() - relative) / 4, "Invalid MDF parameter range.");
             auto floats = section(bytes, values + relative, count * 4);
@@ -128,9 +136,10 @@ std::vector<StaticMaterial> read_re2_materials(Bytes bytes)
 namespace
 {
 void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t count,
-                    std::uint64_t remap, std::uint64_t names, std::uint64_t buffer)
+                    std::uint64_t remap, std::uint64_t names, std::uint64_t buffer,
+                    StaticProfile profile)
 {
-    auto materials = read_re2_materials(mdf);
+    auto materials = read_legacy_materials(mdf, profile);
     require(materials.size() == count, "Mesh and MDF material counts differ.");
     auto table = section(mesh, remap, count * 2);
     auto offsets = section(mesh, names, count * 8);
@@ -160,10 +169,11 @@ void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t c
 void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
                    std::uint32_t vertices, Position minimum, Position maximum)
 {
-    auto streams = section(mesh, g.elements, 32);
+    const unsigned planes = model.has_uv1 ? 4 : 3;
+    auto streams = section(mesh, g.elements, planes * 8);
     constexpr std::array<unsigned, 4> strides{12, 8, 4, 4};
     std::uint64_t extent = 0;
-    for (unsigned i = 0; i < strides.size(); ++i)
+    for (unsigned i = 0; i < planes; ++i)
     {
         require(streams.read_u16() == i && streams.read_u16() == strides[i] && streams.read_u32() == extent,
                 "Invalid vertex plane order, stride or offset.");
@@ -186,7 +196,7 @@ void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
         model.positions.push_back(point);
     }
 
-    // The four planes span the entire mesh, including all groups and draws.
+    // The planes span the entire mesh, including all groups and draws.
     model.attributes.resize(vertices);
     for (auto& vertex : model.attributes)
     {
@@ -195,17 +205,19 @@ void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
     }
     for (auto& vertex : model.attributes)
         vertex.uv0 = {uv_component(reader), uv_component(reader)};
-    for (auto& vertex : model.attributes)
-        vertex.uv1 = {uv_component(reader), uv_component(reader)};
+    if (model.has_uv1)
+        for (auto& vertex : model.attributes)
+            vertex.uv1 = {uv_component(reader), uv_component(reader)};
 }
 
 } // namespace
 
-Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
+Re2StaticModel read_legacy_static_model(Bytes mesh, Bytes mdf, StaticProfile profile)
 {
+    const bool re3 = profile == StaticProfile::Re3Legacy;
     require(mesh.size() <= 128u * 1024 * 1024 && mdf.size() <= 16u * 1024 * 1024,
             "Static model exceeds inspection budget.");
-    (void)resource::read_legacy_render_header("mesh", 1808312334, mesh, mesh.size());
+    (void)resource::read_legacy_render_header("mesh", re3 ? 1902042334 : 1808312334, mesh, mesh.size());
     auto header = section(mesh, 16, 120);
     require(header.read_u16() == 0, "Unsupported mesh flags.");
     const auto names = header.read_u16();
@@ -221,7 +233,8 @@ Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
     auto data = section(mesh, layout, 72);
     require(layout >= 136 && data.read_u8() == 1, "Expected exactly one mesh LOD.");
     const auto slots = data.read_u8();
-    require(slots && names == slots && data.read_u8() == 2 && data.read_u8() == 1,
+    const auto uv_sets = data.read_u8();
+    require(slots && names == slots && (uv_sets == 1 || uv_sets == 2) && data.read_u8() == 1,
             "Unsupported static mesh layout.");
     const auto draws = data.read_u16();
     require(draws && data.read_u8() == 0, "Expected 16-bit mesh indices.");
@@ -235,12 +248,24 @@ Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
     require(lod_table >= layout + 72 && lod >= lod_table + 8, "Invalid mesh LOD offsets.");
 
     Re2StaticModel model{};
-    bind_materials(model, mesh, mdf, slots, remap, strings, buffer);
-    const auto geometry = buffers(mesh, buffer);
-    DrawReader reader{section(mesh, geometry.indices, geometry.index_bytes), 0, geometry.vertex_bytes / 28, slots};
+    model.has_uv1 = uv_sets == 2;
+    bind_materials(model, mesh, mdf, slots, remap, strings, buffer, profile);
+    const auto geometry = buffers(mesh, buffer, 2u + uv_sets);
+    DrawReader reader{section(mesh, geometry.indices, geometry.index_bytes), 0,
+                      geometry.vertex_bytes / (20u + 4u * uv_sets), slots};
     reader.read(mesh, lod, remap, model.draws, model.indices);
     require(reader.indices.eof() && model.draws.size() == draws, "Unaccounted draw or index data.");
     read_vertices(model, mesh, geometry, reader.vertices, minimum, maximum);
     return model;
+}
+
+std::vector<StaticMaterial> read_re2_materials(Bytes mdf)
+{
+    return read_legacy_materials(mdf, StaticProfile::Re2Legacy);
+}
+
+Re2StaticModel read_re2_static_model(Bytes mesh, Bytes mdf)
+{
+    return read_legacy_static_model(mesh, mdf, StaticProfile::Re2Legacy);
 }
 } // namespace reclone::render

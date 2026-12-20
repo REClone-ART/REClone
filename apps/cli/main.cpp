@@ -72,6 +72,8 @@ void print_help()
         << "  reclone asset sample <file.mot.78|file.motlist.99> --profile re3-legacy --frame <number>\n"
         << "  reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
         << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
+        << "  reclone asset materials <file.mdf2.13> --profile re3-legacy\n"
+        << "  reclone asset inspect <file.mesh.1902042334> --material <file.mdf2.13> --profile re3-legacy [--vertex <index>]\n"
         << "  reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n"
         << "  reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> --profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
         << "  reclone metadata tables [--game <game>]\n"

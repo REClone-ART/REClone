@@ -32,7 +32,7 @@ std::vector<Layout> layout(const TexDocument& d)
     if (rt)
     {
         require(!d.cube && d.depth == 1);
-        require(d.format == 72 || d.format == 83 || d.format == 98 || d.format == 99);
+        require(d.format == 71 || d.format == 72 || d.format == 83 || d.format == 98 || d.format == 99);
     }
     if (d.version == 10) require(d.images == 1 && d.depth == 1);
     unsigned unit = 0, edge = 4;

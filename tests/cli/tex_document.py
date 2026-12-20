@@ -74,7 +74,7 @@ class TestTex(unittest.TestCase):
             for level in range(mips):
                 w, h = max(1, width >> level), max(1, height >> level)
                 block = bytes([20+image, 0]) + bytes(6) + bytes([h+1, 0]) + bytes(6)
-                if fmt == 72:
+                if fmt in (71, 72):
                     block = bytes.fromhex("00f8000000000000")
                 if fmt in (98, 99):
                     block = bytes([64]) + bytes(15)
@@ -94,12 +94,38 @@ class TestTex(unittest.TestCase):
         self.assertEqual(doc["rgba8_sha256"], hashlib.sha256(bytes([51, 9, 0, 255])*64).hexdigest())
         self.run_cli("inspect", src, 32, 0, 0, bad=True)
         self.run_cli("inspect", src, 0, 3, 0, bad=True)
-        for fmt in (72, 98, 99):
+        for fmt in (71, 72, 98, 99):
             src.write_bytes(self.rt(5, 3, 1, 2, fmt))
             self.assertEqual(self.run_cli("inspect", src)["format"], fmt)
         src.write_bytes(self.rt(3, 2, 1, 1, 72))
         self.assertEqual(self.run_cli("inspect", src)["rgba8_sha256"],
                          hashlib.sha256(bytes([255, 0, 0, 255])*6).hexdigest())
+
+    def test_rt_bc1_unorm_copy_and_replace(self):
+        src, dst = self.root/"mask.tex.34", self.root/"copy.tex.34"
+        original = self.rt(7, 5, 1, 2, 71, flags=0x481)
+        src.write_bytes(original)
+        self.run_cli("copy", src, dst)
+        self.assertEqual(dst.read_bytes(), original)
+
+        # A 3x2 mip occupies one BC1 block. Selector 3 is transparent when c0 <= c1.
+        block = struct.pack("<HHI", 0, 0xf800, 0xb4b4b4b4)
+        edited = self.root/"edited.tex.34"
+        self.raw.write_bytes(block)
+        self.run_cli("replace", src, 1, self.raw, edited)
+        self.assertEqual(edited.read_bytes(), original[:-8]+block)
+        doc = self.run_cli("inspect", edited, 0, 1, 0)
+        self.assertEqual((doc["format"], doc["flags"]), (71, 0x481))
+        row = bytes.fromhex("000000ff ff0000ff 00000000")
+        self.assertEqual(doc["rgba8_sha256"], hashlib.sha256(row*2).hexdigest())
+
+    def test_rt_bc1_companions_require_matching_color_space(self):
+        low, high = self.root/"base.tex.34", self.root/"streaming.tex.34"
+        low.write_bytes(self.rt(8, 8, 1, 2, 71, flags=0x481))
+        high.write_bytes(self.rt(16, 16, 1, 3, 71, flags=0x480))
+        self.assertEqual(self.run_cli("pair", low, high)["shared_levels"], 2)
+        high.write_bytes(self.rt(16, 16, 1, 3, 72, flags=0x480))
+        self.run_cli("pair", low, high, bad=True)
 
     def test_rt_bc1_round_after_interpolation(self):
         src = self.root / "a.tex.34"

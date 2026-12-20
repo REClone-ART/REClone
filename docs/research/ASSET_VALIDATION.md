@@ -47,7 +47,7 @@ Seven [TEX.34 documents](../development/RE2_TEXTURES.md#tex34-arrays-and-compani
 | 83 | 6 | Pillow BC5 matched exactly after assigning blue 0 and alpha 255. |
 | 98, 99 | 114, 4 | Pillow BC7 matched exactly. |
 
-The independent BC1 calculation interpolated the two endpoint values in their original 5/6/5 ranges, scaled to 255 and rounded once. [The regression test](../../tests/cli/tex_document.py) checks this convention. For each of the seven files, removing its first mip per image and rebuilding the directory with bit 0 set produced a test resident document. All 92 remaining levels matched their source files. A change to the last byte of each resident caused rejection. These are derived pairs. The [earlier RT body pairs](#re3-rt-body-material-checks) were unavailable for this native run.
+The independent BC1 calculation interpolated the two endpoint values in their original 5/6/5 ranges, scaled to 255 and rounded once. [The regression test](../../tests/cli/tex_document.py) checks this convention. For each of the seven files, removing its first mip per image and rebuilding the directory with bit 0 set produced a test resident document. All 92 remaining levels matched their source files. A change to the last byte of each resident caused rejection. These are derived pairs. A [separate native run](#tex34-bc1-unorm-and-original-companions) covered the two original pairs.
 
 Two [legacy static model](../development/RE2_STATIC_MODELS.md) pairs had one UV set. A separate Python `struct` read matched the native positions, packed normal and tangent bytes, expanded binary16 UVs, compact triangle indices, draw ranges, material names, numeric parameters and texture references. Neither pair required a synthetic second UV.
 
@@ -108,3 +108,16 @@ An independent read of two MDF2.21 body materials resolved the same six logical 
 | TEX.34 | The five files contain 38 bounded mip records. The 1,024 and 2,048 pixel dirt pair shares eight identical levels. The 512 and 1,024 pixel blood-mask pair shares seven. Each larger file adds one top level. The remaining mask is a single 256 pixel texture. |
 
 Match companions by logical path, dimensions, format and overlapping mip bytes, preserving both physical files. The observed data fits ordinary block-compressed mip sizes. These samples do not validate [GDeflate decompression](ENGINE_SOURCE_SELECTION.md#scene-posing-lit-draws-and-compressed-texture-pages), shader execution or native RT rendering.
+
+### TEX.34 BC1 UNORM and original companions
+
+[REasy](../../third_party/references/asset_formats/file_handlers/tex/dxgi.py#L37-L38) and the matching [REME](https://github.com/TrueShadow01/REME-RE-Engine-Blender-Addon/blob/51fa11ad974270a7ec6cff617d5972dc24e5f60c/modules/tex/enums/tex_format_enum.py#L74-L75) and [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/tex/enums/tex_format_enum.py#L74-L75) tables agree with [DirectX](https://github.com/microsoft/DirectX-Headers/blob/656fef2c2310bf41060741887713670718917655/include/directx/dxgiformat.h#L83-L85) on BC1 UNORM (71) and BC1 UNORM sRGB (72). REClone already decoded both formats. The TEX.34 layout check excluded 71.
+
+The installed CLI copied 11 private RE3 RT textures byte-for-byte. The four DXGI 71 files contained 29 mip levels. An independent RGB565 calculation matched all 2,446,592 decoded pixels. Replacing the final encoded level on scratch copies changed only the intended byte in each file. Pillow matched the remaining 57 BC7 levels.
+
+| DXGI | Resident flags | Streaming flags | Identical shared levels |
+|---|---|---|---:|
+| 71 | `0x481` | `0x480` | 7 |
+| 99 | `0x581` | `0x580` | 8 |
+
+Each streaming file supplied one additional top level. Both pairs failed as expected after reversing the inputs, changing the format, toggling the streaming file's low flag bit or modifying a shared level. No private inputs are required by the [generated tests](../../tests/cli/tex_document.py).

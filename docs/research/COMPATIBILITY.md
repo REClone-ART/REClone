@@ -17,7 +17,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | Skinned MESH.1808312334 and 1902042334, positions and LODs | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MESH.1808282334 and TEX.11 | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
 | [RE3 static MESH.1902042334 and MDF2.13](../development/RE2_STATIC_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
-| [TEX.34 tight BC1 sRGB, BC5 UNORM and BC7 arrays](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
+| [TEX.34 tight BC1 UNORM and sRGB, BC5 UNORM and BC7 arrays](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | P | Y |
 | TEX.190820018, tight RGBA8 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
 | TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |

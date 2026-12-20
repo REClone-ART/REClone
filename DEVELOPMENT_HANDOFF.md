@@ -1,10 +1,16 @@
 # Development handoff
 
+## BC1 UNORM textures and RT sample checks
+
+The [TEX.34 reader and writer](docs/development/RE2_TEXTURES.md#tex34-arrays-and-companions) accept DXGI 71 and preserve its format code. Both original RT companion pairs passed the [native checks](docs/research/ASSET_VALIDATION.md#tex34-bc1-unorm-and-original-companions). Keep the exact format and flag checks when adding new layouts.
+
+A separate offline comparison resolved all 20 direct dependencies of four RT motion banks in a reconstructed mount. Seven lists were assigned to the SectionRoot paths declared by the two new banks. Four differed from their same-named Escape counterparts. Preserve both sets of paths. Native bank traversal still uses the legacy profile. RT playback remains open.
+
 ## TEX.34 and single-UV static meshes
 
 Branch `feature/legacy-mesh-review` starts at `ba5ecee` after PR #48. [The asset audit](docs/research/ASSET_VALIDATION.md#asset-source-audit-after-pr-48) covers 80 trees and records the exact source selection. All reference pins were retained. [Private controls](docs/research/ASSET_VALIDATION.md#tex34-and-legacy-static-meshes) verified seven original texture documents and two static model pairs. The [CLI](docs/development/CLI.md) now supports encoded TEX.34 level replacement and read-only legacy RE3 static models and MDF2.13 materials.
 
-For the next checkpoint, run `tex pair` on both original RT resident and streaming pairs with their virtual names intact. The current native tests use generated and derived pairs. Verify flag behavior before broadening it. For RT characters, test the original skinned mesh and MDF2.21 offsets separately, including the five-target master material. Retain the distinct UVAR candidates until the bank dependency resolves to an identified build. These checks have priority over importing more source trees.
+For RT characters, test the original skinned mesh and MDF2.21 offsets separately, including the five-target master material. Retain the distinct UVAR candidates until the bank dependency resolves to an identified build. These checks have priority over importing more source trees.
 
 ## Scene posing, lit meshes and texture compression references
 

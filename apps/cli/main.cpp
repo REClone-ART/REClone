@@ -64,7 +64,7 @@ void print_help()
         << "  reclone --help\n"
         << "  reclone --version\n"
         << "  reclone cfil inspect|copy|create|edit ...\n"
-        << "  reclone tex inspect|copy|replace|create-rgba8 ...\n"
+        << "  reclone tex inspect|pair|copy|replace|create-rgba8 ...\n"
         << "  reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
         << "  reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
         << "  reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"

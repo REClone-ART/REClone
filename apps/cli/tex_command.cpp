@@ -12,7 +12,8 @@ unsigned version(std::string_view name)
 {
     if (name.ends_with(".tex.190820018")) return 190820018;
     if (name.ends_with(".tex.10")) return 10;
-    throw std::runtime_error("Expected .tex.10 or .tex.190820018.");
+    if (name.ends_with(".tex.34")) return 34;
+    throw std::runtime_error("Expected .tex.10, .tex.190820018 or .tex.34.");
 }
 }
 
@@ -21,9 +22,10 @@ int handle_tex(int argc, char* argv[])
     const std::string_view action = argc > 2 ? argv[2] : "";
     const bool create = action == "create-rgba8" && argc == 7;
     const bool copy = action == "copy" && argc == 5;
+    const bool pair = action == "pair" && argc == 5;
     const bool replace = action == "replace" && argc == 7;
-    if (!create && !copy && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
-        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], copy FILE OUT, "
+    if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
+        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH, copy FILE OUT, "
                                  "replace FILE INDEX RAW OUT or create-rgba8 RAW WIDTH HEIGHT OUT.");
     const auto source = user_io::read_file(argv[3], 128u << 20);
     const auto bytes = std::as_bytes(std::span(source));
@@ -42,7 +44,18 @@ int handle_tex(int argc, char* argv[])
     nlohmann::json result{{"version",doc.version},{"format",doc.format},{"width",doc.width},
         {"height",doc.height},{"depth",doc.depth},{"images",doc.images},{"mips",doc.mips},
         {"cube",doc.cube},{"flags",doc.flags}};
-    if (action == "inspect")
+    if (pair)
+    {
+        if (doc.version != 34 || version(argv[4]) != 34)
+            throw std::runtime_error("Expected two TEX.34 inputs.");
+        const auto other = user_io::read_file(argv[4], 128u << 20);
+        const auto high = render::read_tex(std::as_bytes(std::span(other)), 34);
+        render::verify_tex34_pair(doc, high);
+        result["shared_levels"] = doc.levels.size();
+        result["companion_width"] = high.width;
+        result["companion_height"] = high.height;
+    }
+    else if (action == "inspect")
     {
         auto index = [&](int i) { return argc == 7 ? asset_index(argv[i]) : 0u; };
         const auto image = render::decode_tex_slice(doc, index(4), index(5), index(6));

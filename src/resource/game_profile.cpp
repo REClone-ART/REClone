@@ -123,8 +123,7 @@ void check_padding(core::BinaryReader& reader, std::size_t until)
 }
 } // namespace
 
-// These legacy layouts predate the packed mip counts and extended material
-// headers. A filename version selects a family, never a unique game build.
+// A filename version selects a family, never a unique game build.
 AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t version,
                                       std::span<const std::byte> prefix, std::uintmax_t file_size)
 {
@@ -147,6 +146,12 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         match.layout = "tex-legacy";
         if (version == 10) match.candidates = {"RE2"};
         if (version == 11) match.candidates = {"DMC5"};
+        if (version == 34)
+        {
+            match.header_size = 40;
+            match.layout = "tex-34";
+            match.candidates = {"RE2RT", "RE3RT"};
+        }
         if (version == 190820018) match.candidates = {"RE3", "RE Resistance"};
     }
     else if (kind == "mdf2")
@@ -203,14 +208,20 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
             const auto size = field(name, "u16");
             if (!size || size > 32767) throw std::runtime_error("Invalid legacy texture dimension.");
         }
-        const auto mips = field("mip_count", "u8");
-        const auto images = field("image_count", "u8");
+        const auto first = field(version == 34 ? "image_count" : "mip_count", "u8");
+        const auto second = field(version == 34 ? "mip_header_bytes" : "image_count", "u8");
+        // REasy packs 12+4 bits. REE-Lib uses two bytes. Accept the common range only.
+        if (version == 34 && second % 16)
+            throw std::runtime_error("Unsupported TEX.34 count encoding.");
+        const auto images = version == 34 ? first : second;
+        const auto mips = version == 34 ? second / 16 : first;
         if (!mips || !images || mips * images > (file_size - match.header_size) / 16)
             throw std::runtime_error("Invalid texture mip table extent.");
         field("dxgi_format", "u32");
         field("swizzle_raw", "u32");
         field("cubemap_marker", "u32");
         field("flags", "u32");
+        if (version == 34) field("extension_raw", "u64");
     }
     else
     {

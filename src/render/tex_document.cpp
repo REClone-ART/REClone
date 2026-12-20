@@ -12,7 +12,7 @@ namespace
 constexpr std::size_t limit = 128u << 20;
 void require(bool ok)
 {
-    if (!ok) throw std::runtime_error("Invalid or unsupported legacy TEX layout.");
+    if (!ok) throw std::runtime_error("Invalid or unsupported TEX layout.");
 }
 
 struct Layout
@@ -23,16 +23,23 @@ struct Layout
 
 std::vector<Layout> layout(const TexDocument& d)
 {
-    require((d.version == 10 || d.version == 190820018) && d.width && d.width <= 4096 &&
+    const bool rt = d.version == 34;
+    require((rt || d.version == 10 || d.version == 190820018) && d.width && d.width <= 4096 &&
             d.height && d.height <= 4096 && d.depth && d.depth <= 256 && d.images && d.mips &&
             d.mips <= 13 && !(d.flags & ~(d.version == 10 ? 1u : 0xf81u)));
     require(!d.cube || (d.images == 6 && d.depth == 1 && d.width == d.height));
     require(d.depth == 1 || d.images == 1);
+    if (rt)
+    {
+        require(!d.cube && d.depth == 1);
+        require(d.format == 72 || d.format == 83 || d.format == 98 || d.format == 99);
+    }
     if (d.version == 10) require(d.images == 1 && d.depth == 1);
     unsigned unit = 0, edge = 4;
     switch (d.format)
     {
     case 71: case 72: case 80: unit = 8; break;
+    case 83: require(rt); [[fallthrough]];
     case 98: case 99: unit = 16; break;
     case 95: require(d.version == 190820018); unit = 16; break;
     case 10: case 28: case 29:
@@ -42,7 +49,7 @@ std::vector<Layout> layout(const TexDocument& d)
         break;
     default: throw std::runtime_error("Unsupported legacy TEX format.");
     }
-    std::size_t offset = 32 + 16 * d.images * d.mips;
+    std::size_t offset = (rt ? 40 : 32) + 16 * d.images * d.mips;
     std::vector<Layout> result;
     for (unsigned i = 0; i < d.images; ++i)
     {
@@ -87,14 +94,23 @@ TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version)
     doc.width = r.read_u16();
     doc.height = r.read_u16();
     doc.depth = r.read_u16();
-    doc.mips = r.read_u8();
-    doc.images = r.read_u8();
+    if (version == 34)
+    {
+        doc.images = r.read_u8();
+        doc.mips = r.read_u8() / 16; // Header reader already checked divisibility.
+    }
+    else
+    {
+        doc.mips = r.read_u8();
+        doc.images = r.read_u8();
+    }
     doc.format = r.read_u32();
     require(r.read_u32() == 0xffffffffu);
     const auto marker = r.read_u32();
     require(marker == 0 || marker == 4);
     doc.cube = marker == 4;
     doc.flags = r.read_u32();
+    if (version == 34) require(r.read_u64() == 0);
     const auto rows = layout(doc);
     require(rows.back().offset + rows.back().size == file.size());
     for (const auto& row : rows)
@@ -118,12 +134,21 @@ std::vector<std::byte> write_tex(const TexDocument& doc)
     w.write_u16(doc.width);
     w.write_u16(doc.height);
     w.write_u16(doc.depth);
-    w.write_u8(doc.mips);
-    w.write_u8(doc.images);
+    if (doc.version == 34)
+    {
+        w.write_u8(doc.images);
+        w.write_u8(static_cast<std::uint8_t>(doc.mips * 16));
+    }
+    else
+    {
+        w.write_u8(doc.mips);
+        w.write_u8(doc.images);
+    }
     w.write_u32(doc.format);
     w.write_u32(0xffffffffu);
     w.write_u32(doc.cube ? 4 : 0);
     w.write_u32(doc.flags);
+    if (doc.version == 34) w.write_u64(0);
     for (const auto& row : rows)
     {
         w.write_u64(row.offset);
@@ -137,6 +162,28 @@ std::vector<std::byte> write_tex(const TexDocument& doc)
         w.write_bytes(doc.levels[i]);
     }
     return bytes;
+}
+
+void verify_tex34_pair(const TexDocument& low, const TexDocument& high)
+{
+    require(low.version == 34 && high.version == 34 && low.images == high.images &&
+            low.format == high.format && (low.flags & 1u) && high.flags == (low.flags & ~1u) &&
+            high.mips == low.mips + 1);
+    const auto a = layout(low);
+    const auto b = layout(high);
+    require(low.levels.size() == a.size() && high.levels.size() == b.size());
+    for (unsigned image = 0; image < low.images; ++image)
+    {
+        const auto first = image * high.mips;
+        require(high.levels[first].size() == b[first].size);
+        for (unsigned mip = 0; mip < low.mips; ++mip)
+        {
+            const auto i = image * low.mips + mip;
+            const auto j = first + mip + 1;
+            require(a[i].width == b[j].width && a[i].height == b[j].height &&
+                    low.levels[i].size() == a[i].size && low.levels[i] == high.levels[j]);
+        }
+    }
 }
 
 TexDocument create_re3_rgba8(unsigned width, unsigned height, std::span<const std::byte> pixels)

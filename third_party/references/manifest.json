@@ -992,6 +992,7 @@
       "file_handlers/mesh/profiles/re_rt_profile.py": "a61e839bd8923b095ae0805877518114acead5a8",
       "file_handlers/mesh/profiles/resistance_profile.py": "db4202394f02aacb10ca8171c8de3deff85d3a1d",
       "file_handlers/mesh/profiles/sf6_profile.py": "c9a7ac2997b8c49f3014e272cbb2a6593c60a2b8",
+      "file_handlers/mesh/scene_lit.py": "5be0dcb9382d4d217b8b0bc7b734e19ee1218928",
       "file_handlers/mesh/scene_lods.py": "8b20107e578b52a498e944f8d4fca3cce4c2df0f",
       "file_handlers/mesh/scene_render_targets.py": "2421cd0be095f2cdc683c53cba7b37a7262782e5",
       "file_handlers/mesh/scene_textures.py": "99fd69b60f1c8d1f4dc5869e31ac38c457bc7d16",
@@ -1042,6 +1043,7 @@
       "file_handlers/motion/pose_blend.py": "08567a28e3bb71b6747265da1f7f55e368c4cc46",
       "file_handlers/motion/retarget.py": "f42e844d6fa03a64a81f3b21215bec9ce0ab36ab",
       "file_handlers/motion/rules.py": "325737d88115c629872a7dad039a817f0847249a",
+      "file_handlers/motion/scene_poser.py": "e8369af2bc6d98d6d25ed08d614d4b0ccc7fe5ac",
       "file_handlers/motion/sequence_tracks.py": "3e58a12ef6d134aa6ac19df17eadf473b50e3458",
       "file_handlers/motion/tree.py": "eaddf4428a1ab7a457d2013aaeaf6259a0504ecb",
       "file_handlers/motion/tree_pose.py": "b15bd7792676d97eb5baf69a5741e0592117ceb4",
@@ -1157,6 +1159,7 @@
       "utils/hex_util.py": "b8fe485d8c04625328e88aab63cf49dd31c3074b",
       "utils/id_manager.py": "f2be944f35dfee6c4e1b10caf97b135ece280659",
       "utils/number_format.py": "3a5049c0192db12cbfa54d44792a5f5ee7d8a094",
+      "utils/resource_file_utils.py": "147942223b3ca8d3dc2750aba7a3682e48c43a37",
       "utils/type_registry.py": "361ea8ebc837f341afc16dd5d0acbc0b451dc170",
       "utils/type_registry_patcher.py": "79c57f1b1eb945f16dd24a80681ee3e8c417b983"
     },

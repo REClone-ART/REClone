@@ -6,7 +6,8 @@ The columns distinguish reference, detection, header validation, binary reading 
 
 | Format and scope | Ref | Detect | Header | Read | Decode | Edit | Write | Create | Reopen | Lossless | Convert | Run | Retail |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Plain KPKA 4.0, stored, raw DEFLATE, Zstandard | Y | Y | Y | Y | P | – | – | – | – | – | – | P | – |
+| Plain KPKA 4.0, stored and Zstandard | Y | Y | Y | Y | P | – | – | – | – | – | – | P | – |
+| [Plain KPKA 4.0, standalone and shared raw DEFLATE](../development/RESOURCE_MOUNTS.md#shared-deflate-payloads) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | RSZ v16 standard span, verbatim output | Y | Y | Y | Y | P | – | P | – | Y | Y | – | – | Y |
 | RE3 SCN.20 objects, hierarchy and fields | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | RE3 USER.2 game-rank scalar subset | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
@@ -62,7 +63,7 @@ For any other entry in the [18-game version catalog](../development/FORMAT_PROFI
 
 ## Boundaries by system
 
-- **Archives and scene data.** [Mounts](../development/RESOURCE_MOUNTS.md) read selected entries and resolve explicit dictionaries. The uploaded patch is outside this validation. [RE3 scene fields](../development/RE3_SCENE_FIELDS.md) preserve unresolved spans. [USER exports](../development/RE3_RANK_EXPORT.md) cover one guarded scalar at a time. MSG, UVS.7, general PFB authoring and UVAR expression execution are open.
+- **Archives and scene data.** [Mounts](../development/RESOURCE_MOUNTS.md) read selected entries and resolve explicit dictionaries. One original patch verified 116 DEFLATE reads across 52 distinct payloads. Four hashes have no candidate path in the bundled RE3 RT list. [RE3 scene fields](../development/RE3_SCENE_FIELDS.md) preserve unresolved spans. [USER exports](../development/RE3_RANK_EXPORT.md) cover one guarded scalar at a time. MSG, UVS.7, general PFB authoring and UVAR expression execution are open.
 - **Historical compatibility.** Only the three [approved manager CRCs](RE2_TABLES.md) extend the RE2 outer table check. ContextSteam type ffd9eaab has pinned CRC b813ddec and observed alternate 72a59ec7. The two payloads differ. GroundFixer type 6b5ed204 has pinned CRC 5e41d29f and observed alternate f1cbc52d. All 15 tested alternate prefabs reached the end with the 11-field walk. This cannot prove field meanings. Neither alternate is enabled.
 - **Rendering.** [Texture documents](../development/RE2_TEXTURES.md) replace complete encoded levels. Creation from raw pixels is restricted to single-image RE3 RGBA8. Block encoding, DDS interchange, STMESH and morph targets remain open. The [preview](../development/SOFTWARE_RENDERER.md) uses two material slots on the tested prop. Shader definitions, compiled stages, reflection, render states, constants, sampler and light metadata remain distinct from executing MMTR, SDF and RTEX.
 - **Motion.** [Three vector IDs](../development/MOT78.md#disputed-vector-parameters) remain unsupported. [Character assembly](../development/CHARACTER_POSES.md) is explicit and pose evaluation is partial. MOTCLIP, UCURVE, FBXSKEL, REFSKEL, blending across clips, retargeting and root-motion extraction remain open.

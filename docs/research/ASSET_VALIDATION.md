@@ -29,6 +29,8 @@ All 874 SCN.20, PFB.17 and USER.2 entries in the RT-labelled folder matched RE_R
 | offline.OptionManager | e4646bae | 5ffad3a4 | 40cb3143 |
 | offline.gamemastering.MessageManager | fd9470f2 | 66e5222c | 7cc58a8f |
 
+A separate [original patch](../development/RESOURCE_MOUNTS.md#shared-deflate-payloads) supplied 24 distinct prefabs and one scene. All 712 distinct non-null outer RSZ type and CRC pairs matched REasy RT. The two manager entries above differed from RE_RSZ RT in this sample. The corresponding scenes had the same type sequence but differed in two CRC words and one payload word. Keep the two pinned schemas separate and check each file against the selected schema before interpreting fields.
+
 All 57 RE8 candidates have basenames in the [RE8 Steam path list](https://github.com/Ekey/REE.PAK.Tool/blob/d22c15314e84eecd31480acfe692092c48043ac0/Projects/RE8_STM_Release.list). The three unresolved types are `app.EventMessageData`, `app.Em1260.Em1260UniqueParameter` and `app.ItemSpecificationData.SpecUnit.BasicSpec`. Preserve them as observations. The type and path evidence is insufficient to identify an exact release. No compatibility exceptions were added. The separate [RE2 checker](RE2_TABLES.md) passed all 17 PFB.16 files including nine embedded RSZ blocks.
 
 ## Native results

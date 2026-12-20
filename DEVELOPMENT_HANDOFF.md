@@ -1,5 +1,9 @@
 # Development handoff
 
+## Shared archive entries
+
+The [KPKA reader](docs/development/RESOURCE_MOUNTS.md#shared-deflate-payloads) accepts the verified raw DEFLATE records in a plain 4.0 patch. All 116 native reads matched a separate decode, including four hash-only rows. Keep the [two RT manager CRC variants](docs/research/ASSET_VALIDATION.md#rsz-compatibility) separate. Path-list matches alone cannot select a schema.
+
 ## BC1 UNORM textures and RT sample checks
 
 The [TEX.34 reader and writer](docs/development/RE2_TEXTURES.md#tex34-arrays-and-companions) accept DXGI 71 and preserve its format code. Both original RT companion pairs passed the [native checks](docs/research/ASSET_VALIDATION.md#tex34-bc1-unorm-and-original-companions). Keep the exact format and flag checks when adding new layouts.

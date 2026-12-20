@@ -229,6 +229,7 @@ Json entry_info(const Catalog& catalog, std::size_t id, const Request& r)
     if (e.spelling.empty())
     {
         row["offset"] = e.offset;
+        row["attributes"] = hex(e.attributes, 16);
         row["checksum_word"] = hex(e.checksum, 16);
         row["name_candidates"] = catalog.names(e.hash);
         row["name_evidence"] = catalog.names(e.hash).empty() ? "hash-only" : "list-candidate";

@@ -267,6 +267,19 @@ class AssetTables(unittest.TestCase):
         other.write_bytes(data)
         self.invoke("identify", other, code=1)
 
+    def test_rt_texture_header(self):
+        path = self.root / "array.tex.34"
+        header = struct.pack("<4sI3HBBIiII8x", b"TEX\0", 34, 32, 32, 1, 32, 48, 98, -1, 0, 1536)
+        path.write_bytes(header + bytes(32*48))
+        report = self.invoke("identify", path)
+        self.assertEqual(report["header_size"], 40)
+        self.assertEqual(report["candidates"], ["RE2RT", "RE3RT"])
+        self.assertEqual(report["fields"]["image_count"]["value"], 32)
+        self.assertEqual(report["fields"]["mip_header_bytes"]["value"], 48)
+        for data in (header[:39], header + bytes(32*48-1), header[:15]+bytes([49])+header[16:]+bytes(2000)):
+            path.write_bytes(data)
+            self.invoke("identify", path, code=1)
+
     def test_legacy_material_headers(self):
         for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"])):
             path = self.root / f"sample.mdf2.{suffix}"

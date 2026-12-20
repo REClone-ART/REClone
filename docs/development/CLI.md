@@ -4,7 +4,7 @@ Start with the [build steps](../../README.md#requirements). Run examples from th
 
 For local assets, see [skeletal mesh decoding](LEGACY_SKINNING.md) and [directory inspection](LEGACY_DIRECTORIES.md). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
 
-For paired RE2 geometry and material validation, see [static model inspection](RE2_STATIC_MODELS.md).
+See [static model inspection](RE2_STATIC_MODELS.md) for legacy RE2 and RE3 mesh and material pairs. Use [TEX.34 documents](RE2_TEXTURES.md#tex34-arrays-and-companions) to check arrays, compare companions and replace encoded levels.
 
 ### Display help
 

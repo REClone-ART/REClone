@@ -65,6 +65,93 @@ class TestTex(unittest.TestCase):
         self.assertEqual(self.run_cli("inspect", self.dst)["rgba32f_sha256"],
                          hashlib.sha256(struct.pack("<4f", *values)).hexdigest())
 
+    @staticmethod
+    def rt(width=8, height=8, count=2, mips=2, fmt=83, flags=0):
+        header = struct.pack("<4sI3HBBIiII8x", b"TEX\0", 34, width, height, 1, count, 16*mips,
+                             fmt, -1, 0, flags)
+        directory, body = bytearray(), bytearray()
+        for image in range(count):
+            for level in range(mips):
+                w, h = max(1, width >> level), max(1, height >> level)
+                block = bytes([20+image, 0]) + bytes(6) + bytes([h+1, 0]) + bytes(6)
+                if fmt == 72:
+                    block = bytes.fromhex("00f8000000000000")
+                if fmt in (98, 99):
+                    block = bytes([64]) + bytes(15)
+                pitch = ((w+3)//4)*len(block)
+                size = pitch*((h+3)//4)
+                directory += struct.pack("<QII", 40+16*count*mips+len(body), pitch, size)
+                body += block*(size//len(block))
+        return header + directory + body
+
+    def test_rt_arrays_and_block_formats(self):
+        src, dst = self.root/"a.tex.34", self.root/"b.tex.34"
+        src.write_bytes(self.rt(32, 32, 32, 3))
+        self.run_cli("copy", src, dst)
+        self.assertEqual(dst.read_bytes(), src.read_bytes())
+        doc = self.run_cli("inspect", dst, 31, 2, 0)
+        self.assertEqual((doc["images"], doc["mips"], doc["slice_width"]), (32, 3, 8))
+        self.assertEqual(doc["rgba8_sha256"], hashlib.sha256(bytes([51, 9, 0, 255])*64).hexdigest())
+        self.run_cli("inspect", src, 32, 0, 0, bad=True)
+        self.run_cli("inspect", src, 0, 3, 0, bad=True)
+        for fmt in (72, 98, 99):
+            src.write_bytes(self.rt(5, 3, 1, 2, fmt))
+            self.assertEqual(self.run_cli("inspect", src)["format"], fmt)
+        src.write_bytes(self.rt(3, 2, 1, 1, 72))
+        self.assertEqual(self.run_cli("inspect", src)["rgba8_sha256"],
+                         hashlib.sha256(bytes([255, 0, 0, 255])*6).hexdigest())
+
+    def test_rt_bc1_round_after_interpolation(self):
+        src = self.root / "a.tex.34"
+        doc = bytearray(self.rt(4, 4, 1, 1, 72))
+        # Repeated row of selectors 0,1,2,3. Compare against linear interpolation
+        # of the unexpanded RGB565 endpoints before rounding once to UNORM8.
+        doc[-8:] = struct.pack("<HHI", (5 << 11) + (9 << 5) + 2, 0, 0xe4e4e4e4)
+        src.write_bytes(doc)
+        row = bytearray()
+        for scale in (3, 0, 2, 1):
+            row.extend(round(255 * scale * value / (3 * limit))
+                       for value, limit in ((5, 31), (9, 63), (2, 31)))
+            row.append(255)
+        self.assertEqual(self.run_cli("inspect", src)["rgba8_sha256"], hashlib.sha256(row*4).hexdigest())
+
+    def test_rt_edit_one_array_level(self):
+        src, dst = self.root/"a.tex.34", self.root/"b.tex.34"
+        original = self.rt()
+        src.write_bytes(original)
+        self.raw.write_bytes(bytes(16))
+        self.run_cli("replace", src, 1, self.raw, dst)
+        self.assertEqual(dst.read_bytes(), original[:168]+bytes(16)+original[184:])
+        self.assertEqual(src.read_bytes(), original)
+        self.run_cli("copy", src, self.dst, bad=True)
+        self.run_cli("replace", src, 4, self.raw, self.root/"c.tex.34", bad=True)
+
+    def test_rt_pair_checks_all_layers(self):
+        low, high = self.root/"a.tex.34", self.root/"b.tex.34"
+        low.write_bytes(self.rt(flags=1))
+        high.write_bytes(self.rt(16, 16, 2, 3))
+        self.assertEqual(self.run_cli("pair", low, high)["shared_levels"], 4)
+        self.run_cli("pair", high, low, bad=True)
+        for wrong in (self.rt(16, 16, 2, 3, flags=128), self.rt(16, 16, 1, 3),
+                      self.rt(16, 16, 2, 3, 98), self.rt(16, 16, 2, 2),
+                      high.read_bytes()[:-1]+b"\x01"):
+            high.write_bytes(wrong)
+            self.run_cli("pair", low, high, bad=True)
+
+    def test_rt_invalid(self):
+        src, dst = self.root/"a.tex.34", self.root/"b.tex.34"
+        original = self.rt()
+        for offset, value in ((4, 10), (12, 2), (14, 0), (15, 17), (15, 0), (16, 28),
+                              (20, 0), (24, 4), (28, 2), (32, 1), (39, 1), (40, 0),
+                              (48, 0), (52, 1), (56, 104), (72, 255)):
+            with self.subTest(offset=offset):
+                src.write_bytes(original[:offset]+bytes([value])+original[offset+1:])
+                self.run_cli("copy", src, dst, bad=True)
+                self.assertFalse(dst.exists())
+        for data in (original[:39], original[:-1], original+b"\0", self.rt(1, 1, 1, 2)):
+            src.write_bytes(data)
+            self.run_cli("inspect", src, bad=True)
+
     def test_invalid(self):
         sample = document(4, 4, 1, 1, 95, 16, 16, bytes(16))
         for i, x in [(0, 0), (4, 10), (12, 2), (14, 15), (15, 0), (24, 4), (32, 49),

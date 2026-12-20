@@ -65,14 +65,15 @@ Use a local file ending in a numeric suffix. The following names are placeholder
 | RE2 | 1808312334 | 10 | 10 |
 | DMC5 | 1808282334 | 11 | 10 |
 | RE3 and RE Resistance | 1902042334 | 190820018 | 13 |
+| RE2RT and RE3RT | — | 34 | — |
 
 The [legacy header reader](../../src/resource/game_profile.cpp) reads the fixed header and uses the actual file length to check declared ranges. It leaves all file offsets unfollowed. The JSON `version` is the suffix. Only TEX repeats it in the header.
 
 - MESH requires a 136-byte header, internal version `386270720`, matching file size, in-range section starts and space for the name offsets. The last eight bytes are reported as raw data. MPLY and alternate internal versions are unsupported.
-- TEX requires a 32-byte header, positive dimensions and space for one 16-byte entry per mip and image. The report includes the numeric DXGI format and raw flags.
+- TEX requires a 32-byte header (40 for [TEX.34](RE2_TEXTURES.md#tex34-arrays-and-companions)), positive dimensions and space for one 16-byte entry per mip and image. The report includes the numeric DXGI format and raw flags.
 - MDF2 reads the 16-byte header. The suffix selects the layout independently of the raw revision at byte 4. Material count must be nonnegative and fit the file at 64 bytes per entry.
 
-These [rules](../research/ENGINE_SOURCE_SELECTION.md#legacy-asset-profiles-and-remaining-dependencies) have generated positive and negative tests. They still need validation on matched original assets. Header recognition cannot establish correct vertex data, mip contents or material bindings.
+These [rules](../research/ENGINE_SOURCE_SELECTION.md#legacy-asset-profiles-and-remaining-dependencies) have generated positive and negative tests. See [sample checks](../research/ASSET_VALIDATION.md#native-results) for the subset with original files. Header recognition cannot establish correct vertex data, mip contents or material bindings.
 
 ## Resolve motion, rendering and sound references
 

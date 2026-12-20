@@ -40,8 +40,20 @@ def mesh_fixture():
     return data
 
 
-def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex", maps=None):
-    data = bytearray(240)
+def single_uv_fixture():
+    data = mesh_fixture()
+    del data[608:640]
+    struct.pack_into("<I", data, 8, len(data))
+    data[138] = 1
+    struct.pack_into("<3QIIHH", data, 384, 432, 464, 608, 144, 16, 3, 3)
+    data[456:464] = bytes(8)
+    return data
+
+
+def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex", maps=None, version=10):
+    stride = 32 if version == 13 else 24
+    properties = 144 + 2 * stride
+    data = bytearray(properties + 48)
     struct.pack_into("<4shhQ", data, 0, b"MDF\0", 1, 2, 0)
 
     def label(value):
@@ -58,10 +70,13 @@ def material_fixture(names=("Stone", "Steel"), path="Paint/Color.tex", maps=None
     values = len(data)
     for i, name in enumerate(labels):
         struct.pack_into("<Q6I4Q", data, 16 + 64 * i, name, 0, 16, 1, 1, 0, 0,
-                         192 + i * 24, 144 + i * 24, values + i * 16, master)
+                         properties + i * 24, 144 + i * stride, values + i * 16, master)
         slot, tex = descriptors[i]
-        struct.pack_into("<QIIQ", data, 144 + i * 24, slot, 0, 0, tex)
-        struct.pack_into("<QIIII", data, 192 + i * 24, key, 0, 0, 3, 4)
+        struct.pack_into("<QIIQ", data, 144 + i * stride, slot, 0, 0, tex)
+        if version == 13:
+            struct.pack_into("<QIIIHH", data, properties + i * 24, key, 0, 0, 4, 3, 0)
+        else:
+            struct.pack_into("<QIIII", data, properties + i * 24, key, 0, 0, 3, 4)
         data.extend(struct.pack("<4f", 0, 0.125, 0.25, i))
     return data
 
@@ -72,8 +87,9 @@ class StaticModelTests(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
 
-    def inspect(self, mesh, mdf, code=0, suffix=".mdf2.10", profile="re2-legacy", extra=()):
-        left = self.root / "sample.mesh.1808312334"
+    def inspect(self, mesh, mdf, code=0, suffix=".mdf2.10", profile="re2-legacy", extra=(),
+                mesh_suffix=".mesh.1808312334"):
+        left = self.root / ("sample" + mesh_suffix)
         right = self.root / ("surface" + suffix)
         left.write_bytes(mesh)
         right.write_bytes(mdf)
@@ -87,6 +103,37 @@ class StaticModelTests(unittest.TestCase):
             return
         self.assertEqual(run.stderr, b"")
         return json.loads(run.stdout)
+
+    def test_single_uv_and_re3_material_bindings(self):
+        for re3 in (False, True):
+            with self.subTest(re3=re3):
+                options = dict(profile="re3-legacy", suffix=".mdf2.13", mesh_suffix=".mesh.1902042334") if re3 else {}
+                mdf = material_fixture(version=13 if re3 else 10)
+                result = self.inspect(single_uv_fixture(), mdf, extra=("--vertex", "5"), **options)
+                self.assertEqual((result["vertices"], result["triangles"], result["uv_sets"]), (6, 2, 1))
+                self.assertEqual(result["vertex"]["uv0"], [1.25, -0.25])
+                for row in (result["attributes"], result["vertex"]):
+                    self.assertNotIn("uv1", row)
+                self.assertEqual(result["materials"][0]["properties"]["Tint"], [0.125, 0.25, 1.0])
+                self.assertEqual(result["draws"][1]["base_vertex"], 3)
+                for offset, value in ((138, 0), (138, 2), (416, 4), (418, 4), (450, 8), (452, 124)):
+                    mesh = single_uv_fixture()
+                    mesh[offset] = value
+                    self.inspect(mesh, mdf, 1, **options)
+                if re3:
+                    self.assertIn("natives/stm/paint/color.tex.190820018", result["listed"])
+                    self.assertIn("natives/stm/library/surface.mmtr.1905100741", result["listed"])
+                    self.assertEqual(self.inspect(mesh_fixture(), mdf, **options)["uv_sets"], 2)
+                    args = [cli, "asset", "materials", self.root / "surface.mdf2.13", "--profile", "re3-legacy"]
+                    rows = json.loads(subprocess.check_output(args))
+                    self.assertEqual(rows["materials"][1], result["materials"][0])
+                    self.assertEqual(rows["listed"], result["listed"])
+                    self.inspect(single_uv_fixture(), mdf, 2, extra=("--x64", str(self.root)), **options)
+                    self.inspect(single_uv_fixture(), material_fixture(), 1, **options)
+                    for offset, value in ((168, 1), (224, 2), (228, 5), (230, 1)):
+                        bad = bytearray(mdf)
+                        bad[offset] = value
+                        self.inspect(single_uv_fixture(), bad, 1, **options)
 
     def test_remap_padding_and_dependencies(self):
         result = self.inspect(mesh_fixture(), material_fixture())
@@ -304,7 +351,7 @@ class StaticModelTests(unittest.TestCase):
     def test_reject_incompatible_inputs(self):
         mesh = mesh_fixture()
         self.inspect(mesh, material_fixture(), 1, ".mdf2.13")
-        self.inspect(mesh, material_fixture(), 2, profile="re3-legacy")
+        self.inspect(mesh, material_fixture(), 1, profile="re3-legacy")
         for names in (("Steel", "Steel"), ("Steel", "Wrong"), ("steel", "Stone")):
             self.inspect(mesh, material_fixture(names), 1)
         for path in ("../escape.tex", "natives/stm/file.tex", "x.tex.10", "x.mmtr"):

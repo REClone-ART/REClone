@@ -1,6 +1,6 @@
-# Decode legacy RE2 and RE3 textures
+# Decode RE2 and RE3 textures
 
-Use the [build instructions](../../README.md#requirements) and files from your own extraction. These commands are read-only. Either file can be inspected on its own. The suffix must agree with the header and both files must have the same version.
+Use the [build instructions](../../README.md#requirements) and files from your own extraction. For TEX.34 use the [document commands](#tex34-arrays-and-companions). The following legacy commands are read-only. Either file can be inspected on its own. The suffix must agree with the header and both files must have the same version.
 
 ```bash
 ./build/apps/cli/reclone metadata texture sample.tex.10
@@ -48,3 +48,19 @@ Indices are zero-based in image, mip and depth order. Replace uses a flat image-
 The earlier ten failures were a separate RE2 batch of six DXGI 71, one 72 and three 80 maps. Two hair maps shared a name but had different mip counts. All ten now decode. The nine RE3 inputs comprise 16 BC6H planes including twelve cubemap faces, a binary16 lookup table, 32 RGBA8 sRGB volume slices and 96 BC1 volume slices across two mips. The document reader decoded all 145 planes. The float table matched Python binary16 expansion and the uncompressed volume matched source slices exactly. HDR output uses floating point without clamping. A subsequent independent Mesa llvmpipe check uploaded each BC6H plane as GL_COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT and read GL_RGBA floats. All 16 float32 buffer digests matched, covering 635,360 pixels and a maximum value of 3.640625. This checks the observed unsigned BC6H blocks only.
 
 All 51 distinct legacy RE2 and 29 RE3 TEX samples reopened byte-identically. Only tightly packed payloads are accepted. Generated tests cover a two-image array, exact RGBA8 creation against an independent packing, replacement, cubemaps, volumes, malformed extents and output refusal. Array interoperability and in-game acceptance of newly created textures remain unverified.
+
+## TEX.34 arrays and companions
+
+```sh
+reclone metadata identify water.tex.34
+reclone tex inspect water.tex.34 0 0 0
+reclone tex copy water.tex.34 preserved.tex.34
+reclone tex replace water.tex.34 0 level.blocks edited.tex.34
+reclone tex pair base.tex.34 streaming/base.tex.34
+```
+
+Header detection reports RE2RT and RE3RT as candidates. The 40-byte header includes a zero extension at bytes 32–39 for this reader. [REasy](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py) treats the count word as 12 image bits and 4 mip bits. [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs), [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/tex/file_re_tex.py) and [REME](https://github.com/TrueShadow01/REME-RE-Engine-Blender-Addon/blob/51fa11ad974270a7ec6cff617d5972dc24e5f60c/modules/tex/file_re_tex.py) use image count and directory bytes. REClone accepts the common range where byte 14 gives 1–255 images and byte 15 is a nonzero multiple of 16. The document limit is 13 mip levels per image.
+
+The supported subset uses tightly packed 2D blocks, depth 1, dimensions up to 4096, a linear swizzle word of `0xffffffff`, no cube marker and only flag bits 0 and 7–11. Each 16-byte record specifies an absolute 64-bit offset, 32-bit pitch and 32-bit byte length. All records must cover the image-major payload exactly through EOF. The input limit is 128 MiB per file. DXGI 72, 83, 98 and 99 select BC1 sRGB, BC5 UNORM, BC7 UNORM and BC7 sRGB respectively. BC5 outputs RG with blue 0 and alpha 255. Digests use stored color space. Replacements take an entire level of already encoded blocks at index `image * mips + mip`. The writer preserves other levels.
+
+`tex pair` checks two supplied files without resolving paths or writing a combined file. It requires the same image count, format and type bits, bit 0 set only on the first input, one additional top mip on the second and identical dimensions and bytes for every shared level in every image. This conservative rule follows the legacy streaming convention. Validation used [derived controls](../research/ASSET_VALIDATION.md#native-results). Authentic RT pair flag behavior, paged GDeflate data, BC encoding and in-game acceptance remain open.

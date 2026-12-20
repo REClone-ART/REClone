@@ -37,19 +37,54 @@ All 57 RE8 candidates have basenames in the [RE8 Steam path list](https://github
 - The [bank graph](../development/RESOURCE_MOUNTS.md#original-bank-checks) followed 35 original RE3 rows. At frame 12.5 the sampler reported 566 direct motions across 38 distinct list payloads. Of 194,632 tracks, 755 reported [disputed vector parameters](../development/MOT78.md#disputed-vector-parameters). A successful directory read does not resolve those codecs.
 - The dedicated EFX readers accepted 48 distinct files and listed 457 entries. All 14 master material directories and three JCNS directories opened. The legacy texture inspector accepted 51 TEX.10 and 31 TEX.190820018 payloads after removing attachment copy suffixes in temporary filenames. The generic metadata command covers a narrower set of [header families](../development/GAME_RESOURCES.md#check-a-file-header).
 
+### TEX.34 and legacy static meshes
+
+Seven [TEX.34 documents](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) covered 130 records and 1,714,048 pixels, including a 32-image array. An independent little-endian read confirmed the 40-byte header, 16-byte directory rows, offsets, pitches, sizes and complete coverage through EOF. All seven files reserialized and reopened byte-identically. Replacing the final level of each scratch copy with a one-bit change altered exactly one byte per output. The original inputs remained unchanged.
+
+| DXGI | Image and mip records | RGBA8 comparison |
+|---|---:|---|
+| 72 | 6 | Pillow agreed on alpha. 88,931 RGB bytes differed by one. An independent RGB565 calculation matched all 349,440 output bytes. |
+| 83 | 6 | Pillow BC5 matched exactly after assigning blue 0 and alpha 255. |
+| 98, 99 | 114, 4 | Pillow BC7 matched exactly. |
+
+The independent BC1 calculation interpolated the two endpoint values in their original 5/6/5 ranges, scaled to 255 and rounded once. [The regression test](../../tests/cli/tex_document.py) checks this convention. For each of the seven files, removing its first mip per image and rebuilding the directory with bit 0 set produced a test resident document. All 92 remaining levels matched their source files. A change to the last byte of each resident caused rejection. These are derived pairs. The [earlier RT body pairs](#re3-rt-body-material-checks) were unavailable for this native run.
+
+Two [legacy static model](../development/RE2_STATIC_MODELS.md) pairs had one UV set. A separate Python `struct` read matched the native positions, packed normal and tangent bytes, expanded binary16 UVs, compact triangle indices, draw ranges, material names, numeric parameters and texture references. Neither pair required a synthetic second UV.
+
+| Suffix pair | Vertices | Indices | Draws | Properties | Texture slots |
+|---|---:|---:|---:|---:|---:|
+| MESH.1808312334 and MDF2.10 | 4 | 6 | 1 | 42 | 8 |
+| MESH.1902042334 and MDF2.13 | 3,765 | 3,765 | 13 | 22 | 5 |
+
+A local C++ harness instrumented the affected readers and writers with AddressSanitizer and UndefinedBehaviorSanitizer. Across the eleven inputs it tried 14,371 prefixes and single-bit changes. No sanitizer diagnostic occurred. 4,021 variants were still structurally valid to the reader. These checks cover memory safety on the tested paths, with no claim about the correctness of altered assets in a game.
+
 ## Evidence for remaining readers
 
 These are independent structural checks. They do not enable new profiles or native readers.
 
 | Family | Evidence and next boundary |
 |---|---|
-| [TEX.34](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs) | Seven files use a 40-byte header. Byte 14 counts images and byte 15 gives the per-image mip directory size in bytes. For 130 records of 16 bytes each, the 64-bit offset, pitch and size agree with block geometry and cover the payload through EOF. Formats 72, 83, 98 and 99 occur. Include the 32-image array in tests and keep the older header layouts separate. |
 | [RCOL.11](../../third_party/references/serialization/REE-Lib/RszFile/RcolFile.cs) | One sample has group, data and request offsets at header bytes 48, 56 and 64. The embedded RSZ v16 block has two objects and four non-null records. All four match both legacy RE3 schemas. Test variable group and shape counts before generalizing. |
 | RBS.27 | All 14 files start with `BODY`. The first pointer at +16 is 64. The pointer at +24 equals 64 plus 240 times the 32-bit value at +4. The next span is not uniform across the set. These are candidate bounds, with no established physics semantics. |
 | [TML.34 and UCURVE.43](../../resources/metadata/clip/layouts.json) | One timeline and four curves use `CLIP`. Nonzero header offsets lie between the end of the relevant 152- or 160-byte header and EOF. Their headers report 32 keys in aggregate. Verify key records and interpolation separately. |
 | BNK.2 | One version 132 bank has four bounded chunks in order, BKHD, DIDX, DATA and HIRC. Validate object and media references before playback. |
 
-## Upstream comparison
+## Asset source audit after PR #48
+
+The [inventory](upstream_inventory.json) keeps the previous 62 project pins, records the REFramework revision change separately and adds 18 project trees. One historical MDF Manager URL is an alias. The 80 trees contain 13,492 blob paths with 10,076 distinct Git object IDs. The audit counts each path once per project and excludes directories and submodule commits.
+
+All 1,117 [manifest entries](../../third_party/references/manifest.json) matched their pinned local contents and their reviewed upstream paths. These entries include shared notices and two identical headers required under different include names. The byte comparison downloaded 678 selected paths across 36 projects as 652 distinct blobs (10,338,751 bytes). Of those blobs, 191 already occur in the local reference manifest. Other tree entries received path and identity checks only. The comparison added no third-party source, game files or executable dependencies.
+
+| Area | Finding and boundary |
+|---|---|
+| Blender tools and materials | [REME](https://github.com/TrueShadow01/REME-RE-Engine-Blender-Addon/tree/51fa11ad974270a7ec6cff617d5972dc24e5f60c) and [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/tree/622daa75b41ec622c3444ecb44ef31a651692687) share 138 distinct blobs. Their primary MESH, MDF and TEX readers differ. REME's asset browser MDF reader matches [RE Asset Library](https://github.com/NSACloud/RE-Asset-Library/blob/4d04bde69693b2eb613fb0b9625a2dc3282f74d5/modules/mdf/file_re_mdf.py) exactly. Silvris and SilverEzredes have different MDF readers. Keep their version choices separate. |
+| Texture and mesh layout | The count representations intersect for the tested TEX.34 files. Both single-UV meshes declare three planes. The material parameter order changes at MDF2.13. The existing native readers can share validation across these subsets. |
+| Archives, scenes and messages | Selected Rust and C# archive records, RSZ readers, chain readers, message tools and 010 templates provide cross-checks. The available controls do not establish new PAK variants, message writes or physics behavior. |
+| Runtime and game-specific tools | The REFramework book, editor loaders, runtime project descriptions, mod pages and scripts explain integration points. Game-specific runtime tools, update utilities and unrelated projects remain outside the engine build. |
+
+To repeat the byte comparison, run `python3 tools/verify_upstream.py --github` with an authenticated GitHub CLI. This optional audit uses 80 recursive trees and 652 individual blob requests. It checks every path pattern against the pinned tree, verifies the Git identity of each selected download and hashes a sorted index of the resulting SHA-256 digests. The selection patterns match whole relative paths, including nested directories. No third-party code runs. Builds and ordinary tests use no audit network calls.
+
+## Earlier upstream comparison
 
 Compared the default branch trees of the [62 indexed projects](upstream_inventory.json) and four additional projects linked from the [Havens-Night directory](https://github.com/Havens-Night/REEngine-Modding-Documentation/blob/f4da2d63d92fa154e6f1d7bf1cf2cc82ecad3484/README.md). Together they contained 11,765 blob paths and 8,580 distinct Git blob IDs. All 1,113 [local reference entries](../../third_party/references/manifest.json) matched their source paths. Among the 62 recorded trees, the [REFramework difference](https://github.com/praydog/REFramework/compare/19a0010086fe5a9d03288cfa69e88e1ccfe96ef5...d8f215acbb7c69edfe959a8c60730f6910b12e52) affected seven .NET, OpenXR and test paths. The old MDF-Manager_RE4R URL resolves to the already indexed [MDF-Manager](https://github.com/SilverEzredes/MDF-Manager/tree/63815f611d7372f9a9fbe00c51bbfbef7df79c6d).
 

@@ -865,5 +865,268 @@
         "assets/re8/rszre8.json": "fc504abfc39c902236ebeae0f2a4556da4df3141"
       }
     }
+  },
+  "asset_review": {
+    "base": "ba5ecee71f5874f90db6350bbc32c23243f80bcd",
+    "mode": "link",
+    "aliases": {
+      "SilverEzredes/MDF-Manager_RE4R": "SilverEzredes/MDF-Manager"
+    },
+    "updates": {
+      "praydog/REFramework": {
+        "revision": "d8f215acbb7c69edfe959a8c60730f6910b12e52",
+        "paths": 1509,
+        "tree_index_sha256": "e14f62456ff8b650ddcaedf86bec889fb891a1e16049c451d044f13e5cb1d62b"
+      }
+    },
+    "repositories": {
+      "Acutecorn/Uemodel-Viewer": {
+        "revision": "98096f40d5dc11b17ad07ef37dd50f00fd69d66d",
+        "paths": 44,
+        "tree_index_sha256": "9c1743a21322d2fac3b296abd5a957905eadcfe4f2e08648240aa635b388fcc7"
+      },
+      "Darktenebr01/ArisensToolbox": {
+        "revision": "b64a29531e5e5fdfedfe1fcf4dca71651be24268",
+        "paths": 96,
+        "tree_index_sha256": "151a56283b262d8219e9edcc57ba9e427e31be8279964a98b8c1a5581516593a"
+      },
+      "DrSaeedHub/RE4SaveIdFinder": {
+        "revision": "a2cbdcd218c054c49b7d91ea974ab76d20eae380",
+        "paths": 60,
+        "tree_index_sha256": "f2cf34f44101c67c34fdff61893b8904c5e5fb076bf82192835178db4e1aa3c0"
+      },
+      "Hunterjet/mhwilds-seamless-coop": {
+        "revision": "4fd12529906857edf4e5bc3bbd360495825e0402",
+        "paths": 110,
+        "tree_index_sha256": "f96180adef3dccc86cea07ae3c109022aef665f89d05a94fcea8aaa4b1819080"
+      },
+      "TrueShadow01/REME-RE-Engine-Blender-Addon": {
+        "revision": "51fa11ad974270a7ec6cff617d5972dc24e5f60c",
+        "paths": 238,
+        "tree_index_sha256": "425f3e57d7e2b7b23165b6c2569a792915edda1ccf628db82c300f32f1a0d3ee"
+      },
+      "alphazolam/Skill-Maker": {
+        "revision": "b9d5d51e369dc19873adfb05eb7967e53388b403",
+        "paths": 13,
+        "tree_index_sha256": "0010e3c37ba8029fe220471ddccd5b8ca2e94acde327bd2c8bd24f33b2a3120e"
+      },
+      "armyja/nxnative-aa-port": {
+        "revision": "df997faee14356e33b3bd8602ca39aed20beb5f5",
+        "paths": 1003,
+        "tree_index_sha256": "dd71366b2f088948569955bebd10af2ac3b3566e440b0fce8e76cf725bdd3cec"
+      },
+      "dtlnor/RE_MSG": {
+        "revision": "3b78deae1a9af2711c83810de804513f23ed4ac3",
+        "paths": 6,
+        "tree_index_sha256": "44c62a08fe58000d24f7cc2b3a5673841954aab21143a90dfb39dd436f3bb168"
+      },
+      "eigeen/ree-pak-gui": {
+        "revision": "29679df293a6d1e1c59c4e9376794d60b1e1d2fa",
+        "paths": 393,
+        "tree_index_sha256": "3f313906c241415230b93ce3ed4f882186d346db85128997044460f340429de4"
+      },
+      "elvaleto/pragmata-coop-mod": {
+        "revision": "3616b724f3a5d65384b52bbff9ce7bcdceebe692",
+        "paths": 16,
+        "tree_index_sha256": "30023e15fe895bfa5202d04023cb19328a8e9333432128cd623e6295eedf9837"
+      },
+      "framework-re/reframework-nightly": {
+        "revision": "1ac133c1f6dec27f3d7dc8170f04bdf1e46e66d6",
+        "paths": 17,
+        "tree_index_sha256": "13002d0e74392da87fea0fbfcec0614494e8063089db4e130c5a510caf63e4de"
+      },
+      "guidedhacking/GH-Offset-Dumper": {
+        "revision": "0e9d0870f567235e266e96db7e414aa92364d3f2",
+        "paths": 30,
+        "tree_index_sha256": "eadfe73cefd35ade5ea31a45a4721b273c3a6cb915d69ef6cda92ed8da0b9f1e"
+      },
+      "jestelf/PragmataTrainer": {
+        "revision": "570400495c8d29106b84caea43de2ba8aee7bfff",
+        "paths": 13,
+        "tree_index_sha256": "c85f8082c8d65d423dfca60e6a74f51206188c825cc49deccd86dc2ef4393049"
+      },
+      "kagenocookie/dd2-content-editor": {
+        "revision": "12e6c0fc80c66b70e974cf3f39e9e33b7c04d211",
+        "paths": 142,
+        "tree_index_sha256": "e756bf458f196bf6bafc11f53927aa89c29bc0874841db5162730f27fe132493"
+      },
+      "leoxkn/RE2R-CAM-CONTROLS": {
+        "revision": "9a69548bc8209e4f8725a1cb658dd4078e1eb6e6",
+        "paths": 10,
+        "tree_index_sha256": "648e2bc9a139f1b5bc4c852125e6884e845a13f861ac8e87fa848f62733ffdba"
+      },
+      "leoxkn/RE2R-NOIR-SKIP": {
+        "revision": "90c203ab233dfc18bbec760a9ccd922e4e7f24a2",
+        "paths": 8,
+        "tree_index_sha256": "213d885c6b895dd494f2afe335ef26091f23e40f9787fb02258ce5c9d994cf3c"
+      },
+      "penandlim/REFrameworkUpdater": {
+        "revision": "7351898c4db5461db910db831eed983716295fa4",
+        "paths": 3,
+        "tree_index_sha256": "319428d4303fdd98d8863f126b0ecb89c2bf48af7c3b29e0309d1e50d86fe08b"
+      },
+      "wdre9/re-log-triage": {
+        "revision": "90bf206af1547fe4354bf7dc068fc2de02328c42",
+        "paths": 79,
+        "tree_index_sha256": "7cb8c160f55181dfc178705be1e4f366165662f249ed7320e4e5169f3998bb44"
+      }
+    },
+    "source_patterns": {
+      "Acutecorn/Uemodel-Viewer": [
+        "uemodel_viewer/src/remesh.rs",
+        "uemodel_viewer/src/retex.rs"
+      ],
+      "Ekey/REE.PAK.Tool": [
+        "REE.Unpacker/REE.Unpacker/FileSystem/Package/PakHeader.cs"
+      ],
+      "Havens-Night/REEngine-Modding-Documentation": [
+        "README.md"
+      ],
+      "NLboom0258/re-material-toolkit": [
+        "material_toolkit/lib/material*.py",
+        "material_toolkit/lib/mdf2.py",
+        "material_toolkit/lib/mmtr*.py",
+        "material_toolkit/lib/tex_file.py",
+        "tests/test_mdf2*.py"
+      ],
+      "NSACloud/RE-Asset-Library": [
+        "modules/mdf/*.py",
+        "modules/pak/file_re_pak.py",
+        "modules/rszmini/*.py"
+      ],
+      "NSACloud/RE-Chain-Editor": [
+        "modules/*.py"
+      ],
+      "NSACloud/RE-Mesh-Editor": [
+        "modules/dds/*.py",
+        "modules/fbxskel/*.py",
+        "modules/mdf/*.py",
+        "modules/mesh/*.py",
+        "modules/tex/*.py"
+      ],
+      "NSACloud/RE-Toolbox": [
+        "modules/*.py"
+      ],
+      "SilverEzredes/EMV-Engine-SILVER": [
+        "README.md"
+      ],
+      "SilverEzredes/MDF-Manager": [
+        "MDF-Manager/Classes/*.cs"
+      ],
+      "SilverEzredes/MDF-XL": [
+        "README.md"
+      ],
+      "Silvris/MDF-Manager": [
+        "MDF-Manager/Classes/*.cs"
+      ],
+      "TrueShadow01/REME-RE-Engine-Blender-Addon": [
+        "modules/asset_browser/library_catalog.py",
+        "modules/asset_browser/mdf/*.py",
+        "modules/asset_browser/rszmini/*.py",
+        "modules/dds/*.py",
+        "modules/fbxskel/*.py",
+        "modules/mdf/*.py",
+        "modules/mesh/*.py",
+        "modules/re_scene.py",
+        "modules/tex/*.py"
+      ],
+      "ZippoIG/DD2-EFX-Template": [
+        "DD2_EFX.bt"
+      ],
+      "alphazolam/EMV-Engine": [
+        "README.md"
+      ],
+      "alphazolam/MMDK": [
+        "README.md"
+      ],
+      "alphazolam/RE-Engine-010-Templates": [
+        "*.bt"
+      ],
+      "alphazolam/RE_RSZ": [
+        "RE_RSZ.bt"
+      ],
+      "alphazolam/Skill-Maker": [
+        "README.md"
+      ],
+      "alphazolam/fmt_RE_MESH-Noesis-Plugin": [
+        "fmt_RE_MESH.py"
+      ],
+      "cursey/reframework-book": [
+        "src/api/*.md"
+      ],
+      "czastack/RszTool": [
+        "RszTool/RszFile/*.cs"
+      ],
+      "dtlnor/REMSG_Converter": [
+        "src/*.py"
+      ],
+      "dtlnor/RE_MSG": [
+        "*.bt"
+      ],
+      "eigeen/ree-pak-gui": [
+        "src-tauri/crates/model-insight-wasm/src/formats/mdf.rs",
+        "src-tauri/crates/model-insight-wasm/src/formats/mesh.rs"
+      ],
+      "eigeen/ree-pak-rs": [
+        "ree-pak-core/src/pak/entry.rs",
+        "ree-pak-core/src/pak/flag.rs",
+        "ree-pak-core/src/pak/header.rs",
+        "ree-pak-core/src/read/chunk_table.rs",
+        "ree-pak-core/src/spec/*.rs"
+      ],
+      "kagenocookie/RE-Engine-Lib": [
+        "REE-Lib/OtherFiles/*Mdf*.cs",
+        "REE-Lib/OtherFiles/*Mesh*.cs",
+        "REE-Lib/OtherFiles/*Tex*.cs"
+      ],
+      "kagenocookie/REE-Content-Editor": [
+        "ContentEditor.App/CustomizedFileLoaders/*.cs",
+        "ContentEditor.App/Graphics/*.cs",
+        "ContentEditor.App/Shaders/*.glsl"
+      ],
+      "kagenocookie/ReachForGodot": [
+        "addons/ReachForGodot/RszInterop/*.cs"
+      ],
+      "kagenocookie/dd2-content-editor": [
+        "readme.md"
+      ],
+      "nfh994/MHRUnpack": [
+        "MHRUnpack/FileStructs/PakEntry.cs",
+        "MHRUnpack/FileStructs/PakHeader.cs"
+      ],
+      "praydog/RE-BHVT-Editor": [
+        "README.md"
+      ],
+      "praydog/REFramework": [
+        "shared/sdk/ReClass.hpp"
+      ],
+      "praydog/re-engine-mcp": [
+        "README.md"
+      ],
+      "seifhassine/REasy": [
+        "file_handlers/mdf/*.py",
+        "file_handlers/mesh/*.py",
+        "file_handlers/mmtr/*.py",
+        "file_handlers/motion/scene_poser.py",
+        "file_handlers/tex/*.py",
+        "utils/resource_file_utils.py"
+      ],
+      "seifhassine/REasy-Wiki": [
+        "*.md"
+      ]
+    },
+    "verified": {
+      "repositories": 80,
+      "paths": 13492,
+      "unique_blobs": 10076,
+      "reference_paths": 1117,
+      "reference_blobs": 1113,
+      "selected_repositories": 36,
+      "selected_paths": 678,
+      "selected_blobs": 652,
+      "selected_bytes": 10338751,
+      "selected_local_blobs": 191,
+      "content_index_sha256": "69e32b08d8b9780c02fff481d02b603149b5f2e2e44594fce493300794268654"
+    }
   }
 }

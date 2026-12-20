@@ -63,11 +63,12 @@ Json attribute_summary(const render::Re2StaticModel& model)
         if (vertex.handedness() > 0) ++positive;
         if (vertex.handedness() < 0) ++negative;
     }
-    return {{"count", vertices.size()}, {"direction_encoding", "snorm8"},
+    Json result = {{"count", vertices.size()}, {"direction_encoding", "snorm8"},
             {"handedness", {{"positive", positive}, {"negative", negative},
                             {"zero", vertices.size() - positive - negative}}},
-            {"uv0", bounds(&render::StaticVertexAttributes::uv0)},
-            {"uv1", bounds(&render::StaticVertexAttributes::uv1)}};
+            {"uv0", bounds(&render::StaticVertexAttributes::uv0)}};
+    if (model.has_uv1) result["uv1"] = bounds(&render::StaticVertexAttributes::uv1);
+    return result;
 }
 
 void report_materials(Json& result, std::span<const render::StaticMaterial> rows)
@@ -83,7 +84,7 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
                              {"properties", material.parameters}});
     }
     // Dictionary membership is independent of files in an optional local mount.
-    std::istringstream names(bundled_names("re2-legacy"));
+    std::istringstream names(bundled_names(result.at("profile").get<std::string>()));
     std::string line;
     Json listed = Json::object();
     for (const auto& key : paths) listed[key] = false;
@@ -96,9 +97,10 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
     result["listed"] = std::move(listed);
 }
 
-Json report(const render::Re2StaticModel& model, std::optional<std::size_t> index)
+Json report(const render::Re2StaticModel& model, std::optional<std::size_t> index, std::string_view profile)
 {
-    Json result = {{"profile", "re2-legacy"}, {"vertices", model.positions.size()},
+    Json result = {{"profile", profile}, {"uv_sets", model.has_uv1 ? 2 : 1},
+                   {"vertices", model.positions.size()},
                    {"triangles", model.indices.size() / 3}, {"minimum", model.minimum},
                    {"maximum", model.maximum}, {"attributes", attribute_summary(model)}};
     if (index)
@@ -108,7 +110,8 @@ Json report(const render::Re2StaticModel& model, std::optional<std::size_t> inde
         result["vertex"] = {{"index", *index}, {"position", model.positions[*index]},
                             {"normal", v.normal}, {"tangent", v.tangent}, {"handedness", v.handedness()},
                             {"packed_normal", v.packed_normal}, {"packed_tangent", v.packed_tangent},
-                            {"uv0", v.uv0}, {"uv1", v.uv1}};
+                            {"uv0", v.uv0}};
+        if (model.has_uv1) result["vertex"]["uv1"] = v.uv1;
     }
 
     Json draws = Json::array();
@@ -345,8 +348,8 @@ float real_value(std::string_view text)
 
 int usage()
 {
-    std::cerr << "Usage: reclone asset inspect <file.mesh.1808312334> --material <file.mdf2.10> "
-                 "--profile re2-legacy [--vertex <index>] [--x64 <dir>]\n"
+    std::cerr << "Usage: reclone asset inspect MESH --material MDF "
+                 "--profile <re2-legacy|re3-legacy> [--vertex <index>] [--x64 <dir> (RE2 only)]\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
@@ -354,7 +357,7 @@ int usage()
                  "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy> [--vertex <index>]\n"
-                 "       reclone asset materials <file.mdf2.10> --profile re2-legacy [--x64 <dir>]\n";
+                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy> [--x64 <dir> (RE2 only)]\n";
     return 2;
 }
 } // namespace
@@ -560,24 +563,33 @@ int handle_asset_command(int argc, char* argv[])
         std::cout << inspect_skin(argv[3], argv[5], vertex).dump(2) << '\n';
         return 0;
     }
-    if (argc >= 3 && std::string_view(argv[2]) == "materials")
+    const bool materials = argc >= 3 && std::string_view(argv[2]) == "materials";
+    if (materials)
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||
-            std::string_view(argv[5]) != "re2-legacy" ||
             (argc == 8 && (std::string_view(argv[6]) != "--x64" || !argv[7][0])))
             return usage();
-        const auto mdf = input(argv[3], ".mdf2.10", 16u * 1024 * 1024);
-        const auto rows = render::read_re2_materials(std::as_bytes(std::span(mdf)));
-        Json result = {{"profile", "re2-legacy"}};
+    }
+    else if (argc < 8 || argc % 2 || std::string_view(argv[2]) != "inspect" ||
+             std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile")
+        return usage();
+
+    const std::string_view profile = argv[materials ? 5 : 7];
+    const bool re3 = profile == "re3-legacy";
+    if (!re3 && profile != "re2-legacy") return usage();
+    const auto kind = re3 ? render::StaticProfile::Re3Legacy : render::StaticProfile::Re2Legacy;
+    const auto suffix = re3 ? ".mdf2.13" : ".mdf2.10";
+    if (materials)
+    {
+        if (re3 && argc == 8) return usage();
+        const auto mdf = input(argv[3], suffix, 16u * 1024 * 1024);
+        const auto rows = render::read_legacy_materials(std::as_bytes(std::span(mdf)), kind);
+        Json result = {{"profile", profile}};
         report_materials(result, rows);
         if (argc == 8) bind_textures(result, rows, argv[7]);
         std::cout << result.dump(2) << '\n';
         return 0;
     }
-    if (argc < 8 || argc % 2 || std::string_view(argv[2]) != "inspect" ||
-        std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile" ||
-        std::string_view(argv[7]) != "re2-legacy")
-        return usage();
 
     std::optional<std::size_t> index;
     std::optional<std::filesystem::path> root;
@@ -585,7 +597,7 @@ int handle_asset_command(int argc, char* argv[])
     {
         const std::string_view option = argv[i];
         const std::string_view token = argv[i + 1];
-        if (option == "--x64" && !root && !token.empty())
+        if (option == "--x64" && !re3 && !root && !token.empty())
             root = argv[i + 1];
         else if (option == "--vertex" && !index)
         {
@@ -597,10 +609,11 @@ int handle_asset_command(int argc, char* argv[])
         }
         else return usage();
     }
-    const auto mesh = input(argv[3], ".mesh.1808312334", 128u * 1024 * 1024);
-    const auto mdf = input(argv[5], ".mdf2.10", 16u * 1024 * 1024);
-    const auto model = render::read_re2_static_model(std::as_bytes(std::span(mesh)), std::as_bytes(std::span(mdf)));
-    auto result = report(model, index);
+    const auto mesh = input(argv[3], re3 ? ".mesh.1902042334" : ".mesh.1808312334", 128u * 1024 * 1024);
+    const auto mdf = input(argv[5], suffix, 16u * 1024 * 1024);
+    const auto model = render::read_legacy_static_model(std::as_bytes(std::span(mesh)),
+                                                        std::as_bytes(std::span(mdf)), kind);
+    auto result = report(model, index, profile);
     if (root) bind_textures(result, model.materials, *root);
     std::cout << result.dump(2) << '\n';
     return 0;

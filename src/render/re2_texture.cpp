@@ -39,7 +39,7 @@ std::size_t block_size(std::uint32_t format)
     switch (format)
     {
     case 71: case 72: case 80: return 8;
-    case 98: case 99: return 16;
+    case 83: case 98: case 99: return 16;
     default: throw std::runtime_error("Unsupported legacy texture compression format.");
     }
 }
@@ -67,6 +67,7 @@ Chain inspect(Bytes file, std::uint32_t version)
         width > 4096 || height > 4096)
         throw std::runtime_error("Expected a supported legacy 2D texture layout.");
 
+    if (format == 83) throw std::runtime_error("BC5 requires a TEX.34 document.");
     const bool raw = version == 190820018 && format == 28;
     const auto stride = raw ? 4u : block_size(format);
     Chain chain{format, flags >> 7, (flags & 1u) != 0, {}};
@@ -118,6 +119,17 @@ TextureMip decode(const Level& level, std::uint32_t format)
                 for (std::size_t i = 0; i < red.size(); ++i)
                 {
                     tile[i * 4] = red[i];
+                    tile[i * 4 + 3] = 255;
+                }
+            }
+            else if (format == 83)
+            {
+                std::array<std::uint8_t, 32> rg{};
+                bcdec_bc5(block.data(), rg.data(), 8);
+                for (std::size_t i = 0; i < 16; ++i)
+                {
+                    tile[i * 4] = rg[i * 2];
+                    tile[i * 4 + 1] = rg[i * 2 + 1];
                     tile[i * 4 + 3] = 255;
                 }
             }

@@ -39,7 +39,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | --- | --- | --- |
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
-| Read and write legacy TEX | Preserve encoded levels, inspect HDR, volume and cube slices, create RE3 RGBA8 | [Texture documents](docs/development/RE2_TEXTURES.md#editable-legacy-texture-documents) |
+| Read and write TEX | Preserve encoded levels, inspect HDR, volumes, cubes and TEX.34 arrays, create legacy RE3 RGBA8 | [Texture documents](docs/development/RE2_TEXTURES.md#editable-legacy-texture-documents) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Edit collision filters | CFIL.3 byte indices and CFIL.7 GUID tables with staged, verified writes | [CFIL](docs/development/CFIL.md) |
@@ -50,7 +50,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |
-| Inspect RE2 materials and static meshes | Standalone MDF2 tables, optional texture binding, single-LOD static geometry, normals, tangents and two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
+| Inspect legacy RE2 and RE3 static models | Match MDF2 materials to mesh draws, inspect normals, tangents and one or two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Decode legacy RE2 and RE3 skeletal meshes | Bone hierarchies, palette weights, LODs and CPU position skinning | [Skeletal meshes](docs/development/LEGACY_SKINNING.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |
 | Check RE2 tables offline | Python checks legacy scene, prefab, WCC and variable tables against pinned layouts and schema data | [RE2 tables](docs/research/RE2_TABLES.md) |

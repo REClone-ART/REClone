@@ -1,5 +1,11 @@
 # Development handoff
 
+## TEX.34 and single-UV static meshes
+
+Branch `feature/legacy-mesh-review` starts at `ba5ecee` after PR #48. [The asset audit](docs/research/ASSET_VALIDATION.md#asset-source-audit-after-pr-48) covers 80 trees and records the exact source selection. All reference pins were retained. [Private controls](docs/research/ASSET_VALIDATION.md#tex34-and-legacy-static-meshes) verified seven original texture documents and two static model pairs. The [CLI](docs/development/CLI.md) now supports encoded TEX.34 level replacement and read-only legacy RE3 static models and MDF2.13 materials.
+
+For the next checkpoint, run `tex pair` on both original RT resident and streaming pairs with their virtual names intact. The current native tests use generated and derived pairs. Verify flag behavior before broadening it. For RT characters, test the original skinned mesh and MDF2.21 offsets separately, including the five-target master material. Retain the distinct UVAR candidates until the bank dependency resolves to an identified build. These checks have priority over importing more source trees.
+
 ## Scene posing, lit meshes and texture compression references
 
 Branch `feature/scene-pose-texture-references` starts at [05164e7](https://github.com/REClone-ART/REClone/commit/05164e7fe2042f122c248859e51a98197819a382) after PR #47. [36af3a5](https://github.com/REClone-ART/REClone/commit/36af3a5a4e4c2d19d6c967490a189c220c124740) adds the scene and resource lookup references. [fe9c5f9](https://github.com/REClone-ART/REClone/commit/fe9c5f96aba17d0d3845101ed990407db4ad4f6e) adds the GDeflate wrapper. [4ead960](https://github.com/REClone-ART/REClone/commit/4ead9609d0a1e4c4bf965d954cc6a169b7baab65) records [RT material checks](docs/research/ASSET_VALIDATION.md#re3-rt-body-material-checks) and [dependency boundaries](docs/research/ENGINE_SOURCE_SELECTION.md#scene-posing-lit-draws-and-compressed-texture-pages). All four files match the pinned MIT source. The build remains native. Release validation passed 35 CTest targets and 195 Python tests.

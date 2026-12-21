@@ -52,16 +52,24 @@ const Json& comparison_catalog(const std::string& revision)
     );
     static const auto older = [] {
         Json result = {{"revision", asset_catalog().at("revision")}};
-        for (const auto& [key, path] : newer.at("shared").items())
-        {
-            const auto& source = str(newer.at("files").at(str(path)).at("source"));
-            const auto& original = key == "clip.layouts" ? game_catalog() : asset_catalog();
-            const auto& pin = original.at("files").at(source);
-            if (pin.value("revision", str(original.at("revision"))) != str(result.at("revision")))
-                throw std::runtime_error("Mismatched metadata comparison baseline.");
-            result["shared"][key] = source;
-            result["files"][source] = pin;
-        }
+        const auto add_group = [&](const Json& tables, Json& group, const std::string& game) {
+            for (const auto& [key, path] : tables.items())
+            {
+                const auto& variant = newer.at("files").at(str(path));
+                const auto& source = str(variant.at("source"));
+                const auto& original = asset_catalog().at("files").contains(source)
+                    ? asset_catalog() : game_catalog();
+                const auto& pin = original.at("files").at(source);
+                if (pin.value("revision", str(original.at("revision"))) != str(result.at("revision")) ||
+                    variant.value("game", std::string{}) != game)
+                    throw std::runtime_error("Mismatched metadata comparison baseline.");
+                group[key] = source;
+                result["files"][source] = pin;
+            }
+        };
+        add_group(newer.at("shared"), result["shared"], {});
+        for (const auto& [game, tables] : newer.at("games").items())
+            add_group(tables, result["games"][game], game);
         return result;
     }();
     for (const auto* catalog : {&older, &newer})
@@ -75,7 +83,7 @@ const Json& comparison_catalog(const std::string& revision)
 Json lookup(const Json& catalog, const Path& root, const std::string& game, const std::string& name,
             const std::string& pointer)
 {
-    const auto& group = game.empty() ? catalog.at("shared") : game_tables(game);
+    const auto& group = game.empty() ? catalog.at("shared") : catalog.at("games").at(game);
     if (!group.contains(name) || name == "sound")
         throw std::runtime_error("No JSON table for this scope. Use metadata tables or metadata sound.");
     const auto& path = str(group.at(name));
@@ -329,8 +337,8 @@ void add_re3_render_profile(Json& report, const Path& root, const std::string& t
 
 int usage()
 {
-    std::cerr << "Usage: reclone metadata tables [--game <key> | --revision <sha>]\n"
-                 "  metadata table --name <table> [--game <key> | --revision <sha>] [--pointer <JSON pointer>] [--root <dir>]\n"
+    std::cerr << "Usage: reclone metadata tables [--game <key>] [--revision <sha>]\n"
+                 "  metadata table --name <table> [--game <key>] [--revision <sha>] [--pointer <JSON pointer>] [--root <dir>]\n"
                  "  metadata config --game <key> [--root <dir>]\n"
                  "  metadata motion --game <key> [--root <dir>]\n"
                  "  metadata sound --game <key> [--source <id>] [--root <dir>]\n";
@@ -428,15 +436,15 @@ int handle_asset_tables(int argc, char* argv[])
             !options.emplace(argv[i], argv[i + 1]).second) return usage();
     }
     const auto& game = options["--game"];
-    if (options.contains("--revision") && !game.empty()) return usage();
     const auto& catalog = options.contains("--revision") ? comparison_catalog(options.at("--revision")) : asset_catalog();
-    const bool table_only = (command == "tables" || command == "table") &&
-                            asset_catalog().at("games").contains(game);
-    if (!game.empty() && !table_only && !game_catalog().at("games").contains(game)) return usage();
+    const bool has_tables = (command == "tables" || command == "table") &&
+                            catalog.at("games").contains(game);
+    if (!game.empty() && !has_tables &&
+        (options.contains("--revision") || !game_catalog().at("games").contains(game))) return usage();
     Json report;
     if (command == "tables")
     {
-        report["tables"] = game.empty() ? catalog.at("shared") : game_tables(game);
+        report["tables"] = game.empty() ? catalog.at("shared") : catalog.at("games").at(game);
         for (const auto& [key, path] : report.at("tables").items())
         {
             const auto& pin = catalog.at("files").at(str(path));

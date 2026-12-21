@@ -2,6 +2,17 @@
 
 Use the [terminal build instructions](../../README.md#requirements). After building, the CLI reads the installed tables beside the executable. It needs no network connection or original game files for the lookup examples.
 
+## Compare REasy revisions
+
+```sh
+reclone metadata tables --revision 51336e7
+reclone metadata table --revision d061841 --name motion.versions --pointer /mot/492
+reclone metadata table --revision 51336e7 --name motion.versions --pointer /mot/492
+reclone metadata table --revision 51336e7 --name clip.layouts --pointer /families/mot43/records/node/fields/4
+```
+
+Use the seven characters shown or the full pinned revision. The comparison covers [five shared tables](../../resources/metadata/variants.json). Both sides read local files with compiled digest checks. A missing or altered table fails the query. The option is exclusive with `--game` and applies only to `table` and `tables`. Omitting it preserves the original catalog selections. The [comparison notes](../research/ANIMATION_SHADER_EVIDENCE.md#metadata-revisions) explain which fields have supporting binary evidence.
+
 ## Inspect game settings
 
 ```bash

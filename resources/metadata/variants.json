@@ -1,0 +1,44 @@
+{
+  "repository": "seifhassine/REasy",
+  "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+  "directory": "resources/data",
+  "shared": {
+    "clip.layouts": "variants/51336e7/clip/layouts.json",
+    "motion.layouts": "variants/51336e7/motion/layouts.json",
+    "motion.versions": "variants/51336e7/motion/versions.json",
+    "rtex.layouts": "variants/51336e7/rtex/layouts.json",
+    "skeletons.roles": "variants/51336e7/skeletons/roles.json"
+  },
+  "files": {
+    "variants/51336e7/clip/layouts.json": {
+      "bytes": 48744,
+      "sha256": "fd03370ddea532d388d1696542c1ac7aa4907a8c2a18643c4cdf35a50b0c968d",
+      "blob": "c25e1994829c4112690f3252d2524583c3606153",
+      "source": "clip/layouts.json"
+    },
+    "variants/51336e7/motion/layouts.json": {
+      "bytes": 21493,
+      "sha256": "9ee24b4fe4d7fbe774541b296109a52769146cb48a1ec58b160ca3ad2a88ee86",
+      "blob": "a79425301f1a2504d53bba4a51454b8d7cfb579a",
+      "source": "motion/layouts.json"
+    },
+    "variants/51336e7/motion/versions.json": {
+      "bytes": 16431,
+      "sha256": "c65bf85c812d399d92d1deb446c247af84c2d78af4902ec27d0b8a355b084bc6",
+      "blob": "fe1f14a9e3d8bc70f6a34216012149304f0edaa7",
+      "source": "motion/versions.json"
+    },
+    "variants/51336e7/rtex/layouts.json": {
+      "bytes": 2232,
+      "sha256": "731c312ca2daf4323b824669c127c3fd43334584687d07730c668ac02f062c80",
+      "blob": "224e0de76a2c6f179068c9e3aa6d89c9fa8944d5",
+      "source": "rtex/layouts.json"
+    },
+    "variants/51336e7/skeletons/roles.json": {
+      "bytes": 9048,
+      "sha256": "334535e98ba075cfe7c69f6acc65a48b996eb71d44231c8cab96197666fd68ce",
+      "blob": "4bbd419f4ac83cb04fb4e584607ad8015044a763",
+      "source": "skeletons/roles.json"
+    }
+  }
+}

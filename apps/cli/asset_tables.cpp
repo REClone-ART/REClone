@@ -43,17 +43,46 @@ std::string shared(const Path& root, const std::string& key)
     return read_offline_table(root, str(asset_catalog().at("shared").at(key)), asset_catalog());
 }
 
-Json lookup(const Path& root, const std::string& game, const std::string& name,
+// Only the explicitly compared tables can switch revision. Reuse the two
+// original catalogs' authenticated file records for the older side.
+const Json& comparison_catalog(const std::string& revision)
+{
+    static const auto newer = Json::parse(
+#include "variants.inc"
+    );
+    static const auto older = [] {
+        Json result = {{"revision", asset_catalog().at("revision")}};
+        for (const auto& [key, path] : newer.at("shared").items())
+        {
+            const auto& source = str(newer.at("files").at(str(path)).at("source"));
+            const auto& original = key == "clip.layouts" ? game_catalog() : asset_catalog();
+            const auto& pin = original.at("files").at(source);
+            if (pin.value("revision", str(original.at("revision"))) != str(result.at("revision")))
+                throw std::runtime_error("Mismatched metadata comparison baseline.");
+            result["shared"][key] = source;
+            result["files"][source] = pin;
+        }
+        return result;
+    }();
+    for (const auto* catalog : {&older, &newer})
+    {
+        const auto& sha = str(catalog->at("revision"));
+        if (revision == sha || revision == sha.substr(0, 7)) return *catalog;
+    }
+    throw std::runtime_error("Unknown metadata comparison revision.");
+}
+
+Json lookup(const Json& catalog, const Path& root, const std::string& game, const std::string& name,
             const std::string& pointer)
 {
-    const auto& group = game.empty() ? asset_catalog().at("shared") : game_tables(game);
+    const auto& group = game.empty() ? catalog.at("shared") : game_tables(game);
     if (!group.contains(name) || name == "sound")
         throw std::runtime_error("No JSON table for this scope. Use metadata tables or metadata sound.");
     const auto& path = str(group.at(name));
-    const auto& pin = asset_catalog().at("files").at(path);
+    const auto& pin = catalog.at("files").at(path);
     if (pin.contains("game") && pin.at("game") != game)
         throw std::runtime_error("Wrong game for this asset table.");
-    auto data = Json::parse(read_offline_table(root, path, asset_catalog()));
+    auto data = Json::parse(read_offline_table(root, path, catalog));
     if (pin.contains("format"))
     {
         auto owner = str(data.at("game"));
@@ -64,7 +93,7 @@ Json lookup(const Path& root, const std::string& game, const std::string& name,
             throw std::runtime_error("Asset table profile mismatch.");
     }
     return {{"path", path}, {"sha256", pin.at("sha256")}, {"pointer", pointer},
-            {"revision", pin.value("revision", str(asset_catalog().at("revision")))},
+            {"revision", pin.value("revision", str(catalog.at("revision")))},
             {"value", data.at(Json::json_pointer(pointer))}};
 }
 
@@ -300,8 +329,8 @@ void add_re3_render_profile(Json& report, const Path& root, const std::string& t
 
 int usage()
 {
-    std::cerr << "Usage: reclone metadata tables [--game <key>]\n"
-                 "  metadata table --name <table> [--game <key>] [--pointer <JSON pointer>] [--root <dir>]\n"
+    std::cerr << "Usage: reclone metadata tables [--game <key> | --revision <sha>]\n"
+                 "  metadata table --name <table> [--game <key> | --revision <sha>] [--pointer <JSON pointer>] [--root <dir>]\n"
                  "  metadata config --game <key> [--root <dir>]\n"
                  "  metadata motion --game <key> [--root <dir>]\n"
                  "  metadata sound --game <key> [--source <id>] [--root <dir>]\n";
@@ -356,7 +385,7 @@ void add_render_tables(Json& report, const Path& root, const std::string& game, 
     const auto& files = game_tables(game);
     if (files.contains("light_passes"))
     {
-        const auto lighting = lookup(root, game, "light_passes", "/passes");
+        const auto lighting = lookup(asset_catalog(), root, game, "light_passes", "/passes");
         for (const auto& entry : lighting.at("value"))
         {
             if (pass.empty())
@@ -367,7 +396,7 @@ void add_render_tables(Json& report, const Path& root, const std::string& game, 
     }
     if (game == "RE3") add_re3_render_profile(report, root, texture, rgb);
     if (!files.contains("sampler_states")) return;
-    const auto samplers = lookup(root, game, "sampler_states", "/states");
+    const auto samplers = lookup(asset_catalog(), root, game, "sampler_states", "/states");
     const auto& states = samplers.at("value");
     report["sampler_state_count"] = states.size();
     if (!report.contains("stages")) return;
@@ -392,22 +421,25 @@ int handle_asset_tables(int argc, char* argv[])
     {
         const std::string_view key = argv[i];
         if (key != "--game" && !(key == "--root" && command != "tables") &&
+            !(key == "--revision" && (command == "tables" || command == "table")) &&
             !(command == "table" && (key == "--name" || key == "--pointer")) &&
             !(command == "sound" && key == "--source")) return usage();
         if (i + 1 >= argc || !argv[i + 1][0] || std::string_view(argv[i + 1]).starts_with("--") ||
             !options.emplace(argv[i], argv[i + 1]).second) return usage();
     }
     const auto& game = options["--game"];
+    if (options.contains("--revision") && !game.empty()) return usage();
+    const auto& catalog = options.contains("--revision") ? comparison_catalog(options.at("--revision")) : asset_catalog();
     const bool table_only = (command == "tables" || command == "table") &&
                             asset_catalog().at("games").contains(game);
     if (!game.empty() && !table_only && !game_catalog().at("games").contains(game)) return usage();
     Json report;
     if (command == "tables")
     {
-        report["tables"] = game.empty() ? asset_catalog().at("shared") : game_tables(game);
+        report["tables"] = game.empty() ? catalog.at("shared") : game_tables(game);
         for (const auto& [key, path] : report.at("tables").items())
         {
-            const auto& pin = asset_catalog().at("files").at(str(path));
+            const auto& pin = catalog.at("files").at(str(path));
             if (pin.contains("revision")) report["revision_overrides"][key] = pin.at("revision");
         }
     }
@@ -415,14 +447,14 @@ int handle_asset_tables(int argc, char* argv[])
     {
         const auto root = options.contains("--root") ? Path(options.at("--root")) : offline_root();
         if (command == "table" && options.contains("--name"))
-            report = lookup(root, game, options.at("--name"), options["--pointer"]);
+            report = lookup(catalog, root, game, options.at("--name"), options["--pointer"]);
         else if (command == "config" && !game.empty()) report = configuration(root, game);
         else if (command == "motion" && !game.empty()) report = motion(root, game);
         else if (command == "sound" && !game.empty()) report = sound(root, game, options["--source"]);
         else return usage();
     }
     if (!game.empty()) report["game"] = game;
-    if (command != "table" && command != "config") report["revision"] = asset_catalog().at("revision");
+    if (command != "table" && command != "config") report["revision"] = catalog.at("revision");
     std::cout << report.dump(2) << '\n';
     return 0;
 }

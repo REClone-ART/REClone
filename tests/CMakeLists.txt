@@ -287,6 +287,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
 endif()
 
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_rt_mmtr_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/rt_mmtr.py"
+                "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_rt_motion_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/rt_motion.py"
                 "$<TARGET_FILE:reclone_cli>")

@@ -59,6 +59,32 @@ The [native loader](../../include/reclone/render/re3_rt_material_textures.hpp) k
 
 A streaming companion requires its resident file. An ambiguous key, malformed input or inconsistent pair fails the operation. The reader does not guess alternate extensions, substitute a different material or execute the MMTR shader. See the [original mount comparison](../research/ASSET_VALIDATION.md#rt-material-texture-coverage).
 
+## Inspect a master material
+
+```sh
+reclone asset directory master.mmtr.2109101635 --profile re3-rt
+```
+
+Use a local master material from the RT build. Several games share the numeric suffix, so select the profile explicitly. This command reads the five-target SDF directory. The [four-target legacy reader](LEGACY_DIRECTORIES.md) stays separate.
+
+To find the resources used by a program, take its zero-based index `i` in `programs`. Then look up `rows[t][i]` for target `t`.
+
+| Row field | How to follow it |
+|---|---|
+| `payloads` | Use `payload_slots` to find the slot, then use its index into the top-level `payloads` array. |
+| `tables` | Use `resource_roles` to find the role, then use its index into the top-level `tables` array. Each table lists names and stored hashes. |
+
+A `null` slot is absent. Zero is a valid index. Repeated indices identify the same bytes. `references` counts populated payload slots across all rows. `ranges` counts distinct ranges by kind. Identical bytes at different addresses keep separate identities. Within one file the reader retains one copy of each table description even when two roles share it.
+
+The [C++ reader](../../include/reclone/resource/re3_rt_mmtr.hpp) exposes the same indices and file-relative offsets. It checks the following subset.
+
+- A 16-byte header with `SDF` and a zero terminator, five targets, a nonzero program count and the payload start. All targets must share the same ordered program-name pointers. Each 264-byte row has seven 64-bit payload pointers at +8 and seven 32-bit sizes at +184.
+- Resource table pointers at +112, +128, +144, +160 and +176, paired with byte counts of entries at +246, +247, +252, +253 and +254. Constant-buffer entries occupy 32 bytes and other entries occupy 16. The reader checks the name pointer and reserved word and reports the stored 32-bit name hash. It leaves constant-buffer variable layouts and binding descriptors uninterpreted.
+- Complete payload coverage from the declared start to EOF. Targets 0–3 use DXBC version 1 containers with matching lengths and bounded, ordered chunks. On target 4, slot 0 holds opaque signature bytes. Each other slot holds a byte count, a SPIR-V 1.0 module and a terminated entry name. The reader walks instruction lengths and requires the named `OpEntryPoint` to match the execution model for the slot.
+- At most 32 MiB per file, 4,096 programs per target and 65,536 metadata entries across distinct tables. Names must be printable ASCII with a terminator within 1,024 bytes. Program and resource names share a 4 MiB text budget.
+
+These are structural checks. They do not prove GPU validity, select material permutations, bind resources, execute shaders or write files. See the [original comparisons](../research/ANIMATION_SHADER_EVIDENCE.md#native-master-material-checks) and [generated tests](../../tests/cli/rt_mmtr.py).
+
 ## Inspect RT motion directories
 
 ```sh

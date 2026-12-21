@@ -2,7 +2,7 @@
 
 Start with the [build steps](../../README.md#requirements). Run examples from the repository root. See [offline resources](OFFLINE_METADATA.md) for the bundled options and examples without downloads.
 
-For local assets, see [legacy skeletal meshes](LEGACY_SKINNING.md), [RE3 RT meshes and materials](RE3_RT_MODELS.md) and [directory inspection](LEGACY_DIRECTORIES.md). For RE3 RT animation, see [standalone motion](RE3_RT_MODELS.md#sample-a-standalone-motion) and [list slots and multipart poses](RE3_RT_MODELS.md#sample-a-list-slot-and-pose-parts). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
+For local assets, see [legacy skeletal meshes](LEGACY_SKINNING.md), [RE3 RT meshes and materials](RE3_RT_MODELS.md), [RT shader directories](RE3_RT_MODELS.md#inspect-a-master-material) and [directory inspection](LEGACY_DIRECTORIES.md). For RE3 RT animation, see [standalone motion](RE3_RT_MODELS.md#sample-a-standalone-motion) and [list slots and multipart poses](RE3_RT_MODELS.md#sample-a-list-slot-and-pose-parts). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
 
 See [static model inspection](RE2_STATIC_MODELS.md) for legacy RE2 and RE3 mesh and material pairs. Use [TEX.34 documents](RE2_TEXTURES.md#tex34-arrays-and-companions) to check arrays, compare companions and replace encoded levels.
 

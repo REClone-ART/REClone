@@ -28,7 +28,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |
 | TEX.190820018 cube and volume planes | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.190820018 2D array fixture | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | – |
-| [MMTR.2109101635, five target tables and wrapped modules](ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) | Y | – | T | T | – | – | – | – | – | – | – | – | Y |
+| [MMTR.2109101635 program and resource directories, DXBC containers and wrapped SPIR-V](../development/RE3_RT_MODELS.md#inspect-a-master-material) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [CHAIN.46 groups and JCNS.19 type 15 outputs](ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) | Y | – | T | T | – | – | – | – | – | – | – | – | Y |
 | MMTR.1808160001 and 1905100741 programs | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
 | [RE3 RT material texture lookup and RTEX.5 allocation fields](../development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |

@@ -19,6 +19,7 @@ add_library(reclone_core
     resource/format_versions.cpp
     resource/legacy_directories.cpp
     resource/re3_rt_motion.cpp
+    resource/re3_rt_mmtr.cpp
     render/re2_static_model.cpp
     render/legacy_skeleton.cpp
     render/re3_render_profile.cpp

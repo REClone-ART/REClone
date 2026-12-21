@@ -6,7 +6,11 @@ Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version b
 
 ## Next implementation
 
-Start with the version-specific MMTR.2109101635 reader using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes). Follow with CHAIN.46 and JCNS.19 before attempting animated rendering.
+Use the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) for a bounded CHAIN.46 reader, then JCNS.19. Compare numeric fields and joint references against the original meshes before implementing simulation or constraints.
+
+## RE3 RT master materials
+
+The [native MMTR.2109101635 reader](docs/development/RE3_RT_MODELS.md#inspect-a-master-material) exposes indexed shader and resource tables. [Both original files](docs/research/ANIMATION_SHADER_EVIDENCE.md#native-master-material-checks) contained 9,390 payload references sharing 613 distinct ranges apiece. Keep GPU execution, constant layouts, permutation selection and binding validation open. Run `ctest --test-dir build -C Release -R "rt_mmtr|directory" --output-on-failure`.
 
 The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps 16 alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
 

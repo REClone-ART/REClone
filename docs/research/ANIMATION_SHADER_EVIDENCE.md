@@ -97,6 +97,19 @@ python tools/check_rt_layouts.py jcns.19 sample.jcns.19
 - **CHAIN.46**. Two samples had 16 and seven groups with 32 and 21 nodes respectively. Group rows use 88 bytes and nodes use 80. The next group's name follows the preceding node range. All 23 terminal names matched the corresponding meshes in a separate comparison.
 - **JCNS.19**. Four samples have one type 15 table each. The 72-byte output rows total 355 (180, 145, 18 and 12). Output names at pointers at +16 matched 32 and 26 distinct joints on the corresponding meshes for the first two files. No target composition or constraint solving was tested.
 
+### Native master material checks
+
+The [native directory command](../development/RE3_RT_MODELS.md#inspect-a-master-material) was checked against both original MMTR.2109101635 files. A separate little-endian walk compared every program name, slot reference, range, DXBC chunk count, SPIR-V stage, entry name, instruction count, resource name and stored resource hash. The existing [offline probe](../../tools/check_rt_layouts.py) agreed on the range counts.
+
+| File bytes | Payload references | Distinct ranges | Distinct resource tables | Table references | Referenced resource entries | SPIR-V instructions |
+|---:|---:|---:|---:|---:|---:|---:|
+| 7,152,012 | 9,390 | 613 | 138 | 9,742 | 39,068 | 64,231 |
+| 7,629,251 | 9,390 | 613 | 160 | 9,796 | 46,696 | 69,948 |
+
+Each file had 692 program indices across five targets. Nine resource tables per file each appeared in both the shader-resource and optional-resource slots. Counts of references include these repeated uses. The [REasy layout](../../third_party/references/asset_formats/file_handlers/sdf/profiles/re_engine_profiles.py#L23-L49) gives the offsets and strides. Its [resource reader](../../third_party/references/asset_formats/file_handlers/sdf/sdf_file.py#L1625-L1654) informed the named metadata checks. Neither is required at runtime.
+
+The generated CLI tests include cross-target name changes, alias conflicts, metadata bounds, DXBC chunk errors and SPIR-V entry mismatches. Local ASan and UBSan runs on the generated file, every shorter prefix and every single-bit change covered 25,462 inputs without diagnostics. The signature bytes and unparsed metadata can change without failing these checks.
+
 ## Reference selection
 
 The [manifest](../../third_party/references/manifest.json) pins Git blobs and the [source map](animation_shader_sources.json) records SHA-256, imports and omitted upstream paths. The 15 selected [REasy files](../../third_party/references/asset_formats/file_handlers) use the existing [MIT notice](../../resources/metadata/LICENSE.txt). Checks covered the pinned upstream tree, exact blob matches across the baseline including renamed paths, parsed source comparisons where possible and transitive local imports. No new Python package is installed or executed by the engine.

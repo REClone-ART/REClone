@@ -70,6 +70,32 @@ class AssetTables(unittest.TestCase):
         (self.root / "variants.json").write_bytes(b"{}")
         self.assertIn(b"SHA-256", self.invoke(*args, "--revision", new, "--root", self.root, code=1))
 
+    def test_game_revision_comparison(self):
+        manifest = json.loads((tables / "variants.json").read_bytes())
+        for game, group in manifest["games"].items():
+            for revision in ("d061841", "51336e7"):
+                args = ("--game", game, "--revision", revision)
+                listed = self.invoke("tables", *args)
+                self.assertEqual(listed["game"], game)
+                self.assertTrue(listed["revision"].startswith(revision))
+                self.assertEqual(listed["tables"].keys(), group.keys())
+                for key, path in group.items():
+                    rel = path if revision == "51336e7" else manifest["files"][path]["source"]
+                    self.assertEqual(listed["tables"][key], rel)
+                    data = (tables / rel).read_bytes()
+                    field = "via.wwiselib.CurveInterpolationType" if key == "enums" else "format"
+                    row = self.invoke("table", *args, "--name", key, "--pointer", "/" + field)
+                    self.assertEqual(row["revision"], listed["revision"])
+                    self.assertEqual(row["sha256"], hashlib.sha256(data).hexdigest())
+                    self.assertEqual(row["value"], json.loads(data)[field])
+
+        args = ("table", "--game", "DMC5", "--name", "gui_passes", "--pointer", "/format")
+        self.assertEqual(self.invoke(*args)["value"], 1)
+        self.assertEqual(self.invoke(*args, "--revision", "d061841"), self.invoke(*args))
+        self.assertEqual(self.invoke(*args, "--revision", "51336e7")["value"], 2)
+        self.invoke("table", "--game", "DD2", "--name", "gui_passes", "--revision", "51336e7", code=1)
+        self.invoke("tables", "--game", "RE3", "--revision", "51336e7", code=2)
+
     def test_configuration_scope(self):
         def config(game):
             return self.invoke("config", "--game", game)

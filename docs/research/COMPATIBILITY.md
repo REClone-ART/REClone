@@ -1,5 +1,7 @@
 # Compatibility evidence
 
+See the [component review](ENGINE_COMPONENTS.md) for source revisions, dependency checks and remaining work.
+
 These are independent capabilities. Each cell covers **only the named subset**. A check in the last column means a private retail input exercised at least the documented operation. It never certifies all versions, all cells or in-game behavior. A dash means no positive claim. P means a partial operation, Y means tested for the stated subset and T means an offline research tool. Detection may require a profile and filename suffix. Run means REClone can use decoded data for the named operation. There is no retail game execution here.
 
 The columns distinguish reference, detection, header validation, binary reading beyond the header, semantic decoding, edit, write, creation, reopening output, lossless no-op round trip, conversion to another file format, execution and retail evidence. A public fixture is enough to test rejection and serialization. Only original data counts in the last column.
@@ -42,6 +44,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | GPUC.5 GCLO topology probe | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
 | CFIL.3 and .7 strict layouts | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |
 | EFX.1769669 and .2228526 directories | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
+| [BNK.2 v132 embedded media and direct event paths](ENGINE_COMPONENTS.md#embedded-audio) | Y | T | T | T | P | – | – | – | – | – | – | – | Y |
 | Other checked header rules below | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
 | Profile hints and reference-only families below | P | – | – | – | – | – | – | – | – | – | – | – | – |
 

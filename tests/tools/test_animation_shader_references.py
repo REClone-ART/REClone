@@ -34,10 +34,19 @@ class AnimationShaderReferences(unittest.TestCase):
         inventory = load(DATA / "inventory.json")
         for field in ("repository", "revision", "directory"):
             self.assertEqual(variants[field], inventory[field])
-        self.assertEqual(set(variants["shared"].values()), set(variants["files"]))
-        for key, path in variants["shared"].items():
+        assets = load(DATA / "asset_tables.json")
+        games = load(DATA / "game_resources.json")
+        rows = [("", key, path) for key, path in variants["shared"].items()]
+        rows.extend((game, key, path) for game, group in variants["games"].items()
+                    for key, path in group.items())
+        self.assertEqual(len(rows), 16)
+        self.assertEqual({path for _, _, path in rows}, set(variants["files"]))
+        for game, key, path in rows:
             pin = variants["files"][path]
-            self.assertEqual(pin["source"], key.replace(".", "/") + ".json")
+            self.assertEqual(game, pin.get("game", ""))
+            catalog = games if key == "enums" else assets
+            source = catalog["games"][game][key] if game else key.replace(".", "/") + ".json"
+            self.assertEqual(pin["source"], source)
             data = (DATA / path).read_bytes()
             digest = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
             self.assertEqual(digest, inventory["files"][pin["source"]])

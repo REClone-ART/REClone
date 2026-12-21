@@ -3,18 +3,110 @@
   "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
   "directory": "resources/data",
   "shared": {
+    "bhvt.constructors": "variants/51336e7/bhvt/constructors.json",
+    "bhvt.layouts": "variants/51336e7/bhvt/layouts.json",
     "clip.layouts": "variants/51336e7/clip/layouts.json",
+    "gui.layouts": "variants/51336e7/gui/layouts.json",
+    "gui.versions": "variants/51336e7/gui/versions.json",
     "motion.layouts": "variants/51336e7/motion/layouts.json",
     "motion.versions": "variants/51336e7/motion/versions.json",
     "rtex.layouts": "variants/51336e7/rtex/layouts.json",
     "skeletons.roles": "variants/51336e7/skeletons/roles.json"
   },
+  "games": {
+    "DD2": {
+      "light_passes": "variants/51336e7/light_passes/dd2.260511270.json"
+    },
+    "DMC5": {
+      "gui": "variants/51336e7/gui/dmc5.1808168797.json",
+      "gui_passes": "variants/51336e7/gui_passes/dmc5.1808168797.json"
+    },
+    "ONIMUSHAWOTS": {
+      "enums": "variants/51336e7/enums/oniwots_enums.json"
+    },
+    "RE4": {
+      "enums": "variants/51336e7/enums/re4_enums.json",
+      "view_fields": "variants/51336e7/view_fields/re4.221007879.json"
+    },
+    "SF6": {
+      "enums": "variants/51336e7/enums/sf6_enums.json"
+    }
+  },
   "files": {
+    "variants/51336e7/bhvt/constructors.json": {
+      "bytes": 2005445,
+      "sha256": "54a346614989da48f519b570670ad56ecc7a3e417060439f751777f29778db1c",
+      "blob": "4bb8d866e9c39185f7e494cc5ff6d71936cadcfb",
+      "source": "bhvt/constructors.json"
+    },
+    "variants/51336e7/bhvt/layouts.json": {
+      "bytes": 24011,
+      "sha256": "14e900069bdacaa7d91cf2404d1ef674efde7f94c990f06ad9985ef3a55bf0f8",
+      "blob": "f304cd7244078e3129236b5d8db5ae63c99a8ad1",
+      "source": "bhvt/layouts.json"
+    },
     "variants/51336e7/clip/layouts.json": {
       "bytes": 48744,
       "sha256": "fd03370ddea532d388d1696542c1ac7aa4907a8c2a18643c4cdf35a50b0c968d",
       "blob": "c25e1994829c4112690f3252d2524583c3606153",
       "source": "clip/layouts.json"
+    },
+    "variants/51336e7/enums/oniwots_enums.json": {
+      "bytes": 4109040,
+      "sha256": "c3f6b84af14b269cbf221d19b02d1ef7caeb8e9735c082abbe9aa564b7a39840",
+      "blob": "068a3bf400d700bfbbc2521d4325c31e529b3488",
+      "source": "enums/oniwots_enums.json",
+      "game": "ONIMUSHAWOTS"
+    },
+    "variants/51336e7/enums/re4_enums.json": {
+      "bytes": 2532234,
+      "sha256": "5acc0cec45b8f9eccd27220d9c30df044746c49fb743be22441d42ffac58edad",
+      "blob": "a9aa72624e26d4c29365a4f9ec0b534addbb7d20",
+      "source": "enums/re4_enums.json",
+      "game": "RE4"
+    },
+    "variants/51336e7/enums/sf6_enums.json": {
+      "bytes": 3198563,
+      "sha256": "a29f2bb103ca1d007883a6c25aa23b3cdb5f8a19a2e6fa9673a8576d28e61754",
+      "blob": "539e6fd0b912396bbecb5b2225c7d3ff95059637",
+      "source": "enums/sf6_enums.json",
+      "game": "SF6"
+    },
+    "variants/51336e7/gui/dmc5.1808168797.json": {
+      "bytes": 53917,
+      "sha256": "8f77c35a4d64c832339ae31860461a2c9892d99f93682a54e360d3aa2ef1a97d",
+      "blob": "bd75a084edc5a1b121ebecf15d0a5a560cf2fe3c",
+      "source": "gui/dmc5.1808168797.json",
+      "format": 1,
+      "game": "DMC5"
+    },
+    "variants/51336e7/gui/layouts.json": {
+      "bytes": 5562,
+      "sha256": "76801546e54c24295db79763c21812ad816461cb2a8818d2dc3db4f9ced0a4d0",
+      "blob": "33e0226413dafe989c07f08623ef87af70fd074a",
+      "source": "gui/layouts.json"
+    },
+    "variants/51336e7/gui/versions.json": {
+      "bytes": 186,
+      "sha256": "5e87c07f2818d15783e0b322c2e81cb44b174b96e5d853cc25060b30bde1f1a9",
+      "blob": "51a508a9cb0912edf52bbccfbc2449eb787c474d",
+      "source": "gui/versions.json"
+    },
+    "variants/51336e7/gui_passes/dmc5.1808168797.json": {
+      "bytes": 13852,
+      "sha256": "7d5d8eff65f840801ea29ece83098aae1088e4b39d736b1597bb7eda2e47b017",
+      "blob": "a48979ebe7faac79fb60f805f4218fbe9205b17c",
+      "source": "gui_passes/dmc5.1808168797.json",
+      "format": 2,
+      "game": "DMC5"
+    },
+    "variants/51336e7/light_passes/dd2.260511270.json": {
+      "bytes": 34317,
+      "sha256": "f9859e7f097806f173fde401e9e4e9be8dc1e8ffab2c24d72cea8b2ad8908fa1",
+      "blob": "14aacaab121ac580e07aaf09ab93cec4027fdfa2",
+      "source": "light_passes/dd2.260511270.json",
+      "format": 7,
+      "game": "DD2"
     },
     "variants/51336e7/motion/layouts.json": {
       "bytes": 21493,
@@ -39,6 +131,14 @@
       "sha256": "334535e98ba075cfe7c69f6acc65a48b996eb71d44231c8cab96197666fd68ce",
       "blob": "4bbd419f4ac83cb04fb4e584607ad8015044a763",
       "source": "skeletons/roles.json"
+    },
+    "variants/51336e7/view_fields/re4.221007879.json": {
+      "bytes": 3710,
+      "sha256": "7a6e44dd96c178b2fd07031ee9baf807f85000755c9ab8f5c0605cc0b93925df",
+      "blob": "32a14428def0bb103c61f5cdcc930951a2faac15",
+      "source": "view_fields/re4.221007879.json",
+      "format": 2,
+      "game": "RE4"
     }
   }
 }

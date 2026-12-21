@@ -1,0 +1,2133 @@
+{
+  "base": "47c171fdf10e02f8e24f87f3cdc168e6be694bde",
+  "counts": {
+    "repositories": 210,
+    "paths": 27506,
+    "distinct_blobs": 15446,
+    "selected_paths": 68,
+    "selected_blobs": 66
+  },
+  "repositories": {
+    "38550727/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "38550727/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Aclios/AJT-Tools": {
+      "area": "editor",
+      "license_hint": "MIT"
+    },
+    "Acutecorn/Uemodel-Viewer": {
+      "area": "context",
+      "license_hint": null
+    },
+    "AleksKavil/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "272a2bf639bad13456fa2999ab30dcf940a9a21a",
+        "paths": 3,
+        "tree_index_sha256": "da400b74c73632c0a4534c982b6469a77514acf6383b5e603c9eb92956e1ce85"
+      }
+    },
+    "AleksKavil/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "AleksKavil/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "AndbGame/RE-Mesh-Editor-MeshFixes": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "Ridog8/RE-Mesh-Editor-MeshFixes",
+      "distinct_blobs_outside_parent": 10,
+      "snapshot": {
+        "revision": "a4df6e7acfec593941a3a05b404e8721b2e72af1",
+        "paths": 169,
+        "tree_index_sha256": "f87bcdd46ee8cce6a4b0421cbf92a67f2924cb2c0fea457fccd1f14a03ac672a"
+      }
+    },
+    "AniBullet/fmt_RE_MESH-Noesis-Plugin-BulletS": {
+      "area": "skeletons",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/fmt_RE_MESH-Noesis-Plugin",
+      "distinct_blobs_outside_parent": 4,
+      "snapshot": {
+        "revision": "11974d797cd6aef9a5266d54dbb4d48dd46a6d39",
+        "paths": 4,
+        "tree_index_sha256": "01f319060d0873f1c2342ae249f393bf46cea2abadfc5b54f0ce8bee8faa361a"
+      }
+    },
+    "AsteriskAmpersand/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 29,
+      "snapshot": {
+        "revision": "a26aa853243d039513e25f2d1f94f7210b353b3d",
+        "paths": 48,
+        "tree_index_sha256": "fcaab22d506ab4d8347afe182cfd38a549fe1707e7982f64eaf12c39ab39b14f"
+      }
+    },
+    "AtomAntzzz/RE-Engine-Mesh-Animtion-Noesis-Tool": {
+      "area": "animation",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "600601c69ae6883e2248fea3dfa924d7da01b59e",
+        "paths": 5,
+        "tree_index_sha256": "b85c2bc58360de1ffeff5f3e47e65c75d57f1e6eef8b84f76778da7af511ba01"
+      }
+    },
+    "AtomAntzzz/RE2UE": {
+      "area": "skeletons",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "ab3d5c3d4dc9c896113f1ed3198e19bbec0a0be3",
+        "paths": 1019,
+        "tree_index_sha256": "7eb5a39c73abb7e4ec4f66ce1b34365c901dd195798325ba69018954e2e761c1"
+      },
+      "files": {
+        "Source/RE2UEEditor/Private/Formats/REChainReader.cpp": {
+          "area": "physics",
+          "blob": "527d3147cd91a7e7e3bac02722ec4f5888ef7a4a",
+          "sha256": "6f7b302e279ce3dcd25a78012e38e6963fe2e00119ff9164b5a3465d243157c5"
+        }
+      }
+    },
+    "AtomAntzzz/fmt_RE_MESH-Noesis-Plugin": {
+      "area": "skeletons",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/fmt_RE_MESH-Noesis-Plugin",
+      "distinct_blobs_outside_parent": 37,
+      "snapshot": {
+        "revision": "8d1a1d196f640f79d6544d99598bd0c036bf24b8",
+        "paths": 37,
+        "tree_index_sha256": "83893885eb66eaea8205262cfbb704134760190c55496dcfe44fa75a4e4629a7"
+      },
+      "files": {
+        "re_engine_animation.py": {
+          "area": "animation",
+          "blob": "9e316b212ccd1ec90375113c592324a57286d420",
+          "sha256": "79cfeac8374669a28e76813e6f79a06ee03c6b0fde955a0e336201a64bafaedc"
+        }
+      }
+    },
+    "AzurieWolf/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "CAPCOM-TD-OSS/REDox": {
+      "area": "serialization",
+      "license_hint": "Apache-2.0"
+    },
+    "Carlosg10826010/RE-Chain-Editor-Support": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Carlosg10826010/RE-Mesh-Editor-Support": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "ChampionLeake/RE_Blender_Utility_Tools": {
+      "area": "editor",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "3d4cc29536a406856a386e5c5015d52fe7d9cf90",
+        "paths": 51,
+        "tree_index_sha256": "4b80c47376d3e8ee2b7aaeda314f40b0ee8e356cd0fa42c9604a9cf43be6990d"
+      }
+    },
+    "CloudSky1024/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "9b01d7ce9edb0f6f2dc9a5d637a8e003209b57dd",
+        "paths": 3,
+        "tree_index_sha256": "8112068a9a788237594503b6bc4d5ac1f87f56594206211b04d0c6a1edf234fb"
+      }
+    },
+    "DaniGP17/REAssetExplorer": {
+      "area": "rendering",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "fe25e0f3ae18bf3b9f53238e0132a45203c4f5f3",
+        "paths": 284,
+        "tree_index_sha256": "27c4da6226834c11bfcc89d23e23706d8b7a219581b148ff2dcab4c53787cc42"
+      },
+      "files": {
+        "Core/src/Assets/Readers/MotReader.cpp": {
+          "area": "animation",
+          "blob": "a5ca6702a8f8ffb23befd8ea1b2f2f717ecdd712",
+          "sha256": "34bb2276c9fc3e678c0ebf550ded210ecd800a36f557d6ad0956aba572e4639b"
+        },
+        "Renderer/src/ViewerPipelines.cpp": {
+          "area": "rendering",
+          "blob": "a98b3ddb1f026b60dcccf250856a110494790125",
+          "sha256": "da7e3302bca469f3502475dd52c87e0f0dba31e0a9ebb71601c5dad9516c2aa5"
+        },
+        "Core/src/Assets/Readers/WwiseReader.cpp": {
+          "area": "audio",
+          "blob": "26026ef5a18fd0961c8c03a8a9cb596f208239da",
+          "sha256": "6edda043bb807d7a4bfaa710d1b9b37aa6669230f081a60a946a1d2e33b006f0"
+        },
+        "Explorer/src/SkeletalAnimator.cpp": {
+          "area": "skeletons",
+          "blob": "34b99ae54a6ec7f9dd820c664d7205e97f111285",
+          "sha256": "eb1eb7e942257456d0b222204bab3a670a9d71d3d5649b75d768a4464ecf464a"
+        }
+      }
+    },
+    "Darktenebr01/ArisensToolbox": {
+      "area": "editor",
+      "license_hint": "NOASSERTION"
+    },
+    "Demonfail/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 14,
+      "snapshot": {
+        "revision": "45af0e2a5fb80305b56aa223ea87dc8cfcf88964",
+        "paths": 53,
+        "tree_index_sha256": "2d94138b05a18305ba2a25a6a3d14ec7d5261844f60b5f6eaae64d55abb25791"
+      }
+    },
+    "Demonfail/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "932c947f67a4f73e4316d45f8d001d1457875fd4",
+        "paths": 60,
+        "tree_index_sha256": "638464b02136cbae674fd232385a6078dcca42a6035d568f7531f1e966a1a47e"
+      }
+    },
+    "Demonfail/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 27,
+      "snapshot": {
+        "revision": "f6ecf92c1d8046182be5aba9b00d9e675c524e04",
+        "paths": 61,
+        "tree_index_sha256": "d0629a8cf8a5d9b290acdd91e5f3b21de0a4db68f19f13b1835910b3b48f5836"
+      }
+    },
+    "DerpyMario/REME": {
+      "area": "textures",
+      "license_hint": "GPL-3.0",
+      "fork_of": "TrueShadow01/REME-RE-Engine-Blender-Addon",
+      "distinct_blobs_outside_parent": 29,
+      "snapshot": {
+        "revision": "4483112846aaad269aa0bd1d6c4f768c22882a15",
+        "paths": 171,
+        "tree_index_sha256": "baa8a5fe4d70b3c09e4d4e6d46604c9ec71779ae9329c6168a9809343033386f"
+      }
+    },
+    "Dimcirui/MHWs-EFX-Editor": {
+      "area": "effects",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "d46abd29d3b6469530b991b4880490e4523e0e30",
+        "paths": 333,
+        "tree_index_sha256": "6357a2074b520a47ccc5359eddc10a7aa7947b6f64f225c9dcaa110af1637b52"
+      },
+      "files": {
+        "efx_sim/simulator.py": {
+          "area": "effects",
+          "blob": "a4934899976614b2c9c34f957e9832816d48fe78",
+          "sha256": "069067e647958fbbbb1df88226a3e5ffa3d4e2aa475de456fcaef5d7d380f216"
+        }
+      }
+    },
+    "Dimcirui/RE-GPUC-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "582fa62983d857eb3f1a096597825f780aba31fb",
+        "paths": 40,
+        "tree_index_sha256": "8003173e7b8607a601d67b538934e7102eded1fe7a50a72decd42b4f63711f61"
+      },
+      "files": {
+        "modules/gpuc.py": {
+          "area": "physics",
+          "blob": "2dcfe5d00fbb16adbf2704d00ac970fc91cdd9af",
+          "sha256": "21ce7ca051a3e2812c1b21311aa6e5744e2da1eaa42594e7bd8a44786cc98a7c"
+        }
+      }
+    },
+    "Dimcirui/RE-Mesh-Editor-BlendShape": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "Ridog8/RE-Mesh-Editor-MeshFixes",
+      "distinct_blobs_outside_parent": 159,
+      "snapshot": {
+        "revision": "c6645264f2ac98fa15f85a1982d341986441422a",
+        "paths": 279,
+        "tree_index_sha256": "0f3dfcd7f229ecf9763ef8370644fc342cb99e3bdf2e2efcdf3f1395d3e9327f"
+      }
+    },
+    "Dimcirui/REE-JCNS-Editor": {
+      "area": "physics",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "5bf8bba31d3eae9f222cc04666f97564e43d61a3",
+        "paths": 147,
+        "tree_index_sha256": "161b54ea8755a8619ec01e5937a92ff08000f0d5dfe8055fc657c6592ffa06d9"
+      },
+      "files": {
+        "modules/jcns_parser.py": {
+          "area": "physics",
+          "blob": "be92705b2ee5043bc77a39a3bfd87a9c9df07f48",
+          "sha256": "87ccc5a6a29f65703536f3caff02b3a635abe8d6133b7ae8d36acbb98a883c2f"
+        },
+        "modules/jcns_schema.py": {
+          "area": "physics",
+          "blob": "9e2c8cd4a1bae8895575a8e7f7e400a5214acb54",
+          "sha256": "0b4f959152410410c3ce20b8a4f9146701835e06fb988f2522e7ac79c33a627e"
+        }
+      }
+    },
+    "Dimcirui/REE-JCNS-Template": {
+      "area": "physics",
+      "license_hint": "MIT",
+      "fork_of": "XenonBaruku/REE-JCNS-Template",
+      "distinct_blobs_outside_parent": 2,
+      "snapshot": {
+        "revision": "a2e0456c733c4e29638946ac919103efdd3bf25b",
+        "paths": 4,
+        "tree_index_sha256": "db00a671dac213a013ca493caf7a1522fb7cf4c0bd0af05e8ccf8fae893ae8ab"
+      }
+    },
+    "Dimcirui/REE-ModPilot": {
+      "area": "editor",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "12a8f9ded38c7a1365c0e3e8e88e4009c79d1e1a",
+        "paths": 266,
+        "tree_index_sha256": "642b20fb2c58a4ce81c76c281fa90aa6906c8921c251506d33a71910f7fb1b98"
+      }
+    },
+    "DrSaeedHub/RE4SaveIdFinder": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "Draconghost/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 14,
+      "snapshot": {
+        "revision": "45af0e2a5fb80305b56aa223ea87dc8cfcf88964",
+        "paths": 53,
+        "tree_index_sha256": "2d94138b05a18305ba2a25a6a3d14ec7d5261844f60b5f6eaae64d55abb25791"
+      }
+    },
+    "Draconghost/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 27,
+      "snapshot": {
+        "revision": "f6ecf92c1d8046182be5aba9b00d9e675c524e04",
+        "paths": 61,
+        "tree_index_sha256": "d0629a8cf8a5d9b290acdd91e5f3b21de0a4db68f19f13b1835910b3b48f5836"
+      }
+    },
+    "EddyOZ/RE-Asset-Library-Rei": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "EddyOZ/RE-Chain-Editor-Rei": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Ekey/REE.PAK.Tool": {
+      "area": "archives",
+      "license_hint": null
+    },
+    "Enlopo/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "FaithStudio/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "272a2bf639bad13456fa2999ab30dcf940a9a21a",
+        "paths": 3,
+        "tree_index_sha256": "da400b74c73632c0a4534c982b6469a77514acf6383b5e603c9eb92956e1ce85"
+      }
+    },
+    "FaithStudio/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "FaithStudio/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "FaithStudio/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "Fartonice-Dev/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "Fartonice-Dev/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Fartonice-Dev/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "Gabarsolon/re2-hdr10": {
+      "area": "rendering",
+      "license_hint": "MIT"
+    },
+    "Havens-Night/REEngine-Modding-Documentation": {
+      "area": "context",
+      "license_hint": null
+    },
+    "Hengle/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "272a2bf639bad13456fa2999ab30dcf940a9a21a",
+        "paths": 3,
+        "tree_index_sha256": "da400b74c73632c0a4534c982b6469a77514acf6383b5e603c9eb92956e1ce85"
+      }
+    },
+    "Hengle/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 9,
+      "snapshot": {
+        "revision": "96d1bcd8e97ec1e34d229114b4c2b2873740a8a0",
+        "paths": 60,
+        "tree_index_sha256": "e3c8d5146e0992a691e50feb872598d1e6aa6e5f29e2d8605b38f1d27181d939"
+      }
+    },
+    "Hengle/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE-Engine-010-Templates",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+        "paths": 19,
+        "tree_index_sha256": "e0465168faccd00ad1774eea5848242c520422d76b67298d9e97db5e31bc405c"
+      }
+    },
+    "Hengle/RE-Maya": {
+      "area": "animation",
+      "license_hint": "MIT",
+      "fork_of": "dingdio/RE-Maya",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "1d470cd9a6b6a222fbed46d1fa81f299db660f40",
+        "paths": 25,
+        "tree_index_sha256": "9ff8ac12a07f2e885b1083eb207eee5bcea06a8d5b48b48fe38793d8c6097622"
+      }
+    },
+    "Hengle/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 29,
+      "snapshot": {
+        "revision": "48edae52efe4b85d363186af18f573bda60083e4",
+        "paths": 54,
+        "tree_index_sha256": "7596163c0dbbc53030a28bbe63dccb8a4329b74b2a5c93b55f0388b1762d89df"
+      }
+    },
+    "Hunterjet/mhwilds-seamless-coop": {
+      "area": "gameplay",
+      "license_hint": "MIT"
+    },
+    "IAmTheWang/re4re-ada-mercenaries-mods": {
+      "area": "gameplay",
+      "license_hint": null
+    },
+    "Irene-Ren/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "Ixeuticus/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "Keelhauled/mhr-scripts": {
+      "area": "gameplay",
+      "license_hint": "GPL-3.0"
+    },
+    "Keelhauled/re4r-scripts": {
+      "area": "gameplay",
+      "license_hint": "GPL-3.0"
+    },
+    "King-of-the-all-Cookies/henshuusha": {
+      "area": "editor",
+      "license_hint": "Apache-2.0"
+    },
+    "Kitsch27/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE-Engine-010-Templates",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+        "paths": 19,
+        "tree_index_sha256": "e0465168faccd00ad1774eea5848242c520422d76b67298d9e97db5e31bc405c"
+      }
+    },
+    "LartTyler/rsz": {
+      "area": "serialization",
+      "license_hint": "GPL-3.0"
+    },
+    "Lskate/RE2-DLSS": {
+      "area": "rendering",
+      "license_hint": "MIT"
+    },
+    "MHYT-commits/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 15,
+      "snapshot": {
+        "revision": "d8bd9a87ac4ef446a40f33fabd48423f03138dbd",
+        "paths": 33,
+        "tree_index_sha256": "330a5b21fe5e477e02c581e089bc8ee5b2997111d2b921785d9ed4f0cdbac941"
+      }
+    },
+    "Machiavelli-5040/REME-shape-keys": {
+      "area": "textures",
+      "license_hint": "GPL-3.0",
+      "fork_of": "TrueShadow01/REME-RE-Engine-Blender-Addon",
+      "distinct_blobs_outside_parent": 19,
+      "snapshot": {
+        "revision": "8240a03ee59e4b2a808691762a5f1d9b23ca218d",
+        "paths": 171,
+        "tree_index_sha256": "5c1a8e6daff4248ab5466ec356d24fdeb7eafa353cdce805c265e33cd7939cc8"
+      }
+    },
+    "Micheal-tcy/re-engine-action-preview": {
+      "area": "animation",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "de63b4caa152fe6c3250e796985ae3ee1a0a127b",
+        "paths": 269,
+        "tree_index_sha256": "bddf6e9710e64e1ebe51025a0e70ed8178aca34c910c86d035fd1f8f19831a3b"
+      },
+      "files": {
+        "src/ReExtractor.Core/MotionSkeletonCompatibility.cs": {
+          "area": "skeletons",
+          "blob": "efd9224a4d63503403d4207d216e97f451f2c56d",
+          "sha256": "00db3ad30c18cc85b2b23acddc63fb2e7a7e16830b5ab39eea3212e5fed12ac8"
+        },
+        "src/ReExtractor.Core/ResolvedMotionList.cs": {
+          "area": "animation",
+          "blob": "5607db1d66b32ee8167d639634187ff6a5f39f79",
+          "sha256": "3c0ff0adfae2b79dbd7c0c5b5104e19cf44c9fe02c50807bdcf6ecb77192088a"
+        }
+      }
+    },
+    "Moehammered/re3r-tools-da-modifier": {
+      "area": "gameplay",
+      "license_hint": "GPL-3.0"
+    },
+    "Monkeysama/MMTR-Workbench": {
+      "area": "rendering",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "516a7822e715bfe607ae0b663642ea105afce3fd",
+        "paths": 227,
+        "tree_index_sha256": "97ae8e6df725a3f401be53ace4f96f106243640ccf144913a2ca00ebe6e583e5"
+      },
+      "files": {
+        "inspect_mmtr.py": {
+          "area": "rendering",
+          "blob": "977b5dca95de00a2e7c8c960588096989558c6f9",
+          "sha256": "2bb16ac82cc0183695010b1ad09701a834ba9726c0dc3f5dfaa3be096f79b4d0"
+        }
+      }
+    },
+    "MrMoonKr/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 4,
+      "snapshot": {
+        "revision": "88ffa66d983fc49ceb689824a503ba0bf26a19f8",
+        "paths": 55,
+        "tree_index_sha256": "656f0e3c8a1cf590bb48e49bfd7fb98fceb465f7298cbb8df72487d619387f0a"
+      }
+    },
+    "MrMoonKr/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "6570de81e33691d13b0fc2c9439e868fd034dc56",
+        "paths": 169,
+        "tree_index_sha256": "c086194f1efb558fffdca4469a8bee47560ed7010bee5baf25bc3d184ac5c444"
+      }
+    },
+    "MrMoonKr/ree-lib": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "kagenocookie/RE-Engine-Lib",
+      "distinct_blobs_outside_parent": 111
+    },
+    "NLboom0258/re-material-toolkit": {
+      "area": "rendering",
+      "license_hint": "GPL-3.0"
+    },
+    "NSACloud/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null
+    },
+    "NSACloud/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0"
+    },
+    "NSACloud/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "files": {
+        "modules/file_re_chain.py": {
+          "area": "physics",
+          "blob": "0d7597b54fec328e96c7a74355af48de349d3cd1",
+          "sha256": "c5afce814d95f8bbe4776ca0c5656d5d1216947866c1c2b0bd48504698ddb7a0"
+        }
+      }
+    },
+    "NSACloud/RE-Map-Editor": {
+      "area": "scenes",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "230fdd1db297210679b36e22c317e502490198d6",
+        "paths": 79,
+        "tree_index_sha256": "79cffb72199d13b9263c3056e1c018e518f3549304c0a747c326eb94ab545979"
+      },
+      "files": {
+        "modules/file_re_scn.py": {
+          "area": "scenes",
+          "blob": "9c4d88716e5a70a9dbb8f0aa895491043d6e78f5",
+          "sha256": "8dcb7585d693e7b5f6fb6fc7060885e99686f0cb882c9ef4301f25842880981f"
+        }
+      }
+    },
+    "NSACloud/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "files": {
+        "modules/tex/file_re_tex.py": {
+          "area": "textures",
+          "blob": "19499d630e020aea2e42fc940c98cf578fec829d",
+          "sha256": "71fd4b13828299d7dafcb5f4f646739a9e10e83d1021037a62262c1dd48cd347"
+        }
+      }
+    },
+    "NSACloud/RE-Toolbox": {
+      "area": "editor",
+      "license_hint": null
+    },
+    "Noxoulos/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "Noxoulos/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Noxoulos/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "PieceMetal/ReExtractor": {
+      "area": "skeletons",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "8638a0da03af76f125afb425ee84e3442f906ede",
+        "paths": 266,
+        "tree_index_sha256": "aad2f749fc202ad9073efb456bd22a03fdf13b7d95a043c38258769871825cbf"
+      },
+      "files": {
+        "src/ReExtractor.Core/MotionSkeletonCompatibility.cs": {
+          "area": "skeletons",
+          "blob": "efd9224a4d63503403d4207d216e97f451f2c56d",
+          "sha256": "00db3ad30c18cc85b2b23acddc63fb2e7a7e16830b5ab39eea3212e5fed12ac8"
+        },
+        "src/ReExtractor.Core/ResolvedMotionList.cs": {
+          "area": "animation",
+          "blob": "f3fc784b5fe465221f9f8305151cbcce92b96f19",
+          "sha256": "8d83732ca4f971732033b5a168aad16e02ac04cdc874010d3aa753a7faee0393"
+        }
+      }
+    },
+    "PredatorCZ/RevilLib": {
+      "area": "animation",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "e17f9718ea571f040a7e1f331c28a4d45a6066b5",
+        "paths": 211,
+        "tree_index_sha256": "dd1383d3d9e4f8dc111c2d5631990284cac1f0a6e8bbde4301ac063cc72d1114"
+      }
+    },
+    "Ridog8/RE-Mesh-Editor-MeshFixes": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 12,
+      "snapshot": {
+        "revision": "9722ba5c3a9261ffcb4e3860b5cd695b1745cdab",
+        "paths": 170,
+        "tree_index_sha256": "ec758af9d9e0c779b5dd2070f3073918c9d574e4e3071e581a421e3e330cb378"
+      }
+    },
+    "Ridog8/RidogFork_RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 5,
+      "snapshot": {
+        "revision": "a0692ef77a9463a8cb500662c7fd8526e9623d0b",
+        "paths": 60,
+        "tree_index_sha256": "376d8d27593d1a0f985ec1a6f88eaa51c92bd07e615bdc93d97be8492c375cbf"
+      }
+    },
+    "Ryanco11/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "Ryanco11/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "Sariohara/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 4,
+      "snapshot": {
+        "revision": "88ffa66d983fc49ceb689824a503ba0bf26a19f8",
+        "paths": 55,
+        "tree_index_sha256": "656f0e3c8a1cf590bb48e49bfd7fb98fceb465f7298cbb8df72487d619387f0a"
+      }
+    },
+    "Sariohara/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "SilverEzredes/Advanced-Weapon-Framework": {
+      "area": "gameplay",
+      "license_hint": null
+    },
+    "SilverEzredes/EMV-Engine-SILVER": {
+      "area": "scenes",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/EMV-Engine",
+      "distinct_blobs_outside_parent": 5
+    },
+    "SilverEzredes/Enhanced-Manual-Flashlight": {
+      "area": "rendering",
+      "license_hint": null
+    },
+    "SilverEzredes/Frame-Debugger": {
+      "area": "rendering",
+      "license_hint": null
+    },
+    "SilverEzredes/MDF-Manager": {
+      "area": "rendering",
+      "license_hint": null
+    },
+    "SilverEzredes/MDF-XL": {
+      "area": "rendering",
+      "license_hint": null
+    },
+    "SilverEzredes/REE-Content-Editor-SILVER": {
+      "area": "editor",
+      "license_hint": "MIT",
+      "fork_of": "kagenocookie/REE-Content-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1",
+        "paths": 671,
+        "tree_index_sha256": "17db512ca39f64e3841c3fdba4e753194758b22a0ae587755606bf76583ca51f"
+      },
+      "files": {
+        "ContentEditor.App/Imgui/App/BundleManagementUI.cs": {
+          "area": "editor",
+          "blob": "30429d543841843597793d769d07694eefc2feb8",
+          "sha256": "30c67cb007792568f11224a93cbea7c501e94558228646c77492548af757fdc4"
+        }
+      }
+    },
+    "SilverEzredes/fmt_RE_MESH-Noesis-Plugin_SILVER": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "alphazolam/fmt_RE_MESH-Noesis-Plugin",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "cc5eccd84c8acc2828412e8e5d9cff3958aaf9ec",
+        "paths": 5,
+        "tree_index_sha256": "8f9dd9d9b18ea4ee5f5dee7b0ff8c870e732e9f9df7d7c3326d3587148638f17"
+      }
+    },
+    "Silvris/MDF-Manager": {
+      "area": "rendering",
+      "license_hint": null
+    },
+    "Silvris/RingingBloom": {
+      "area": "audio",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "36ce18b6952da90d8f7b87f60f07abb1c9a6bad8",
+        "paths": 57,
+        "tree_index_sha256": "4e8ba88844be2da9afa3c72b1b522f104b0b55c19336c84fec29a42f0371f2e2"
+      },
+      "files": {
+        "RingingBloom/WWiseTypes/NBNK/DIDX.cs": {
+          "area": "audio",
+          "blob": "8f9f94c2da026c2d5ab53c3404744a7284e484ed",
+          "sha256": "6c3505084fa8f9572c65e8be042ab917424dee3385d2d489d983b8c9947568d5"
+        },
+        "RingingBloom/WWiseTypes/NBNK/HIRC.cs": {
+          "area": "audio",
+          "blob": "68c5249f239f5b2d61bfca8ee92f21d3a9e427ad",
+          "sha256": "1ae417bd5e914cad8f392af37a0333fe9a691383ae978828594c328fa1312de8"
+        }
+      }
+    },
+    "Smilexs/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "bf16a02dac2887473005fc544140155606d99d8f",
+        "paths": 55,
+        "tree_index_sha256": "7dffff5ead3ee3d93e5bdb08b0ae4492f435aa7ec3eac433970e1625d6248ca6"
+      }
+    },
+    "Synthlight/RE-Editor": {
+      "area": "serialization",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "3523c0298c30ceb70d73492a78621d65538a2af2",
+        "paths": 727,
+        "tree_index_sha256": "fde0136e78d0c97c7d1fb53a352fab61f7f86cf1953bec99578868993ff2965a"
+      },
+      "files": {
+        "Common/Models/RSZ.cs": {
+          "area": "serialization",
+          "blob": "458d3b575ec69b332c7309341fd5618ad5b7ca32",
+          "sha256": "4db3d96aa60c5f85a6136f8c6993595ade5ca38222dd5fba18caade5346bb5bc"
+        }
+      }
+    },
+    "Tommy1213888/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Tommy1213888/RE-Engine-Mesh-Animtion-Noesis-Tool": {
+      "area": "animation",
+      "license_hint": null,
+      "fork_of": "AtomAntzzz/RE-Engine-Mesh-Animtion-Noesis-Tool",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "600601c69ae6883e2248fea3dfa924d7da01b59e",
+        "paths": 5,
+        "tree_index_sha256": "b85c2bc58360de1ffeff5f3e47e65c75d57f1e6eef8b84f76778da7af511ba01"
+      }
+    },
+    "Tommy1213888/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "TrueShadow01/REME-RE-Engine-Blender-Addon": {
+      "area": "textures",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 97
+    },
+    "Twelve-eight/rise-to-gu": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "Vicky9397/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "272a2bf639bad13456fa2999ab30dcf940a9a21a",
+        "paths": 3,
+        "tree_index_sha256": "da400b74c73632c0a4534c982b6469a77514acf6383b5e603c9eb92956e1ce85"
+      }
+    },
+    "Vicky9397/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 15,
+      "snapshot": {
+        "revision": "277567bd3b450d15e5db401de0c250366f47f826",
+        "paths": 33,
+        "tree_index_sha256": "91ef61defcd5b1f543607622dbf56f6a4f83e17e612972085f089aff766e0eff"
+      }
+    },
+    "Vicky9397/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Vicky9397/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "Wraithshroud/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "Wraithshroud/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "Wraithshroud/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "XenonBaruku/MHWs-Research-Templates": {
+      "area": "physics",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "f2d5b13f4f393bb2e980846d83ccaff04dc4090e",
+        "paths": 5,
+        "tree_index_sha256": "dda0a8b6557050b90e0562b5a20e874a69d80c95901e6e03bbf4afdc6a6db316"
+      },
+      "files": {
+        "RE_Engine_GPUC.bt": {
+          "area": "physics",
+          "blob": "76ce52563967fadc73da6fb0f4ff35cafdcbaf60",
+          "sha256": "475facec7053109a7fbf162e67b8ea0cd8eb32b81b8d3860378dd889becdeb06"
+        }
+      }
+    },
+    "XenonBaruku/REE-JCNS-Template": {
+      "area": "physics",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "39b744467cfb1333f3a0f427d46db97b21a2339d",
+        "paths": 4,
+        "tree_index_sha256": "3562ffed64f64408bfcf4de23431a631112e23f9dca4839873510a6721735279"
+      },
+      "files": {
+        "RE_Engine_JCNS.bt": {
+          "area": "physics",
+          "blob": "48feae1bcaeea598ced353c68bf74d110fef4081",
+          "sha256": "54948298465a3e6c209d61a554fea6ba15e1f278f12e2e75b328cb6dc04bc96d"
+        }
+      }
+    },
+    "Yi-61/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 28,
+      "snapshot": {
+        "revision": "2bac2147d49d351d3c85ab53ad5857cb3b586312",
+        "paths": 37,
+        "tree_index_sha256": "d0fe901d200e648f1904598db2f802149e20761cfd73c02b09ea5333dced9c35"
+      }
+    },
+    "ZippoIG/DD2-EFX-Template": {
+      "area": "effects",
+      "license_hint": null
+    },
+    "adlt3ch/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "alphazolam/EMV-Engine": {
+      "area": "scenes",
+      "license_hint": "MIT"
+    },
+    "alphazolam/MMDK": {
+      "area": "animation",
+      "license_hint": "MIT"
+    },
+    "alphazolam/Motlist-Tool": {
+      "area": "animation",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "e76bb0d0157437c5c6e9997bf7f4e80742c803ba",
+        "paths": 3,
+        "tree_index_sha256": "9bc2d80e31ab90202e189636c48391f26b58e66c7321ccc13692e3e04db64ecd"
+      },
+      "files": {
+        "motlist tool.ms": {
+          "area": "animation",
+          "blob": "138b48e4a8c1a46e4fc696aefef3e6b6d08c82d3",
+          "sha256": "1f5a354547febf2c444a3e17d4170a00ae133eae236258423b030b75e9b79699"
+        }
+      }
+    },
+    "alphazolam/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": null,
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 10,
+      "snapshot": {
+        "revision": "edb01a750590c2e0addf451962a7b05fa4d3e935",
+        "paths": 30,
+        "tree_index_sha256": "e49af8858e857e360a2f978499c3e17ef91da268922d59369ceb4ce072113a03"
+      }
+    },
+    "alphazolam/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "files": {
+        "RE_Engine_motlist.bt": {
+          "area": "animation",
+          "blob": "71c88501c1fbb0f3b62b6dc272ad7c1d7d55f6f2",
+          "sha256": "8d4d634375d0f68308ec480f0c1eaae19c359471811caa8d6df257120ccdeb11"
+        }
+      }
+    },
+    "alphazolam/REE_Chain-Template": {
+      "area": "physics",
+      "license_hint": "MIT"
+    },
+    "alphazolam/RE_RSZ": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "alphazolam/Skill-Maker": {
+      "area": "gameplay",
+      "license_hint": "MIT"
+    },
+    "alphazolam/fmt_RE_MESH-Noesis-Plugin": {
+      "area": "skeletons",
+      "license_hint": null
+    },
+    "amir-120/DMC5_EFX": {
+      "area": "effects",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "ad9ee45d13b845551de84dd5a162d6a4b7da5789",
+        "paths": 3,
+        "tree_index_sha256": "fc932b2079d6fbdc88186d24b9c2d81db8fc1e2442f03eb12fcddab9d4e4f1d5"
+      },
+      "files": {
+        "DMC5_EFX.bt": {
+          "area": "effects",
+          "blob": "6f6939a0e3fc03d0dc43a7a1ecdaa24b5d898231",
+          "sha256": "b6e8a8943490fe4335b048640138de30a56967e162920f5bbe0f373024f6c303"
+        }
+      }
+    },
+    "armyja/nxnative-aa-port": {
+      "area": "rendering",
+      "license_hint": "MIT"
+    },
+    "beeequeue/remsg": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "beeequeue/remsg-editor": {
+      "area": "editor",
+      "license_hint": null
+    },
+    "ca1e/REngine-MSG-Tool": {
+      "area": "serialization",
+      "license_hint": "GPL-3.0"
+    },
+    "cerroverb/REFramework-HDR": {
+      "area": "rendering",
+      "license_hint": "MIT",
+      "fork_of": "praydog/REFramework",
+      "distinct_blobs_outside_parent": 58
+    },
+    "cualquiercosa327/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "b76c8abf201e6ae2c6c939fa12da9b714be586d8",
+        "paths": 3,
+        "tree_index_sha256": "ef84841234b9b974a07524faa90e911e1bbcae2bf529654f0648017a2ab6f5a0"
+      }
+    },
+    "cualquiercosa327/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": null,
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 11,
+      "snapshot": {
+        "revision": "26baa38516d3aa16d1b383b5af62c57cc1718283",
+        "paths": 37,
+        "tree_index_sha256": "9a6c7e8cc0c7f17182c9f598b6a9a1db761fd5c6f3e896e9963539af4415a683"
+      }
+    },
+    "cursey/kananlib": {
+      "area": "context",
+      "license_hint": "BSL-1.0"
+    },
+    "cursey/reframework-book": {
+      "area": "context",
+      "license_hint": null
+    },
+    "czastack/RszTool": {
+      "area": "serialization",
+      "license_hint": null
+    },
+    "dingdio/RE-Maya": {
+      "area": "animation",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "1d470cd9a6b6a222fbed46d1fa81f299db660f40",
+        "paths": 25,
+        "tree_index_sha256": "9ff8ac12a07f2e885b1083eb207eee5bcea06a8d5b48b48fe38793d8c6097622"
+      },
+      "files": {
+        "src/RE_Engine/re_import_mot.py": {
+          "area": "animation",
+          "blob": "123763d241435ab84e1432d4446dc5ac8ae903bd",
+          "sha256": "61d85469359d786790f5621e35080e55eb9b4014d932e8e9a881839c54248789"
+        }
+      }
+    },
+    "dtlnor/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE-Engine-010-Templates",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+        "paths": 19,
+        "tree_index_sha256": "e0465168faccd00ad1774eea5848242c520422d76b67298d9e97db5e31bc405c"
+      }
+    },
+    "dtlnor/REMSG_Converter": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "dtlnor/RE_MSG": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "dtlnor/RE_RSZ": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE_RSZ",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "60fc0631729e821d0d9eeb4ba11630d9f49b2614",
+        "paths": 28,
+        "tree_index_sha256": "67c5f312b0735ed21cb0c189b19cd6f4088b825da7e3040bd1ba818797d1c582"
+      }
+    },
+    "eigeen/ree-pak-gui": {
+      "area": "archives",
+      "license_hint": null
+    },
+    "eigeen/ree-pak-rs": {
+      "area": "archives",
+      "license_hint": "MIT",
+      "files": {
+        "ree-pak-core/src/read/archive.rs": {
+          "area": "archives",
+          "blob": "5defa65855db449afe2833c16d41d6ddc696e122",
+          "sha256": "d4741183c8c64abe34c6f9869c31a931311586eba94154a4ec2c5bfca2ba869b"
+        }
+      }
+    },
+    "eigeen/ree-path-searcher": {
+      "area": "archives",
+      "license_hint": null,
+      "snapshot": {
+        "revision": "16a806d277f938e9f453d53d4c40051e55e52226",
+        "paths": 16,
+        "tree_index_sha256": "f7364c29af71e8b7cf6981bd65e4d53e9c6d7c9751d4d2300fbd21c13df2634f"
+      },
+      "files": {
+        "src/lib.rs": {
+          "area": "archives",
+          "blob": "9987dca6aed8a6ccdb7f0c81cd61fb89cef1ceef",
+          "sha256": "0913762e7755fee067e529212daaed19c098dfc79f9ed027ea6bf6b895ea7428"
+        }
+      }
+    },
+    "elvaleto/pragmata-coop-mod": {
+      "area": "gameplay",
+      "license_hint": null
+    },
+    "fantasygear333/REBLE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "fantasygear333/REChain-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "fantasygear333/RENesh-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "fmendez884/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 4,
+      "snapshot": {
+        "revision": "88ffa66d983fc49ceb689824a503ba0bf26a19f8",
+        "paths": 55,
+        "tree_index_sha256": "656f0e3c8a1cf590bb48e49bfd7fb98fceb465f7298cbb8df72487d619387f0a"
+      }
+    },
+    "forderdev/reasy-for-voice": {
+      "area": "audio",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "21f4098a4bcc65a239b6e00b47b92049dfa9bbe3",
+        "paths": 548,
+        "tree_index_sha256": "d752a4cb9acb8f192539d11cf768243ea19b7b647827f23774028eb85a869044"
+      },
+      "files": {
+        "file_handlers/sound/wwise_v132.py": {
+          "area": "audio",
+          "blob": "156fcd8f087b51b872c14134cfa36b6454a12e73",
+          "sha256": "c23f8a03c7a60bbe8b2ac8055f39869df4b9b1e72a59fe5875586b3bcf3960fe"
+        }
+      }
+    },
+    "framework-re/reframework-nightly": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "grayespinoza/REScripts": {
+      "area": "gameplay",
+      "license_hint": "NOASSERTION"
+    },
+    "guidedhacking/GH-Offset-Dumper": {
+      "area": "context",
+      "license_hint": "NOASSERTION"
+    },
+    "gvm1229/REE-Content-Exporter": {
+      "area": "skeletons",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "4e7142ef9424c58519e523cd4fa8fc94502e3f8e",
+        "paths": 38,
+        "tree_index_sha256": "dc185a5d2db7a6bf7c1a28bc0d1f75abe9cf47b44e09c58c2161005ad13272d0"
+      }
+    },
+    "hengtek/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "16bb13d506b502946b0e504002ebc1fd48b43351",
+        "paths": 3,
+        "tree_index_sha256": "905df008301b78075e64118a34789f18be5f59d16bb41103f778401313f491b7"
+      }
+    },
+    "henryxiao709/reasy-mcp": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "iOrange/bcdec": {
+      "area": "textures",
+      "license_hint": "NOASSERTION"
+    },
+    "igrbn/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 4,
+      "snapshot": {
+        "revision": "015c8c740385d753af61ffa0553a17f7f5676f22",
+        "paths": 60,
+        "tree_index_sha256": "47b7862b77e505af58f90e7fbf875bd6dd2817d9c692c69506f876520bf1e151"
+      }
+    },
+    "jestelf/PragmataTrainer": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "kagenocookie/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE-Engine-010-Templates",
+      "distinct_blobs_outside_parent": 36,
+      "snapshot": {
+        "revision": "6b967cb2fcac4b5a12d9d25398a8dec101f6de0f",
+        "paths": 42,
+        "tree_index_sha256": "10289fb9ae28820eb48cb9b2a5c949072e309c5ca30112c15383605dca362880"
+      },
+      "files": {
+        "RE_Engine_motlist.bt": {
+          "area": "animation",
+          "blob": "e805025f579f0821fe40f85eb64afd04bc69e76e",
+          "sha256": "190987c6880022fd3a62814a332d9c1af71c2d6289949b37635e4babe679b534"
+        }
+      }
+    },
+    "kagenocookie/RE-Engine-Lib": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "files": {
+        "REE-Lib/RszParser.cs": {
+          "area": "serialization",
+          "blob": "7f7d58187cc112bd6ee77141cdb52172d88ba32e",
+          "sha256": "aef387eebfc0ec2b4ecc2bfe2d69ff4d83350c1911e347d463cb7c2eb13aab9d"
+        },
+        "REE-Lib/RszFile/ScnFile.cs": {
+          "area": "scenes",
+          "blob": "d4bb30c7a4695b357d8527d68ad53cfea1986990",
+          "sha256": "8b7486d62167b546bf98d832eb70afb8497c4f0b7b8b979b6ef33cc73fdfcaf8"
+        },
+        "REE-Lib/RszFile/PfbFile.cs": {
+          "area": "scenes",
+          "blob": "6c4ed841a0f1003dc34c8cdfd893ba1489f7d9c7",
+          "sha256": "0c29c8bfe3e29f88950d1bfae43cb3ccab141ab96e48d3b7f76da02a10cb5fae"
+        },
+        "REE-Lib/OtherFiles/WelFile.cs": {
+          "area": "audio",
+          "blob": "394ceb857b472021514c2d2487ba1a95a875aa79",
+          "sha256": "75badbf76ece68785b37d13015a264aba7add816b822870af1e28b597c183d72"
+        },
+        "REE-Lib/OtherFiles/JcnsFile.cs": {
+          "area": "physics",
+          "blob": "82d3a3a35105f242f3a476b0c47efee4f9576cdf",
+          "sha256": "dc5c04b920cbc9d2996bf4685126b896811301003430b5115b225d7f7fd475cc"
+        },
+        "REE-Lib/OtherFiles/ChainFile.cs": {
+          "area": "physics",
+          "blob": "9d2c01bf56588e188084381a1703d47f6a5a3da5",
+          "sha256": "a4858ef4df096663b2864036ca6c1dcbb44ae9a3b225804c1d8d302750d57aad"
+        },
+        "REE-Lib/RszFile/BhvtFile.cs": {
+          "area": "gameplay",
+          "blob": "6ec31dad36b7c0bb2169c1e469579c61f9c59c89",
+          "sha256": "6c282db82ed1744f6d96dbb3986c1d5f80fa50a59f75ef038235282bb6643b73"
+        }
+      }
+    },
+    "kagenocookie/REE-Content-Editor": {
+      "area": "editor",
+      "license_hint": "MIT",
+      "files": {
+        "ContentEditor.App/MainLoop.cs": {
+          "area": "editor",
+          "blob": "77312b8d71794dbe3c01e415eea1918eb7c4d504",
+          "sha256": "f8bcc771df34ebfa7476a87d58a57490be21b91a1707e0481da3f3a4158a43d5"
+        },
+        "ContentEditor.App/EngineObjects/Scene.cs": {
+          "area": "scenes",
+          "blob": "86ba20ef5703e5db536507b023da93385ba4a103",
+          "sha256": "43670862edccb5617815c6a086658538794ffb21f3a443a8709964c716884154"
+        },
+        "ContentEditor.App/Tooling/Navmesh/NavmeshGenerator.cs": {
+          "area": "gameplay",
+          "blob": "e48738f1d099e87a2c52282ca8d2fc2f917e8563",
+          "sha256": "5d8c5da1244834566e75ea5d74e2f6f07edcb913ee9430b26ce704fbdcefab4f"
+        },
+        "ContentPatcher/FileLoaders/WelFileLoader.cs": {
+          "area": "audio",
+          "blob": "76fe5b4cd7ae1bdaa0067a85e12ffe1ad494fc65",
+          "sha256": "b88f5d7bdc4e7b320b9c89a9d3dc870d5cdd6d31b83ff85869049cf2891e4ede"
+        },
+        "ContentEditor.App/Graphics/Utils/GizmoShapeBuilder.cs": {
+          "area": "editor",
+          "blob": "ad4e72208940f067b0be5a50acd47aaf5955ffac",
+          "sha256": "0d6cfcd33b0eceab33c934158cdc07deabd42a9db495a03f4dad5e71e558e965"
+        },
+        "ContentEditor.App/EngineObjects/Components/Transform.cs": {
+          "area": "scenes",
+          "blob": "628ad4fea085a251a2404f0ef8bc0574508224e5",
+          "sha256": "6d9a9452858c070772a93884052cf95f8fa0e72b35ef046c992711ee6ecd2a80"
+        },
+        "ContentEditor.App/Imgui/Editors/MotlistEditor.cs": {
+          "area": "animation",
+          "blob": "4b80114b17b62cd71bf0af62c25fa520d8c9a54e",
+          "sha256": "036424f6bc4b6e5af4c347dfc7057c5df77d0ae78dcf931695e4b340fc800c50"
+        },
+        "ContentEditor.App/EngineObjects/Folder.cs": {
+          "area": "scenes",
+          "blob": "06517182df3c7d42d5896b6ee668554e2f40a239",
+          "sha256": "868315366ef7cfafdcb8893d4ba8821f209b7ef34f4e64ad6926095d6d307f7f"
+        },
+        "ContentEditor.App/Imgui/App/BundleManagementUI.cs": {
+          "area": "editor",
+          "blob": "30429d543841843597793d769d07694eefc2feb8",
+          "sha256": "30c67cb007792568f11224a93cbea7c501e94558228646c77492548af757fdc4"
+        }
+      }
+    },
+    "kagenocookie/REE-EFX-Unified": {
+      "area": "effects",
+      "license_hint": null
+    },
+    "kagenocookie/REE-Lib-Resources": {
+      "area": "serialization",
+      "license_hint": "MIT"
+    },
+    "kagenocookie/REasy": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "seifhassine/REasy",
+      "distinct_blobs_outside_parent": 513
+    },
+    "kagenocookie/ReachForGodot": {
+      "area": "scenes",
+      "license_hint": "MIT",
+      "files": {
+        "addons/ReachForGodot/RszInterop/GameObjects/GameObject.cs": {
+          "area": "scenes",
+          "blob": "61cd09e6db1178f90e1d7537144c5cdb1e91b522",
+          "sha256": "091fbb8a76170b2ddbddcfc8867bc2fcdab58aae38c74aa7978dd260a25b36dc"
+        }
+      }
+    },
+    "kagenocookie/RszTool": {
+      "area": "serialization",
+      "license_hint": null,
+      "fork_of": "czastack/RszTool",
+      "distinct_blobs_outside_parent": 132
+    },
+    "kagenocookie/dd2-content-editor": {
+      "area": "editor",
+      "license_hint": "MIT"
+    },
+    "kish1kan/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "kumarsarvesh32876-debug/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "kvasszn/ree-lib-rs": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "70e2938b2e388cefb5d65f2f2302777a3c45b580",
+        "paths": 250,
+        "tree_index_sha256": "2ffa9218ce23724aa5a17912db06b8a3b1f0aa8765401663fb35a0130d212b88"
+      },
+      "files": {
+        "src/rsz/deserializer.rs": {
+          "area": "serialization",
+          "blob": "f242bf2f5bd3e9e5c42c600cf550d11c5ea1e45e",
+          "sha256": "9ccb5cde45a2a4ad2cc031974f07170336d4bf12a2716d1ed3bd22fb9fe51640"
+        },
+        "src/assets/user.rs": {
+          "area": "serialization",
+          "blob": "6b8d133a4e22998c6d45485b151bce25c25a796d",
+          "sha256": "5ec616c14350baf9c27cd0f5a98b0fcd6eb069d7fb1b66507e1d258f1ec0cd30"
+        },
+        "reframework/src/sdk/managed_object.rs": {
+          "area": "scenes",
+          "blob": "36a7b5bd0c169778e56cffe8aae338f5cbbf5264",
+          "sha256": "0066e81ed0162fa79a417581ad27e5db9bc6bc5ef03605e4510d26de06d23daa"
+        },
+        "reframework/src/sdk/resource_manager.rs": {
+          "area": "scenes",
+          "blob": "7c89dec6b4dd5f54b55fbf3e823c952ba391bccf",
+          "sha256": "d2fdb2804c906869ab368fe75b2b52d72dc2038781f6fdaebb44c867f4ba1ff5"
+        },
+        "reframework/src/sdk/tdb.rs": {
+          "area": "scenes",
+          "blob": "f59fc7a249ffbcb8b99ce77a5b3bdfc2c67597be",
+          "sha256": "34baacdc0f5bca3aae3f76a83b2a61df1259d66dc4a18ab20e168d5d68f0024e"
+        },
+        "reframework/Cargo.toml": {
+          "area": "scenes",
+          "blob": "db7d44fb942d8a061af2ffe58c1d228531e6831d",
+          "sha256": "5d4ec64c938731292d35f4d17b1df9aadce11337ac29f8fbee24e6edb20ba006"
+        },
+        "reframework/README.md": {
+          "area": "editor",
+          "blob": "764a0e949de3dce68ca53d344a77617a1a942885",
+          "sha256": "1b44c50367e8de0091509f43e7b71d2220890cff532c18b9a26dd77424b6f88a"
+        }
+      }
+    },
+    "kvasszn/ree-save-editor": {
+      "area": "serialization",
+      "license_hint": "GPL-3.0"
+    },
+    "ldwn321/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "16bb13d506b502946b0e504002ebc1fd48b43351",
+        "paths": 3,
+        "tree_index_sha256": "905df008301b78075e64118a34789f18be5f59d16bb41103f778401313f491b7"
+      }
+    },
+    "leoxkn/RE2R-CAM-CONTROLS": {
+      "area": "gameplay",
+      "license_hint": null
+    },
+    "leoxkn/RE2R-NOIR-SKIP": {
+      "area": "gameplay",
+      "license_hint": null
+    },
+    "lianyoujie/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": null,
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 10,
+      "snapshot": {
+        "revision": "23ddedac22f068af52b6c89fe130d237a688b93f",
+        "paths": 34,
+        "tree_index_sha256": "35645b4b9f26feb22083995084e5f91564ddd7a37da0bd0d486205f8e82f61be"
+      }
+    },
+    "lxchhh3/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 9,
+      "snapshot": {
+        "revision": "2d5fc583d28cb1dc15be4c853f4a06579d7c96f7",
+        "paths": 60,
+        "tree_index_sha256": "3b7b431104f50e0d9f986f82bdc09352a5c1379833d3841b5f69c6cdcb5145b9"
+      }
+    },
+    "lxchhh3/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 1,
+      "snapshot": {
+        "revision": "c2f02ab16cd389aa9774bc66987dacce84626dd5",
+        "paths": 169,
+        "tree_index_sha256": "96a0736a0e31afe08a67135849f3bdeb7b77bc16439a854f1bb307872ea7f556"
+      }
+    },
+    "maxhorng/sf6-mod-viewer": {
+      "area": "rendering",
+      "license_hint": "GPL-3.0",
+      "snapshot": {
+        "revision": "6a0280d6f69c360ed0401ee225f430b2270f2fa3",
+        "paths": 90,
+        "tree_index_sha256": "73355d4ef0af2115d4544927f682600160d9b97afd0da93d7a1a933d7863d827"
+      },
+      "files": {
+        "src/SF6Viewer.App/Editing/OutfitFusion.cs": {
+          "area": "rendering",
+          "blob": "739c704e8f3ad76b7e16f9ad9b3883be80422f0d",
+          "sha256": "2a8c0f36ec5cedf31b43428bd5cc5c5ee97ead215e6120fda709d0723fb51557"
+        }
+      }
+    },
+    "metralhadora12-cmd/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "microsoft/DirectX-Headers": {
+      "area": "textures",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "656fef2c2310bf41060741887713670718917655",
+        "paths": 82,
+        "tree_index_sha256": "767259de594fc1b3a198aeacd88509058289c92c4a2a6f05c8408de142d3bb84"
+      },
+      "files": {
+        "include/directx/dxgiformat.h": {
+          "area": "textures",
+          "blob": "28f087f6594d204f66d1d3174b033933e7877eda",
+          "sha256": "0ac14d7da595c528e0f14c64685d83596c392d36a0ab49ce2ecab05299e6c0d0"
+        }
+      }
+    },
+    "miqote69/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 9,
+      "snapshot": {
+        "revision": "faf1d7503b67bf0b32ac24fcdaa73ac77ea5cb19",
+        "paths": 59,
+        "tree_index_sha256": "825fb6ba236e0bfbaeb21eb45d5d4ed3fd23d289ef144274538dd751deeede2c"
+      }
+    },
+    "miqote69/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 19,
+      "snapshot": {
+        "revision": "0ab173602e9faa19d3588e6435964ca7e3ab5c2a",
+        "paths": 178,
+        "tree_index_sha256": "4707b5022a1fa22e0347646a2fdb0cd4cec0fc0114042dbe153725a15f632406"
+      }
+    },
+    "moxmod-cloud/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "moxmod-cloud/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "neptuwunium/GDeflateNet": {
+      "area": "textures",
+      "license_hint": "MIT"
+    },
+    "nfh994/MHRUnpack": {
+      "area": "archives",
+      "license_hint": null
+    },
+    "oedon81/DD2-GPU-Cloth-Studio": {
+      "area": "physics",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "5f8875de5c4507ffd639ecdbf310906e800db0d9",
+        "paths": 10,
+        "tree_index_sha256": "75b7a95d76de4b787837a514520f6fc3af8e86a8162d28aefa0c359dc2e79110"
+      },
+      "files": {
+        "dd2_gpuc_compiler.py": {
+          "area": "physics",
+          "blob": "a513470d8cb9d4aad710436ef4ca5306d48a1a49",
+          "sha256": "c5c89da82fef02e38e9113c4c6d13ccb2219fd47f187281f6a860c436aff4ab0"
+        }
+      }
+    },
+    "penandlim/REFrameworkUpdater": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "praydog/RE-BHVT-Editor": {
+      "area": "gameplay",
+      "license_hint": "MIT"
+    },
+    "praydog/REFramework": {
+      "area": "scenes",
+      "license_hint": "MIT"
+    },
+    "praydog/re-engine-mcp": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "rabuhandoru/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 27,
+      "snapshot": {
+        "revision": "a63bcfdb49d5bdb3fc13f6bf2d327f5d5e64eb33",
+        "paths": 47,
+        "tree_index_sha256": "992959c407361a8fca612b07b256ba20a592da3c3f1031fa00db1a3a1abea344"
+      }
+    },
+    "sam0737/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 8,
+      "snapshot": {
+        "revision": "d56a87991c029a3cf5dec41a47320651e44e7eee",
+        "paths": 63,
+        "tree_index_sha256": "4306744f6c56236df86cef90dfeee4da7e3c38c0da08b7f05f875cb0434eb252"
+      }
+    },
+    "sam0737/REME-RE-Engine-Blender-Addon": {
+      "area": "textures",
+      "license_hint": "GPL-3.0",
+      "fork_of": "TrueShadow01/REME-RE-Engine-Blender-Addon",
+      "distinct_blobs_outside_parent": 10,
+      "snapshot": {
+        "revision": "45252d618255f9c777991bf161cd3f7032acc672",
+        "paths": 236,
+        "tree_index_sha256": "7f286e9e2e3f718707dd960279a147a7d07aa634f388715892baa2f65a070fdc"
+      }
+    },
+    "seifhassine/RE-Engine-010-Templates": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "fork_of": "alphazolam/RE-Engine-010-Templates",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "ff78760ad5e11ed80cdc53c97cf73a9aa7767597",
+        "paths": 22,
+        "tree_index_sha256": "1253017923de6152c3db8012be298f93b9d004885894cb64266a568cfedb06f9"
+      }
+    },
+    "seifhassine/REasy": {
+      "area": "serialization",
+      "license_hint": "MIT",
+      "files": {
+        "file_handlers/sound/bnk_parser.py": {
+          "area": "audio",
+          "blob": "9b511d380a78e8d761738fa08b1c8392d98627dd",
+          "sha256": "02d697d97be7920a7ed344eeeb5f0c12f8f025e69ed89b9db1138963461a0a33"
+        },
+        "file_handlers/bhvt/document.py": {
+          "area": "gameplay",
+          "blob": "335cb438131732de8c16f2d70dae829adf8e4be2",
+          "sha256": "3bc6c03b62c53203737acaa89db5ba845e6e9d7b955e08a0e3ad4af417a89d86"
+        },
+        "file_handlers/jcns/decode.py": {
+          "area": "physics",
+          "blob": "d3f4630627b01ecf05b280d434d38d87b5860620",
+          "sha256": "9a8ee9d13fb94eb9ce79bc4bc9b1ad403bce916d9165096c06668ba5b318ec9b"
+        },
+        "file_handlers/sound/wwise_v132.py": {
+          "area": "audio",
+          "blob": "27a5a8c5ee6f49d540814cd292b8c63a0bdbf92b",
+          "sha256": "1c9fb5f97694d65f16320b4d0d4607b2604c45915cf9fae9165bba3504e86909"
+        },
+        "file_handlers/tex/dxgi.py": {
+          "area": "textures",
+          "blob": "bbd4d2526f752a911bdc311c7468451ffb818556",
+          "sha256": "e3af652a4eae4a86379c0100f86583473aca7354952c81a4eb698839fe033ef8"
+        },
+        "file_handlers/bhvt/hfsm_codec.py": {
+          "area": "gameplay",
+          "blob": "427c46bd661ccc6267f241e86b1f514201504031",
+          "sha256": "8a4c4c6ab22675dfad9d05a2d8f722c977ce1d645e1f66cfdf1d3015d55fecb6"
+        },
+        "file_handlers/motion/keys.py": {
+          "area": "animation",
+          "blob": "a7d97d4ba8aed98c63ff3252921a7b615e829824",
+          "sha256": "cf22a68494d22a37ffca04ce22f5bc6ed8763d96da6fd6444b4e2689f95fdbf5"
+        },
+        "file_handlers/sdf/profiles/re_engine_profiles.py": {
+          "area": "rendering",
+          "blob": "df3c8db6907d70d26a718c859c47216a1ed4c542",
+          "sha256": "2d414507446069af4e62439cc804ea10b7863fdf2b2c58168f19bb3efcbf5da8"
+        }
+      }
+    },
+    "seifhassine/REasy-Wiki": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "tianmuxia/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": null,
+      "fork_of": "alphazolam/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 13,
+      "snapshot": {
+        "revision": "89427b2b02bc1ce76c70ae99d8e2a26e4aba5dc3",
+        "paths": 30,
+        "tree_index_sha256": "6c8feef9e06b406ae175ee8646829bc76d3b1319b65b74b163d2d02a39964f77"
+      }
+    },
+    "tirelesskoriel/RE-Asset-Library": {
+      "area": "archives",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Asset-Library",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "4d04bde69693b2eb613fb0b9625a2dc3282f74d5",
+        "paths": 55,
+        "tree_index_sha256": "cf2ebd4abc37eb0120fb544971721a5e91bc005211e495f6343063b4fce31f28"
+      }
+    },
+    "tirelesskoriel/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "tirelesskoriel/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "tobyisawesome/RE-Chain-Editor": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 9,
+      "snapshot": {
+        "revision": "37e99eea19ad74c359a08f2afd6ae4d5af946f59",
+        "paths": 60,
+        "tree_index_sha256": "56408b8da672da39a492e794ff4bcadfc32531b282849569fab09f0df1ca0752"
+      }
+    },
+    "tontoncastro7/RE-Mesh-Editor": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 27,
+      "snapshot": {
+        "revision": "85815fb0b8a5fb7761aedb152420e298a07e6569",
+        "paths": 48,
+        "tree_index_sha256": "a9c483281ae1bddccbb121c5af07ae66ebf7838eb4551d445afaff3835d1eb83"
+      }
+    },
+    "wdre9/re-log-triage": {
+      "area": "context",
+      "license_hint": "MIT"
+    },
+    "wzj3196138722-ux/RE-MotionVfxStudio": {
+      "area": "effects",
+      "license_hint": "MIT",
+      "snapshot": {
+        "revision": "fadfc0f41d1b088f70cf2c9a3fb9686a6545c684",
+        "paths": 571,
+        "tree_index_sha256": "d8720e0ebb541f6b7ed927d0028bef6d89e849c82797826f3cb17d5ff198d009"
+      },
+      "files": {
+        "VfxStudio.Core/Services/MotionVfxSlotManager.cs": {
+          "area": "effects",
+          "blob": "d69866deb0d07de93b480a936242596fb16ca868",
+          "sha256": "a605c9a9a03f72675b5dba8a06dee731fcb8604d98b110b94c9d7072c33cce27"
+        }
+      }
+    },
+    "yequ172672/RE-Chain-Editor-5.2-CN": {
+      "area": "physics",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Chain-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+        "paths": 60,
+        "tree_index_sha256": "1644f6d83680fa95e652c09063c2f245085f1aac9128766ecf26bc206cc79450"
+      }
+    },
+    "yequ172672/RE-Mesh-Editor-5.2-CN": {
+      "area": "skeletons",
+      "license_hint": "GPL-3.0",
+      "fork_of": "NSACloud/RE-Mesh-Editor",
+      "distinct_blobs_outside_parent": 0,
+      "snapshot": {
+        "revision": "622daa75b41ec622c3444ecb44ef31a651692687",
+        "paths": 169,
+        "tree_index_sha256": "a3ae6927dab4009341ab6f4aefdb00b1ea1f3e393d47ea4c033c480be9fc7de1"
+      }
+    },
+    "yumeou/Blender-RE-Mesh-Noesis-Wrapper": {
+      "area": "skeletons",
+      "license_hint": null,
+      "fork_of": "NSACloud/Blender-RE-Mesh-Noesis-Wrapper",
+      "distinct_blobs_outside_parent": 3,
+      "snapshot": {
+        "revision": "9b01d7ce9edb0f6f2dc9a5d637a8e003209b57dd",
+        "paths": 3,
+        "tree_index_sha256": "8112068a9a788237594503b6bc4d5ac1f87f56594206211b04d0c6a1edf234fb"
+      }
+    }
+  }
+}

@@ -27,3 +27,7 @@ Thirty of the 38 requested projects were already indexed. The supplement covers 
 [The save editor](https://github.com/kvasszn/ree-save-editor/blob/3de477f22352fcdd2a88751e794844947f3ebae9/src/rsz/dump.rs) supplies an RSZ schema reader and a separate set of dumps. Compare the supplement's Git IDs against the [eight pinned RE_RSZ entries](../../tools/rsz/schema_manifest.json). Four match exactly. RE2 matches non-RT and RE8 matches RE8. The plain RE3 and RE7 filenames match the **RT** variants. Never infer the build from the basename alone. The [offline regression](../../tests/tools/test_recovery_inventory.py) records these matches. It does not install a schema or change automatic selection.
 
 The CHAIN template includes a version 21 branch worth comparing against original RE2 samples. The DD2 effect template and MSG converter are comparison sources for different families. The Lua integrations, live tools and Blender wrapper rely on other software. None of the reviewed entries establishes how to compose RE2 joint driver outputs or resolves the three disputed MOT vector parameter lengths.
+
+## Animation and shader comparison
+
+The [targeted review](ANIMATION_SHADER_EVIDENCE.md) adds 15 REasy source files and five separately pinned data variants. The reference manifest now has 1,132 paths and 1,128 distinct blobs including notices. The earlier tree selection stays fixed. Two of its selected blobs are now present locally, bringing the overlap to 193. The [source map](animation_shader_sources.json) records the analysis boundary.

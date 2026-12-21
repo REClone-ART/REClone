@@ -32,6 +32,24 @@ The sequence count at byte 116 and pointer at byte 48 lead to a table of motion-
 
 The [generated tests](../../tests/cli/rt_motion.py) exercise short tails, interior overlaps, a different channel with the same tag, signed and positive IDs, invalid pointers, wrong versions and unresolved skeletons. A separate local ASan/UBSan run exercised 32,816 prefix, tail and byte mutations across 121 inputs. It accepted 546, rejected 32,270 and reported no sanitizer diagnostic. Structural acceptance says nothing about pose accuracy.
 
+## Standalone sampling
+
+The [native sampler](../../src/animation/mot492.cpp) and a separate little-endian reader were checked on the standalone motion above. Three constant value buffers were shared by groups of 11, 6 and 2 tracks. Identical constant ranges are legal in this sample. A one-byte displacement into an existing range fails the [generated tests](../../tests/cli/mot492.py).
+
+For joint 114 the Z scalar replaces the third base coordinate. X and Y stay constant through all three keys. Values below are rounded.
+
+| Frame | X | Y | Z |
+|---|---|---|---|
+| 0 | 0.14052923 | -0.00609851 | -0.02768802 |
+| 35 | 0.14052923 | -0.00609851 | -0.02928350 |
+| 156 | 0.14052923 | -0.00609851 | -0.02797104 |
+
+For comparison the separate reader used the pinned [REasy Curve calculations](../../third_party/references/asset_formats/file_handlers/motion/keys.py) with the inherited vector and quaternion tables. Compare quaternions after choosing equivalent signs. Across frames 0 through 156 inclusive plus 12.5, 35.5 and 95.5, all 5,590 stored keys agreed exactly. Across 58,560 channel samples the largest absolute component difference was below 6 × 10⁻⁸. The file exercised translation codes `00/20/22/40/43`, rotation codes `20/21/22/30/40/41/42/43/50/60/C0` and scale `00` (hex).
+
+The body mesh has 190 bones and 52,055 vertices. CPU bind skinning reproduced the input positions within 2.4 × 10⁻⁷ model units per coordinate. A separate NumPy calculation read the mesh tables directly, built rotations from quaternion cross products, composed local transforms in parent order and blended inverse-bind transforms using all eight effective weights. Compare at frames 0, 12.5, 35, 78 and 156. The largest differences were below 3.1 × 10⁻⁷ per global matrix element and 4.8 × 10⁻⁷ per vertex coordinate.
+
+All 366 tracks decoded. The mesh used 362 of them. Two channels each on `r_holster_muscle` and `setProp_D_00` had no matching body joint, so the pose is partial. These are offline comparisons for one pairing. In-game playback, shared rigs and attachment behavior remain unverified.
+
 ## Metadata revisions
 
 The [five animation and render-target variants](../../resources/metadata/variants.json) from [51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) can be [queried offline](../development/ASSET_TABLES.md#compare-reasy-revisions) alongside [d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). Every pair differs after JSON parsing. The older tables remain in place. The comparison uses explicit revisions and has no automatic fallback.

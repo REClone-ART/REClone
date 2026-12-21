@@ -6,11 +6,13 @@ Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version b
 
 ## Next implementation
 
-Start with standalone MOT.492 keyframe decoding and pose evaluation. Use the [verified spans and sample counts](docs/research/ANIMATION_SHADER_EVIDENCE.md#motion-directories) to build independent tests for single keys, endpoints, interpolation and rotation continuity. Check joint 114 at frames 0, 35 and 156. Keep unsupported channels explicit and compare the bind pose before skinning. Preserve the legacy MOT.78 path.
+Verify shared skeleton ownership and multipart binding. Keep all 1,184 external motions unresolved until ownership, hashes, hierarchy and ambiguity checks agree. Follow with version-specific MMTR, CHAIN and JCNS readers using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) before attempting animated rendering.
 
 The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps 16 alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
 
-Then verify shared skeleton ownership and multipart binding. Keep all 1,184 external motions unresolved until ownership, hashes, hierarchy and ambiguity checks agree. Follow with version-specific MMTR, CHAIN and JCNS readers using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) before attempting animated rendering.
+## Standalone RE3 RT poses
+
+[Sample MOT.492 and pose the body mesh](docs/development/RE3_RT_MODELS.md#sample-a-standalone-motion) with `--profile re3-rt`. The [original comparison](docs/research/ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) checked all 5,590 keys including joint 114 and five full mesh poses. The body used 362 of 366 channels. Keep the two missing joints explicit when testing other parts. Run `ctest --test-dir build -R "mot492|mot78|rt_motion|character" --output-on-failure` with the appropriate build path.
 
 ## RE3 RT motion directories
 

@@ -1,0 +1,116 @@
+{
+  "repository": "seifhassine/REasy",
+  "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+  "license": "resources/metadata/LICENSE.txt",
+  "files": {
+    "file_handlers/mesh/blender/mapping.py": {
+      "sha256": "10e98e914e19c79e3b705009756557208e375ac2e9d0748f6d1346ecab0d6d06",
+      "imports": [
+        "file_handlers.mesh.blender.skeleton_roles",
+        "numpy"
+      ]
+    },
+    "file_handlers/mesh/blender/skeleton_roles.py": {
+      "sha256": "a54f337718e9d72486b84b193beb4b5fa0af679530d4ee75f8aad94b4bbc0989",
+      "imports": [
+        "numpy",
+        "utils.app_paths"
+      ]
+    },
+    "file_handlers/sdf/com.py": {
+      "sha256": "461ae3ba831f412428203b7cee231bae56171860c20b7dd15096403e090dcdc3",
+      "imports": []
+    },
+    "file_handlers/sdf/hlsl.py": {
+      "sha256": "35bcea3a7677a0ab6a9590db7bb290d6b6dbac49a7307284291f9a09705ca65e",
+      "imports": [
+        "file_handlers.sdf.com"
+      ]
+    },
+    "file_handlers/sdf/profiles/__init__.py": {
+      "sha256": "21a76bc5b55efcb3448e04744493c166d3865f3b71bbf578be9893d3a403d76e",
+      "imports": [
+        "file_handlers.sdf.profiles.base",
+        "file_handlers.sdf.profiles.re_engine_profiles"
+      ]
+    },
+    "file_handlers/sdf/profiles/base.py": {
+      "sha256": "00c40be95d19f882ec42f22f0f759febcc11ce957662a299b0a664db48c769fc",
+      "imports": [
+        "utils.game_keys"
+      ]
+    },
+    "file_handlers/sdf/profiles/enum_tables.py": {
+      "sha256": "e6b7cb4e786c065f70313f06e280fe0144c73d44e477720ebb3ad02f60ada2c2",
+      "imports": [
+        "utils.enum_manager"
+      ]
+    },
+    "file_handlers/sdf/profiles/re_engine_profiles.py": {
+      "sha256": "2d414507446069af4e62439cc804ea10b7863fdf2b2c58168f19bb3efcbf5da8",
+      "imports": [
+        "file_handlers.sdf.models",
+        "file_handlers.sdf.profiles.base",
+        "file_handlers.sdf.profiles.enum_tables",
+        "utils.hash_util"
+      ]
+    },
+    "file_handlers/sdf/shader_stage_execution.py": {
+      "sha256": "12b6ec9246ee173b0436100053be7aa1ddbf99c33b7fc3c27b4133392f962a66",
+      "imports": [
+        "file_handlers.sdf.shader_graph",
+        "file_handlers.sdf.shader_storage"
+      ]
+    },
+    "file_handlers/sdf/spirv.py": {
+      "sha256": "578dca20eeb49b6385c4b3e8e159eaeeb3121d64f68873c8ce7aaa4d061e6ee3",
+      "imports": []
+    },
+    "file_handlers/sdf/spirv_contract.py": {
+      "sha256": "00e2895d92e9466d870f8b4af1ec98cb35b7224e0fa6e6d53fbe1e5f68b27501",
+      "imports": [
+        "file_handlers.sdf.shader_graph",
+        "file_handlers.sdf.spirv",
+        "file_handlers.sdf.spirv_execution",
+        "file_handlers.sdf.spirv_ir"
+      ]
+    },
+    "file_handlers/sdf/spirv_execution.py": {
+      "sha256": "01d134e5b6316cd976e3f38cee03304198959d377339322fd82d24d44d99bfaf",
+      "imports": [
+        "file_handlers.sdf.shader_stage_execution",
+        "file_handlers.sdf.spirv"
+      ]
+    },
+    "file_handlers/sdf/spirv_ir.py": {
+      "sha256": "8b94a957772c68a96883a05fe848d2c1e8d4dea6008d62776116ab192235363b",
+      "imports": [
+        "file_handlers.sdf.spirv",
+        "file_handlers.sdf.storage_codec",
+        "tools.shader_tools",
+        "utils.app_paths"
+      ]
+    },
+    "utils/app_paths.py": {
+      "sha256": "ab4c6d1f2bfc5418fae94c5259e5b5ff47fbb837e11cad6a13c5f0e2997af6b6",
+      "imports": []
+    },
+    "utils/enum_manager.py": {
+      "sha256": "4531b3a77d65118fd7d234569dd7c65a81deea0a283bbdce524542c52fa77e5e",
+      "imports": [
+        "utils.app_paths",
+        "utils.game_keys"
+      ]
+    }
+  },
+  "external": {
+    "file_handlers/mesh/blender/__init__.py": "55affb7dc79d6d8a1a3e8f0e5ee2dd753a01af46",
+    "file_handlers/sdf/__init__.py": "605ca47dad2107a3d792619aacd623b40e48829f",
+    "file_handlers/sdf/shader_graph.py": "b00a198e2d89545761c243f02c3abcf3d741f2fa",
+    "file_handlers/sdf/shader_graph_execution.py": "87caa8a44d8534c13392edd8df313e29498a954b",
+    "file_handlers/sdf/spirv_implementation.py": "ba0c2239616da6b01ea8c11df061fa35273628d2",
+    "file_handlers/sdf/spirv_tools.py": "84aac4024285b30f5796e15a965048434f3142f9",
+    "tools/github_downloader.py": "c4e264de14434e5341ea05a82b26ff309a1d6ffd",
+    "tools/shader_tools.py": "f2d4eaa677d7500c0dbbb0cf62a2bf633d6b4dea"
+  }
+}

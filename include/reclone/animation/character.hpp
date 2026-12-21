@@ -13,7 +13,7 @@ struct Pose
     std::size_t matched_bones = 0, applied_channels = 0, unmatched_channels = 0;
 };
 
-// Apply absolute local channels only to a compatible, named standalone skeleton.
+// Apply absolute local channels only to a compatible, named skeleton.
 // Missing or unresolved channels keep their corresponding mesh bind components.
 [[nodiscard]] Pose evaluate_pose(const render::LegacySkinnedModel &mesh, const MotionSample &motion);
 
@@ -35,4 +35,14 @@ struct Character
 // Supply a pose in body bone order or an empty span for bind pose.
 [[nodiscard]] Character assemble_character(std::span<const render::LegacySkinnedModel> meshes,
                                            std::span<const render::BoneMatrix> body_pose, std::size_t lod);
+
+struct PosedCharacter
+{
+    Pose pose; // Distinct bones in first occurrence order, starting with the body.
+    Character character;
+};
+
+// Resolve motion channels against the combined rig, then skin each part in its own bind space.
+[[nodiscard]] PosedCharacter pose_character(std::span<const render::SkinnedModel> meshes,
+                                            const MotionSample &motion, std::size_t lod);
 } // namespace reclone::animation

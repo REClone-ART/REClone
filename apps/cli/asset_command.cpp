@@ -15,6 +15,7 @@
 #include "reclone/resource/chain.hpp"
 #include "reclone/resource/legacy_directories.hpp"
 #include "reclone/resource/re3_rt_motion.hpp"
+#include "reclone/resource/re3_rt_mmtr.hpp"
 #include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
 
@@ -345,9 +346,71 @@ Json inspect_rt_motion(const std::filesystem::path& path, const std::optional<st
     return result;
 }
 
+Json inspect_rt_mmtr(const std::filesystem::path& path)
+{
+    const auto bytes = input(path, ".mmtr.2109101635", 32u << 20);
+    const auto master = resource::read_re3_rt_mmtr(std::as_bytes(std::span(bytes)));
+    using Kind = resource::RtShaderPayload::Kind;
+    Json payloads = Json::array(), tables = Json::array(), rows = Json::array();
+    std::size_t dxbc = 0, spirv = 0, signatures = 0, references = 0;
+    for (const auto& item : master.payloads)
+    {
+        Json row{{"offset", item.offset}, {"size", item.size}};
+        switch (item.kind)
+        {
+        case Kind::dxbc:
+            ++dxbc;
+            row["kind"] = "dxbc";
+            row["chunks"] = item.chunks;
+            break;
+        case Kind::spirv:
+            ++spirv;
+            row["kind"] = "spirv";
+            row["execution_model"] = item.execution_model.value();
+            row["entry_point"] = item.entry_point;
+            row["instructions"] = item.instructions;
+            break;
+        case Kind::signature:
+            ++signatures;
+            row["kind"] = "signature";
+            break;
+        }
+        payloads.push_back(std::move(row));
+    }
+    for (const auto& group : master.tables)
+    {
+        Json entries = Json::array();
+        for (const auto& entry : group.entries)
+            entries.push_back({{"name", entry.name}, {"name_hash", user_io::hex(entry.name_hash, 8)}});
+        tables.push_back({{"offset", group.offset}, {"stride", group.stride}, {"entries", std::move(entries)}});
+    }
+    for (const auto& target : master.targets)
+    {
+        Json programs = Json::array();
+        for (const auto& row : target)
+        {
+            for (const auto& id : row.payloads) references += id.has_value();
+            programs.push_back({{"payloads", row.payloads}, {"tables", row.tables}});
+        }
+        rows.push_back(std::move(programs));
+    }
+    return {{"profile", "re3-rt"}, {"evidence", "directory"}, {"targets", master.targets.size()},
+            {"programs", master.programs}, {"data_offset", master.data_offset},
+            {"payload_slots", {"signature", "vertex", "hull", "domain", "geometry", "pixel", "compute"}},
+            {"resource_roles", {"constant_buffer", "sampler", "shader_resource", "unordered_access", "optional_resource"}},
+            {"ranges", {{"dxbc", dxbc}, {"spirv", spirv}, {"signature", signatures}}},
+            {"references", references}, {"payloads", std::move(payloads)},
+            {"tables", std::move(tables)}, {"rows", std::move(rows)}};
+}
+
 Json inspect_directory(const std::filesystem::path& path, std::string_view profile,
                        const std::optional<std::filesystem::path>& mesh)
 {
+    if (profile == "re3-rt" && path.filename().string().ends_with(".mmtr.2109101635"))
+    {
+        if (mesh) throw std::runtime_error("MMTR inspection does not accept a mesh.");
+        return inspect_rt_mmtr(path);
+    }
     if (profile == "re3-rt") return inspect_rt_motion(path, mesh);
     const bool re2 = profile == "re2-legacy";
     if (!re2 && profile != "re3-legacy") throw std::runtime_error("Expected re2-legacy, re3-legacy or re3-rt.");
@@ -563,6 +626,7 @@ int usage()
                  "       reclone asset sample <file> --profile <re3-legacy|re3-rt> --frame <number> [--slot N]\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
+                 "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
     return 2;

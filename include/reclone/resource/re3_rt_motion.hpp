@@ -31,6 +31,14 @@ struct RtSequence
     std::vector<std::int32_t> track_ids; // Preserve -1 without assigning it a meaning.
 };
 
+enum class RtSkeletonStatus
+{
+    local, shared, missing_owner, ambiguous_owner, invalid_hierarchy,
+    duplicate_hash, count_mismatch, hash_mismatch
+};
+
+[[nodiscard]] const char* skeleton_status_name(RtSkeletonStatus status);
+
 struct RtMotion
 {
     std::uint64_t offset;
@@ -42,6 +50,9 @@ struct RtMotion
     std::vector<RtBoneClip> clips;
     std::vector<RtSequence> sequences;
     std::size_t animation_end; // First later section or the declared body end.
+    RtSkeletonStatus binding = RtSkeletonStatus::missing_owner;
+    std::optional<std::size_t> owner_index; // Index into motions. Never follows a base-list path.
+    std::optional<std::size_t> first_slot; // In pointer table order, independent of file offsets.
 };
 
 struct RtMotionSlot
@@ -51,6 +62,7 @@ struct RtMotionSlot
     std::uint16_t number;
     std::uint64_t offset;
     std::optional<std::size_t> motion_index;
+    std::uint16_t switch_id = 0;
 };
 
 struct RtMotionDirectory

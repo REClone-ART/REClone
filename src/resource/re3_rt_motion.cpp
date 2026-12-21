@@ -213,7 +213,73 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
     }
     return result;
 }
+// Only the first MOT in pointer-table order can supply the shared rig.
+// Resolve once per physical motion. Slot aliases do not create extra owners.
+void bind_skeletons(RtMotionDirectory& directory)
+{
+    std::optional<std::size_t> first;
+    for (std::size_t i = 0; i < directory.slots.size(); ++i)
+    {
+        const auto index = directory.slots[i].motion_index;
+        if (!index) continue;
+        if (!first) first = index;
+        auto& motion = directory.motions[*index];
+        if (!motion.first_slot) motion.first_slot = i;
+    }
+    using Status = RtSkeletonStatus;
+    std::size_t owners = 0;
+    for (std::size_t i = 0; i < directory.motions.size(); ++i)
+    {
+        auto& motion = directory.motions[i];
+        if (motion.bones.empty()) continue;
+        ++owners;
+        motion.binding = Status::local;
+        std::set<std::uint32_t> hashes;
+        for (std::size_t j = 0; j < motion.bones.size(); ++j)
+        {
+            const auto& bone = motion.bones[j];
+            // The reader has already checked that non-null parents precede their children.
+            if (j && bone.parent < 0) motion.binding = Status::invalid_hierarchy;
+            if (!hashes.insert(bone.hash).second) motion.binding = Status::duplicate_hash;
+        }
+        if (motion.binding == Status::local) motion.owner_index = i;
+    }
+    if (!first || !owners) return;
+    const auto& owner = directory.motions[*first];
+    for (auto& motion : directory.motions)
+    {
+        if (!motion.bones.empty()) continue;
+        if (owners != 1) motion.binding = Status::ambiguous_owner;
+        else if (owner.binding != Status::local) motion.binding = owner.binding;
+        else if (motion.bone_count != owner.bones.size()) motion.binding = Status::count_mismatch;
+        else if (!std::all_of(motion.clips.begin(), motion.clips.end(), [&](const auto& clip) {
+            return owner.bones.at(clip.joint).hash == clip.hash;
+        })) motion.binding = Status::hash_mismatch;
+        else
+        {
+            motion.binding = Status::shared;
+            motion.owner_index = *first;
+        }
+    }
+}
 } // namespace
+
+const char* skeleton_status_name(RtSkeletonStatus status)
+{
+    using Status = RtSkeletonStatus;
+    switch (status)
+    {
+    case Status::local: return "local";
+    case Status::shared: return "shared";
+    case Status::missing_owner: return "missing_owner";
+    case Status::ambiguous_owner: return "ambiguous_owner";
+    case Status::invalid_hierarchy: return "invalid_hierarchy";
+    case Status::duplicate_hash: return "duplicate_hash";
+    case Status::count_mismatch: return "count_mismatch";
+    case Status::hash_mismatch: return "hash_mismatch";
+    }
+    throw std::runtime_error("Invalid skeleton status.");
+}
 
 RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
 {
@@ -225,6 +291,7 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
     if (version == 492)
     {
         result.motions.push_back(read_motion(file, 0, clips_left, bones_left, sequences_left));
+        bind_skeletons(result);
         return result;
     }
     require(version == 524 && header.read_string(4) == "mlst" && header.read_u64() == 0);
@@ -248,7 +315,8 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
         const auto at = offsets.read_u64();
         require(rows.read_u64() == 0); // No override clips in this layout.
         const auto number = rows.read_u16();
-        rows.skip(10);
+        const auto switch_id = rows.read_u16();
+        rows.skip(8);
         const auto type = rows.read_u8();
         rows.skip(2);
         require(rows.read_u8() == 0 && (type == 1 || (type == 2 && at)));
@@ -258,7 +326,7 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
             require(at % 16 == 0 && at >= pointers + count * 8 && at < indices);
             objects.try_emplace(at);
         }
-        result.slots.push_back({!at ? Kind::empty : type == 1 ? Kind::motion : Kind::tree, number, at, {}});
+        result.slots.push_back({!at ? Kind::empty : type == 1 ? Kind::motion : Kind::tree, number, at, {}, switch_id});
     }
 
     // Sort only the boundaries. Aliases refer to the same parsed object.
@@ -283,6 +351,7 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
         slot.motion_index = objects.at(slot.offset);
         require(slot.motion_index.has_value() == (slot.kind == Kind::motion));
     }
+    bind_skeletons(result);
     return result;
 }
 } // namespace reclone::resource

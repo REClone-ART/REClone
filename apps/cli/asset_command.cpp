@@ -274,6 +274,18 @@ Json inspect_rt_motion(const std::filesystem::path& path, const std::optional<st
             {"fps", m.fps}, {"bones", m.bone_count}, {"clips", m.clips.size()}, {"tracks", m.track_count},
             {"sequences", std::move(sequences)},
             {"skeleton", m.bones.empty() ? "unresolved" : "local"}});
+        if (list)
+        {
+            auto& row = result["motions"].back();
+            row["binding"] = resource::skeleton_status_name(m.binding);
+            if (m.binding == resource::RtSkeletonStatus::shared) row["skeleton"] = "shared";
+            row["first_slot"] = m.first_slot.value();
+            if (m.owner_index)
+            {
+                row["owner_index"] = *m.owner_index;
+                row["owner_slot"] = directory.motions.at(*m.owner_index).first_slot.value();
+            }
+        }
     }
     if (list)
     {
@@ -286,7 +298,7 @@ Json inspect_rt_motion(const std::filesystem::path& path, const std::optional<st
         {
             empty += slot.kind == Kind::empty;
             trees += slot.kind == Kind::tree;
-            Json row = {{"offset", slot.offset}, {"number", slot.number},
+            Json row = {{"offset", slot.offset}, {"number", slot.number}, {"switch", slot.switch_id},
                         {"kind", slot.kind == Kind::empty ? "empty" : slot.kind == Kind::tree ? "tree" : "motion"}};
             if (slot.motion_index) row["motion_index"] = *slot.motion_index;
             result["slots"].push_back(std::move(row));
@@ -524,15 +536,31 @@ float real_value(std::string_view text)
     return frame;
 }
 
+animation::MotionSample rt_sample(const std::filesystem::path& path, float frame,
+                                  std::optional<unsigned> slot, Json& source)
+{
+    const auto data = input(path, slot ? ".motlist.524" : ".mot.492", 128u << 20);
+    const auto bytes = std::as_bytes(std::span(data));
+    if (!slot) return animation::sample_mot492(bytes, frame);
+    auto selected = animation::sample_motlist524(bytes, *slot, frame);
+    source = {{"file", path.generic_string()}, {"slot", selected.slot},
+              {"number", selected.number}, {"switch", selected.switch_id},
+              {"motion_index", selected.motion_index}, {"offset", selected.motion_offset},
+              {"owner_index", selected.owner_index}, {"owner_slot", selected.owner_slot},
+              {"owner_offset", selected.owner_offset},
+              {"binding", selected.owner_index == selected.motion_index ? "local" : "shared"}};
+    return std::move(selected.sample);
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
                  "--profile <re2-legacy|re3-legacy> [--vertex <index>] [--x64 <dir> (RE2 only)]\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
-                 "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--vertex N]\n"
+                 "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
-                 "       reclone asset sample <file> --profile <re3-legacy|re3-rt> --frame <number>\n"
+                 "       reclone asset sample <file> --profile <re3-legacy|re3-rt> --frame <number> [--slot N]\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
@@ -567,24 +595,52 @@ int handle_asset_command(int argc, char* argv[])
     }
     if (argc >= 3 && std::string_view(argv[2]) == "pose")
     {
-        if ((argc != 10 && argc != 12) || std::string_view(argv[4]) != "--mesh" ||
-            std::string_view(argv[6]) != "--profile" || std::string_view(argv[8]) != "--frame" ||
-            (argc == 12 && std::string_view(argv[10]) != "--vertex"))
+        if (argc < 10 || argc > 22 || argc % 2 || std::string_view(argv[4]) != "--mesh" ||
+            std::string_view(argv[6]) != "--profile" || std::string_view(argv[8]) != "--frame")
             return usage();
         const bool rt = std::string_view(argv[7]) == "re3-rt";
         if (!rt && std::string_view(argv[7]) != "re3-legacy") return usage();
-        const auto source = input(argv[3], rt ? ".mot.492" : ".mot.78", 128u << 20);
-        const auto bytes = std::as_bytes(std::span(source));
-        if (core::BinaryReader(bytes).read_u32() != (rt ? 492u : 78u))
-            throw std::runtime_error("Expected standalone motion for this profile.");
+        std::optional<unsigned> slot, vertex;
+        std::vector<std::filesystem::path> paths{argv[5]};
+        for (int i = 10; i < argc; i += 2)
+        {
+            const std::string_view flag = argv[i];
+            if (flag == "--vertex" && !vertex) vertex = asset_index(argv[i+1]);
+            else if (rt && flag == "--slot" && !slot) slot = asset_index(argv[i+1]);
+            else if (rt && flag == "--part" && paths.size() < 5) paths.emplace_back(argv[i+1]);
+            else return usage();
+        }
         const auto frame = real_value(argv[9]);
-        const auto motion = rt ? animation::sample_mot492(bytes, frame)
-                               : animation::sample_mot78(bytes, frame).at(0);
+        Json origin;
+        animation::MotionSample motion;
+        if (rt) motion = rt_sample(argv[3], frame, slot, origin);
+        else
+        {
+            const auto source = input(argv[3], ".mot.78", 128u << 20);
+            const auto bytes = std::as_bytes(std::span(source));
+            if (core::BinaryReader(bytes).read_u32() != 78u)
+                throw std::runtime_error("Expected standalone MOT.78.");
+            motion = animation::sample_mot78(bytes, frame).at(0);
+        }
         const auto version = rt ? 2109108288u : 1902042334u;
-        const auto mesh = input(argv[5], ".mesh." + std::to_string(version), 128u << 20);
-        const auto model = render::read_skinned_model(std::as_bytes(std::span(mesh)), version);
-        const auto pose = animation::evaluate_pose(model, motion);
-        const auto points = render::skin_positions(model, pose.global);
+        std::vector<render::SkinnedModel> models;
+        std::size_t remaining = 128u << 20;
+        for (const auto& path : paths)
+        {
+            const auto mesh = input(path, ".mesh." + std::to_string(version), remaining);
+            remaining -= mesh.size();
+            models.push_back(render::read_skinned_model(std::as_bytes(std::span(mesh)), version));
+        }
+        const auto& model = models.front();
+        animation::PosedCharacter posed;
+        if (rt && (slot || models.size() > 1)) posed = animation::pose_character(models, motion, 0);
+        else
+        {
+            posed.pose = animation::evaluate_pose(model, motion);
+            posed.character.parts.emplace_back().positions = render::skin_positions(model, posed.pose.global);
+        }
+        const auto& pose = posed.pose;
+        const auto& points = posed.character.parts.front().positions;
         Json unresolved = Json::array();
         for (const auto &track : pose.unresolved)
             unresolved.push_back({{"bone", motion.bone_names.at(track.joint)},
@@ -600,10 +656,28 @@ int handle_asset_command(int argc, char* argv[])
                        {"vertices", points.size()},
                        {"root_global", pose.global.at(0)},
                        {"partial", !pose.unmatched.empty() || !pose.unresolved.empty()}};
-        if (argc == 12)
+        if (!origin.is_null()) result["source"] = origin;
+        if (vertex)
+            result["vertex"] = {{"index", *vertex}, {"bind", model.positions.at(*vertex)},
+                                {"posed", points.at(*vertex)}};
+        if (models.size() > 1)
         {
-            const auto v = asset_index(argv[11]);
-            result["vertex"] = {{"index", v}, {"bind", model.positions.at(v)}, {"posed", points.at(v)}};
+            result["distinct_bones"] = posed.character.distinct_bones;
+            result["parts"] = Json::array();
+            std::size_t total = 0;
+            for (std::size_t i = 0; i < models.size(); ++i)
+            {
+                const auto& part = posed.character.parts[i];
+                total += part.positions.size();
+                Json row = {{"file", paths[i].generic_string()}, {"root", models[i].bones.front().name},
+                            {"bones", models[i].bones.size()}, {"shared_bones", part.shared_bones},
+                            {"vertices", part.positions.size()}, {"root_global", part.global.front()}};
+                if (vertex && *vertex < part.positions.size())
+                    row["vertex"] = {{"index", *vertex}, {"bind", models[i].positions[*vertex]},
+                                     {"posed", part.positions[*vertex]}};
+                result["parts"].push_back(std::move(row));
+            }
+            result["total_vertices"] = total;
         }
         std::cout << result.dump(2) << '\n';
         return 0;
@@ -685,21 +759,30 @@ int handle_asset_command(int argc, char* argv[])
     }
     if (argc >= 3 && std::string_view(argv[2]) == "sample")
     {
-        if (argc != 8 || std::string_view(argv[4]) != "--profile" ||
+        if ((argc != 8 && argc != 10) || std::string_view(argv[4]) != "--profile" ||
             std::string_view(argv[6]) != "--frame")
             return usage();
         const bool rt = std::string_view(argv[5]) == "re3-rt";
         if (!rt && std::string_view(argv[5]) != "re3-legacy") return usage();
+        std::optional<unsigned> slot;
+        if (argc == 10)
+        {
+            if (!rt || std::string_view(argv[8]) != "--slot") return usage();
+            slot = asset_index(argv[9]);
+        }
         const auto frame = real_value(argv[7]);
-        const bool list = !rt && std::string_view(argv[3]).ends_with(".motlist.99");
-        const auto source = input(argv[3], rt ? ".mot.492" : list ? ".motlist.99" : ".mot.78", 128u << 20);
-        const auto bytes = std::as_bytes(std::span(source));
-        core::BinaryReader signature(bytes);
-        if (signature.read_u32() != (rt ? 492u : list ? 99u : 78u))
-            throw std::runtime_error("MOT version mismatch.");
         std::vector<animation::MotionSample> poses;
-        if (rt) poses.push_back(animation::sample_mot492(bytes, frame));
-        else poses = animation::sample_mot78(bytes, frame);
+        Json origin;
+        if (rt) poses.push_back(rt_sample(argv[3], frame, slot, origin));
+        else
+        {
+            const bool list = std::string_view(argv[3]).ends_with(".motlist.99");
+            const auto source = input(argv[3], list ? ".motlist.99" : ".mot.78", 128u << 20);
+            const auto bytes = std::as_bytes(std::span(source));
+            if (core::BinaryReader(bytes).read_u32() != (list ? 99u : 78u))
+                throw std::runtime_error("MOT version mismatch.");
+            poses = animation::sample_mot78(bytes, frame);
+        }
         Json result = Json::array();
         std::size_t remaining = 200000;
         for (const auto& pose : poses)
@@ -720,6 +803,7 @@ int handle_asset_command(int argc, char* argv[])
                 tracks.push_back(std::move(row));
             }
             result.push_back({{"name", pose.name}, {"frame", pose.frame}, {"tracks", std::move(tracks)}});
+            if (!origin.is_null()) result.back()["source"] = origin;
         }
         std::cout << result.dump() << '\n';
         return 0;

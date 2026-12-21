@@ -89,7 +89,9 @@ class RtMotionTests(unittest.TestCase):
         self.assertEqual([s["kind"] for s in doc["slots"]], ["motion", "empty", "tree", "motion", "motion"])
         self.assertEqual([s["number"] for s in doc["slots"]], list(range(10, 15)))
         self.assertEqual([s.get("motion_index") for s in doc["slots"]], [1, None, None, 0, 1])
-        self.assertEqual([m["skeleton"] for m in doc["motions"]], ["unresolved", "local"])
+        self.assertEqual([m["skeleton"] for m in doc["motions"]], ["shared", "local"])
+        self.assertEqual(doc["motions"][0]["owner_slot"], 0)
+        self.assertEqual(doc["motions"][0]["owner_index"], 1)
         data = listing()[:80]
         struct.pack_into("<Q", data, 24, 80)
         struct.pack_into("<I", data, 48, 0)
@@ -126,6 +128,7 @@ class RtMotionTests(unittest.TestCase):
         rows = self.inspect(data, "motlist.524")["motions"]
         self.assertEqual(rows[0]["bones"], rows[1]["bones"])
         self.assertEqual([m["skeleton"] for m in rows], ["unresolved", "local"])
+        self.assertEqual(rows[0]["binding"], "hash_mismatch")
 
     def test_sequence_ids_and_bounds(self):
         # Embed one motion. Its offsets are relative to the motion, not the list.

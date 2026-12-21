@@ -1,6 +1,7 @@
 #include "reclone/resource/re3_rt_motion.hpp"
 #include "reclone/core/binary_reader.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <iterator>
@@ -67,7 +68,47 @@ void read_bones(Bytes data, std::uint64_t offset, RtMotion& motion)
     }
 }
 
-RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, std::size_t& bones_left)
+// MOT.492 embeds a motion-relative pointer table. Bound the fixed CLIP.43
+// header and sequence rows only. Clip nodes and properties remain opaque.
+void read_sequences(Bytes body, std::uint64_t minimum, RtMotion& motion, std::size_t& budget,
+                    std::vector<std::uint64_t>& boundaries)
+{
+    const auto count = table(body, 116, 1).read_u8();
+    if (!count) return;
+    const auto start = table(body, 48, 8).read_u64();
+    require(start >= minimum && count <= budget);
+    budget -= count;
+    auto offsets = table(body, start, 8u * count);
+    auto next = start + 8u * count;
+    while (!offsets.eof())
+    {
+        const auto at = offsets.read_u64();
+        require(at >= next);
+        auto entry = table(body, at, 40);
+        entry.skip(8);
+        const auto clip = entry.read_u64();
+        const auto tracks = entry.read_u64();
+        entry.skip(4);
+        const auto rows = entry.read_u32();
+        require(clip == at + 64 && tracks >= clip + 112 && rows <= budget);
+        auto header = table(body, clip, 112);
+        require(header.read_string(4) == "CLIP" && header.read_u32() == 43);
+        auto ids = table(body, tracks, 28u * rows);
+        boundaries.insert(boundaries.end(), {at, clip, tracks});
+        budget -= rows;
+        auto& sequence = motion.sequences.emplace_back();
+        sequence.clip_offset = clip;
+        while (!ids.eof())
+        {
+            sequence.track_ids.push_back(ids.read_i32());
+            ids.skip(24);
+        }
+        next = tracks + 28u * rows;
+    }
+}
+
+RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, std::size_t& bones_left,
+                     std::size_t& sequences_left)
 {
     auto header = table(data, 0, 128);
     require(header.read_u32() == 492 && header.read_string(4) == "mot " && header.read_u32() == 0);
@@ -103,6 +144,12 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
     }
     const auto first_track = clips + 12u * count;
     result.name = name_at(body, name, first_track);
+    std::vector<std::uint64_t> boundaries{end};
+    read_sequences(body, first_track, result, sequences_left, boundaries);
+    for (unsigned field = 32; field <= 88; field += 8)
+        boundaries.push_back(table(body, field, 8).read_u64());
+    struct AxisRange { std::uint32_t start, bytes; };
+    std::vector<AxisRange> axis_ranges;
     auto rows = table(body, clips, 12u * count);
     std::vector<bool> used(result.bone_count);
     while (!rows.eof())
@@ -116,10 +163,14 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
         used[joint] = true;
         if (local) require(result.bones[joint].hash == hash);
         result.clips.push_back({joint, mask, hash});
+        boundaries.push_back(at);
         auto tracks = table(body, at, 20u * std::popcount(mask));
         while (!tracks.eof())
         {
-            const auto code = tracks.read_u32() >> 20;
+            const bool translation = (mask & 1u) && tracks.position() == 0;
+            const auto tag = tracks.read_u32();
+            const auto code = tag >> 20;
+            const auto codec = (tag >> 12) & 255u;
             const auto keys = tracks.read_u32();
             const auto times = tracks.read_u32();
             const auto values = tracks.read_u32();
@@ -130,8 +181,28 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
             {
                 require(times >= first_track && times <= end && keys <= (end - times) / (code == 2 ? 1 : 2));
             }
-            if (unpack) require(unpack >= first_track && unpack <= end - 32);
+            boundaries.insert(boundaries.end(), {times, values, unpack});
+            if (translation && codec >= 0x41 && codec <= 0x43)
+            {
+                // One float per key plus three parameter floats, even on Z.
+                // The same tags on quaternion channels have different layouts.
+                require(unpack >= first_track && unpack < end && values < unpack &&
+                        keys <= (unpack - values) / 4);
+                axis_ranges.push_back({values, keys * 4});
+                axis_ranges.push_back({unpack, 12});
+            }
+            else if (unpack) require(unpack >= first_track && unpack <= end - 32);
             ++result.track_count;
+        }
+    }
+    if (!axis_ranges.empty())
+    {
+        std::sort(boundaries.begin(), boundaries.end());
+        for (const auto& [start, bytes] : axis_ranges)
+        {
+            // The body end is always present and strictly greater than start.
+            const auto next = std::upper_bound(boundaries.begin(), boundaries.end(), start);
+            require(*next - start >= bytes);
         }
     }
     return result;
@@ -142,12 +213,12 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
 {
     require(file.size() <= 128u << 20);
     RtMotionDirectory result;
-    std::size_t clips_left = 1000000, bones_left = 65536;
+    std::size_t clips_left = 1000000, bones_left = 65536, sequences_left = 1000000;
     BinaryReader header(file);
     const auto version = header.read_u32();
     if (version == 492)
     {
-        result.motions.push_back(read_motion(file, 0, clips_left, bones_left));
+        result.motions.push_back(read_motion(file, 0, clips_left, bones_left, sequences_left));
         return result;
     }
     require(version == 524 && header.read_string(4) == "mlst" && header.read_u64() == 0);
@@ -198,7 +269,7 @@ RtMotionDirectory read_re3_rt_motion_directory(Bytes file)
             continue;
         }
         it->second = result.motions.size();
-        result.motions.push_back(read_motion(item, at, clips_left, bones_left));
+        result.motions.push_back(read_motion(item, at, clips_left, bones_left, sequences_left));
     }
     for (auto& slot : result.slots)
     {

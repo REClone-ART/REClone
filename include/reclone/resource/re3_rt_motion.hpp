@@ -23,6 +23,12 @@ struct RtBoneClip
     std::uint32_t hash;
 };
 
+struct RtSequence
+{
+    std::uint64_t clip_offset; // CLIP.43, relative to the containing motion.
+    std::vector<std::int32_t> track_ids; // Preserve -1 without assigning it a meaning.
+};
+
 struct RtMotion
 {
     std::uint64_t offset;
@@ -32,6 +38,7 @@ struct RtMotion
     std::size_t track_count = 0;
     std::vector<RtMotionBone> bones; // Empty if the embedded skeleton is external.
     std::vector<RtBoneClip> clips;
+    std::vector<RtSequence> sequences;
 };
 
 struct RtMotionSlot

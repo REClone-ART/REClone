@@ -95,6 +95,64 @@ class RtMotionTests(unittest.TestCase):
         struct.pack_into("<I", data, 48, 0)
         self.assertEqual(self.inspect(data, "motlist.524")["slots"], [])
 
+    def test_axis_translation_ranges(self):
+        for codec in (0x41, 0x42, 0x43):
+            data = motion(standalone=True)
+            data[130] = 1
+            struct.pack_into("<I", data, 12, 248)
+            struct.pack_into("<Q", data, 88, 208)
+            data[208:218] = "test".encode("utf-16le") + bytes(2)
+            struct.pack_into("<5I", data, 144, 0x2000F2 | codec << 12, 3, 184, 224, 236)
+            struct.pack_into("<3B", data, 184, 0, 35, 156)
+            struct.pack_into("<6f", data, 224, 0, 1, 2, 3, 4, 5)
+            self.assertEqual(self.inspect(data)["motions"][0]["tracks"], 1)
+            for pos, value in ((156, 228), (160, 0), (160, 237), (160, 2**32-1)):
+                bad = data.copy()
+                struct.pack_into("<I", bad, pos, value)
+                self.inspect(bad, bad=True)
+            # Body has space, but another reference starts inside the parameter range.
+            bad = data.copy()
+            struct.pack_into("<II", bad, 156, 188, 200)
+            self.inspect(bad, bad=True)
+            struct.pack_into("<II", bad, 156, 200, 236)
+            self.inspect(bad, bad=True)
+            data[130] = 2  # A quaternion with the same tag can omit the vector parameters.
+            struct.pack_into("<I", data, 160, 0)
+            self.inspect(data)
+
+    def test_shared_skeleton_requires_more_than_matching_counts(self):
+        data = listing()
+        struct.pack_into("<I", data, 128+132, 0x1234)
+        rows = self.inspect(data, "motlist.524")["motions"]
+        self.assertEqual(rows[0]["bones"], rows[1]["bones"])
+        self.assertEqual([m["skeleton"] for m in rows], ["unresolved", "local"])
+
+    def test_sequence_ids_and_bounds(self):
+        # Embed one motion. Its offsets are relative to the motion, not the list.
+        item = motion(False) + bytes(256)
+        struct.pack_into("<IQ", item, 12, 504, 512)
+        struct.pack_into("<Q", item, 48, 256)
+        item[116] = 1
+        struct.pack_into("<Q", item, 256, 272)
+        struct.pack_into("<QQ4xI", item, 280, 336, 448, 2)
+        struct.pack_into("<4sI", item, 336, b"CLIP", 43)
+        struct.pack_into("<I24xi", item, 448, 0xffffffff, 7)
+        data = listing()[:96] + item + struct.pack("<20xB51x", 1)
+        struct.pack_into("<Q", data, 24, 608)
+        struct.pack_into("<I", data, 48, 1)
+        struct.pack_into("<Q", data, 80, 96)
+        result = self.inspect(data, "motlist.524")["motions"][0]
+        self.assertEqual(result["sequences"], [
+            {"clip_offset": 336, "clip_version": 43, "track_ids": [-1, 7]}])
+        for pos, fmt, value in [(48, "Q", 2**64-1), (256, "Q", 255), (280, "Q", 400),
+                                (288, "Q", 447), (288, "Q", 449), (300, "I", 2**32-1),
+                                (336, "I", 0), (340, "I", 34)]:
+            bad = data.copy()
+            struct.pack_into("<"+fmt, bad, 96+pos, value)
+            self.inspect(bad, "motlist.524", bad=True)
+        struct.pack_into("<I", data, 96+300, 0)
+        self.assertEqual(self.inspect(data, "motlist.524")["motions"][0]["sequences"][0]["track_ids"], [])
+
     def test_corrupt_inputs(self):
         for suffix, data, cases in (
             ("mot.492", motion(standalone=True), [

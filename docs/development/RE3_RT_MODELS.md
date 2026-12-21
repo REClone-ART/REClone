@@ -70,6 +70,10 @@ For a list, read `slots` in file order. Each slot carries the motion number, off
 
 The [C++ reader](../../include/reclone/resource/re3_rt_motion.hpp) bounds each object at the next distinct offset or the index table. It accepts the observed 72-byte [list rows](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs) without overrides and printable ASCII names stored in UTF-16LE. The [motion header](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) leads to 12-byte bone clips and 20-byte track records. A clip can select several channels. The reader checks frame-index spans, value offsets and unpack table ranges. Value payloads and tree behavior remain undecoded.
 
+Each motion has a `sequences` array. The observed entries give a motion-relative `clip_offset`, `clip_version` 43 and ordered signed `track_ids`. An all-ones ID appears as `-1`. Its runtime meaning and the CLIP node fields remain open. The reader bounds the sequence table, each 112-byte CLIP header and 28-byte track rows within the motion.
+
+For MOT.492 translations with code `0x41`, `0x42` or `0x43`, the reader checks four bytes per key and a 12-byte parameter span against the next referenced offsets. Other channels retain their earlier safeguards. See the [binary comparisons](../research/ANIMATION_SHADER_EVIDENCE.md#motion-directories).
+
 In the tested lists a zero motion size indicates a local skeleton. Other entries end at their aligned skeleton offset. The reader marks them `unresolved` and never reads the next object as a bone table. For local skeletons it checks parent indices and compares each animated joint hash with its indexed bone.
 
 For standalone motion, `--mesh` optionally compares exact joint names and reports parent differences separately. `matched_animated_names` counts animated joints with name matches. Check `unmatched_animated_names` and `parent_mismatches` before using the results. This diagnostic leaves the mesh unchanged.

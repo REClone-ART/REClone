@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -81,14 +82,12 @@ BoneMatrix local_pose(BoneMatrix m, const Channels &channels)
             m[4 * i + j] *= scale[i];
     return m;
 }
-} // namespace
 
-Pose evaluate_pose(const LegacySkinnedModel &mesh, const MotionSample &motion)
+std::vector<Channels> bind_channels(const SkinnedModel &mesh, const MotionSample &motion, Pose &out)
 {
-    Pose out;
     const auto &names = motion.bone_names;
     require(!names.empty() && names.size() == motion.bone_parents.size(),
-            "Missing standalone motion skeleton.");
+            "Missing motion skeleton.");
     std::map<std::string_view, std::size_t> ids;
     for (std::size_t i = 0; i < mesh.bones.size(); ++i)
     {
@@ -131,6 +130,116 @@ Pose evaluate_pose(const LegacySkinnedModel &mesh, const MotionSample &motion)
             ++out.applied_channels;
         }
     }
+    return channels;
+}
+
+// An RT part can omit intermediate helpers. The first ancestor still present
+// in the part must be the declared parent. Its global bind must agree too.
+bool shared_parent_matches(const std::vector<LegacyBone> &rig, std::size_t joint,
+                           std::string_view expected, const std::set<std::string_view> &part_names,
+                           bool allow_omissions)
+{
+    auto index = rig[joint].parent;
+    while (allow_omissions && index >= 0 && !part_names.contains(rig[index].name))
+        index = rig[index].parent;
+    return index >= 0 && rig[index].name == expected;
+}
+
+PosedCharacter build_character(std::span<const SkinnedModel> meshes, std::span<const BoneMatrix> body_pose,
+                                const MotionSample *motion, std::size_t lod)
+{
+    require(!meshes.empty() && (body_pose.empty() || body_pose.size() == meshes.front().bones.size()),
+            "Invalid body pose.");
+    SkinnedModel rig;
+    std::map<std::string_view, std::size_t> joints;
+    std::vector<std::vector<std::size_t>> indices;
+    PosedCharacter result;
+    for (const auto &mesh : meshes)
+    {
+        require(!mesh.bones.empty() && lod < mesh.lods.size(), "Part missing skeleton or selected LOD.");
+        const auto &level = mesh.lods[lod];
+        require(level.draw_count && level.first_draw <= mesh.draws.size() &&
+                    level.draw_count <= mesh.draws.size() - level.first_draw,
+                "Invalid part draw range.");
+        auto &part = result.character.parts.emplace_back();
+        part.selected = level;
+        auto &ids = indices.emplace_back();
+        std::set<std::string_view> names;
+        for (const auto &bone : mesh.bones)
+            require(!bone.name.empty() && names.insert(bone.name).second, "Duplicate part bone.");
+        for (std::size_t i = 0; i < mesh.bones.size(); ++i)
+        {
+            const auto &bone = mesh.bones[i];
+            const auto expected = parent(mesh.bones, i);
+            auto [it, added] = joints.emplace(bone.name, rig.bones.size());
+            const auto id = it->second;
+            if (added)
+            {
+                require(i || id == 0, "Attachment root is missing.");
+                require(id <= std::numeric_limits<std::int16_t>::max(), "Combined skeleton too large.");
+                rig.bones.push_back(bone);
+                if (i) rig.bones.back().parent = static_cast<std::int16_t>(ids.at(bone.parent));
+            }
+            else
+            {
+                const auto &shared = rig.bones[id];
+                require(i ? shared_parent_matches(rig.bones, id, expected, names, motion != nullptr)
+                          : shared.parent >= 0, "Incompatible attachment hierarchy.");
+                for (unsigned j = 0; j < 16; ++j)
+                    require(std::abs(bone.global[j] - shared.global[j]) <= .001f,
+                            "Incompatible shared bind transforms.");
+                ++part.shared_bones;
+            }
+            ids.push_back(id);
+        }
+        require(part.shared_bones < mesh.bones.size(), "No distinct bones in attachment.");
+    }
+    result.character.distinct_bones = rig.bones.size();
+    auto &pose = result.pose;
+    std::vector<Channels> channels;
+    if (motion)
+    {
+        channels = bind_channels(rig, *motion, pose);
+        require(rig.bones.size() == 1 || pose.matched_bones > 1, "Only the motion root matches this rig.");
+    }
+    for (std::size_t p = 0; p < meshes.size(); ++p)
+    {
+        const auto &mesh = meshes[p];
+        auto &part = result.character.parts[p];
+        for (std::size_t i = 0; i < mesh.bones.size(); ++i)
+        {
+            const auto id = indices[p][i];
+            const auto &bone = mesh.bones[i];
+            BoneMatrix global;
+            if (id < pose.global.size())
+            {
+                // Preserve this part's small bind offset while applying the canonical joint's change.
+                global = multiply(bone.global, multiply(rig.bones[id].inverse_bind, pose.global[id]));
+            }
+            else
+            {
+                if (!motion && !p)
+                    global = body_pose.empty() ? bone.global : body_pose[i];
+                else
+                {
+                    const auto local = motion ? local_pose(bone.local, channels[id]) : bone.local;
+                    global = i ? multiply(local, part.global[bone.parent]) : local;
+                }
+                pose.global.push_back(global);
+            }
+            affine(global);
+            part.global.push_back(global);
+        }
+        part.positions = skin_positions(mesh, part.global);
+    }
+    return result;
+}
+} // namespace
+
+Pose evaluate_pose(const LegacySkinnedModel &mesh, const MotionSample &motion)
+{
+    Pose out;
+    const auto channels = bind_channels(mesh, motion, out);
     for (std::size_t i = 0; i < mesh.bones.size(); ++i)
     {
         const auto &bone = mesh.bones[i];
@@ -144,61 +253,12 @@ Pose evaluate_pose(const LegacySkinnedModel &mesh, const MotionSample &motion)
 Character assemble_character(std::span<const LegacySkinnedModel> meshes,
                              std::span<const BoneMatrix> body_pose, std::size_t lod)
 {
-    require(!meshes.empty() && (body_pose.empty() || body_pose.size() == meshes.front().bones.size()),
-            "Invalid body pose.");
-    struct Joint
-    {
-        const LegacyBone *bone;
-        std::string_view parent;
-        BoneMatrix pose;
-    };
-    std::map<std::string_view, Joint> joints;
-    Character result;
-    for (const auto &mesh : meshes)
-    {
-        require(!mesh.bones.empty() && lod < mesh.lods.size(), "Part missing skeleton or selected LOD.");
-        const auto &level = mesh.lods[lod];
-        require(level.draw_count && level.first_draw <= mesh.draws.size() &&
-                    level.draw_count <= mesh.draws.size() - level.first_draw,
-                "Invalid part draw range.");
-        const bool body = result.parts.empty();
-        CharacterPart part{};
-        part.selected = level;
-        std::set<std::string_view> seen;
-        for (std::size_t i = 0; i < mesh.bones.size(); ++i)
-        {
-            const auto &b = mesh.bones[i];
-            const auto parent_name = parent(mesh.bones, i);
-            require(!b.name.empty() && seen.insert(b.name).second, "Duplicate part bone.");
-            auto it = joints.find(b.name);
-            BoneMatrix pose;
-            if (it != joints.end())
-            {
-                const auto &joint = it->second;
-                require(i ? joint.parent == parent_name : !joint.parent.empty(),
-                        "Incompatible attachment hierarchy.");
-                for (unsigned j = 0; j < 16; ++j)
-                    require(std::abs(b.global[j] - joint.bone->global[j]) <= .001f,
-                            "Incompatible shared bind transforms.");
-                // Apply the shared bone's change from bind, retaining each part's small bind offset.
-                pose = multiply(b.global, multiply(joint.bone->inverse_bind, joint.pose));
-                ++part.shared_bones;
-            }
-            else
-            {
-                require(body || i > 0, "Attachment root is missing.");
-                pose = body ? (body_pose.empty() ? b.global : body_pose[i])
-                            : multiply(b.local, part.global[b.parent]);
-                joints.emplace(b.name, Joint{&b, parent_name, pose});
-            }
-            affine(pose);
-            part.global.push_back(pose);
-        }
-        require(part.shared_bones < mesh.bones.size(), "No distinct bones in attachment.");
-        part.positions = skin_positions(mesh, part.global);
-        result.parts.push_back(std::move(part));
-    }
-    result.distinct_bones = joints.size();
-    return result;
+    return build_character(meshes, body_pose, nullptr, lod).character;
+}
+
+PosedCharacter pose_character(std::span<const SkinnedModel> meshes, const MotionSample &motion,
+                              std::size_t lod)
+{
+    return build_character(meshes, {}, &motion, lod);
 }
 } // namespace reclone::animation

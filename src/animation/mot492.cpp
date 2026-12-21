@@ -123,22 +123,23 @@ void sample_track(BinaryReader& row, Payload& payload, TrackSample& out, float f
         previous_frame = at;
     }
 }
-} // namespace
 
-MotionSample sample_mot492(Bytes file, float frame)
+MotionSample sample_motion(Bytes file, const resource::RtMotionDirectory& directory,
+                           const resource::RtMotion& motion, float frame)
 {
     require(std::isfinite(frame) && frame >= 0, "Invalid MOT.492 frame.");
-    require(BinaryReader(file).read_u32() == 492, "Expected standalone MOT.492.");
-    const auto directory = resource::read_re3_rt_motion_directory(file);
-    const auto& motion = directory.motions.at(0);
+    if (!motion.owner_index)
+        throw std::runtime_error(std::string("Unresolved MOT.492 skeleton: ") +
+                                 resource::skeleton_status_name(motion.binding));
+    const auto& owner = directory.motions.at(*motion.owner_index);
     MotionSample sample{motion.name, std::min(frame, motion.frames), {}, {}, {}};
-    for (const auto& bone : motion.bones)
+    for (const auto& bone : owner.bones)
     {
         sample.bone_names.push_back(bone.name);
         sample.bone_parents.push_back(static_cast<std::int16_t>(bone.parent));
     }
 
-    const auto body = file.first(motion.animation_end);
+    const auto body = file.subspan(static_cast<std::size_t>(motion.offset), motion.animation_end);
     auto first = 128 + motion.clips.size() * 12;
     for (const auto& clip : motion.clips)
     {
@@ -163,5 +164,27 @@ MotionSample sample_mot492(Bytes file, float frame)
     }
     payload.validate();
     return sample;
+}
+} // namespace
+
+MotionSample sample_mot492(Bytes file, float frame)
+{
+    require(BinaryReader(file).read_u32() == 492, "Expected standalone MOT.492.");
+    const auto directory = resource::read_re3_rt_motion_directory(file);
+    return sample_motion(file, directory, directory.motions.at(0), frame);
+}
+
+ListSample sample_motlist524(Bytes file, std::size_t slot, float frame)
+{
+    require(BinaryReader(file).read_u32() == 524, "Expected MOTLIST.524.");
+    const auto directory = resource::read_re3_rt_motion_directory(file);
+    require(slot < directory.slots.size(), "MOTLIST.524 slot out of range.");
+    const auto& entry = directory.slots[slot];
+    require(entry.motion_index.has_value(), "Expected an embedded MOT.492 in this slot.");
+    const auto& motion = directory.motions.at(*entry.motion_index);
+    auto sample = sample_motion(file, directory, motion, frame);
+    const auto& owner = directory.motions.at(*motion.owner_index);
+    return {std::move(sample), slot, *entry.motion_index, owner.first_slot.value(), *motion.owner_index,
+            entry.number, entry.switch_id, motion.offset, owner.offset};
 }
 } // namespace reclone::animation

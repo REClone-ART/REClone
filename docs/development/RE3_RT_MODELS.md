@@ -74,7 +74,7 @@ Each motion has a `sequences` array. The observed entries give a motion-relative
 
 For MOT.492 translations with code `0x41`, `0x42` or `0x43`, the reader checks four bytes per key and a 12-byte parameter span against the next referenced offsets. Other channels retain their earlier safeguards. See the [binary comparisons](../research/ANIMATION_SHADER_EVIDENCE.md#motion-directories).
 
-In the tested lists a zero motion size indicates a local skeleton. Other entries end at their aligned skeleton offset. The reader marks them `unresolved` and never reads the next object as a bone table. For local skeletons it checks parent indices and compares each animated joint hash with its indexed bone.
+In the tested lists a zero motion size indicates a local skeleton. Other entries end at their aligned skeleton offset. The reader never treats the next object as a bone table. It checks [same-list ownership](#sample-a-list-slot-and-pose-parts) separately. For local skeletons it checks parent indices and compares each animated joint hash with its indexed bone.
 
 For standalone motion, `--mesh` optionally compares exact joint names and reports parent differences separately. `matched_animated_names` counts animated joints with name matches. Check `unmatched_animated_names` and `parent_mismatches` before using the results. This diagnostic leaves the mesh unchanged.
 
@@ -99,7 +99,42 @@ The [C++ sampler](../../include/reclone/animation/mot492.hpp) accepts full-weigh
 | Rotation | `00`, `20–23`, `30`, `40–43`, `50`, `60`, `70`, `80`, `C0` |
 | Scale | `00` |
 
-These are the supported layouts from the [motion tables](../../resources/metadata/motion/tracks.json). The [original sample](../research/ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) exercises a subset. The directory's conservative range check still requires 32 bytes remaining in the body for nonzero parameter pointers outside the three raw translation axis cases. The sampler reads only the coefficients for the selected layout. MOTLIST.524 remains directory-only. The [legacy MOT.78 path](MOT78.md) keeps its own rules.
+These are the supported layouts from the [motion tables](../../resources/metadata/motion/tracks.json). The [original sample](../research/ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) exercises a subset. The directory's conservative range check still requires 32 bytes remaining in the body for nonzero parameter pointers outside the three raw translation axis cases. The sampler reads only the coefficients for the selected layout. The [legacy MOT.78 path](MOT78.md) keeps its own rules.
+
+## Sample a list slot and pose parts
+
+```sh
+reclone asset directory moves.motlist.524 --profile re3-rt
+reclone asset sample moves.motlist.524 --profile re3-rt --frame 12.5 --slot 6
+reclone asset pose moves.motlist.524 --mesh body.mesh.2109108288 --profile re3-rt --frame 35 --slot 6 --part head.mesh.2109108288 --part hair.mesh.2109108288 --vertex 0
+reclone asset pose action.mot.492 --mesh body.mesh.2109108288 --profile re3-rt --frame 35 --part hair.mesh.2109108288
+```
+
+1. Choose a zero-based index into `slots` from the directory output. Replace `6` with a slot whose `kind` is `motion`. Follow its `motion_index` into `motions` and inspect `binding`. The motion number and switch are separate identifiers. Two slots can point to the same motion.
+2. Use `--slot` only for a list. A successful sample records the supplied source path, slot, number, switch, motion and owner indices, first owner slot and byte offsets. Only the skeleton comes from the owner. Frame data and timing always come from the selected motion. Empty slots, trees and unverified bindings fail without producing a pose.
+3. For a character, supply the body first and up to four `--part` files in dependency order. The CLI uses LOD 0 and a combined mesh input limit of 128 MiB. `vertices` refers to the body. For multipart results `total_vertices` includes all parts and `parts` lists the body first. `--vertex` selects a body index and shows that index on each part that has it.
+
+### Skeleton ownership
+
+The [reader](../../src/resource/re3_rt_motion.cpp) follows the first MOT in pointer-table order, skipping empty and tree slots. The [REE-Lib list reader](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs) and [bone reader](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) motivated this rule. REClone also checks the following conditions against the [original lists](../research/ANIMATION_SHADER_EVIDENCE.md#shared-skeleton-and-multipart-checks).
+
+| Binding | Meaning |
+|---|---|
+| `local` | This motion has its own usable bone table. |
+| `shared` | The first MOT has the sole distinct local skeleton. The bone count and every animated index and hash agree. |
+| `missing_owner`, `ambiguous_owner` | The first MOT lacks a local skeleton or the list contains more than one distinct local owner. Aliases count once. |
+| `invalid_hierarchy`, `duplicate_hash` | The local table lacks a single root or a bone hash is repeated. Malformed parent pointers and duplicate names fail directory parsing. |
+| `count_mismatch`, `hash_mismatch` | The declared count or an animated joint disagrees with the owner. |
+
+`skeleton` reports local storage, a successful shared assignment or an unresolved external table. Use `binding` for eligibility. The [slot sampler](../../include/reclone/animation/mot492.hpp) never substitutes a table from a different list. It does not open paths from the file or inherit empty slots from a base list.
+
+### Multipart binding
+
+The [character evaluator](../../include/reclone/animation/character.hpp) unifies exact bone names in first occurrence order. Each attachment root must match a non-root bone already present. The part must contribute at least one new bone. A shared joint below the attachment root must have the same nearest ancestor represented in the part, allowing omitted intermediate helpers. The maximum absolute difference in any shared global bind element is 0.001. Motion-to-rig parent comparisons remain exact. A root-only name match cannot authorize a list or multipart pose on a multi-bone rig.
+
+Each shared bone receives its part's global bind multiplied by the original bone's inverse bind and posed global matrix. Distinct bones use their own bind components and any matching motion channels, composed under the resulting parent. Skinning retains each part's local palette. Separate validation protects [legacy RE2 assembly](CHARACTER_POSES.md#re2-multipart-meshes) from the RT helper exception.
+
+The caller selects the parts. A successful result establishes skeletal compatibility for these calculations. Costume selection, automatic retargeting, animated normals, physics and playback remain open.
 
 ## References
 

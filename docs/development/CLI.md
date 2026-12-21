@@ -2,7 +2,7 @@
 
 Start with the [build steps](../../README.md#requirements). Run examples from the repository root. See [offline resources](OFFLINE_METADATA.md) for the bundled options and examples without downloads.
 
-For local assets, see [legacy skeletal meshes](LEGACY_SKINNING.md), [RE3 RT meshes and materials](RE3_RT_MODELS.md) and [directory inspection](LEGACY_DIRECTORIES.md). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
+For local assets, see [legacy skeletal meshes](LEGACY_SKINNING.md), [RE3 RT meshes and materials](RE3_RT_MODELS.md) and [directory inspection](LEGACY_DIRECTORIES.md). For standalone RE3 RT animation, see [motion sampling and CPU skinning](RE3_RT_MODELS.md#sample-a-standalone-motion). For motion, rendering and audio lookups, see the [asset inspection guide](ASSET_TABLES.md).
 
 See [static model inspection](RE2_STATIC_MODELS.md) for legacy RE2 and RE3 mesh and material pairs. Use [TEX.34 documents](RE2_TEXTURES.md#tex34-arrays-and-companions) to check arrays, compare companions and replace encoded levels.
 

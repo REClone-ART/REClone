@@ -68,7 +68,7 @@ reclone asset directory action.mot.492 --profile re3-rt --mesh body.mesh.2109108
 
 For a list, read `slots` in file order. Each slot carries the motion number, offset and kind. Only a motion slot has a zero-based `motion_index` into `motions`. Repeated offsets share one entry. Trees are identified by their MOTTree.13 header. Empty lists are valid. The base path is informational and is never opened.
 
-The [C++ reader](../../include/reclone/resource/re3_rt_motion.hpp) bounds each object at the next distinct offset or the index table. It accepts the observed 72-byte [list rows](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs) without overrides and printable ASCII names stored in UTF-16LE. The [motion header](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) leads to 12-byte bone clips and 20-byte track records. A clip can select several channels. The reader checks frame-index spans, value offsets and unpack table ranges. Value payloads and tree behavior remain undecoded.
+The [C++ reader](../../include/reclone/resource/re3_rt_motion.hpp) bounds each object at the next distinct offset or the index table. It accepts the observed 72-byte [list rows](../../third_party/references/serialization/REE-Lib/RszFile/MotlistFile.cs) without overrides and printable ASCII names stored in UTF-16LE. The [motion header](../../third_party/references/serialization/REE-Lib/RszFile/MotFile.cs) leads to 12-byte bone clips and 20-byte track records. A clip can select several channels. The reader checks frame-index spans, value offsets and unpack table ranges. The directory command stops before sampling values or executing trees.
 
 Each motion has a `sequences` array. The observed entries give a motion-relative `clip_offset`, `clip_version` 43 and ordered signed `track_ids`. An all-ones ID appears as `-1`. Its runtime meaning and the CLIP node fields remain open. The reader bounds the sequence table, each 112-byte CLIP header and 28-byte track rows within the motion.
 
@@ -77,6 +77,29 @@ For MOT.492 translations with code `0x41`, `0x42` or `0x43`, the reader checks f
 In the tested lists a zero motion size indicates a local skeleton. Other entries end at their aligned skeleton offset. The reader marks them `unresolved` and never reads the next object as a bone table. For local skeletons it checks parent indices and compares each animated joint hash with its indexed bone.
 
 For standalone motion, `--mesh` optionally compares exact joint names and reports parent differences separately. `matched_animated_names` counts animated joints with name matches. Check `unmatched_animated_names` and `parent_mismatches` before using the results. This diagnostic leaves the mesh unchanged.
+
+## Sample a standalone motion
+
+Use one `.mot.492` with a local skeleton. Frame numbers are in the file's time base. The last argument to `--vertex` is a zero-based index in the mesh.
+
+```sh
+reclone asset sample action.mot.492 --profile re3-rt --frame 12.5
+reclone asset pose action.mot.492 --mesh body.mesh.2109108288 --profile re3-rt --frame 35 --vertex 0
+```
+
+`sample` returns one motion in a JSON array, with local XYZ vectors and XYZW quaternions in track order. Frames must be finite and nonnegative. Values past the declared duration clamp to the end. Single keys hold their value. Between keys, vectors interpolate linearly. Rotations use normalized linear interpolation with consistent quaternion signs.
+
+`pose` requires a matching root and matching parent names for shared bones. It applies the supported channels to the mesh bind transforms, composes the hierarchy and skins all vertex positions on the CPU. The output includes the root matrix, counts and optionally the selected vertex before and after skinning. Inspect `partial` before using it. Missing bones are listed in `unmatched_bones` and skipped channels counted in `unmatched_channels`. An unsupported encoding on a matched joint appears in `unresolved` and keeps the bind component. A mismatched parent causes an error.
+
+The [C++ sampler](../../include/reclone/animation/mot492.hpp) accepts full-weight clips with ordered track headers, 8- or 16-bit indices and at most 16 million keys within a 128 MiB input. Timed tracks start at zero and increase strictly. The sampler validates every known key and parameter, including those after the requested frame. Data must fit before the next section. Only exact, same-tag single-key value spans may be shared. For opaque tracks the sampler checks start offsets without assuming a value size.
+
+| Channel | Supported encoding IDs in hexadecimal |
+|---|---|
+| Translation | `00`, `20–24`, `40–44`, `80` |
+| Rotation | `00`, `20–23`, `30`, `40–43`, `50`, `60`, `70`, `80`, `C0` |
+| Scale | `00` |
+
+These are the supported layouts from the [motion tables](../../resources/metadata/motion/tracks.json). The [original sample](../research/ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) exercises a subset. The directory's conservative range check still requires 32 bytes remaining in the body for nonzero parameter pointers outside the three raw translation axis cases. The sampler reads only the coefficients for the selected layout. MOTLIST.524 remains directory-only. The [legacy MOT.78 path](MOT78.md) keeps its own rules.
 
 ## References
 

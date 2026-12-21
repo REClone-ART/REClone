@@ -21,6 +21,8 @@ struct RtBoneClip
     std::uint16_t joint;
     std::uint8_t channels;
     std::uint32_t hash;
+    std::uint32_t track_offset; // Motion-relative, one 20-byte row per set channel bit.
+    std::uint8_t weight;
 };
 
 struct RtSequence
@@ -39,6 +41,7 @@ struct RtMotion
     std::vector<RtMotionBone> bones; // Empty if the embedded skeleton is external.
     std::vector<RtBoneClip> clips;
     std::vector<RtSequence> sequences;
+    std::size_t animation_end; // First later section or the declared body end.
 };
 
 struct RtMotionSlot

@@ -146,8 +146,14 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
     result.name = name_at(body, name, first_track);
     std::vector<std::uint64_t> boundaries{end};
     read_sequences(body, first_track, result, sequences_left, boundaries);
+    result.animation_end = body.size();
     for (unsigned field = 32; field <= 88; field += 8)
-        boundaries.push_back(table(body, field, 8).read_u64());
+    {
+        const auto section = table(body, field, 8).read_u64();
+        boundaries.push_back(section);
+        if (section && section < result.animation_end)
+            result.animation_end = static_cast<std::size_t>(section);
+    }
     struct AxisRange { std::uint32_t start, bytes; };
     std::vector<AxisRange> axis_ranges;
     auto rows = table(body, clips, 12u * count);
@@ -156,13 +162,13 @@ RtMotion read_motion(Bytes data, std::uint64_t offset, std::size_t& clips_left, 
     {
         const auto joint = rows.read_u16();
         const auto mask = rows.read_u8();
-        rows.skip(1);
+        const auto weight = rows.read_u8();
         const auto hash = rows.read_u32();
         const auto at = rows.read_u32();
         require(joint < result.bone_count && !used[joint] && mask && mask <= 7 && at >= first_track);
         used[joint] = true;
         if (local) require(result.bones[joint].hash == hash);
-        result.clips.push_back({joint, mask, hash});
+        result.clips.push_back({joint, mask, hash, at, weight});
         boundaries.push_back(at);
         auto tracks = table(body, at, 20u * std::popcount(mask));
         while (!tracks.eof())

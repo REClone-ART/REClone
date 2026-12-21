@@ -34,7 +34,7 @@ The [generated tests](../../tests/cli/rt_motion.py) exercise short tails, interi
 
 ## Metadata revisions
 
-[Five exact REasy variants](../../resources/metadata/variants.json) from [51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) can be [queried offline](../development/ASSET_TABLES.md#compare-reasy-revisions) alongside [d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). Every pair differs after JSON parsing. The older tables remain in place. The comparison uses explicit revisions and has no automatic fallback.
+The [five animation and render-target variants](../../resources/metadata/variants.json) from [51336e7](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data) can be [queried offline](../development/ASSET_TABLES.md#compare-reasy-revisions) alongside [d061841](https://github.com/seifhassine/REasy/tree/d0618418a05c03bb94f766570e4a5d73adf67c2a/resources/data). Every pair differs after JSON parsing. The older tables remain in place. The comparison uses explicit revisions and has no automatic fallback.
 
 | Table | Difference and compatibility limit |
 | --- | --- |
@@ -44,7 +44,7 @@ The [generated tests](../../tests/cli/rt_motion.py) exercise short tails, interi
 | `skeletons.roles` | Adds bind-relative and reach rules. A role match cannot prove joint identity. |
 | `rtex.layouts` | Adds game associations including RE3 → 4 and RE3RT → 5. The version layouts agree. No GPU allocation follows from a version match. |
 
-The earlier comparison reported 257 identical files, six formatting-only differences and 16 semantic differences. Eleven further semantic differences, including behavior, GUI, enums and rendering tables, remain outside this selection.
+The [expanded comparison](ENGINE_COMPONENTS.md#offline-metadata) confirms 257 identical files, six formatting-only differences and 16 differences after JSON parsing. All 16 pairs are now available offline.
 
 ## Shader and physics probes
 

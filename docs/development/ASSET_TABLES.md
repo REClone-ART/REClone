@@ -9,9 +9,14 @@ reclone metadata tables --revision 51336e7
 reclone metadata table --revision d061841 --name motion.versions --pointer /mot/492
 reclone metadata table --revision 51336e7 --name motion.versions --pointer /mot/492
 reclone metadata table --revision 51336e7 --name clip.layouts --pointer /families/mot43/records/node/fields/4
+reclone metadata tables --revision 51336e7 --game DMC5
+reclone metadata table --revision d061841 --game DMC5 --name gui_passes --pointer /format
+reclone metadata table --revision 51336e7 --game DMC5 --name gui_passes --pointer /format
 ```
 
-Use the seven characters shown or the full pinned revision. The comparison covers [five shared tables](../../resources/metadata/variants.json). Both sides read local files with compiled digest checks. A missing or altered table fails the query. The option is exclusive with `--game` and applies only to `table` and `tables`. Omitting it preserves the original catalog selections. The [comparison notes](../research/ANIMATION_SHADER_EVIDENCE.md#metadata-revisions) explain which fields have supporting binary evidence.
+Use the seven characters shown or the full pinned revision. Only `tables` and `table` accept `--revision`. Without it the original catalog selections still apply. The last two queries return 1 and 2, respectively. Listing and reading a variant never changes the active decoder.
+
+The [comparison catalog](../../resources/metadata/variants.json) pairs nine shared tables and seven game-specific tables. Omit `--game` for the shared tables. For a game, use DD2 (`light_passes`), DMC5 (`gui`, `gui_passes`), ONIMUSHAWOTS (`enums`), RE4 (`enums`, `view_fields`) or SF6 (`enums`). A missing scope, unknown revision or altered file fails without fallback. Both revisions use compiled digests and local files. The [comparison notes](../research/ENGINE_COMPONENTS.md#offline-metadata) describe the differences and limits.
 
 ## Inspect game settings
 

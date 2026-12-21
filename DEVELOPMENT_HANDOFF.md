@@ -1,10 +1,14 @@
 # Development handoff
 
+## Source checks
+
+Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version boundaries, prerequisites and the 210 pinned source trees. Run `python3 tools/check_component_sources.py --changes --area animation` to check updated paths before reviewing more code. The [editor history](docs/research/EDITOR_CHANGES.md) groups the verified changes by responsibility.
+
 ## Next implementation
 
 Start with standalone MOT.492 keyframe decoding and pose evaluation. Use the [verified spans and sample counts](docs/research/ANIMATION_SHADER_EVIDENCE.md#motion-directories) to build independent tests for single keys, endpoints, interpolation and rotation continuity. Check joint 114 at frames 0, 35 and 156. Keep unsupported channels explicit and compare the bind pose before skinning. Preserve the legacy MOT.78 path.
 
-The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps five alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
+The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps 16 alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
 
 Then verify shared skeleton ownership and multipart binding. Keep all 1,184 external motions unresolved until ownership, hashes, hierarchy and ambiguity checks agree. Follow with version-specific MMTR, CHAIN and JCNS readers using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) before attempting animated rendering.
 

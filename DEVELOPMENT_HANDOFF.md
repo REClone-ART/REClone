@@ -6,7 +6,7 @@ Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version b
 
 ## Next implementation
 
-Verify shared skeleton ownership and multipart binding. Keep all 1,184 external motions unresolved until ownership, hashes, hierarchy and ambiguity checks agree. Follow with version-specific MMTR, CHAIN and JCNS readers using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) before attempting animated rendering.
+Start with the version-specific MMTR.2109101635 reader using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes). Follow with CHAIN.46 and JCNS.19 before attempting animated rendering.
 
 The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps 16 alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
 
@@ -16,7 +16,7 @@ The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisio
 
 ## RE3 RT motion directories
 
-The [native directory reader](docs/development/RE3_RT_MODELS.md#inspect-rt-motion-directories) distinguishes empty slots, trees and repeated offsets. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-motion-directories) found local skeletons in 59 embedded motions. The other 1,184 require independent skeleton evidence. Preserve unresolved entries even when the declared bone count matches a nearby clip.
+The [RT slot and multipart commands](docs/development/RE3_RT_MODELS.md#sample-a-list-slot-and-pose-parts) accept local and verified shared skeletons. [Original checks](docs/research/ANIMATION_SHADER_EVIDENCE.md#shared-skeleton-and-multipart-checks) sampled 59 local and 806 shared motions. The tested body and two attachments accepted 796 of these poses. Preserve the 69 parent conflicts separately from the 120 hash conflicts and 258 count mismatches. Base-list inheritance remains unimplemented. Use the source slot, number, switch and owner when investigating variants. Run `ctest --test-dir build -C Release -R "rt_binding|rt_motion|mot492|mot78|character" --output-on-failure`.
 
 Two animated joints have no name match on the tested body. Tree execution, playback, shader execution and RT character rendering remain open.
 

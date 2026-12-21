@@ -37,6 +37,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | [RE3 RT MOT.492 and MOTLIST.524 directories, local skeletons and CLIP.43 sequence IDs](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [Standalone RE3 RT MOT.492 samples, pose and CPU skinning](../development/RE3_RT_MODELS.md#sample-a-standalone-motion) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
+| [RE3 RT MOTLIST.524 local and shared slot samples, explicit multipart CPU poses](../development/RE3_RT_MODELS.md#sample-a-list-slot-and-pose-parts) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MOTBANK.3 list paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
 | [MOTBANK.3 bank fields, UVAR and JMAP paths](../development/LEGACY_DIRECTORIES.md#re3-motion-bank-records) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [RE3 MOTBANK.3 to mounted MOTLIST.99 directories](../development/RESOURCE_MOUNTS.md#resolve-re3-motion-banks) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |

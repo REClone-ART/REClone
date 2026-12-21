@@ -1,6 +1,6 @@
 # Engine components and source evidence
 
-The [operation matrix](COMPATIBILITY.md) describes what REClone can do. The [source inventory](component_inventory.json) records where to look for missing behavior. The [standalone motion checks](ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) cover the RE3 RT body pose. Shared skeleton ownership and multipart binding remain open.
+The [operation matrix](COMPATIBILITY.md) describes what REClone can do. The [source inventory](component_inventory.json) records where to look for missing behavior. The [standalone motion checks](ANIMATION_SHADER_EVIDENCE.md#standalone-sampling) cover the RE3 RT body pose. [Same-list ownership and multipart CPU poses](ANIMATION_SHADER_EVIDENCE.md#shared-skeleton-and-multipart-checks) now cover the tested RE3 RT subset.
 
 ## Scope and reproducibility
 
@@ -51,7 +51,7 @@ An independent walk of 38 legacy MOTLIST.99 files, 566 entries and 194,632 track
 
 The [Noesis fork](https://github.com/AtomAntzzz/fmt_RE_MESH-Noesis-Plugin/blob/8d1a1d196f640f79d6544d99598bd0c036bf24b8/re_engine_animation.py) has game-specific rig code, including Onimusha. [Maya import](https://github.com/dingdio/RE-Maya/blob/1d470cd9a6b6a222fbed46d1fa81f299db660f40/src/RE_Engine/re_import_mot.py) and the [MaxScript tool](https://github.com/alphazolam/Motlist-Tool/blob/e76bb0d0157437c5c6e9997bf7f4e80742c803ba/motlist%20tool.ms) depend on host units and transforms. [Hermite editing](https://github.com/kagenocookie/REE-Content-Editor/blob/d665a8e658a0c6f59e0eda9bf4cf19d1bff466d1/ContentEditor.App/Imgui/Editors/MotlistEditor.cs) is useful for curve fixtures. None establishes that every motion channel uses the same interpolation.
 
-For external lists, compare [origin tracking](https://github.com/PieceMetal/ReExtractor/blob/8638a0da03af76f125afb425ee84e3442f906ede/src/ReExtractor.Core/ResolvedMotionList.cs) with the [other resolver](https://github.com/Micheal-tcy/re-engine-action-preview/blob/de63b4caa152fe6c3250e796985ae3ee1a0a127b/src/ReExtractor.Core/ResolvedMotionList.cs). Preserve source paths and owners, use the motion number and switch, detect cycles and reject ambiguous matches. Treat RE4-specific path handling separately. Of 1,184 external RT motions, 806 had a same-list candidate agreeing on count and animated hashes, 120 had conflicting hashes and 258 lacked even a count match. All 1,184 still need ownership evidence. Test the 59 local skeletons first.
+For external lists, compare [origin tracking](https://github.com/PieceMetal/ReExtractor/blob/8638a0da03af76f125afb425ee84e3442f906ede/src/ReExtractor.Core/ResolvedMotionList.cs) with the [other resolver](https://github.com/Micheal-tcy/re-engine-action-preview/blob/de63b4caa152fe6c3250e796985ae3ee1a0a127b/src/ReExtractor.Core/ResolvedMotionList.cs). Preserve source paths and owners, use the motion number and switch, detect cycles and reject ambiguous matches. Treat RE4-specific path handling separately. Of 1,184 external RT motions, 806 had a same-list candidate agreeing on count and animated hashes, 120 had conflicting hashes and 258 lacked even a count match. The same-list checks accepted the 806 matching entries. Leave the other 378 unbound pending separate evidence.
 
 ## Physics boundaries
 

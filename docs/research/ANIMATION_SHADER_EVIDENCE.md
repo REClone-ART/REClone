@@ -10,7 +10,7 @@ Of 59 local skeletons and 1,184 external motions, only the former have verified 
 
 | Comparison | Motions | Decision |
 | --- | ---: | --- |
-| Count and every animated joint index/hash agree with a candidate | 806 | Still require owner, hierarchy and ambiguity checks |
+| Count and every animated joint index/hash agree with a candidate | 806 | Check the first owner, hierarchy and ambiguity below |
 | Same count but conflicting hashes | 120 | Reject the apparent match |
 | No matching count | 258 | Keep unresolved |
 
@@ -48,7 +48,26 @@ For comparison the separate reader used the pinned [REasy Curve calculations](..
 
 The body mesh has 190 bones and 52,055 vertices. CPU bind skinning reproduced the input positions within 2.4 × 10⁻⁷ model units per coordinate. A separate NumPy calculation read the mesh tables directly, built rotations from quaternion cross products, composed local transforms in parent order and blended inverse-bind transforms using all eight effective weights. Compare at frames 0, 12.5, 35, 78 and 156. The largest differences were below 3.1 × 10⁻⁷ per global matrix element and 4.8 × 10⁻⁷ per vertex coordinate.
 
-All 366 tracks decoded. The mesh used 362 of them. Two channels each on `r_holster_muscle` and `setProp_D_00` had no matching body joint, so the pose is partial. These are offline comparisons for one pairing. In-game playback, shared rigs and attachment behavior remain unverified.
+All 366 tracks decoded. The mesh used 362 of them. Two channels each on `r_holster_muscle` and `setProp_D_00` had no matching body joint, so the pose is partial. These are offline comparisons for one pairing. The following comparisons extend this test to shared skeletons and attachments. In-game playback remains unverified.
+
+## Shared skeleton and multipart checks
+
+A separate little-endian walk checked 4,055 slots in 109 original MOTLIST.524 files against the [directory and binding results](../development/RE3_RT_MODELS.md#sample-a-list-slot-and-pose-parts). All numbers, switches, offsets, first slots and ownership decisions agreed. Each of the 59 lists with embedded motions had exactly one local skeleton on the first MOT. Each had one root, parent-first order and unique bone hashes.
+
+| Result per distinct offset within a list | Motions | Posed on the three tested meshes |
+|---|---:|---:|
+| Local skeleton | 59 | 43 |
+| Shared skeleton | 806 | 753 |
+| Bone count mismatch | 258 | Skipped |
+| Animated index and hash conflict | 120 | Skipped |
+
+Sampling the 865 eligible motions at half their declared duration decoded 299,107 channels. The selected body and two attachments accepted 796 poses, including partial ones. The other 69 failed the motion-to-mesh parent check. This test separates skeleton ownership from character compatibility.
+
+The three parts had 190, 260 and 36 bones, with 14 and four shared bones on the attachments. They contributed 52,055, 41,720 and 44,742 vertices. The combined rig had 468 distinct bones. The first attachment omits two intermediate shoulder helpers yet preserves the nearest represented ancestors and shared global binds. A separate mesh containing `setProp_D_00` had parent and bind conflicts. The original standalone pose still has four unapplied channels on the tested assembly.
+
+At frames 0, 12.5, 35, 78 and 156, a separate calculation compared one standalone, one local and one shared motion. It read the original mesh tables, used the pinned REasy curve math and evaluated the hierarchy and all eight effective weights in NumPy. Across all 15 poses the maximum absolute differences were below 6 × 10⁻⁸ per channel component after quaternion sign alignment, 7 × 10⁻⁷ per global matrix element and 1.2 × 10⁻⁶ model units per vertex coordinate. No in-game poses were captured.
+
+[Generated list tests](../../tests/cli/rt_binding.py) cover reversed physical order, aliases, repeated numbers with different switches, conflicts and cross-object range failures. [Character tests](../../tests/render/character_tests.cpp) exercise attachment-only channels, small bind offsets and omitted ancestors. Local ASan and UBSan checks covered the character tests and 11,521 list inputs including every prefix and single-bit change of one generated list, with no diagnostics.
 
 ## Metadata revisions
 

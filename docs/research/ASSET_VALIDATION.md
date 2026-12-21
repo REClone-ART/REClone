@@ -65,7 +65,7 @@ The material check read 17 original MDF2.21 files. All 118 rows matched an indep
 
 An independent Python read compared [native directory output](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) with 109 distinct MOTLIST.524 files from 120 occurrences. Two lists had no slots. All 4,055 slots agreed on number, kind and offset. There were 2,507 empty slots, 234 tree entries and 1,314 motion entries. The latter included 71 aliases. Within each list, repeated offsets referred to a single parsed motion.
 
-Across 1,243 distinct embedded motions the two reads agreed on names, frame counts, playback rates, bone counts, 217,596 bone clips and 423,422 channel tracks. There were 59 local skeletons. The remaining 1,184 motions ended at their aligned skeleton offset and stayed unresolved.
+Across 1,243 distinct embedded motions the two reads agreed on names, frame counts, playback rates, bone counts, 217,596 bone clips and 423,422 channel tracks. There were 59 local skeletons. The remaining 1,184 motions ended at their aligned skeleton offset. The [same-list checks](ANIMATION_SHADER_EVIDENCE.md#shared-skeleton-and-multipart-checks) resolved 806 of them.
 
 The standalone MOT.492 supplied 189 bones and 186 animated joints across 366 channel tracks. All animated indices and hashes agreed with the local table. The tested MESH.2109108288 shared 187 bone names and all their immediate parent names. Of the animated joints, 184 matched by name. Two remained unmatched. These checks cover directories and skeleton comparisons only.
 

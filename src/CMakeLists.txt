@@ -3,6 +3,7 @@ add_library(reclone_core
     core/binary_writer.cpp
     animation/motion_keys.cpp
     animation/mot78.cpp
+    animation/mot492.cpp
     animation/character.cpp
     animation/joint_remap.cpp
     render/re2_texture.cpp

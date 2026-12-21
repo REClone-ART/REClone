@@ -18,7 +18,7 @@ struct TrackSample
     Channel channel;
     std::uint8_t encoding;
     // XYZ for a vector (fourth component unused), XYZW for a quaternion.
-    // An unresolved vector encoding never supplies a guessed transform.
+    // An unresolved encoding never supplies a guessed transform.
     std::optional<std::array<float, 4>> value;
 };
 struct MotionSample

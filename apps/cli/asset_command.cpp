@@ -7,6 +7,7 @@
 #include "reclone/render/re3_rt_material_textures.hpp"
 #include "reclone/core/binary_reader.hpp"
 #include "reclone/animation/mot78.hpp"
+#include "reclone/animation/mot492.hpp"
 #include "asset_command.hpp"
 #include "offline_data.hpp"
 #include "game_resources.hpp"
@@ -528,11 +529,12 @@ int usage()
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
                  "--profile <re2-legacy|re3-legacy> [--vertex <index>] [--x64 <dir> (RE2 only)]\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
-                 "       reclone asset pose MOT --mesh MESH --profile re3-legacy --frame N [--vertex N]\n"
+                 "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
                  "       reclone asset render MESH --material MDF --profile re2-legacy --x64 DIR --output PNG\n"
-                 "       reclone asset sample <file> --profile re3-legacy --frame <number>\n"
+                 "       reclone asset sample <file> --profile <re3-legacy|re3-rt> --frame <number>\n"
                  "       reclone asset directory <file> --profile <re2-legacy|re3-legacy> [--mesh <file>]\n"
+                 "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
     return 2;
@@ -566,17 +568,21 @@ int handle_asset_command(int argc, char* argv[])
     if (argc >= 3 && std::string_view(argv[2]) == "pose")
     {
         if ((argc != 10 && argc != 12) || std::string_view(argv[4]) != "--mesh" ||
-            std::string_view(argv[6]) != "--profile" || std::string_view(argv[7]) != "re3-legacy" ||
-            std::string_view(argv[8]) != "--frame" ||
+            std::string_view(argv[6]) != "--profile" || std::string_view(argv[8]) != "--frame" ||
             (argc == 12 && std::string_view(argv[10]) != "--vertex"))
             return usage();
-        const auto source = input(argv[3], ".mot.78", 128u << 20);
+        const bool rt = std::string_view(argv[7]) == "re3-rt";
+        if (!rt && std::string_view(argv[7]) != "re3-legacy") return usage();
+        const auto source = input(argv[3], rt ? ".mot.492" : ".mot.78", 128u << 20);
         const auto bytes = std::as_bytes(std::span(source));
-        if (core::BinaryReader(bytes).read_u32() != 78)
-            throw std::runtime_error("Expected standalone MOT.78.");
-        const auto motion = animation::sample_mot78(bytes, real_value(argv[9])).at(0);
-        const auto mesh = input(argv[5], ".mesh.1902042334", 128u << 20);
-        const auto model = render::read_legacy_skinned_model(std::as_bytes(std::span(mesh)), 1902042334u);
+        if (core::BinaryReader(bytes).read_u32() != (rt ? 492u : 78u))
+            throw std::runtime_error("Expected standalone motion for this profile.");
+        const auto frame = real_value(argv[9]);
+        const auto motion = rt ? animation::sample_mot492(bytes, frame)
+                               : animation::sample_mot78(bytes, frame).at(0);
+        const auto version = rt ? 2109108288u : 1902042334u;
+        const auto mesh = input(argv[5], ".mesh." + std::to_string(version), 128u << 20);
+        const auto model = render::read_skinned_model(std::as_bytes(std::span(mesh)), version);
         const auto pose = animation::evaluate_pose(model, motion);
         const auto points = render::skin_positions(model, pose.global);
         Json unresolved = Json::array();
@@ -680,15 +686,20 @@ int handle_asset_command(int argc, char* argv[])
     if (argc >= 3 && std::string_view(argv[2]) == "sample")
     {
         if (argc != 8 || std::string_view(argv[4]) != "--profile" ||
-            std::string_view(argv[5]) != "re3-legacy" || std::string_view(argv[6]) != "--frame")
+            std::string_view(argv[6]) != "--frame")
             return usage();
+        const bool rt = std::string_view(argv[5]) == "re3-rt";
+        if (!rt && std::string_view(argv[5]) != "re3-legacy") return usage();
         const auto frame = real_value(argv[7]);
-        const bool list = std::string_view(argv[3]).ends_with(".motlist.99");
-        const auto source = input(argv[3], list ? ".motlist.99" : ".mot.78", 128u << 20);
+        const bool list = !rt && std::string_view(argv[3]).ends_with(".motlist.99");
+        const auto source = input(argv[3], rt ? ".mot.492" : list ? ".motlist.99" : ".mot.78", 128u << 20);
         const auto bytes = std::as_bytes(std::span(source));
         core::BinaryReader signature(bytes);
-        if (signature.read_u32() != (list ? 99u : 78u)) throw std::runtime_error("MOT version mismatch.");
-        auto poses = animation::sample_mot78(bytes, frame);
+        if (signature.read_u32() != (rt ? 492u : list ? 99u : 78u))
+            throw std::runtime_error("MOT version mismatch.");
+        std::vector<animation::MotionSample> poses;
+        if (rt) poses.push_back(animation::sample_mot492(bytes, frame));
+        else poses = animation::sample_mot78(bytes, frame);
         Json result = Json::array();
         std::size_t remaining = 200000;
         for (const auto& pose : poses)
@@ -705,7 +716,7 @@ int handle_asset_command(int argc, char* argv[])
                     row["value"] = *t.value;
                     if (t.channel != animation::Channel::rotation) row["value"].erase(3);
                 }
-                else row["unsupported"] = "disputed vector parameters";
+                else row["unsupported"] = rt ? "unsupported RT channel encoding" : "disputed vector parameters";
                 tracks.push_back(std::move(row));
             }
             result.push_back({{"name", pose.name}, {"frame", pose.frame}, {"tracks", std::move(tracks)}});

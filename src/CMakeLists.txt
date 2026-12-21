@@ -1,6 +1,7 @@
 add_library(reclone_core
     core/binary_reader.cpp
     core/binary_writer.cpp
+    animation/motion_keys.cpp
     animation/mot78.cpp
     animation/character.cpp
     animation/joint_remap.cpp

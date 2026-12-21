@@ -1119,13 +1119,13 @@
       "repositories": 80,
       "paths": 13492,
       "unique_blobs": 10076,
-      "reference_paths": 1117,
-      "reference_blobs": 1113,
+      "reference_paths": 1132,
+      "reference_blobs": 1128,
       "selected_repositories": 36,
       "selected_paths": 678,
       "selected_blobs": 652,
       "selected_bytes": 10338751,
-      "selected_local_blobs": 191,
+      "selected_local_blobs": 193,
       "content_index_sha256": "69e32b08d8b9780c02fff481d02b603149b5f2e2e44594fce493300794268654"
     }
   }

@@ -35,6 +35,41 @@ class AssetTables(unittest.TestCase):
         self.assertEqual(self.invoke("tables")["tables"], manifest["shared"])
         self.assertEqual(self.invoke("tables", "--game", "RE3")["tables"], manifest["games"]["RE3"])
 
+    def test_explicit_revision_comparison(self):
+        manifest = json.loads((tables / "variants.json").read_bytes())
+        old, new = "d061841", "51336e7"
+        baseline = self.invoke("tables", "--revision", old)
+        current = self.invoke("tables", "--revision", new)
+        self.assertEqual(current, {"revision": manifest["revision"], "tables": manifest["shared"]})
+        self.assertEqual(baseline["tables"].keys(), current["tables"].keys())
+        for key, path in current["tables"].items():
+            pin = manifest["files"][path]
+            self.assertEqual(baseline["tables"][key], pin["source"])
+            for rev, rel in ((baseline["revision"], pin["source"]), (current["revision"], path)):
+                data = (tables / rel).read_bytes()
+                row = self.invoke("table", "--revision", rev, "--name", key)
+                self.assertEqual(row["revision"], rev)
+                self.assertEqual(row["sha256"], hashlib.sha256(data).hexdigest())
+                self.assertEqual(row["value"], json.loads(data))
+
+        args = ("table", "--name", "motion.versions", "--pointer", "/mot/492")
+        original = self.invoke(*args)
+        self.assertEqual(self.invoke(*args, "--revision", old), original)
+        self.assertNotIn("clip", original["value"])
+        self.assertEqual(self.invoke(*args, "--revision", new)["value"]["clip"], 43)
+        self.invoke(*args, "--revision", "51336", code=1)
+        self.invoke(*args, "--revision", new, "--game", "RE3", code=2)
+        self.invoke("table", "--revision", new, "--name", "motion.tracks", code=1)
+        self.invoke("motion", "--revision", new, "--game", "RE3", code=2)
+        # An alternative root cannot redirect the compiled pins or fall back to the default.
+        path = current["tables"]["motion.versions"]
+        (self.root / path).parent.mkdir(parents=True)
+        altered = bytearray((tables / path).read_bytes())
+        altered[0] ^= 1
+        (self.root / path).write_bytes(altered)
+        (self.root / "variants.json").write_bytes(b"{}")
+        self.assertIn(b"SHA-256", self.invoke(*args, "--revision", new, "--root", self.root, code=1))
+
     def test_configuration_scope(self):
         def config(game):
             return self.invoke("config", "--game", game)

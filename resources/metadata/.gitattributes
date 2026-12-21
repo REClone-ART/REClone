@@ -1,5 +1,6 @@
 # Exact fingerprints cover Git blob bytes, including pre-existing CRLF dumps.
 *.json -text
+variants/**/*.json linguist-vendored
 *.list -text
 LICENSE.txt -text
 # The upstream JSON tables are data. Keep reviews focused on the catalog and reader.

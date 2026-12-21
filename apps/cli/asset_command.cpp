@@ -264,9 +264,16 @@ Json inspect_rt_motion(const std::filesystem::path& path, const std::optional<st
     const auto directory = resource::read_re3_rt_motion_directory(bytes);
     Json result = {{"profile", "re3-rt"}, {"evidence", "directory"}, {"motions", Json::array()}};
     for (const auto& m : directory.motions)
+    {
+        auto sequences = Json::array();
+        for (const auto& sequence : m.sequences)
+            sequences.push_back({{"clip_version", 43}, {"clip_offset", sequence.clip_offset},
+                                 {"track_ids", sequence.track_ids}});
         result["motions"].push_back({{"offset", m.offset}, {"name", m.name}, {"frames", m.frames},
             {"fps", m.fps}, {"bones", m.bone_count}, {"clips", m.clips.size()}, {"tracks", m.track_count},
+            {"sequences", std::move(sequences)},
             {"skeleton", m.bones.empty() ? "unresolved" : "local"}});
+    }
     if (list)
     {
         using Kind = resource::RtMotionSlot::Kind;

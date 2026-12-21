@@ -69,22 +69,26 @@ Across 1,243 distinct embedded motions the two reads agreed on names, frame coun
 
 The standalone MOT.492 supplied 189 bones and 186 animated joints across 366 channel tracks. All animated indices and hashes agreed with the local table. The tested MESH.2109108288 shared 187 bone names and all their immediate parent names. Of the animated joints, 184 matched by name. Two remained unmatched. These checks cover directories and skeleton comparisons only.
 
+The [codec and sequence comparison](ANIMATION_SHADER_EVIDENCE.md#motion-directories) extends these checks to scalar parameter bounds, signed track IDs and same-list skeleton conflicts.
+
 ### RT material texture coverage
 
-A separate pass reconstructed an STM directory from original TEX.34 and RTEX.5 files. Several files arrived without their full directory. Each resident file was placed at its declared material path. Retained directory suffixes agreed. Where the basename alone was ambiguous, the reconstruction used the requested virtual path. All four streaming pairs matched on all 29 shared mip records. Two larger files added one level each. The two additional BC7 pairs (DXGI 98 and 99) each supplied a 2,048 and a 1,024 pixel level above seven resident levels starting at 512 pixels. This tests a reconstructed mount, without establishing the original install locations or load order.
+A separate pass reconstructed an STM directory from original TEX.34 and RTEX.5 files. Several files arrived without their full directory. Each resident file was placed at its declared material path. Retained directory suffixes agreed. Where the basename alone was ambiguous, the reconstruction used the requested virtual path. All five streaming pairs matched on all 34 shared mip records. Two larger files added one level each. The two additional BC7 pairs (DXGI 98 and 99) each supplied a 2,048 and a 1,024 pixel level above seven resident levels starting at 512 pixels. This tests a reconstructed mount, without establishing the original install locations or load order.
 
 The 17 MDF2.21 files contained 1,759 texture slots and 126 distinct paths. All 126 appeared in the RE3 RT dictionary. An independent Python walk compared every slot with the [native loader](../development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory). Three material files had every referenced input present.
 
 | Result | Distinct paths | Slot references |
 | --- | ---: | ---: |
 | Resident TEX.34 | 79 | 1,205 |
-| Verified streaming pair | 4 | 155 |
+| Verified streaming pair | 5 | 219 |
 | RTEX.5 descriptor | 4 | 68 |
-| Missing TEX.34 or RTEX.5 | 39 | 331 |
+| Missing TEX.34 or RTEX.5 | 38 | 267 |
 
-The missing paths comprised 37 textures and two descriptors. The 12 matching mesh and material combinations reproduced their bindings in mesh order, including missing items. All input files remained unchanged. No shader behavior is inferred from a slot name.
+The missing paths comprised 36 textures and two descriptors. The 12 matching mesh and material combinations reproduced their bindings in mesh order, including missing items. All input files remained unchanged. No shader behavior is inferred from a slot name.
 
-Eight further uploads contained five distinct BC7 files, including those two additional pairs. All five round-tripped byte for byte and all 33 mip levels matched Pillow BC7 decoding across 11,883,840 pixels. These three paths resolved 619 additional slot references.
+The latest companion pair brings the total to 144 distinct TEX.34 files. It adds one material path and resolves 64 slots. Its resident and streaming chains begin at 128 and 512 pixels respectively.
+
+In the preceding check, eight uploads contained five distinct BC7 files, including those two additional pairs. All five round-tripped byte for byte and all 33 mip levels matched Pillow BC7 decoding across 11,883,840 pixels. These three paths resolved 619 additional slot references.
 
 In the earlier comparison, 137 distinct TEX.34 files round-tripped byte for byte. The 1,078 image and mip records held 1,177 slices. All 105,724,650 pixels matched separate checks using a Python directory walk, RGB565 and BC4 interpolation, channel expansion, binary16 conversion, Pillow BC7 decoding and Mesa OpenGL unsigned BC6H readback. The comparison used RGBA8 or RGBA32F in stored color space. A local AddressSanitizer and UndefinedBehaviorSanitizer run exercised the loader on all 17 materials and 91,186 texture probes including truncated inputs and header and directory mutations. No sanitizer diagnostic occurred.
 

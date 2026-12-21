@@ -26,12 +26,14 @@ The columns distinguish reference, detection, header validation, binary reading 
 | TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |
 | TEX.190820018 cube and volume planes | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.190820018 2D array fixture | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | – |
+| [MMTR.2109101635, five target tables and wrapped modules](ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) | Y | – | T | T | – | – | – | – | – | – | – | – | Y |
+| [CHAIN.46 groups and JCNS.19 type 15 outputs](ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) | Y | – | T | T | – | – | – | – | – | – | – | – | Y |
 | MMTR.1808160001 and 1905100741 programs | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
 | [RE3 RT material texture lookup and RTEX.5 allocation fields](../development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | RTEX.4 dimensions and fields | Y | Y | Y | – | – | – | – | – | – | – | – | – | Y |
 | MOT.78 standalone pose and CPU skinning | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | MOTLIST.99 embedded motion samples | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
-| [RE3 RT MOT.492 and MOTLIST.524 directories and local skeletons](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
+| [RE3 RT MOT.492 and MOTLIST.524 directories, local skeletons and CLIP.43 sequence IDs](../development/RE3_RT_MODELS.md#inspect-rt-motion-directories) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | MOTBANK.3 list paths | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |
 | [MOTBANK.3 bank fields, UVAR and JMAP paths](../development/LEGACY_DIRECTORIES.md#re3-motion-bank-records) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [RE3 MOTBANK.3 to mounted MOTLIST.99 directories](../development/RESOURCE_MOUNTS.md#resolve-re3-motion-banks) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |

@@ -1,14 +1,22 @@
 # Development handoff
 
+## Next implementation
+
+Start with standalone MOT.492 keyframe decoding and pose evaluation. Use the [verified spans and sample counts](docs/research/ANIMATION_SHADER_EVIDENCE.md#motion-directories) to build independent tests for single keys, endpoints, interpolation and rotation continuity. Check joint 114 at frames 0, 35 and 156. Keep unsupported channels explicit and compare the bind pose before skinning. Preserve the legacy MOT.78 path.
+
+The [revision comparison](docs/development/ASSET_TABLES.md#compare-reasy-revisions) keeps five alternative tables available offline. The RT reader validates specific axis ranges and returns signed sequence IDs. The meaning of `-1` is open.
+
+Then verify shared skeleton ownership and multipart binding. Keep all 1,184 external motions unresolved until ownership, hashes, hierarchy and ambiguity checks agree. Follow with version-specific MMTR, CHAIN and JCNS readers using the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) before attempting animated rendering.
+
 ## RE3 RT motion directories
 
 The [native directory reader](docs/development/RE3_RT_MODELS.md#inspect-rt-motion-directories) distinguishes empty slots, trees and repeated offsets. [Original file checks](docs/research/ASSET_VALIDATION.md#rt-motion-directories) found local skeletons in 59 embedded motions. The other 1,184 require independent skeleton evidence. Preserve unresolved entries even when the declared bone count matches a nearby clip.
 
-Next, verify keyframe value encodings and sampling on standalone MOT.492. Compare joint names and parents before applying any pose. Two animated joints have no name match on the tested body. Tree execution, playback, shader execution and RT character rendering remain open.
+Two animated joints have no name match on the tested body. Tree execution, playback, shader execution and RT character rendering remain open.
 
 ## RE3 RT material textures
 
-[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 87 of 126 distinct paths. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
+[Material and skeleton inspection](docs/development/RE3_RT_MODELS.md#load-textures-from-an-stm-directory) now accepts an explicit STM root. The [private comparison](docs/research/ASSET_VALIDATION.md#rt-material-texture-coverage) found 88 of 126 distinct paths. The 267 unresolved slots reference 36 missing textures and two missing descriptors. Keep pending resources separate from corrupt inputs and preserve the two physical files behind each verified pair.
 
 ## RE3 RT skeletal meshes and materials
 

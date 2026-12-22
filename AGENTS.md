@@ -1,0 +1,3 @@
+# REClone engineering guidance (merge into existing AGENTS.md after review)
+
+Independent native C++20 engine compatible with versioned RE Engine resources. Current repository and verified evidence are authoritative. Keep proprietary inputs private, record source provenance and licenses, preserve unsupported fields, and avoid unsupported compatibility claims. Use scoped skills under .agents/skills. Prefer small reviewable milestones and synthetic regression fixtures. Never confuse source research, parsing, original-binary validation, runtime execution and roundtrip support. Preserve existing tests and document actual outcomes. Do not commit, push or merge without user authorization.

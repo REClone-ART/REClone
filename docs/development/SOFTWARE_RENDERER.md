@@ -26,6 +26,14 @@ The [generated test](../../tests/cli/static_model_tests.py) checks visible geome
 
 Changing only the light direction changed 300,703 output pixels. Disabling tangent-space mapping changed 160,112. Setting the red BaseColor factor, Roughness or Metallic separately to zero changed 282,674, 193,973 and 219,777 pixels respectively. Coverage stayed identical. These checks show that the parameters affect shading. Matching an original game frame still needs a controlled camera and lighting comparison. Keep original inputs and unpublished rendered captures private.
 
+### First native CLI rendering milestone — RE2 legacy typewriter
+
+![REClone RE2 legacy typewriter software rendering](images/REClone_RE2_Typewriter.png)
+
+*Figure 1 — Original 960 × 720 REClone CLI-rendered typewriter preview, supplied from the earlier successful RE2 validation. The model contains 18,225 vertices, 15,291 triangles, two materials and four base/streaming texture pairs. The preview demonstrates textured geometry, tangent-space normal mapping, material shading and shadows using the independent software renderer.*
+
+This earlier CLI milestone is distinct from the later standalone RE3 experiment below. The numerical validation results above remain the historical record.
+
 ## RE3 legacy textured dot-sight experiment
 
 A local standalone C++20 harness using REClone's existing binary readers and software renderer was reported to render a private RE3 (2020, non-RT) SM71 dot-sight asset. This is a supplemental experiment, not a new CLI compatibility guarantee or a CI result.
@@ -47,13 +55,13 @@ The original ATOS and FakeSphereMap textures were decoded but not applied to sha
 
 ![RE3 legacy dot-sight software rendering](images/REClone_RE3_DotSight_Test.png)
 
-*Figure 1 — 960 × 720 local software-rendered preview using the original model geometry, UV coordinates and decoded material textures. Lighting and shading are independent approximations.*
+*Figure 2 — 960 × 720 local software-rendered preview using the original model geometry, UV coordinates and decoded material textures. Lighting and shading are independent approximations.*
 
 #### Texture and material diagnostics
 
 ![RE3 texture and material diagnostics](images/REClone_RE3_Texture_Diagnostics.png)
 
-*Figure 2 — 1440 × 1260 diagnostic sheet comparing normal mapping enabled and disabled, isolated materials and decoded texture inputs. Glass is rendered as opaque in this experiment; the original game shader programs are not executed.*
+*Figure 3 — 1440 × 1260 diagnostic sheet comparing normal mapping enabled and disabled, isolated materials and decoded texture inputs. Glass is rendered as opaque in this experiment; the original game shader programs are not executed.*
 
 These selected preview images document the experiment. They are not original game screenshots or evidence of game-frame equivalence. No extracted game resource files are included.
 

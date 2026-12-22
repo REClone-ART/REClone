@@ -51,6 +51,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Inspect legacy asset directories | Effect names, shader programs, motion tracks and joint-to-mesh name checks | [Directory readers](docs/development/LEGACY_DIRECTORIES.md) |
 | Inspect asset headers and references | Legacy MESH, TEX and MDF2 headers, motion, constraints, GUI, render targets, light passes, sampler settings and sound indexes | [Asset inspection](docs/development/ASSET_TABLES.md) |
 | Render a static RE2 model | Local PNG preview with material textures, tangent lighting and shadows | [Rendering](docs/development/SOFTWARE_RENDERER.md) |
+| Render a static RE3 model (experimental) | Local PNG dot-sight preview with original material textures, tangent-space normal mapping and material diagnostics; standalone C++20 harness | [RE3 rendering demonstration](docs/development/SOFTWARE_RENDERER.md#re3-legacy-textured-dot-sight-experiment) |
 | Inspect legacy RE2 and RE3 static models | Match MDF2 materials to mesh draws, inspect normals, tangents and one or two UV sets | [Static models](docs/development/RE2_STATIC_MODELS.md) |
 | Inspect skeletal meshes | Legacy RE2 and RE3 skinning, RE3 RT geometry, MDF2.21 material binding and mounted TEX.34 and RTEX.5 resources | [Legacy](docs/development/LEGACY_SKINNING.md) · [RE3 RT](docs/development/RE3_RT_MODELS.md) |
 | Inspect a scene | RE3 SCN.20 hierarchies, component ownership, transforms, cameras and RSZ v16 field values | [Tables](docs/development/RE3_SCENES.md) · [Field values](docs/development/RE3_SCENE_FIELDS.md) |

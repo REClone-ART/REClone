@@ -25,3 +25,27 @@ The renderer uses a GGX highlight, directional light, sky fill and simple tone m
 The [generated test](../../tests/cli/static_model_tests.py) checks visible geometry in two remapped slots, PNG chunk checksums, decompression, scanlines, red surface coverage and overwrite refusal. On a private RE2 typewriter the renderer consumed 18,225 vertices, 15,291 triangles and four base/streaming texture pairs. The two materials covered 976,886 and 148,457 of the fourfold samples respectively. The keyboard, paper, carriage, front and side labels were visible in the local image.
 
 Changing only the light direction changed 300,703 output pixels. Disabling tangent-space mapping changed 160,112. Setting the red BaseColor factor, Roughness or Metallic separately to zero changed 282,674, 193,973 and 219,777 pixels respectively. Coverage stayed identical. These checks show that the parameters affect shading. Matching an original game frame still needs a controlled camera and lighting comparison. Keep original inputs and rendered captures private.
+
+## RE3 legacy textured dot-sight experiment
+
+A local standalone C++20 harness using REClone's existing binary readers and software renderer was reported to render a private RE3 (2020, non-RT) SM71 dot-sight asset. This is a supplemental experiment, not a new CLI compatibility guarantee or a CI result.
+
+| Input or observation | Reported result |
+| --- | --- |
+| MESH.1902042334 | 2,115 vertices, 2,238 triangles |
+| MDF2.13 | Three materials |
+| TEX.190820018 | Eight original texture files decoded |
+| Preview | 960 × 720 PNG |
+| Texture sampling | Original UVs, base color/metallic and normal/roughness inputs |
+| Diagnostics | Five rendering tests, including individual material isolation |
+
+The original ATOS and FakeSphereMap textures were decoded but not applied to shading. Glass remained opaque. Original MMTR/SDF programs were not executed. The preview therefore demonstrates approximate textured rendering, not game-frame equivalence. DDS conversion is not required for sampling decoded TEX pixels.
+
+### Follow-up validation
+
+- Reproduce the experiment against current main using the normal build and CLI where supported; record the exact revision, commands, fixture hashes and output diagnostics.
+- Add a redistributable synthetic regression fixture for legacy RE3 textured rendering, material isolation and channel-specific negative controls.
+- Verify version-specific ATOS semantics, material flags, alpha testing/blending and glass/reflection inputs against independent sources and private original samples before implementing them.
+- Preserve the existing RE2 regression baseline and keep the software renderer as a reference when integrating native GPU rendering and MMTR/SDF execution.
+
+The standalone experiment did not modify engine source or resources. Original game files and rendered captures remain private. The harness and logs have not been independently reproduced for this documentation update.

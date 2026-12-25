@@ -1,5 +1,6 @@
 #include "asset_io.hpp"
 #include "tex_summary.hpp"
+#include "reclone/resource/tex_profile.hpp"
 #include "sha256.hpp"
 #include <nlohmann/json.hpp>
 #include <iostream>
@@ -10,10 +11,11 @@ namespace
 {
 unsigned version(std::string_view name)
 {
-    if (name.ends_with(".tex.190820018")) return 190820018;
-    if (name.ends_with(".tex.10")) return 10;
-    if (name.ends_with(".tex.34")) return 34;
-    throw std::runtime_error("Expected .tex.10, .tex.190820018 or .tex.34.");
+    const auto pos = name.rfind(".tex.");
+    if (pos == name.npos) throw std::runtime_error("Expected a .tex.VERSION suffix.");
+    const auto suffix = name.substr(pos + 5);
+    if (suffix.empty() || suffix.front() == '0') throw std::runtime_error("Invalid TEX suffix.");
+    return resource::tex_profile(asset_index(suffix)).version;
 }
 }
 
@@ -39,28 +41,45 @@ void add_slice_digest(nlohmann::json& result, const render::TexPixels& image)
 int handle_tex(int argc, char* argv[])
 {
     const std::string_view action = argc > 2 ? argv[2] : "";
-    const bool create = action == "create-rgba8" && argc == 7;
+    auto storage = render::TexStorage::Automatic;
+    if (argc >= 6 && std::string_view(argv[argc - 2]) == "--storage")
+    {
+        const std::string_view choice = argv[argc - 1];
+        if (choice == "inline") storage = render::TexStorage::Inline;
+        else if (choice == "stored") storage = render::TexStorage::Stored;
+        else throw std::runtime_error("Expected --storage inline or --storage stored.");
+        argc -= 2;
+    }
+    const bool rgba = action == "create-rgba8" && argc == 7;
+    const bool create = rgba || (action == "create-level" && argc == 8);
     const bool copy = action == "copy" && argc == 5;
     const bool pair = action == "pair" && argc == 5;
     const bool replace = action == "replace" && argc == 7;
     if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
         throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH, copy FILE OUT, "
-                                 "replace FILE INDEX RAW OUT or create-rgba8 RAW WIDTH HEIGHT OUT.");
+                                 "replace FILE INDEX RAW OUT, create-rgba8 RAW WIDTH HEIGHT OUT or "
+                                 "create-level RAW WIDTH HEIGHT DXGI OUT.");
+    const auto suffix = version(create ? argv[argc - 1] : argv[3]);
+    const bool shared = resource::tex_profile(suffix).layout == resource::TexLayout::Shared;
+    if (shared != (storage != render::TexStorage::Automatic))
+        throw std::runtime_error("Append --storage inline or --storage stored for TEX.251111100 only.");
     const auto source = user_io::read_file(argv[3], 128u << 20);
     const auto bytes = std::as_bytes(std::span(source));
-    auto doc = create ? render::create_re3_rgba8(asset_index(argv[4]), asset_index(argv[5]), bytes)
-                      : render::read_tex(bytes, version(argv[3]));
+    auto doc = create ? render::create_tex_level(suffix, asset_index(argv[4]), asset_index(argv[5]),
+                                                  rgba ? 28u : asset_index(argv[6]), bytes, storage)
+                      : render::read_tex(bytes, suffix, storage);
     if (replace)
     {
-        auto& dst = doc.levels.at(asset_index(argv[4]));
-        const auto raw = user_io::read_file(argv[5], dst.size());
-        if (raw.size() != dst.size()) throw std::runtime_error("Wrong encoded level size.");
-        std::ranges::copy(std::as_bytes(std::span(raw)), dst.begin());
+        const auto index = asset_index(argv[4]);
+        const auto raw = user_io::read_file(argv[5], doc.levels.at(index).size());
+        render::replace_tex_level(doc, index, std::as_bytes(std::span(raw)));
     }
     const auto encoded = render::write_tex(doc);
     if (!create && !replace && !std::ranges::equal(encoded, bytes))
         throw std::runtime_error("TEX round trip differs.");
     auto result = tex_summary(doc);
+    result["storage"] = doc.storage == render::TexStorage::Stored ? "stored" : "inline";
+    result["padded_rows"] = !doc.row_padding.empty();
     if (pair)
     {
         if (doc.version != 34 || version(argv[4]) != 34)
@@ -83,7 +102,7 @@ int handle_tex(int argc, char* argv[])
         const auto* dest = argv[argc-1];
         if (version(dest) != doc.version) throw std::runtime_error("Mismatched TEX output version.");
         publish_asset(dest, encoded, [&](auto file) {
-            if (render::write_tex(render::read_tex(file, doc.version)) != encoded)
+            if (render::write_tex(render::read_tex(file, doc.version, doc.storage)) != encoded)
                 throw std::runtime_error("TEX reopen mismatch.");
         });
         result["reopened"] = true;

@@ -43,6 +43,45 @@ reclone metadata render --game RE3 --pass ADeferredSkinning
 
 See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions and game-specific behavior, enum and timeline lookups.
 
+### Texture documents
+
+Choose an exact version from the [TEX registry](../research/TEX_LAYOUT_REGISTRY.md). The following example makes its own 5 by 3 pixel RGBA8 input. It exercises padded inline rows, a copy, a replacement and both layouts of a shared version. Use a fresh directory for each run.
+
+```sh
+python3 -c "from pathlib import Path; Path('red.rgba').write_bytes(bytes([255,0,0,255])*15); Path('blue.rgba').write_bytes(bytes([0,0,255,255])*15)"
+reclone tex create-rgba8 red.rgba 5 3 red.tex.143221013
+reclone tex inspect red.tex.143221013
+reclone tex copy red.tex.143221013 copy.tex.143221013
+reclone tex replace copy.tex.143221013 0 blue.rgba blue.tex.143221013
+reclone tex create-level blue.rgba 5 3 28 inline.tex.251111100 --storage inline
+reclone tex create-level blue.rgba 5 3 28 stored.tex.251111100 --storage stored
+reclone tex inspect stored.tex.251111100 0 0 0 --storage stored
+```
+
+`create-level RAW WIDTH HEIGHT DXGI OUT` takes one tightly packed image. For BC formats provide pre-encoded blocks. `create-rgba8` selects DXGI 28. It is unavailable on TEX.8, .10 and .11. Use `--storage inline` or `--storage stored` as the last option on every TEX.251111100 command. Other versions infer storage and reject that option.
+
+`inspect FILE [IMAGE MIP SLICE]` reports decoded pixel digests. `copy FILE OUT` requires identical bytes. `replace FILE INDEX RAW OUT` uses a zero-based, image-major mip index and exactly the tight data for all slices of that level. Replacement preserves physical padding. Outputs must be new paths with the same suffix. Each write reopens the staged file. For companion checks see [TEX.34](RE2_TEXTURES.md#tex34-arrays-and-companions). Header identification alone does not validate the payload.
+
+### DMC5 static models
+
+Use the explicit `dmc5` profile for a single ordinary static LOD with one or two UV planes. Use generated fixtures for this profile. The examples require matching little-endian files. The current evidence is synthetic. Preserve original suffixes, as RE2 and DMC5 share an internal mesh version and an MDF2 suffix.
+
+```bash
+reclone asset materials sample.mdf2.10 --profile dmc5
+reclone asset inspect sample.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --vertex 0 --triangle 0
+reclone asset set-triangle sample.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --triangle 0 --indices 0 2 1 --output changed.mesh.1808282334
+reclone asset inspect changed.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --triangle 0
+reclone tex inspect sample.tex.11
+reclone tex copy sample.tex.11 copy.tex.11
+reclone tex replace sample.tex.11 0 encoded-mip.bin updated.tex.11
+```
+
+Triangle numbers start at zero across the unpadded index stream. Read the selected triangle's `local_indices` before editing. The three example values require at least three vertices in the draw. Each value must be smaller than that draw's vertex count. The base vertex stays separate. Reusing the existing values is a byte-preserving no-op. The writer changes only those three 16-bit words, validates the result and reopens the staged file. Use a new destination. Opaque bytes stay unmodified. In-game behavior is unverified.
+
+The materials command returns file order. Inspection binds material names in mesh order. The `listed` field is null when the optional DMC5 name list is absent. If the list is installed, REClone verifies it and returns a membership map. A listed name does not establish that the referenced resource is present on disk. A damaged installed list is an error.
+
+TEX.11 currently accepts tight 2D single-image BC1, BC4 and BC7 levels. Replacement takes an encoded level of the same size. Existing output paths, different suffixes and DMC5 streaming pairs are rejected. DMC5 skeletons, mounting via `--x64`, rendering, and an MDF2 writer remain out of scope. See [the layout registry](../research/MESH_LAYOUT_REGISTRY.md) and [the acceptance checks](../research/ORIGINAL_BINARY_VALIDATION.md).
+
 ### Inspect a scene
 
 ```bash

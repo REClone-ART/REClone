@@ -20,12 +20,15 @@ The columns distinguish reference, detection, header validation, binary reading 
 | Skinned MESH.1808312334 and 1902042334, positions and LODs | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | [RE3 RT MESH.2109108288, single-LOD skeleton and CPU bind pose](../development/RE3_RT_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | P | Y |
 | [RE3 RT MDF2.21, empty GPBF tables and material matching](../development/RE3_RT_MODELS.md#material-binding) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
-| MESH.1808282334 and TEX.11 | Y | Y | Y | – | – | – | – | – | – | – | – | – | – |
+| [DMC5 static MESH.1808282334, same-size index edits](MESH_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
+| [DMC5 MDF2.10, static bindings](MDF2_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
+| [TEX.8 and 14 additional modern suffixes, generated single-image 2D subsets](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |
+| [DMC5 TEX.11, tight 2D BC1, BC4 and BC7](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | – |
 | [RE3 static MESH.1902042334 and MDF2.13](../development/RE2_STATIC_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
-| [TEX.34 tight linear and BC formats, arrays, cubes and volumes](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
-| TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | P | Y |
+| [TEX.34 tight linear and BC formats, arrays, cubes and volumes](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
+| TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | P | Y |
 | TEX.190820018, tight RGBA8 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
-| TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | P |
+| TEX.190820018, BC1, BC4, BC7, unsigned BC6H, RGBA16F | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | P |
 | TEX.190820018 cube and volume planes | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | Y |
 | TEX.190820018 2D array fixture | Y | Y | Y | Y | Y | P | Y | – | Y | Y | – | – | – |
 | [MMTR.2109101635 program and resource directories, DXBC containers and wrapped SPIR-V](../development/RE3_RT_MODELS.md#inspect-a-master-material) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
@@ -76,7 +79,7 @@ For any other entry in the [18-game version catalog](../development/FORMAT_PROFI
 
 - **Archives and scene data.** [Mounts](../development/RESOURCE_MOUNTS.md) read selected entries and resolve explicit dictionaries. One original patch verified 116 DEFLATE reads across 52 distinct payloads. Four hashes have no candidate path in the bundled RE3 RT list. [RE3 scene fields](../development/RE3_SCENE_FIELDS.md) preserve unresolved spans. [USER exports](../development/RE3_RANK_EXPORT.md) cover one guarded scalar at a time. MSG, UVS.7, general PFB authoring and UVAR expression execution are open.
 - **Historical compatibility.** Only the three [approved manager CRCs](RE2_TABLES.md) extend the RE2 outer table check. ContextSteam type ffd9eaab has pinned CRC b813ddec and observed alternate 72a59ec7. The two payloads differ. GroundFixer type 6b5ed204 has pinned CRC 5e41d29f and observed alternate f1cbc52d. All 15 tested alternate prefabs reached the end with the 11-field walk. This cannot prove field meanings. Neither alternate is enabled.
-- **Rendering.** [Texture documents](../development/RE2_TEXTURES.md) replace complete encoded levels. Creation from raw pixels is restricted to single-image RE3 RGBA8. Block encoding, DDS interchange, STMESH and morph targets remain open. The [preview](../development/SOFTWARE_RENDERER.md) uses two material slots on the tested prop. Shader definitions, compiled stages, reflection, render states, constants, sampler and light metadata remain distinct from executing MMTR, SDF and RTEX.
+- **Rendering.** [Texture documents](../development/RE2_TEXTURES.md) replace complete encoded levels. [Single-mip creation](../development/CLI.md#texture-documents) takes tightly packed DXGI bytes and adds profile-specific padding. BC creation requires pre-encoded blocks. Block encoding, DDS interchange, STMESH and morph targets remain open. The [preview](../development/SOFTWARE_RENDERER.md) uses two material slots on the tested prop. Shader definitions, compiled stages, reflection, render states, constants, sampler and light metadata remain distinct from executing MMTR, SDF and RTEX.
 - **Motion.** [Three vector IDs](../development/MOT78.md#disputed-vector-parameters) remain unsupported. [Character assembly](../development/CHARACTER_POSES.md) is explicit and pose evaluation is partial. MOTCLIP, UCURVE, FBXSKEL, REFSKEL, blending across clips, retargeting and root-motion extraction remain open.
 - **Physics and effects.** [Driver evaluation](../development/LEGACY_DIRECTORIES.md) stops before target composition. [CHAIN.21](../development/LEGACY_DIRECTORIES.md#re2-chain21-layout-comparison) reads directories and compares joint hashes. Chain simulation, CHAIN2, CLSP, RCOL and GPUC require further native work. [CFIL](../development/CFIL.md) needs original inputs. The pinned fastefx.cpp and fastparticles.cpp are references. Emitters, particles, curves, hierarchy execution and GPU simulation remain open.
 - **Gameplay, interface and sound.** NAV, TML, DLGTML and behavior execution are open. Sound indexes map sources to events. They do not play BNK, PCK, WEM, WEL or WCC. GUI.340020 and interactive UI and localization remain open.

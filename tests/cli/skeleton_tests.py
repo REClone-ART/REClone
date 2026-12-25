@@ -1,4 +1,4 @@
-"""Independent two-joint fixtures for legacy and RT skeletal meshes."""
+"""Independent fixtures for legacy and RT skeletal meshes."""
 import argparse
 import hashlib
 import json
@@ -38,6 +38,35 @@ def mesh():
         put(1040 + i*16, "16B", 0,1,255,0,0,0,0,0, 127,128,0,0,0,0,0,0)
     put(1096, "4H", 0, 1, 2, 0)
     return data
+
+
+def seven_joint_mesh():
+    # Keep the existing legacy triangle, with a larger skeleton and reversed palette.
+    template = mesh()
+    buf = 1952
+    data = template[:288] + bytearray(buf - 288) + template[888:]
+
+    def put(at, fmt, *values):
+        struct.pack_into("<" + fmt, data, at, *values)
+
+    put(8, "I", len(data))
+    put(18, "H", 8)
+    put(80, "Q8xQQ8xQ", buf, 1808, 1824, 1840)
+    put(288, "II8x4Q7H", 7, 7, 352, 464, 912, 1360, *reversed(range(7)))
+    identity = (1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1)
+    put(1824, "7H", *range(1, 8))
+    put(1840, "Q", 1904)
+    put(1904, "5s", b"body")
+    for i in range(7):
+        put(352 + 16*i, "Hh", i, 0 if i else -1)
+        for start in (464, 912, 1360):
+            put(start + 64*i, "16f", *identity)
+        put(1848 + 8*i, "Q", 1909 + 3*i)
+        put(1909 + 3*i, "3s", f"j{i}".encode("ascii"))
+    put(buf, "3Q", buf + 48, buf + 80, buf + 208)
+    skin = buf + 152
+    put(skin, "16B", 0,1,2,3,4,5,6,255, 90,60,40,30,20,10,5,0)
+    return data, skin
 
 
 def rt_mesh():
@@ -140,6 +169,24 @@ class Skeleton(unittest.TestCase):
             self.assertEqual(result["vertex"]["position"], [1, 0, 0])
             self.assertEqual([x["bone"] for x in result["vertex"]["influences"]], [1, 0])
             self.assertNotIn("uv1", result["vertex"])
+
+    def test_legacy_seven_active_influences(self):
+        data, skin = seven_joint_mesh()
+        result = self.run_mesh(data, "re3-legacy", "0")
+        vertex = result["vertex"]
+        self.assertEqual(vertex["palette_indices"], [0,1,2,3,4,5,6,255])
+        self.assertEqual(vertex["weights"], [90,60,40,30,20,10,5,0])
+        self.assertEqual([x["bone"] for x in vertex["influences"]], list(reversed(range(7))))
+        for item, weight in zip(vertex["influences"], vertex["weights"]):
+            self.assertAlmostEqual(item["weight"], weight / 255)
+        self.assertLess(result["max_bind_error"], 1e-6)
+        # The seventh active index must resolve. An inactive sentinel may be ignored.
+        bad = data.copy()
+        bad[skin + 6] = 7
+        self.run_mesh(bad, "re3-legacy", fail=True)
+        bad = data.copy()
+        bad[skin + 14] -= 1
+        self.run_mesh(bad, "re3-legacy", fail=True)
 
     def test_rt_model(self):
         result = self.run_mesh(rt_mesh(), "re3-rt", "6")

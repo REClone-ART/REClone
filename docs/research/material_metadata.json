@@ -1,0 +1,1610 @@
+{
+  "revision": "0e6c0437fc3b341fb2cb67313bd7c6af981afa09",
+  "enum": "via.render.MaterialShadingType",
+  "shading_layouts": {
+    "S01": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/dd2_enums.json",
+          "git_blob": "bfe2e895b7cb021b88b565f630afb20b185f8243"
+        },
+        {
+          "path": "resources/metadata/enums/re9_enums.json",
+          "git_blob": "d0f608c6d323b634a56eca6201d8fda38bab73ec"
+        }
+      ],
+      "count": 41,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalStencil",
+          "value": 2
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 3
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 4
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 5
+        },
+        {
+          "name": "Transparent",
+          "value": 6
+        },
+        {
+          "name": "TransparentStencil",
+          "value": 7
+        },
+        {
+          "name": "Distortion",
+          "value": 8
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 9
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 10
+        },
+        {
+          "name": "Water",
+          "value": 11
+        },
+        {
+          "name": "SpeedTree",
+          "value": 12
+        },
+        {
+          "name": "GUI",
+          "value": 13
+        },
+        {
+          "name": "GUIMesh",
+          "value": 14
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 15
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 16
+        },
+        {
+          "name": "Forward",
+          "value": 17
+        },
+        {
+          "name": "RenderTarget",
+          "value": 18
+        },
+        {
+          "name": "PostProcess",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 20
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 21
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 22
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 23
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 24
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 25
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 26
+        },
+        {
+          "name": "AlembicMeshForward",
+          "value": 27
+        },
+        {
+          "name": "AlembicMeshTransparent",
+          "value": 28
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 29
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 30
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 31
+        },
+        {
+          "name": "Strands",
+          "value": 32
+        },
+        {
+          "name": "Eyeball",
+          "value": 33
+        },
+        {
+          "name": "EyeballPostProcess",
+          "value": 34
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 35
+        },
+        {
+          "name": "Cloudscape2",
+          "value": 36
+        },
+        {
+          "name": "CloudscapeReserved",
+          "value": 37
+        },
+        {
+          "name": "VolumeSolidMaterial",
+          "value": 38
+        },
+        {
+          "name": "VolumeDecalMetallic",
+          "value": 39
+        },
+        {
+          "name": "Subd",
+          "value": 40
+        },
+        {
+          "name": "Max",
+          "value": 41
+        }
+      ]
+    },
+    "S02": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/dmc5_enums.json",
+          "git_blob": "33b8443cb867ceb8014840c5a8282d653e9481f0"
+        },
+        {
+          "path": "resources/metadata/enums/re2_enums.json",
+          "git_blob": "2bad7e74b1a249fa3caf6baeea3fc899b972b1bb"
+        }
+      ],
+      "count": 12,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "Water",
+          "value": 7
+        },
+        {
+          "name": "GUI",
+          "value": 8
+        },
+        {
+          "name": "GUIMesh",
+          "value": 9
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 10
+        },
+        {
+          "name": "Forward",
+          "value": 11
+        }
+      ]
+    },
+    "S03": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/drdr_enums.json",
+          "git_blob": "210438a2628412dd2baf0d571723b8354c38ccce"
+        },
+        {
+          "path": "resources/metadata/enums/kunitsugami_enums.json",
+          "git_blob": "0a81b160fca28ded6a3d6c80970493d4bfe6a878"
+        }
+      ],
+      "count": 36,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 2
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 3
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 4
+        },
+        {
+          "name": "Transparent",
+          "value": 5
+        },
+        {
+          "name": "Distortion",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 7
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 8
+        },
+        {
+          "name": "Water",
+          "value": 9
+        },
+        {
+          "name": "SpeedTree",
+          "value": 10
+        },
+        {
+          "name": "GUI",
+          "value": 11
+        },
+        {
+          "name": "GUIMesh",
+          "value": 12
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 13
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 14
+        },
+        {
+          "name": "Forward",
+          "value": 15
+        },
+        {
+          "name": "RenderTarget",
+          "value": 16
+        },
+        {
+          "name": "PostProcess",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 18
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 20
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 21
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 22
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 23
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 24
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 25
+        },
+        {
+          "name": "AlembicMeshForward",
+          "value": 26
+        },
+        {
+          "name": "AlembicMeshTransparent",
+          "value": 27
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 28
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 29
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 30
+        },
+        {
+          "name": "Strands",
+          "value": 31
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 32
+        },
+        {
+          "name": "Cloudscape2",
+          "value": 33
+        },
+        {
+          "name": "CloudscapeReserved",
+          "value": 34
+        },
+        {
+          "name": "VolumeSolidMaterial",
+          "value": 35
+        },
+        {
+          "name": "Max",
+          "value": 36
+        }
+      ]
+    },
+    "S04": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/mhrise_enums.json",
+          "git_blob": "a1eeb0b9460a97b545c65c52490cc7efb33d3f10"
+        }
+      ],
+      "count": 23,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 7
+        },
+        {
+          "name": "Water",
+          "value": 8
+        },
+        {
+          "name": "SpeedTree",
+          "value": 9
+        },
+        {
+          "name": "GUI",
+          "value": 10
+        },
+        {
+          "name": "GUIMesh",
+          "value": 11
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 12
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 13
+        },
+        {
+          "name": "Forward",
+          "value": 14
+        },
+        {
+          "name": "RenderTarget",
+          "value": 15
+        },
+        {
+          "name": "PostProcess",
+          "value": 16
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 18
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 19
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 20
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 21
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 22
+        },
+        {
+          "name": "Max",
+          "value": 23
+        }
+      ]
+    },
+    "S05": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/mhst3_enums.json",
+          "git_blob": "7307f2b715e937f6112456defd5e85fa19683bd1"
+        },
+        {
+          "path": "resources/metadata/enums/o2_enums.json",
+          "git_blob": "f9b50ff8609273f5c97cd89dc2a1cb702780f47f"
+        },
+        {
+          "path": "resources/metadata/enums/oniwots_enums.json",
+          "git_blob": "11367adb0abc46b6fb5cea06c10ce9dea1eb2a80"
+        },
+        {
+          "path": "resources/metadata/enums/pragmata_enums.json",
+          "git_blob": "466e235ffe7e9d3e96ae9258e7aac3dc785eac48"
+        }
+      ],
+      "count": 40,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalStencil",
+          "value": 2
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 3
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 4
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 5
+        },
+        {
+          "name": "Transparent",
+          "value": 6
+        },
+        {
+          "name": "TransparentStencil",
+          "value": 7
+        },
+        {
+          "name": "Distortion",
+          "value": 8
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 9
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 10
+        },
+        {
+          "name": "Water",
+          "value": 11
+        },
+        {
+          "name": "SpeedTree",
+          "value": 12
+        },
+        {
+          "name": "GUI",
+          "value": 13
+        },
+        {
+          "name": "GUIMesh",
+          "value": 14
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 15
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 16
+        },
+        {
+          "name": "Forward",
+          "value": 17
+        },
+        {
+          "name": "RenderTarget",
+          "value": 18
+        },
+        {
+          "name": "PostProcess",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 20
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 21
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 22
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 23
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 24
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 25
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 26
+        },
+        {
+          "name": "AlembicMeshForward",
+          "value": 27
+        },
+        {
+          "name": "AlembicMeshTransparent",
+          "value": 28
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 29
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 30
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 31
+        },
+        {
+          "name": "Strands",
+          "value": 32
+        },
+        {
+          "name": "Eyeball",
+          "value": 33
+        },
+        {
+          "name": "EyeballPostProcess",
+          "value": 34
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 35
+        },
+        {
+          "name": "Cloudscape2",
+          "value": 36
+        },
+        {
+          "name": "CloudscapeReserved",
+          "value": 37
+        },
+        {
+          "name": "VolumeSolidMaterial",
+          "value": 38
+        },
+        {
+          "name": "VolumeDecalMetallic",
+          "value": 39
+        },
+        {
+          "name": "Max",
+          "value": 40
+        }
+      ]
+    },
+    "S06": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/mhwa_enums.json",
+          "git_blob": "d862c6c0c57272d7f41973bbf3eee30e3bf0e08f"
+        },
+        {
+          "path": "resources/metadata/enums/mhws_enums.json",
+          "git_blob": "2a939f2bcfde61ea5d54316fc8dae31390b31b49"
+        }
+      ],
+      "count": 41,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalStencil",
+          "value": 2
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 3
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 4
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 5
+        },
+        {
+          "name": "Transparent",
+          "value": 6
+        },
+        {
+          "name": "TransparentStencil",
+          "value": 7
+        },
+        {
+          "name": "Distortion",
+          "value": 8
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 9
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 10
+        },
+        {
+          "name": "Water",
+          "value": 11
+        },
+        {
+          "name": "SpeedTree",
+          "value": 12
+        },
+        {
+          "name": "GUI",
+          "value": 13
+        },
+        {
+          "name": "GUIMesh",
+          "value": 14
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 15
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 16
+        },
+        {
+          "name": "Forward",
+          "value": 17
+        },
+        {
+          "name": "RenderTarget",
+          "value": 18
+        },
+        {
+          "name": "PostProcess",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 20
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 21
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 22
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 23
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 24
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 25
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 26
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 27
+        },
+        {
+          "name": "AlembicMeshForward",
+          "value": 28
+        },
+        {
+          "name": "AlembicMeshTransparent",
+          "value": 29
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 30
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 31
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 32
+        },
+        {
+          "name": "Strands",
+          "value": 33
+        },
+        {
+          "name": "Eyeball",
+          "value": 34
+        },
+        {
+          "name": "EyeballPostProcess",
+          "value": 35
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 36
+        },
+        {
+          "name": "Cloudscape2",
+          "value": 37
+        },
+        {
+          "name": "CloudscapeReserved",
+          "value": 38
+        },
+        {
+          "name": "VolumeSolidMaterial",
+          "value": 39
+        },
+        {
+          "name": "VolumeDecalMetallic",
+          "value": 40
+        },
+        {
+          "name": "Max",
+          "value": 41
+        }
+      ]
+    },
+    "S07": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/re2rt_enums.json",
+          "git_blob": "24f4387ef0591b17d575ac4fefc2918e5102ce69"
+        },
+        {
+          "path": "resources/metadata/enums/re3rt_enums.json",
+          "git_blob": "700bbff25bfd61da055dbe121d6b86f837636f18"
+        },
+        {
+          "path": "resources/metadata/enums/re7rt_enums.json",
+          "git_blob": "7a5c7639d7b848704c2d33d0a48b68893e2330da"
+        }
+      ],
+      "count": 22,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 7
+        },
+        {
+          "name": "Water",
+          "value": 8
+        },
+        {
+          "name": "SpeedTree",
+          "value": 9
+        },
+        {
+          "name": "GUI",
+          "value": 10
+        },
+        {
+          "name": "GUIMesh",
+          "value": 11
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 12
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 13
+        },
+        {
+          "name": "Forward",
+          "value": 14
+        },
+        {
+          "name": "RenderTarget",
+          "value": 15
+        },
+        {
+          "name": "PostProcess",
+          "value": 16
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 18
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 19
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 20
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 21
+        },
+        {
+          "name": "Max",
+          "value": 22
+        }
+      ]
+    },
+    "S08": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/re3_enums.json",
+          "git_blob": "23a9ac87224deccd74e47a7c36ba492ff1b3cc13"
+        },
+        {
+          "path": "resources/metadata/enums/reresistance_enums.json",
+          "git_blob": "2740dc9ad2d1c0a0f55183e08fbd185784cb69e4"
+        }
+      ],
+      "count": 14,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "Water",
+          "value": 7
+        },
+        {
+          "name": "SpeedTree",
+          "value": 8
+        },
+        {
+          "name": "GUI",
+          "value": 9
+        },
+        {
+          "name": "GUIMesh",
+          "value": 10
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 11
+        },
+        {
+          "name": "Forward",
+          "value": 12
+        },
+        {
+          "name": "PostProcess",
+          "value": 13
+        }
+      ]
+    },
+    "S09": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/re4_enums.json",
+          "git_blob": "632d2d7e37d8388f070c0d03998f524297a0c47d"
+        }
+      ],
+      "count": 33,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 2
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 3
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 4
+        },
+        {
+          "name": "Transparent",
+          "value": 5
+        },
+        {
+          "name": "Distortion",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 7
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 8
+        },
+        {
+          "name": "Water",
+          "value": 9
+        },
+        {
+          "name": "SpeedTree",
+          "value": 10
+        },
+        {
+          "name": "GUI",
+          "value": 11
+        },
+        {
+          "name": "GUIMesh",
+          "value": 12
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 13
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 14
+        },
+        {
+          "name": "Forward",
+          "value": 15
+        },
+        {
+          "name": "RenderTarget",
+          "value": 16
+        },
+        {
+          "name": "PostProcess",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 18
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 20
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 21
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 22
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 23
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 24
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 25
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 26
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 27
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 28
+        },
+        {
+          "name": "Strands",
+          "value": 29
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 30
+        },
+        {
+          "name": "Cloudscape2",
+          "value": 31
+        },
+        {
+          "name": "CloudscapeReserved",
+          "value": 32
+        },
+        {
+          "name": "Max",
+          "value": 33
+        }
+      ]
+    },
+    "S10": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/re7_enums.json",
+          "git_blob": "a4053308119b8c116dd26e3de07d656e5eeb8321"
+        }
+      ],
+      "count": 11,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "Water",
+          "value": 7
+        },
+        {
+          "name": "GUI",
+          "value": 8
+        },
+        {
+          "name": "GUIMesh",
+          "value": 9
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 10
+        }
+      ]
+    },
+    "S11": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/re8_enums.json",
+          "git_blob": "0d5a8233d154a17233de05727c9fe804ef3465b5"
+        }
+      ],
+      "count": 20,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 2
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 3
+        },
+        {
+          "name": "Transparent",
+          "value": 4
+        },
+        {
+          "name": "Distortion",
+          "value": 5
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 7
+        },
+        {
+          "name": "Water",
+          "value": 8
+        },
+        {
+          "name": "SpeedTree",
+          "value": 9
+        },
+        {
+          "name": "GUI",
+          "value": 10
+        },
+        {
+          "name": "GUIMesh",
+          "value": 11
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 12
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 13
+        },
+        {
+          "name": "Forward",
+          "value": 14
+        },
+        {
+          "name": "RenderTarget",
+          "value": 15
+        },
+        {
+          "name": "PostProcess",
+          "value": 16
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 18
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 19
+        },
+        {
+          "name": "Max",
+          "value": 20
+        }
+      ]
+    },
+    "S12": {
+      "sources": [
+        {
+          "path": "resources/metadata/enums/sf6_enums.json",
+          "git_blob": "887864df36486de5c7e8177ae44bed287dcdf2c5"
+        }
+      ],
+      "count": 31,
+      "values": [
+        {
+          "name": "Standard",
+          "value": 0
+        },
+        {
+          "name": "Decal",
+          "value": 1
+        },
+        {
+          "name": "SeparateAlphaDecal",
+          "value": 2
+        },
+        {
+          "name": "DecalWithMetallic",
+          "value": 3
+        },
+        {
+          "name": "DecalNRMR",
+          "value": 4
+        },
+        {
+          "name": "Transparent",
+          "value": 5
+        },
+        {
+          "name": "Distortion",
+          "value": 6
+        },
+        {
+          "name": "PrimitiveMesh",
+          "value": 7
+        },
+        {
+          "name": "PrimitiveSolidMesh",
+          "value": 8
+        },
+        {
+          "name": "Water",
+          "value": 9
+        },
+        {
+          "name": "SpeedTree",
+          "value": 10
+        },
+        {
+          "name": "GUI",
+          "value": 11
+        },
+        {
+          "name": "GUIMesh",
+          "value": 12
+        },
+        {
+          "name": "GUIMeshTransparent",
+          "value": 13
+        },
+        {
+          "name": "ExpensiveTransparent",
+          "value": 14
+        },
+        {
+          "name": "Forward",
+          "value": 15
+        },
+        {
+          "name": "RenderTarget",
+          "value": 16
+        },
+        {
+          "name": "PostProcess",
+          "value": 17
+        },
+        {
+          "name": "PrimitiveMaterial",
+          "value": 18
+        },
+        {
+          "name": "PrimitiveSolidMaterial",
+          "value": 19
+        },
+        {
+          "name": "PrimitiveSolidMaterialExpensive",
+          "value": 20
+        },
+        {
+          "name": "SpineMaterial",
+          "value": 21
+        },
+        {
+          "name": "VolumetricFog",
+          "value": 22
+        },
+        {
+          "name": "ShellFurMaterial",
+          "value": 23
+        },
+        {
+          "name": "VolumeDecal",
+          "value": 24
+        },
+        {
+          "name": "AlembicMesh",
+          "value": 25
+        },
+        {
+          "name": "MarchingCubes",
+          "value": 26
+        },
+        {
+          "name": "MarchingCubesForward",
+          "value": 27
+        },
+        {
+          "name": "MarchingCubesTransparent",
+          "value": 28
+        },
+        {
+          "name": "Strands",
+          "value": 29
+        },
+        {
+          "name": "NFXTransparent",
+          "value": 30
+        },
+        {
+          "name": "Max",
+          "value": 31
+        }
+      ]
+    }
+  },
+  "texture_catalogs": [
+    {
+      "path": "resources/metadata/texture_kinds/dd2.260511270.json",
+      "git_blob": "2b731e0befd7d86ba7a8dfb85d367b4a83ec4dfa",
+      "game": "DD2",
+      "resource_version": 260511270,
+      "count": 67
+    },
+    {
+      "path": "resources/metadata/texture_kinds/dmc5.1808168797.json",
+      "git_blob": "c97acc1521f8d9b86e401c2174941a31a63e4db1",
+      "game": "DMC5",
+      "resource_version": 1808168797,
+      "count": 50
+    },
+    {
+      "path": "resources/metadata/texture_kinds/mhws.240906211.json",
+      "git_blob": "6c9fb12b2780f07db245cc0ecfb68560f9d1aab4",
+      "game": "MHWS",
+      "resource_version": 240906211,
+      "count": 73
+    },
+    {
+      "path": "resources/metadata/texture_kinds/onimushawots.260605155.json",
+      "git_blob": "b32829ffd89c2f440a338e686f407e245a688b95",
+      "game": "ONIMUSHAWOTS",
+      "resource_version": 260605155,
+      "count": 59
+    },
+    {
+      "path": "resources/metadata/texture_kinds/pragmata.251112995.json",
+      "git_blob": "d1ad8a0739c7038cf4e8546e407a24d219049f9d",
+      "game": "PRAGMATA",
+      "resource_version": 251112995,
+      "count": 42
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re2.1808160001.json",
+      "git_blob": "36bc8f3d8a81e89995bd251b9adc7c2d748068dc",
+      "game": "RE2",
+      "resource_version": 1808160001,
+      "count": 31
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re2rt.2109101635.json",
+      "git_blob": "701850888f09034dc18099654cf7f972475678fc",
+      "game": "RE2RT",
+      "resource_version": 2109101635,
+      "count": 32
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re3.1905100741.json",
+      "git_blob": "534e9ff30537ca526f6ee40b1a53277b032ea5e1",
+      "game": "RE3",
+      "resource_version": 1905100741,
+      "count": 28
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re3rt.2109101635.json",
+      "git_blob": "e97b871af51cb577e5113c0e8abacbe7adfedad8",
+      "game": "RE3RT",
+      "resource_version": 2109101635,
+      "count": 28
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re4.221007879.json",
+      "git_blob": "53b19f158e617b3f4bc140f7cf3f27a4823659ed",
+      "game": "RE4",
+      "resource_version": 221007879,
+      "count": 51
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re7rt.220128762.json",
+      "git_blob": "dcceee169edad7924b57c4a1e79245ce31023833",
+      "game": "RE7RT",
+      "resource_version": 220128762,
+      "count": 36
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re8.2102188797.json",
+      "git_blob": "fc5005bc73c26acc9c04389adee0699084716e05",
+      "game": "RE8",
+      "resource_version": 2102188797,
+      "count": 55
+    },
+    {
+      "path": "resources/metadata/texture_kinds/re9.251112994.json",
+      "git_blob": "56b64b9ff3a4aedb89f98815ca76f1122d6551d5",
+      "game": "RE9",
+      "resource_version": 251112994,
+      "count": 54
+    },
+    {
+      "path": "resources/metadata/texture_kinds/sf6.250109895.json",
+      "git_blob": "7b1b4c1a2dc95fa4590f3669d68d57e9ebadf2ab",
+      "game": "SF6",
+      "resource_version": 250109895,
+      "count": 78
+    }
+  ]
+}

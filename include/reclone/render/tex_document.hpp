@@ -7,7 +7,11 @@
 
 namespace reclone::render
 {
-// Tight linear TEX.10, TEX.190820018 or TEX.34 layout. All slices of an image/mip are contiguous.
+// TEX.251111100 requires an explicit layout. Automatic uses the unambiguous
+// version profile for other suffixes. Stored accepts raw mip records only.
+enum class TexStorage { Automatic, Inline, Stored };
+
+// Each level holds tight encoded rows including every depth slice.
 // The record for (image, mip) is levels[image * mips + mip].
 struct TexDocument
 {
@@ -16,6 +20,10 @@ struct TexDocument
     std::uint8_t images, mips;
     bool cube;
     std::vector<std::vector<std::byte>> levels;
+    TexStorage storage = TexStorage::Automatic;
+    // Empty for tight files. Otherwise one entry per level containing
+    // concatenated end-of-row bytes, preserved verbatim on replacement.
+    std::vector<std::vector<std::byte>> row_padding{};
 };
 
 struct TexPixels
@@ -25,11 +33,21 @@ struct TexPixels
     std::vector<float> rgba32f; // HDR only, preserving values outside [0,1].
 };
 
-[[nodiscard]] TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version);
+[[nodiscard]] TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version,
+                                  TexStorage storage = TexStorage::Automatic);
 [[nodiscard]] std::vector<std::byte> write_tex(const TexDocument& doc);
 // Throws unless the larger document supplies one or two extra top mips per
 // image and every shared encoded level matches. Does not merge the inputs.
 void verify_tex34_pair(const TexDocument& resident, const TexDocument& companion);
+// Build one 2D image and mip from tightly packed DXGI bytes. BC input must
+// already be block encoded. Add zero row padding where the profile uses it.
+[[nodiscard]] TexDocument create_tex_level(std::uint32_t version, std::uint32_t width,
+                                           std::uint32_t height, std::uint32_t format,
+                                           std::span<const std::byte> payload,
+                                           TexStorage storage = TexStorage::Automatic);
+// Replace one tight image-major level, preserving any physical row padding.
+// Validation finishes before the document changes.
+void replace_tex_level(TexDocument& doc, std::size_t index, std::span<const std::byte> payload);
 [[nodiscard]] TexDocument create_re3_rgba8(std::uint32_t width, std::uint32_t height,
                                           std::span<const std::byte> pixels);
 [[nodiscard]] TexPixels decode_tex_slice(const TexDocument& doc, unsigned image = 0,

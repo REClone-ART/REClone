@@ -34,7 +34,7 @@ For TEX.190820018 the same checks covered 20 distinct inputs with 84 stored leve
 
 ## Editable legacy texture documents
 
-The separate [TEX document API](../../include/reclone/render/tex_document.hpp) preserves the encoded levels. The original 2D material loader retains its narrower RGBA8 contract. The document writer rebuilds the header, mip table and payload and never recompresses blocks. A replacement is one complete encoded level, including all its slices. The CLI writes to new paths and reopens staged outputs before publication.
+For the cross-game 2D subset and padded storage options, see the [TEX registry](../research/TEX_LAYOUT_REGISTRY.md) and [creation examples](CLI.md#texture-documents). The separate [TEX document API](../../include/reclone/render/tex_document.hpp) preserves the encoded levels. The original 2D material loader retains its narrower RGBA8 contract. The document writer rebuilds the header, mip table and payload and never recompresses blocks. A replacement is one complete encoded level, including all its slices. The CLI writes to new paths and reopens staged outputs before publication.
 
 ```sh
 reclone tex inspect input.tex.190820018 0 0 0
@@ -47,7 +47,7 @@ Indices are zero-based in image, mip and depth order. Replace uses a flat image-
 
 The earlier ten failures were a separate RE2 batch of six DXGI 71, one 72 and three 80 maps. Two hair maps shared a name but had different mip counts. All ten now decode. The nine RE3 inputs comprise 16 BC6H planes including twelve cubemap faces, a binary16 lookup table, 32 RGBA8 sRGB volume slices and 96 BC1 volume slices across two mips. The document reader decoded all 145 planes. The float table matched Python binary16 expansion and the uncompressed volume matched source slices exactly. HDR output uses floating point without clamping. A subsequent independent Mesa llvmpipe check uploaded each BC6H plane as GL_COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT and read GL_RGBA floats. All 16 float32 buffer digests matched, covering 635,360 pixels and a maximum value of 3.640625. This checks the observed unsigned BC6H blocks only.
 
-All 51 distinct legacy RE2 and 29 RE3 TEX samples reopened byte-identically. Only tightly packed payloads are accepted. Generated tests cover a two-image array, exact RGBA8 creation against an independent packing, replacement, cubemaps, volumes, malformed extents and output refusal. Array interoperability and in-game acceptance of newly created textures remain unverified.
+All 51 distinct legacy RE2 and 29 RE3 TEX samples reopened byte-identically. These two legacy versions accept tightly packed payloads only. Generated tests cover a two-image array, exact RGBA8 creation against an independent packing, replacement, cubemaps, volumes, malformed extents and output refusal. Array interoperability and in-game acceptance of newly created textures remain unverified.
 
 ## TEX.34 arrays and companions
 

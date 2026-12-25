@@ -39,7 +39,8 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | --- | --- | --- |
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
-| Read and write TEX | Preserve encoded levels, inspect HDR, volumes, cubes and TEX.34 arrays, create legacy RE3 RGBA8 | [Texture documents](docs/development/RE2_TEXTURES.md#editable-legacy-texture-documents) |
+| Check DMC5 static assets | Inspect MESH.1808282334 with MDF2.10, edit one triangle in a new file and check TEX.11 on synthetic fixtures | [DMC5 CLI](docs/development/CLI.md#dmc5-static-models) |
+| Read, edit and create TEX | Inspect 19 versioned subsets, preserve row padding, replace an encoded level or build a single-mip texture | [Commands](docs/development/CLI.md#texture-documents) · [Limits](docs/research/TEX_LAYOUT_REGISTRY.md) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Edit collision filters | CFIL.3 byte indices and CFIL.7 GUID tables with staged, verified writes | [CFIL](docs/development/CFIL.md) |

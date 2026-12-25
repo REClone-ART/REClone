@@ -5,7 +5,7 @@ description: "Develop native GPU rendering, MMTR/SDF, DXBC/DXIL reflection and s
 
 # reclone-gpu-shaders
 
-Read applicable AGENTS.md, current git status, HEAD, DEVELOPMENT_HANDOFF.md and relevant repository documentation before acting. Current code and observed evidence override historical notes. Respect user scope; do not commit, push or merge unless authorized. Keep proprietary game inputs private. Report exact commands, results, unsupported cases and remaining blockers. Never claim a test passed unless executed.
+Check [AGENTS.md](../../../AGENTS.md#validation-policy), the current working tree, HEAD and [the handoff](../../../DEVELOPMENT_HANDOFF.md#current-task) before acting. Follow the project input restrictions. Keep game bytes, private paths and sample hashes outside Git. Separate generated results from comparisons with permitted originals. Report the exact revision, commands run, results and remaining blockers. Preserve current work and obtain authorization for any commit, push or merge.
 
 ## Workflow
 
@@ -14,3 +14,9 @@ Separate parsing, reflection, resource contracts, pipeline creation and executio
 ## Deliverable
 
 State the scope, evidence, changes, verification results, limitations and next action.
+
+## Versioned resource checks
+
+Select MMTR and SDF per game, target count and row stride. Inspect DXBC, DXIL, SPIR-V and DXR separately. Map reflection, descriptor layouts, bindless references, material properties, shading enums and texture semantics to explicit binding contracts. Separate CPU preview, payload inspection, GPU execution and reference-frame comparison.
+
+Start with the [format registry](../../../docs/research/MASTER_FORMAT_REGISTRY.md) and [native coverage](../../../docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md).

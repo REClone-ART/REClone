@@ -1,0 +1,1128 @@
+{
+  "pins": {
+    "seifhassine/REasy": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+    "kagenocookie/RE-Engine-Lib": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+    "NSACloud/RE-Mesh-Editor": "622daa75b41ec622c3444ecb44ef31a651692687",
+    "alphazolam/fmt_RE_MESH-Noesis-Plugin": "7950d27bf521f90bf250a9d43239957018d2a294",
+    "alphazolam/RE-Engine-010-Templates": "96b84be60ba0792b0fab470b505dbbe39143cd77",
+    "kagenocookie/REE-Lib-Resources": "3f14ace91dff014b3767f124e5c67212e35c02e1",
+    "Ekey/REE.PAK.Tool": "d22c15314e84eecd31480acfe692092c48043ac0",
+    "eigeen/re-tex": "e229551538915aa98227562268694c7735cfe55c",
+    "PredatorCZ/RevilLib": "e17f9718ea571f040a7e1f331c28a4d45a6066b5",
+    "Backporter/PS4-RE-TEX": "88111d15d9209fb838fb98c200653011c61f106c",
+    "SlickAmogus/REToolCustom": "fe4f2379dc9149cd8f78982ff7bf2ed0fe314d4e",
+    "Dimcirui/REE-JCNS-Editor": "5bf8bba31d3eae9f222cc04666f97564e43d61a3",
+    "Dimcirui/REE-JCNS-Template": "a2e0456c733c4e29638946ac919103efdd3bf25b",
+    "XenonBaruku/REE-JCNS-Template": "39b744467cfb1333f3a0f427d46db97b21a2339d",
+    "NSACloud/RE-Chain-Editor": "54ed5d41a6360511b4b314c80e9b459032b32688"
+  },
+  "sources": [
+    {
+      "repository": "NSACloud/RE-Chain-Editor",
+      "revision": "54ed5d41a6360511b4b314c80e9b459032b32688",
+      "path": "modules/file_re_chain.py",
+      "blob": "0d7597b54fec328e96c7a74355af48de349d3cd1"
+    },
+    {
+      "repository": "alphazolam/fmt_RE_MESH-Noesis-Plugin",
+      "revision": "7950d27bf521f90bf250a9d43239957018d2a294",
+      "path": "fmt_RE_MESH.py",
+      "blob": "56833c40ddac901c10550af3d1b8d2528ad7062a"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/OtherFiles/ChainFile.cs",
+      "blob": "9d2c01bf56588e188084381a1703d47f6a5a3da5"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/OtherFiles/MdfFile.cs",
+      "blob": "d82407a72ef3998130025a215adefa53d0c709fa"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/OtherFiles/MeshFile.cs",
+      "blob": "8b2d0083182b632c2e29adc93640c314094f896b"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/OtherFiles/TexFile.cs",
+      "blob": "e43fb687e59775fb65970e9f42229eba101f8b50"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mdf/mdf_file.py",
+      "blob": "701ad2d09048054bd204f92e17cd584c15e0395a"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/dd2_profile.py",
+      "blob": "36b9b749f1a4d35a65299831a4d64bd85b7a7ddb"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/dd2_updated_profile.py",
+      "blob": "e7ffd03d830fbddac65bfcf29857016580b73008"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/dmc5_profile.py",
+      "blob": "bc513b0d9358f807e754ce97f5a56e55fa5ee845"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/kunitsu_profile.py",
+      "blob": "676dfa4ed6ba97628edb14cdb009625d850bdfae"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/mhrise_profile.py",
+      "blob": "7f48c322f13037bdbd20614ba5631c6271d908ce"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/mhst3_profile.py",
+      "blob": "e4994d794eab8a4d8fb6048e374d6226bec9392e"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/mhwilds_profile.py",
+      "blob": "faaa528c8481727d3b50f1d5d589f747d4921314"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/o2_profile.py",
+      "blob": "4e02f3d1b5f98f9fbce2b83ff44b57bd62476ee9"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/onimusha_wots_profile.py",
+      "blob": "c21530009cebe20e7c778e4ebbe191f5b28aee6c"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/onimusha_wots_updated_profile.py",
+      "blob": "47ba39379fa66b97700df957a2e98290dd9581fc"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/pragmata_profile.py",
+      "blob": "2873b0c4d797cf87e28d3fe04fe9978676366f27"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re2_profile.py",
+      "blob": "a06c675b240b13bd1396b7e3f3d6d04f316ed034"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re3_profile.py",
+      "blob": "b94dc6cdff3e299bf62c8a66f2aa8e7ef0357a4d"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re3_resistance_profile.py",
+      "blob": "3c59ffc403abe896069fea756f330528d2a29aba"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re4_profile.py",
+      "blob": "9ecc094953cc709faabb15737dee4371bab80151"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re7_profile.py",
+      "blob": "4440c62329215c69b3b9d366eda4cf41232ad066"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re8_profile.py",
+      "blob": "49f4b47d3945b9baaea1338d8cc5f87f29470573"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re9_profile.py",
+      "blob": "824876a82f97e064af844378cf72a9b720625615"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/re_rt_profile.py",
+      "blob": "a61e839bd8923b095ae0805877518114acead5a8"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/resistance_profile.py",
+      "blob": "db4202394f02aacb10ca8171c8de3deff85d3a1d"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mesh/profiles/sf6_profile.py",
+      "blob": "c9a7ac2997b8c49f3014e272cbb2a6593c60a2b8"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/sdf/profiles/re_engine_profiles.py",
+      "blob": "df3c8db6907d70d26a718c859c47216a1ed4c542"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/tex/profiles.py",
+      "blob": "13c769ed2e5c4474ce66f2b773ffa3a1a2b8415e"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/tex/tex_file.py",
+      "blob": "8a7011b811671c8f354cb523f710432b1eeae214"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/tex/authoring.py",
+      "blob": "3a1ed257f2900406a78d8046b88e28129740658f"
+    },
+    {
+      "repository": "seifhassine/REasy",
+      "revision": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/tex/gdeflate.py",
+      "blob": "0e54a4f2367e8822a356ed50ddad35e3f33df42b"
+    }
+  ],
+  "mesh_pair_columns": [
+    "internal",
+    "profile",
+    "source",
+    "line_or_module"
+  ],
+  "mesh_by_suffix": {
+    "32": [
+      [
+        352921600,
+        "RE7",
+        "REE-Lib",
+        2000
+      ],
+      [
+        352921600,
+        "Re7MeshProfile",
+        "REasy",
+        "re7_profile.py"
+      ]
+    ],
+    "1808282334": [
+      [
+        386270720,
+        "DMC5",
+        "REE-Lib",
+        2002
+      ],
+      [
+        386270720,
+        "Dmc5MeshProfile",
+        "REasy",
+        "dmc5_profile.py"
+      ]
+    ],
+    "1808312334": [
+      [
+        386270720,
+        "RE2",
+        "REE-Lib",
+        2003
+      ],
+      [
+        386270720,
+        "Re2MeshProfile",
+        "REasy",
+        "re2_profile.py"
+      ]
+    ],
+    "1902042334": [
+      [
+        386270720,
+        "RE3",
+        "REE-Lib",
+        2004
+      ],
+      [
+        386270720,
+        "Re3MeshProfile",
+        "REasy",
+        "re3_profile.py"
+      ],
+      [
+        386270720,
+        "Re3ResistanceMeshProfile",
+        "REasy",
+        "re3_resistance_profile.py"
+      ],
+      [
+        21011200,
+        "Re3ResistanceMeshProfile",
+        "REasy",
+        "re3_resistance_profile.py"
+      ],
+      [
+        386270720,
+        "ReResistanceMeshProfile",
+        "REasy",
+        "resistance_profile.py"
+      ]
+    ],
+    "2109108288": [
+      [
+        21041600,
+        "RE2/3 RT",
+        "REE-Lib",
+        2006
+      ],
+      [
+        21041600,
+        "ReRtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ],
+      [
+        21041600,
+        "Re2Re3RtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ]
+    ],
+    "220128762": [
+      [
+        21041600,
+        "RE7RT",
+        "REE-Lib",
+        2007
+      ],
+      [
+        21041600,
+        "Re7RtMeshProfile",
+        "REasy",
+        "re7_profile.py"
+      ],
+      [
+        21041600,
+        "ReRtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ]
+    ],
+    "2109148288": [
+      [
+        21061800,
+        "MHRise 21061800",
+        "REE-Lib",
+        2009
+      ],
+      [
+        21091000,
+        "MHRise",
+        "REE-Lib",
+        2010
+      ],
+      [
+        21061800,
+        "MhRiseMeshProfile",
+        "REasy",
+        "mhrise_profile.py"
+      ],
+      [
+        21091000,
+        "MhRiseMeshProfile",
+        "REasy",
+        "mhrise_profile.py"
+      ],
+      [
+        21041600,
+        "ReRtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ],
+      [
+        21061800,
+        "ReRtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ],
+      [
+        21091000,
+        "ReRtMeshProfile",
+        "REasy",
+        "re_rt_profile.py"
+      ]
+    ],
+    "2101050001": [
+      [
+        2020091500,
+        "RE8",
+        "REE-Lib",
+        2011
+      ],
+      [
+        2020091500,
+        "Re8MeshProfile",
+        "REasy",
+        "re8_profile.py"
+      ]
+    ],
+    "221108797": [
+      [
+        220822879,
+        "RE4",
+        "REE-Lib",
+        2013
+      ],
+      [
+        220822879,
+        "Re4MeshProfile",
+        "REasy",
+        "re4_profile.py"
+      ]
+    ],
+    "230110883": [
+      [
+        220705151,
+        "SF6",
+        "REE-Lib",
+        2014
+      ],
+      [
+        220705151,
+        "Sf6MeshProfile",
+        "REasy",
+        "sf6_profile.py"
+      ],
+      [
+        230403828,
+        "Sf6MeshProfile",
+        "REasy",
+        "sf6_profile.py"
+      ]
+    ],
+    "260421070": [
+      [
+        251205828,
+        "DD2",
+        "REE-Lib",
+        2015
+      ],
+      [
+        251205828,
+        "Dd2UpdatedMeshProfile",
+        "REasy",
+        "dd2_updated_profile.py"
+      ]
+    ],
+    "240423143": [
+      [
+        230517984,
+        "DD2 (old v2)",
+        "REE-Lib",
+        2016
+      ],
+      [
+        230517984,
+        "Dd2MeshProfile",
+        "REasy",
+        "dd2_profile.py"
+      ]
+    ],
+    "231011879": [
+      [
+        230517984,
+        "DD2 (old v1)",
+        "REE-Lib",
+        2017
+      ],
+      [
+        230517984,
+        "Dd2OldMeshProfile",
+        "REasy",
+        "dd2_profile.py"
+      ]
+    ],
+    "240306278": [
+      [
+        230727984,
+        "Kunitsu-Gami",
+        "REE-Lib",
+        2018
+      ],
+      [
+        230727984,
+        "KunitsuGamiMeshProfile",
+        "REasy",
+        "kunitsu_profile.py"
+      ]
+    ],
+    "240827123": [
+      [
+        240704828,
+        "ONI2",
+        "REE-Lib",
+        2020
+      ],
+      [
+        240704828,
+        "Onimusha2MeshProfile",
+        "REasy",
+        "o2_profile.py"
+      ],
+      [
+        240827123,
+        "Onimusha2MeshProfile",
+        "REasy",
+        "o2_profile.py"
+      ]
+    ],
+    "241111606": [
+      [
+        240704828,
+        "MHWilds",
+        "REE-Lib",
+        2021
+      ],
+      [
+        240704828,
+        "MhWildsMeshProfile",
+        "REasy",
+        "mhwilds_profile.py"
+      ]
+    ],
+    "250604100": [
+      [
+        250203152,
+        "MHStories3",
+        "REE-Lib",
+        2022
+      ],
+      [
+        250203152,
+        "MhStories3MeshProfile",
+        "REasy",
+        "mhst3_profile.py"
+      ]
+    ],
+    "251121828": [
+      [
+        250707828,
+        "Pragmata",
+        "REE-Lib",
+        2023
+      ],
+      [
+        250707828,
+        "PragmataMeshProfile",
+        "REasy",
+        "pragmata_profile.py"
+      ]
+    ],
+    "250925211": [
+      [
+        250707828,
+        "Pragmata Demo",
+        "REE-Lib",
+        2024
+      ],
+      [
+        250904410,
+        "RE9",
+        "REE-Lib",
+        2025
+      ],
+      [
+        250904410,
+        "Re9MeshProfile",
+        "REasy",
+        "re9_profile.py"
+      ]
+    ],
+    "260209350": [
+      [
+        250203152,
+        "OniWotS",
+        "REE-Lib",
+        2026
+      ],
+      [
+        250203152,
+        "OnimushaWotsUpdatedMeshProfile",
+        "REasy",
+        "onimusha_wots_updated_profile.py"
+      ]
+    ],
+    "251215606": [
+      [
+        250203152,
+        "OniWotS Demo",
+        "REE-Lib",
+        2027
+      ],
+      [
+        250203152,
+        "OnimushaWotsMeshProfile",
+        "REasy",
+        "onimusha_wots_profile.py"
+      ]
+    ]
+  },
+  "mdf2_candidates": {
+    "source": {
+      "repo": "seifhassine/REasy",
+      "pin": "51336e71740970d350af1a2827ce82d8bdfaf2da",
+      "path": "file_handlers/mdf/mdf_file.py",
+      "lines": [
+        250,
+        286
+      ]
+    },
+    "comparison": {
+      "repo": "kagenocookie/RE-Engine-Lib",
+      "pin": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/OtherFiles/MdfFile.cs",
+      "lines": [
+        61,
+        103
+      ]
+    },
+    "columns": [
+      "byte_offset",
+      "candidate_role",
+      "bytes"
+    ],
+    "representative_suffixes": {
+      "6": {
+        "size": 72,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "unknown_re7",
+            8
+          ],
+          [
+            20,
+            "parameters_size",
+            4
+          ],
+          [
+            24,
+            "parameters",
+            4
+          ],
+          [
+            28,
+            "textures",
+            4
+          ],
+          [
+            32,
+            "shader_type",
+            4
+          ],
+          [
+            36,
+            "flags",
+            4
+          ],
+          [
+            40,
+            "parameter_headers",
+            8
+          ],
+          [
+            48,
+            "texture_headers",
+            8
+          ],
+          [
+            56,
+            "values",
+            8
+          ],
+          [
+            64,
+            "mmtr",
+            8
+          ]
+        ]
+      },
+      "10": {
+        "size": 64,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "parameters_size",
+            4
+          ],
+          [
+            16,
+            "parameters",
+            4
+          ],
+          [
+            20,
+            "textures",
+            4
+          ],
+          [
+            24,
+            "shader_type",
+            4
+          ],
+          [
+            28,
+            "flags",
+            4
+          ],
+          [
+            32,
+            "parameter_headers",
+            8
+          ],
+          [
+            40,
+            "texture_headers",
+            8
+          ],
+          [
+            48,
+            "values",
+            8
+          ],
+          [
+            56,
+            "mmtr",
+            8
+          ]
+        ]
+      },
+      "19": {
+        "size": 80,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "parameters_size",
+            4
+          ],
+          [
+            16,
+            "parameters",
+            4
+          ],
+          [
+            20,
+            "textures",
+            4
+          ],
+          [
+            24,
+            "gpbf_names",
+            4
+          ],
+          [
+            28,
+            "gpbf_data",
+            4
+          ],
+          [
+            32,
+            "shader_type",
+            4
+          ],
+          [
+            36,
+            "flags",
+            4
+          ],
+          [
+            40,
+            "parameter_headers",
+            8
+          ],
+          [
+            48,
+            "texture_headers",
+            8
+          ],
+          [
+            56,
+            "gpbf",
+            8
+          ],
+          [
+            64,
+            "values",
+            8
+          ],
+          [
+            72,
+            "mmtr",
+            8
+          ]
+        ]
+      },
+      "31": {
+        "size": 100,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "parameters_size",
+            4
+          ],
+          [
+            16,
+            "parameters",
+            4
+          ],
+          [
+            20,
+            "textures",
+            4
+          ],
+          [
+            24,
+            "gpbf_names",
+            4
+          ],
+          [
+            28,
+            "gpbf_data",
+            4
+          ],
+          [
+            32,
+            "bake_count",
+            4
+          ],
+          [
+            36,
+            "shader_type",
+            4
+          ],
+          [
+            40,
+            "flags",
+            8
+          ],
+          [
+            48,
+            "shader_lods",
+            4
+          ],
+          [
+            52,
+            "parameter_headers",
+            8
+          ],
+          [
+            60,
+            "texture_headers",
+            8
+          ],
+          [
+            68,
+            "gpbf",
+            8
+          ],
+          [
+            76,
+            "values",
+            8
+          ],
+          [
+            84,
+            "mmtr",
+            8
+          ],
+          [
+            92,
+            "lod_redirect",
+            8
+          ]
+        ]
+      },
+      "51": {
+        "size": 108,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "parameters_size",
+            4
+          ],
+          [
+            16,
+            "parameters",
+            4
+          ],
+          [
+            20,
+            "textures",
+            4
+          ],
+          [
+            24,
+            "gpbf_names",
+            4
+          ],
+          [
+            28,
+            "gpbf_data",
+            4
+          ],
+          [
+            32,
+            "bake_count",
+            4
+          ],
+          [
+            36,
+            "shader_type",
+            4
+          ],
+          [
+            40,
+            "flags",
+            8
+          ],
+          [
+            48,
+            "flags2",
+            8
+          ],
+          [
+            56,
+            "shader_lods",
+            4
+          ],
+          [
+            60,
+            "parameter_headers",
+            8
+          ],
+          [
+            68,
+            "texture_headers",
+            8
+          ],
+          [
+            76,
+            "gpbf",
+            8
+          ],
+          [
+            84,
+            "values",
+            8
+          ],
+          [
+            92,
+            "mmtr",
+            8
+          ],
+          [
+            100,
+            "lod_redirect",
+            8
+          ]
+        ]
+      },
+      "51_oni": {
+        "size": 104,
+        "fields": [
+          [
+            0,
+            "name",
+            8
+          ],
+          [
+            8,
+            "name_hash",
+            4
+          ],
+          [
+            12,
+            "parameters_size",
+            4
+          ],
+          [
+            16,
+            "parameters",
+            4
+          ],
+          [
+            20,
+            "parameter_values",
+            4
+          ],
+          [
+            24,
+            "textures",
+            4
+          ],
+          [
+            28,
+            "gpbf_names",
+            4
+          ],
+          [
+            32,
+            "gpbf_data",
+            4
+          ],
+          [
+            36,
+            "bake_count",
+            4
+          ],
+          [
+            40,
+            "shader_type",
+            4
+          ],
+          [
+            44,
+            "flags",
+            8
+          ],
+          [
+            52,
+            "shader_lods",
+            4
+          ],
+          [
+            56,
+            "parameter_headers",
+            8
+          ],
+          [
+            64,
+            "texture_headers",
+            8
+          ],
+          [
+            72,
+            "gpbf",
+            8
+          ],
+          [
+            80,
+            "values",
+            8
+          ],
+          [
+            88,
+            "mmtr",
+            8
+          ],
+          [
+            96,
+            "lod_redirect",
+            8
+          ]
+        ]
+      }
+    },
+    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. These are size calculations, not a writing contract."
+  },
+  "tex_storage": {
+    "8": "legacy",
+    "10": "legacy",
+    "11": "legacy",
+    "28": "inline",
+    "30": "inline",
+    "34": "inline",
+    "35": "inline",
+    "143221013": "inline",
+    "143230113": "inline",
+    "190820018": "legacy",
+    "231106777": "inline",
+    "240606151": "inline",
+    "240701001": "inline",
+    "241101895": "inline",
+    "241106027": "stored",
+    "250813143": "stored",
+    "251111100": "stored",
+    "251211553": "inline",
+    "760230703": "inline"
+  }
+}

@@ -1,5 +1,6 @@
 #include "reclone/resource/game_profile.hpp"
 #include "reclone/core/binary_reader.hpp"
+#include "reclone/resource/tex_profile.hpp"
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -148,17 +149,17 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
     else if (kind == "tex")
     {
         magic = 0x00584554; // TEX
-        match.header_size = 32;
-        match.layout = "tex-legacy";
-        if (version == 10) match.candidates = {"RE2"};
-        if (version == 11) match.candidates = {"DMC5"};
-        if (version == 34)
+        const auto& profile = tex_profile(version);
+        match.header_size = profile.header_size();
+        switch (profile.layout)
         {
-            match.header_size = 40;
-            match.layout = "tex-34";
-            match.candidates = {"RE2RT", "RE3RT"};
+        case TexLayout::Legacy: match.layout = "tex-legacy"; break;
+        case TexLayout::Inline: match.layout = version == 34 ? "tex-34" : "tex-inline"; break;
+        case TexLayout::Stored: match.layout = "tex-stored"; break;
+        case TexLayout::Shared: match.layout = "tex-shared"; break;
         }
-        if (version == 190820018) match.candidates = {"RE3", "RE Resistance"};
+        for (auto name : profile.candidates)
+            if (!name.empty()) match.candidates.emplace_back(name);
     }
     else if (kind == "mdf2")
     {
@@ -217,20 +218,22 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
             const auto size = field(name, "u16");
             if (!size || size > 32767) throw std::runtime_error("Invalid legacy texture dimension.");
         }
-        const auto first = field(version == 34 ? "image_count" : "mip_count", "u8");
-        const auto second = field(version == 34 ? "mip_header_bytes" : "image_count", "u8");
+        const bool modern = match.header_size == 40;
+        const auto first = field(modern ? "image_count" : "mip_count", "u8");
+        const auto second = field(modern ? "mip_header_bytes" : "image_count", "u8");
         // REasy packs 12+4 bits. REE-Lib uses two bytes. Accept the common range only.
-        if (version == 34 && second % 16)
-            throw std::runtime_error("Unsupported TEX.34 count encoding.");
-        const auto images = version == 34 ? first : second;
-        const auto mips = version == 34 ? second / 16 : first;
-        if (!mips || !images || mips * images > (file_size - match.header_size) / 16)
+        if (modern && second % 16)
+            throw std::runtime_error("Unsupported TEX count encoding.");
+        const auto images = modern ? first : second;
+        const auto mips = modern ? second / 16 : first;
+        const auto stride = tex_profile(version).layout == TexLayout::Stored ? 24u : 16u;
+        if (!mips || !images || mips * images > (file_size - match.header_size) / stride)
             throw std::runtime_error("Invalid texture mip table extent.");
         field("dxgi_format", "u32");
         field("swizzle_raw", "u32");
         field("cubemap_marker", "u32");
         field("flags", "u32");
-        if (version == 34) field("extension_raw", "u64");
+        if (modern) field("extension_raw", "u64");
     }
     else
     {

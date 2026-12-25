@@ -21,6 +21,7 @@
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <charconv>
 #include <cmath>
@@ -32,6 +33,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace reclone::cli
 {
@@ -99,7 +101,19 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         }
     }
     // Dictionary membership is independent of files in an optional local mount.
-    std::istringstream names(bundled_names(result.at("profile").get<std::string>()));
+    const auto profile = result.at("profile").get<std::string>();
+    if (profile == "dmc5")
+    {
+        const auto path = ekey_catalog().at("profiles").at(profile).at("list").get<std::string>();
+        if (std::filesystem::symlink_status(offline_root() / path).type() == std::filesystem::file_type::not_found)
+        {
+            // The optional dictionary is absent. The material references are still useful.
+            result["materials"] = std::move(materials);
+            result["listed"] = nullptr;
+            return;
+        }
+    }
+    std::istringstream names(bundled_names(profile));
     std::string line;
     Json listed = Json::object();
     for (const auto& key : paths) listed[key] = false;
@@ -615,10 +629,47 @@ animation::MotionSample rt_sample(const std::filesystem::path& path, float frame
     return std::move(selected.sample);
 }
 
+// Triangle numbers refer to the unpadded index stream. Index values stay local
+// to the corresponding draw, even when the draw starts at a nonzero vertex.
+std::size_t triangle_start(const render::Re2StaticModel& model, unsigned triangle)
+{
+    if (triangle >= model.indices.size() / 3)
+        throw std::runtime_error("Triangle outside mesh.");
+    return static_cast<std::size_t>(triangle) * 3;
+}
+
+void set_triangle(std::span<const std::byte> mesh, std::span<const std::byte> mdf,
+                  unsigned triangle, std::array<unsigned, 3> values, const std::filesystem::path& destination)
+{
+    constexpr auto profile = render::StaticProfile::Dmc5Legacy;
+    const auto& layout = render::static_layout(profile);
+    if (!destination.filename().string().ends_with(".mesh." + std::to_string(layout.mesh)))
+        throw std::runtime_error("Expected DMC5 mesh output suffix.");
+    std::vector<std::uint16_t> indices;
+    {
+        auto model = render::read_legacy_static_model(mesh, mdf, profile);
+        const auto first = triangle_start(model, triangle);
+        indices = std::move(model.indices);
+        for (unsigned i = 0; i < 3; ++i)
+        {
+            const auto value = values[i];
+            if (value > 65535) throw std::runtime_error("Expected a 16-bit local index.");
+            indices[first + i] = static_cast<std::uint16_t>(value);
+        }
+    }
+    const auto encoded = render::write_dmc5_static_indices(mesh, layout.mesh, mdf, layout.mdf, indices);
+    publish_asset(destination, encoded, [&](auto file) {
+        if (render::read_legacy_static_model(file, mdf, profile).indices != indices)
+            throw std::runtime_error("Reopened DMC5 indices differ.");
+    });
+    std::cout << Json{{"profile", layout.game}, {"triangle", triangle}, {"reopened", true}}.dump(2) << '\n';
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
-                 "--profile <re2-legacy|re3-legacy> [--vertex <index>] [--x64 <dir> (RE2 only)]\n"
+                 "--profile <re2-legacy|re3-legacy|dmc5> [--vertex N] [--x64 DIR (RE2)] [--triangle N (DMC5)]\n"
+                 "       reclone asset set-triangle MESH --material MDF --profile dmc5 --triangle N --indices I J K --output NEW_MESH\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
@@ -628,7 +679,7 @@ int usage()
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
+                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt|dmc5> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
     return 2;
 }
 } // namespace
@@ -910,6 +961,7 @@ int handle_asset_command(int argc, char* argv[])
         std::cout << inspect_skin(argv[3], profile, vertex, material, stm).dump(2) << '\n';
         return 0;
     }
+    const bool edit = argc >= 3 && std::string_view(argv[2]) == "set-triangle";
     const bool materials = argc >= 3 && std::string_view(argv[2]) == "materials";
     if (materials)
     {
@@ -917,21 +969,24 @@ int handle_asset_command(int argc, char* argv[])
             (argc == 8 && !argv[7][0]))
             return usage();
     }
-    else if (argc < 8 || argc % 2 || std::string_view(argv[2]) != "inspect" ||
+    else if (argc < 8 || argc % 2 || (!edit && std::string_view(argv[2]) != "inspect") ||
              std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile")
         return usage();
 
     const std::string_view profile = argv[materials ? 5 : 7];
     const bool re3 = profile == "re3-legacy";
     const bool rt = materials && profile == "re3-rt";
-    if (!re3 && !rt && profile != "re2-legacy") return usage();
-    const auto kind = re3 ? render::StaticProfile::Re3Legacy : render::StaticProfile::Re2Legacy;
-    const auto suffix = re3 ? ".mdf2.13" : ".mdf2.10";
+    const bool dmc = profile == "dmc5";
+    if (!re3 && !rt && !dmc && profile != "re2-legacy") return usage();
+    const auto kind = dmc ? render::StaticProfile::Dmc5Legacy :
+                      re3 ? render::StaticProfile::Re3Legacy : render::StaticProfile::Re2Legacy;
+    const auto& layout = render::static_layout(kind);
+    const auto suffix = rt ? ".mdf2.21" : ".mdf2." + std::to_string(layout.mdf);
     if (materials)
     {
-        if (argc == 8 && (re3 || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
+        if (argc == 8 && (dmc || re3 || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
             return usage();
-        const auto mdf = input(argv[3], rt ? ".mdf2.21" : suffix, 16u << 20);
+        const auto mdf = input(argv[3], suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
         const auto rows = rt ? render::read_re3_rt_materials(bytes) : render::read_legacy_materials(bytes, kind);
         Json result = {{"profile", profile}};
@@ -945,14 +1000,31 @@ int handle_asset_command(int argc, char* argv[])
         return 0;
     }
 
+    const auto mesh_suffix = ".mesh." + std::to_string(layout.mesh);
+    if (edit)
+    {
+        if (!dmc || argc != 16 || std::string_view(argv[8]) != "--triangle" ||
+            std::string_view(argv[10]) != "--indices" || std::string_view(argv[14]) != "--output")
+            return usage();
+        const auto mesh = input(argv[3], mesh_suffix, 128u << 20);
+        const auto mdf = input(argv[5], suffix, 16u << 20);
+        set_triangle(std::as_bytes(std::span(mesh)), std::as_bytes(std::span(mdf)),
+                     asset_index(argv[9]), {asset_index(argv[11]), asset_index(argv[12]), asset_index(argv[13])},
+                     argv[15]);
+        return 0;
+    }
+
     std::optional<std::size_t> index;
+    std::optional<unsigned> triangle;
     std::optional<std::filesystem::path> root;
     for (int i = 8; i < argc; i += 2)
     {
         const std::string_view option = argv[i];
         const std::string_view token = argv[i + 1];
-        if (option == "--x64" && !re3 && !root && !token.empty())
+        if (option == "--x64" && !re3 && !dmc && !root && !token.empty())
             root = argv[i + 1];
+        else if (option == "--triangle" && dmc && !triangle)
+            triangle = asset_index(token);
         else if (option == "--vertex" && !index)
         {
             std::size_t value{};
@@ -963,11 +1035,18 @@ int handle_asset_command(int argc, char* argv[])
         }
         else return usage();
     }
-    const auto mesh = input(argv[3], re3 ? ".mesh.1902042334" : ".mesh.1808312334", 128u * 1024 * 1024);
+    const auto mesh = input(argv[3], mesh_suffix, 128u * 1024 * 1024);
     const auto mdf = input(argv[5], suffix, 16u * 1024 * 1024);
     const auto model = render::read_legacy_static_model(std::as_bytes(std::span(mesh)),
                                                         std::as_bytes(std::span(mdf)), kind);
     auto result = report(model, index, profile);
+    if (triangle)
+    {
+        const auto first = triangle_start(model, *triangle);
+        result["triangle"] = {{"index", *triangle},
+                              {"local_indices", {model.indices[first], model.indices[first + 1],
+                                                 model.indices[first + 2]}}};
+    }
     if (root) bind_textures(result, model.materials, *root);
     std::cout << result.dump(2) << '\n';
     return 0;

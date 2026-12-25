@@ -2,39 +2,32 @@
 
 ## Current task
 
-**25 December 2026 · Validate one original Devil May Cry 5 (DMC5) model, material and texture together.** MESH, MDF2 and TEX support across games takes priority. The missing input is a matching set from one identified DMC5 build.
+**25 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
 
-| State | Verified scope |
+### Check the checkout first
+
+Compare the current main SHA, open pull requests and CI jobs before starting work. The baseline [43f4d5d](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) passed [CI run 153](https://github.com/REClone-ART/REClone/actions/runs/51743116798) with 39 CTest targets on each of Ubuntu and Windows. That run covers the baseline only. If `tests/cli/tex_profiles.py` and `tests/cli/dmc5_cli.py` are already here, use the checked-out code and skip older review patches. Verify the current revision independently.
+
+| Area | Implemented and tested scope |
 |---|---|
-| Repository at [0e6c043](https://github.com/REClone-ART/REClone/commit/0e6c0437fc3b341fb2cb67313bd7c6af981afa09) | [CI run 152](https://github.com/REClone-ART/REClone/actions/runs/51000658124) passed 39 CTest targets on both Windows and Ubuntu. See [merged capabilities](docs/research/COMPATIBILITY.md). |
-| Local DMC5 review patch | Linux Release passed 41 CTest targets and 212 Python tests. The DMC5 API, DMC5 CLI and skeleton suites also passed under ASan and UBSan with leak detection disabled. Windows and Ubuntu CI for the patch remain pending. |
+| DMC5 | [Generated fixtures](docs/development/CLI.md#dmc5-static-models) cover static MESH.1808282334, same-size triangle edits, read-only MDF2.10 and TEX.11. Keep skeletons, streaming, rendering and game execution open. |
+| TEX | [19 suffixes and 20 storage routes](docs/research/TEX_LAYOUT_REGISTRY.md) support scoped read, byte-identical copy, level replacement and single-mip creation. TEX.251111100 requires a storage choice. Eight candidate suffixes and compressed stored chunks remain open. |
+| Original comparisons | [36 textures and 247 mip levels](docs/research/ORIGINAL_BINARY_VALIDATION.md#texture-operations) across the RE3 legacy and mixed RT sets. All copies, localized edits and single-mip outputs matched the expected bytes. Exact game builds remain unverified. |
+| Local verification | Linux Release passed 43 CTest targets and 212 Python tool tests. Six focused suites passed under ASan and UBSan with leak detection disabled. Follow the current pull request for its own CI results. |
 
-This update changes documentation only. The local patch adds DMC5 inspection, fixed-size triangle index edits and TEX.11 copy and mip replacement. These operations have passed tests on generated DMC5 inputs. The local registry tracks 37 MESH, 20 MDF2 and 27 TEX suffix candidates. Track support per operation for each game.
+### Next implementation
 
-### Validate the first original set
+Start with **RE3 legacy MDF2.13 property editing**. Use the existing material reader and an independent table walk. Add a fixed-width edit for one named material, property and float component. Reject ambiguous names, overlapping spans, invalid indices and nonfinite values. Write a new file, reopen it and verify that only the requested four-byte field can change. Exercise generated controls before using matching private RE3 inputs. Keep resource paths and hashes intact.
 
-1. Check new private inputs for a static `.mesh.1808282334` (internal version `386270720`), its matching `.mdf2.10` and a referenced `.tex.11` from the same build and platform. Record provenance privately. RE2 shares the internal mesh version and MDF2 suffix. Require the physical suffixes and explicit `dmc5` profile.
-2. Select one static LOD with zero flags, one or two UV planes and 16-bit draw-local indices. Independently compare positions, packed normals and tangents, UVs and indices without alignment padding. Check material order and MMTR and texture paths. A catalog match confirms a name only.
-3. For a tightly packed 2D BC1, BC4 or BC7 texture, compare mip offsets, byte counts and decoded pixels against an independent reader. Reopen unchanged MESH and TEX copies and require byte equality. Edit one triangle and replace one encoded mip with an equal-size payload in separate new files. Reopen both and verify that only the intended bytes changed.
-4. Record the outcome per operation. Keep MDF2 read-only. Leave skinning, streaming, rendering and game execution open for DMC5. If the set is missing, retain the generated-test status and record the missing inputs. Keep game files, private paths and sample hashes outside Git.
+Leave the nine texture filename matches unresolved until exact normalized paths match. Do not bind by basename. Track the separate RE2 RT comparison and Resistance attribution independently. Use the [84-entry registry](docs/research/MASTER_FORMAT_REGISTRY.md), [native coverage](docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md) and [repository instructions](AGENTS.md).
 
-### Resume the local review
-
-If `tests/cli/dmc5_cli.py` is already present, check the working tree and skip reapplying the patch. Otherwise, compare the checkout with `0e6c043` before applying the 25 December cumulative patch. The commands below assume a clean baseline plus this documentation update. They exclude the older handoff bundled with the patch.
+After a [Release build](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
 
 ```sh
-patch=/path/to/REClone_DMC5_CLI_2026-12-25.patch
-git apply --check --whitespace=error-all --exclude=DEVELOPMENT_HANDOFF.md "$patch"
-git apply --whitespace=error-all --exclude=DEVELOPMENT_HANDOFF.md "$patch"
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(tex_.*|dmc5_.*|skeleton)_tests$'
 ```
 
-In the patched tree, read `docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md` and `docs/research/ORIGINAL_BINARY_VALIDATION.md`. After a [Release build with tests enabled](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
-
-```sh
-ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(dmc5_static|dmc5_cli|skeleton)_tests$'
-```
-
-The four RE3 legacy layout comparisons and 46 RT regression inputs exercise other profiles. The separate RE2 RT set still needs 36 build-labelled files (9 meshes, 9 matching materials, 15 textures including 3 resident/streaming pairs, and 3 master materials).
+For the full local checks run `python3 .agents/skills/reclone-quality-security/scripts/verify.py --root .`. Keep all proprietary inputs, sample hashes, local paths and temporary outputs private.
 
 ## Source checks
 

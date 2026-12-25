@@ -1,0 +1,42 @@
+# Native coverage by scoped operation
+
+The [baseline](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) has 11 header routes with 9 partial payload readers. The DMC5 changes add payload operations on two previously header-only rows and explicit MDF2.10 resolution. The TEX changes add 15 suffixes. This gives **26 of 84** suffixes with a scoped reader across four MESH, three MDF2 and nineteen TEX entries. The other 58 entries remain outside these readers. [The registry](format_registry.json) records the operations and baseline for every suffix.
+
+E0 denotes unresolved evidence, E1 an association, E2 a layout source, E3 an original comparison and E4 a native regression. E4 here includes existing documented subset regressions. E3 follows [repository history](COMPATIBILITY.md) or [the private study](ORIGINAL_BINARY_VALIDATION.md). Synthetic DMC5 work has E2 and E4 with E3 still open. Shared suffixes carry evidence only for their named subset.
+
+L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural reading, L4 payload decoding, L5 original comparison, L6 serialization, L7 a byte-identical no-op, L8 runtime integration and L9 defined profile acceptance. A label records one demonstrated capability. It never grants intervening evidence or capabilities. Null flags are unevaluated. False denotes outside this scope. CPU means a documented rendering path. Runtime means engine execution. Animation means an independently documented pose path.
+
+| Family | Suffix | Baseline | Local operation | Evidence | Level |
+|---|---|---|---|---|---|
+| mesh | 1808282334 | header_only | DMC5 static one LOD, index edits only | E1, E2, E4 | L7 |
+| mesh | 1808312334 | partial_reader | RE2 static and skinned | E1, E2, E3, E4 | L4 |
+| mesh | 1902042334 | partial_reader | RE3 legacy only, internal 386270720 | E1, E2, E3, E4 | L5 |
+| mesh | 2109108288 | partial_reader | RT single-LOD skinned subset, mixed files | E1, E2, E3, E4 | L5 |
+| mdf2 | 10 | partial_reader | RE2 and synthetic DMC5, explicit game | E1, E2, E3, E4 | L4 |
+| mdf2 | 13 | partial_reader | RE3 legacy | E1, E2, E3, E4 | L5 |
+| mdf2 | 21 | partial_reader | RT empty GPBF | E1, E2, E3, E4 | L5 |
+| tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
+| tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
+| tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |
+| tex | 28 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 30 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 34 | partial_reader | RT tight subset | E1, E2, E3, E4 | L7 |
+| tex | 35 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 143221013 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 143230113 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 190820018 | partial_reader | RE3 documented tight subset | E1, E2, E3, E4 | L7 |
+| tex | 231106777 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 240606151 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 240701001 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 241101895 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 241106027 | unsupported | Single-image raw stored 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 250813143 | unsupported | Single-image raw stored 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 251111100 | unsupported | Explicit inline or raw stored 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 251211553 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+| tex | 760230703 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+
+All 19 TEX versions have generated read, decoded-pixel, identical copy, replacement, creation and reopen checks. TEX.251111100 has two separate storage routes. [The TEX registry](TEX_LAYOUT_REGISTRY.md) lists DXGI restrictions and unsupported storage. Original evidence for edits and single-mip creation is confined to the [two texture sets](ORIGINAL_BINARY_VALIDATION.md#texture-operations). No complete game profile follows from a common suffix.
+
+The two RE3 legacy L5 entries cover a [private comparison of four pairs](ORIGINAL_BINARY_VALIDATION.md#legacy-re3-layout). Only internal MESH version 386270720 was exercised. The other internal candidate, Resistance and in-game acceptance remain open.
+
+Run the reclone_dmc5_static_tests target for the proposed C++ API. The generated inputs cover single and double UV planes, two padded draws, exact and edited serialization, both reference game routes, five TEX formats and invalid inputs. Run reclone_dmc5_cli_tests for the [asset and tex commands](../development/CLI.md#dmc5-static-models). The static and CLI regressions use generated inputs. DMC5 catalog membership has also been checked using the optional pinned Ekey list. Recheck all tests before merging.

@@ -1,12 +1,52 @@
 # Development handoff
 
+## Current task
+
+**25 December 2026 · Validate one original Devil May Cry 5 (DMC5) model, material and texture together.** MESH, MDF2 and TEX support across games takes priority. The missing input is a matching set from one identified DMC5 build.
+
+| State | Verified scope |
+|---|---|
+| Repository at [0e6c043](https://github.com/REClone-ART/REClone/commit/0e6c0437fc3b341fb2cb67313bd7c6af981afa09) | [CI run 152](https://github.com/REClone-ART/REClone/actions/runs/51000658124) passed 39 CTest targets on both Windows and Ubuntu. See [merged capabilities](docs/research/COMPATIBILITY.md). |
+| Local DMC5 review patch | Linux Release passed 41 CTest targets and 212 Python tests. The DMC5 API, DMC5 CLI and skeleton suites also passed under ASan and UBSan with leak detection disabled. Windows and Ubuntu CI for the patch remain pending. |
+
+This update changes documentation only. The local patch adds DMC5 inspection, fixed-size triangle index edits and TEX.11 copy and mip replacement. These operations have passed tests on generated DMC5 inputs. The local registry tracks 37 MESH, 20 MDF2 and 27 TEX suffix candidates. Track support per operation for each game.
+
+### Validate the first original set
+
+1. Check new private inputs for a static `.mesh.1808282334` (internal version `386270720`), its matching `.mdf2.10` and a referenced `.tex.11` from the same build and platform. Record provenance privately. RE2 shares the internal mesh version and MDF2 suffix. Require the physical suffixes and explicit `dmc5` profile.
+2. Select one static LOD with zero flags, one or two UV planes and 16-bit draw-local indices. Independently compare positions, packed normals and tangents, UVs and indices without alignment padding. Check material order and MMTR and texture paths. A catalog match confirms a name only.
+3. For a tightly packed 2D BC1, BC4 or BC7 texture, compare mip offsets, byte counts and decoded pixels against an independent reader. Reopen unchanged MESH and TEX copies and require byte equality. Edit one triangle and replace one encoded mip with an equal-size payload in separate new files. Reopen both and verify that only the intended bytes changed.
+4. Record the outcome per operation. Keep MDF2 read-only. Leave skinning, streaming, rendering and game execution open for DMC5. If the set is missing, retain the generated-test status and record the missing inputs. Keep game files, private paths and sample hashes outside Git.
+
+### Resume the local review
+
+If `tests/cli/dmc5_cli.py` is already present, check the working tree and skip reapplying the patch. Otherwise, compare the checkout with `0e6c043` before applying the 25 December cumulative patch. The commands below assume a clean baseline plus this documentation update. They exclude the older handoff bundled with the patch.
+
+```sh
+patch=/path/to/REClone_DMC5_CLI_2026-12-25.patch
+git apply --check --whitespace=error-all --exclude=DEVELOPMENT_HANDOFF.md "$patch"
+git apply --whitespace=error-all --exclude=DEVELOPMENT_HANDOFF.md "$patch"
+```
+
+In the patched tree, read `docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md` and `docs/research/ORIGINAL_BINARY_VALIDATION.md`. After a [Release build with tests enabled](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
+
+```sh
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(dmc5_static|dmc5_cli|skeleton)_tests$'
+```
+
+The four RE3 legacy layout comparisons and 46 RT regression inputs exercise other profiles. The separate RE2 RT set still needs 36 build-labelled files (9 meshes, 9 matching materials, 15 textures including 3 resident/streaming pairs, and 3 master materials).
+
 ## Source checks
 
-Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version boundaries, prerequisites and the 210 pinned source trees. Run `python3 tools/check_component_sources.py --changes --area animation` to check updated paths before reviewing more code. The [editor history](docs/research/EDITOR_CHANGES.md) groups the verified changes by responsibility.
+Use the [component review](docs/research/ENGINE_COMPONENTS.md) to find version boundaries, prerequisites and the 210 pinned source trees. Reuse existing pins. For a specific texture layout question, run `python3 tools/check_component_sources.py --changes --area textures`. The [editor history](docs/research/EDITOR_CHANGES.md) groups the verified changes by responsibility.
 
-## Next implementation
+## Deferred physics and constraints
 
-Use the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) for a bounded CHAIN.46 reader, then JCNS.19. Compare numeric fields and joint references against the original meshes before implementing simulation or constraints.
+After the rendering resource milestone, use the [offline evidence](docs/research/ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) for a bounded CHAIN.46 reader, then JCNS.19. Compare numeric fields and joint references against the original meshes before implementing simulation or constraints.
+
+---
+
+The sections below preserve earlier checkpoints. Their priorities and test counts belong to the revisions discussed. Follow the [current task](#current-task) when resuming.
 
 ## RE3 RT master materials
 
@@ -66,7 +106,7 @@ Release verification passed 35 CTest targets and 193 offline Python tests. The i
 
 The [asset review](docs/research/ASSET_VALIDATION.md) compares 66 upstream trees, 30 schemas and the archive with prior loose inputs. No schema or upstream snapshot changed. The [bank checks](docs/development/RESOURCE_MOUNTS.md#original-bank-checks) now cover 18 original banks including nonzero UVAR pointers. Five RE3 banks resolved all list rows in reconstructed mounts. UVAR targets and an original nonzero JMAP pointer are still missing.
 
-### Next validation work
+### Validation plan after PR #46
 
 1. Start with the seven TEX.34 controls. Check the 40-byte header and every image and mip extent independently before enabling decoding. Preserve the legacy readers.
 2. Use original relative paths to close one bank graph with its UVAR and verify motion selection. Keep the Resistance names separate. Leave the three disputed vector encodings unsupported.
@@ -78,7 +118,7 @@ Base [ca471bc](https://github.com/REClone-ART/REClone/commit/ca471bc497106ecae45
 
 Release validation passed 35 CTest targets and 193 offline Python tests. The 14 resource CLI cases include compressed mounts, ambiguous and shared references, limits and rejected layouts. The [four public mod banks](docs/development/RESOURCE_MOUNTS.md#evidence) supplied 241 distinct paths. An independent read agreed on all rows. All paths resolved to generated lists in test archives. No matching original banks or lists were available.
 
-### Next small checkpoints
+### Follow-ups recorded after PR #45
 
 1. Recheck an original RE3 non-RT bank with a nonzero UVAR or JMAP pointer and its matching MOTLIST. Compare every row, path and mask. The community bank pointers were zero.
 2. With one matching RE2 rig, measure local transforms before and after a single JCNS driver. Compare the [REasy target operations](third_party/references/asset_formats/native/fastjcns.cpp#L1595-L1633) against the measured transforms before changing skinning. The scalar evaluator alone cannot establish composition order.

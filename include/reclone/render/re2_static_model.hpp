@@ -6,6 +6,7 @@
 #include <map>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace reclone::render
@@ -64,9 +65,30 @@ struct Re2StaticModel
     bool has_uv1 = true; // Ignore attributes[].uv1 if absent.
 };
 
-enum class StaticProfile { Re2Legacy, Re3Legacy };
+enum class StaticProfile { Re2Legacy, Re3Legacy, Dmc5Legacy };
+
+struct StaticLayout
+{
+    StaticProfile profile;
+    std::uint32_t mesh, mdf;
+    std::string_view game;
+};
+
+// Use the same suffix pair for CLI filename checks and native dispatch.
+[[nodiscard]] const StaticLayout& static_layout(StaticProfile profile);
+
+// Require both physical suffixes. The shared internal mesh version alone is ambiguous.
+[[nodiscard]] StaticProfile static_profile(std::uint32_t mesh_suffix, std::uint32_t mdf_suffix);
+
+// Rewrite only draw-local words on a private copy. Index counts and draw boundaries
+// are fixed. Pass the original decoded indices for a byte-identical no-op.
+[[nodiscard]] std::vector<std::byte> write_dmc5_static_indices(
+    std::span<const std::byte> mesh, std::uint32_t mesh_suffix,
+    std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
+    std::span<const std::uint16_t> indices);
 
 // One static LOD with one or two UV planes. The caller selects the suffix pair.
+// DMC5 uses MESH.1808282334 and MDF2.10.
 // RE2 uses MESH.1808312334 and MDF2.10, RE3 uses MESH.1902042334 and MDF2.13.
 [[nodiscard]] std::vector<StaticMaterial> read_legacy_materials(
     std::span<const std::byte> mdf, StaticProfile profile);

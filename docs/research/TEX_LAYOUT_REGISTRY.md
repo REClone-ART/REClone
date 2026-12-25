@@ -1,0 +1,58 @@
+# TEX documents
+
+The [native profile table](../../include/reclone/resource/tex_profile.hpp) selects 19 suffixes from the [pinned sources](layout_sources.json). The association column includes research leads. Only serializer candidates appear in header output. A filename alone cannot identify a title, platform or build. L7 records a byte-identical no-op for the [specified subset](NATIVE_IMPLEMENTATION_COVERAGE.md).
+
+| Suffix | Association | Storage | Native API subset | New row alignment in bytes |
+|---|---|---|---|---|
+| 6 | RE7 demo | Open | — | — |
+| 8 | RE7 | legacy | L7 | 1 |
+| 10 | RE2 | legacy | L7 | 1 |
+| 11 | DMC5 | legacy | L7 | 1 |
+| 25 | Ghosts 'n Goblins Resurrection | Open | — | — |
+| 28 | MHRise | inline | L7 | 1 |
+| 30 | RE8 / RE:Verse beta / Arcade Stadium | inline | L7 | 1 |
+| 31 | RE:Verse retail | Open | — | — |
+| 34 | RE2 RT / RE3 RT / Sunbreak demo / Arcade 2nd Stadium | inline | L7 | 1 |
+| 35 | RE7 RT / Exoprimal beta / Ghost Trick | inline | L7 | 1 |
+| 36 | SF6 beta | Open | — | — |
+| 40 | Exoprimal retail | Open | — | — |
+| 143221013 | RE4 | inline | L7 | 256 |
+| 143221104 | RE8 Apple | Open | — | — |
+| 143230113 | SF6 | inline | L7 | 256 |
+| 190820018 | RE3 / Resistance | legacy | L7 | 1 |
+| 231106777 | Kunitsu-Gami | inline | L7 | 256 |
+| 240606151 | Dead Rising Deluxe Remaster | inline | L7 | 1 |
+| 240701001 | O2 / MHWilds beta | inline | L7 | 256 |
+| 241101895 | SF6 update | inline | L7 | 256 |
+| 241106027 | Monster Hunter Wilds | stored | L7 | 256 |
+| 250813143 | RE9 / Pragmata demo | stored | L7 | 256 |
+| 251111100 | MHST3 / Pragmata / Onimusha WotS | inline or stored | L7 | 256 |
+| 251211553 | DD2 updated | inline | L7 | 256 |
+| 691230823 | RE4 Mac / Ghost Trick Android | Open | — | — |
+| 719230324 | Apollo Justice | Open | — | — |
+| 760230703 | DD2 original / RE:Verse (conflicting profile labels) | inline | L7 | 1 |
+
+## Read, edit and create
+
+The [document API](../../include/reclone/render/tex_document.hpp) and [CLI](../development/CLI.md#texture-documents) operate on complete encoded levels. A replacement has the original tight size. Creation builds one image with a single mip and zero flags from a tight DXGI payload. BC inputs must already be encoded. New and replaced RGBA16F levels require finite channels. Unchanged bytes can still be preserved in copies.
+
+- All profiles support the tight 2D BC1, BC4 and BC7 subset with DXGI 71, 72, 80, 98 and 99. The 15 added versions require a single image, depth 1 and zero flags. TEX.10 and .11 retain flags 0 or 1.
+- Modern profiles also support RGBA8, RGBA8 sRGB, RG8, R8 and BC5 with DXGI 28, 29, 49, 61 and 83. TEX.190820018 additionally supports 28 and 29 over the legacy BC set. TEX.34 and .190820018 retain [their existing HDR, array, cube and volume restrictions](../development/RE2_TEXTURES.md#editable-legacy-texture-documents).
+- For 256-byte profiles, each row pitch must be tight or rounded up to the next multiple of 256. Existing per-row padding survives edits, including nonzero bytes. Newly created padding is zero. Only logical bytes reach the block and pixel decoders.
+- Limits are 4096 per 2D axis, 13 mips within the dimension chain, and 128 MiB total encoded bytes including both directories. Validate all extents and pitches before copying any mip.
+
+## Layout evidence
+
+The [REasy profiles](../../third_party/references/asset_formats/file_handlers/tex/profiles.py) define the 19 versions and nine pitch-aligned profiles. [REasy authoring](../../third_party/references/asset_formats/file_handlers/tex/authoring.py) and [the reader](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py) describe pitches, reserved fields and raw stored records. [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs) distinguishes both storage forms for .251111100. That version requires an explicit layout. The DD2 and RE:Verse labels for .760230703 disagree. Use the inline layout without claiming either game. Of these two sources, only REasy lists .143230113, .231106777 and .241101895.
+
+Legacy headers are 32 bytes with mip count then image count. Modern headers are 40 bytes with image count followed by 16 times the mip count. The low nibble of the second byte must be zero to satisfy both count encodings. Each descriptor holds a 64-bit virtual offset, 32-bit pitch and 32-bit slice size. Inline bytes start immediately after these descriptors.
+
+For stored profiles the first virtual offset still equals 40 + 16 times the record count. An additional directory of 8 bytes per record holds the raw stored size and offset relative to the physical payload. Require exact raw lengths and contiguous offsets starting at zero. Reject a physical chunk beginning with the GDeflate marker `04 FB`, even at equal size. This conservative rule may exclude a raw chunk that happens to begin with the marker.
+
+## Limits
+
+The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.
+
+## Streaming and compression gates
+
+Validate every overlapping resident mip before joining companions. Normal maps may differ. Check each raw or compressed mip independently. Compressed chunks and GDeflate remain research. Check the 04 FB marker, u16 tile count, flags, 64 KiB tile profile and the special first entry containing final tile size. Validate the entire table before allocating. Reject unsupported size indices, nonmonotone offsets, overruns, multiplication overflow and oversized output. Interpret a zero final size only where defined. Pass actual remaining capacity to the last tile. Verify exact decompressed byte count and pitch alignment, including any 256-byte rule, and fail cleanly. The Rust notes are static observations. No crash was reproduced.

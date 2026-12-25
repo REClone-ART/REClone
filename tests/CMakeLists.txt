@@ -280,7 +280,15 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
                 --cli "$<TARGET_FILE:reclone_cli>")
 endif()
 
+add_executable(reclone_tex_profiles_tests render/tex_profiles.cpp)
+target_link_libraries(reclone_tex_profiles_tests PRIVATE reclone_core)
+add_test(NAME reclone_tex_profiles_tests COMMAND reclone_tex_profiles_tests)
+
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_tex_profiles_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_profiles.py"
+                "$<TARGET_FILE:reclone_cli>")
+    set_tests_properties(reclone_tex_profiles_cli_tests PROPERTIES TIMEOUT 180)
     add_test(NAME reclone_tex_document_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_document.py"
                 "$<TARGET_FILE:reclone_cli>")
@@ -313,3 +321,19 @@ endif()
 add_executable(reclone_character_tests render/character_tests.cpp)
 target_link_libraries(reclone_character_tests PRIVATE reclone_core)
 add_test(NAME reclone_character_tests COMMAND reclone_character_tests)
+
+if(Python3_Interpreter_FOUND)
+    add_executable(reclone_dmc5_static_tests render/dmc5_static.cpp)
+    target_link_libraries(reclone_dmc5_static_tests PRIVATE reclone_core)
+    target_compile_features(reclone_dmc5_static_tests PRIVATE cxx_std_20)
+    add_test(NAME reclone_dmc5_static_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/dmc5_static.py"
+            "$<TARGET_FILE:reclone_dmc5_static_tests>")
+    set_tests_properties(reclone_dmc5_static_tests PROPERTIES TIMEOUT 120)
+    if(TARGET reclone_cli)
+        add_test(NAME reclone_dmc5_cli_tests
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/dmc5_cli.py"
+                "$<TARGET_FILE:reclone_cli>")
+        set_tests_properties(reclone_dmc5_cli_tests PROPERTIES TIMEOUT 120)
+    endif()
+endif()

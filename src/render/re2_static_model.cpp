@@ -1,5 +1,6 @@
 #include "reclone/render/re2_static_model.hpp"
 #include "mesh_streams.hpp"
+#include "reclone/core/binary_writer.hpp"
 #include "reclone/resource/game_profile.hpp"
 #include "reclone/resource/format_versions.hpp"
 #include "reclone/resource/path.hpp"
@@ -16,10 +17,17 @@ namespace
 {
 using namespace mesh_detail;
 
+constexpr StaticLayout layouts[] = {
+    {StaticProfile::Re2Legacy, 1808312334, 10, "re2"},
+    {StaticProfile::Re3Legacy, 1902042334, 13, "re3"},
+    {StaticProfile::Dmc5Legacy, 1808282334, 10, "dmc5"},
+};
+
 std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix, std::string_view game)
 {
     auto path = resource::normalize_path(label(bytes, offset, true),
-                                         game == "re2" ? resource::PathRoot::X64 : resource::PathRoot::Stm);
+                                         (game == "re2" || game == "dmc5") ?
+                                             resource::PathRoot::X64 : resource::PathRoot::Stm);
     if (suffix == ".tex" && path.ends_with(".rtex")) suffix = ".rtex";
     require(path.ends_with(suffix), "Unexpected material resource extension.");
     const auto version = resource::format_version(game, suffix.substr(1));
@@ -28,11 +36,11 @@ std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suf
     return path;
 }
 
-std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version)
+std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
+                                           std::string_view game)
 {
     const bool rt = version == 21;
     const bool re3 = version >= 13;
-    const auto game = rt ? "re3rt" : re3 ? "re3" : "re2";
     const auto texture_stride = re3 ? 32u : 24u;
     const auto material_stride = rt ? 80u : 64u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
@@ -169,16 +177,35 @@ std::vector<StaticMaterial> in_mesh_order(std::vector<StaticMaterial> materials,
 }
 } // namespace
 
+const StaticLayout& static_layout(StaticProfile profile)
+{
+    for (const auto& entry : layouts)
+        if (entry.profile == profile) return entry;
+    throw std::runtime_error("Unsupported static model profile.");
+}
+
+StaticProfile static_profile(std::uint32_t mesh_suffix, std::uint32_t mdf_suffix)
+{
+    const StaticLayout* match = nullptr;
+    for (const auto& entry : layouts)
+    {
+        if (entry.mesh != mesh_suffix || entry.mdf != mdf_suffix) continue;
+        require(!match, "Ambiguous static MESH/MDF2 pair.");
+        match = &entry;
+    }
+    require(match != nullptr, "Unsupported static MESH/MDF2 pair.");
+    return match->profile;
+}
+
 std::vector<StaticMaterial> read_legacy_materials(Bytes bytes, StaticProfile profile)
 {
-    require(profile == StaticProfile::Re3Legacy || profile == StaticProfile::Re2Legacy,
-            "Unsupported material profile.");
-    return read_materials(bytes, profile == StaticProfile::Re3Legacy ? 13 : 10);
+    const auto& entry = static_layout(profile);
+    return read_materials(bytes, entry.mdf, entry.game);
 }
 
 std::vector<StaticMaterial> read_re3_rt_materials(Bytes bytes, std::span<const std::string> mesh_slots)
 {
-    auto rows = read_materials(bytes, 21);
+    auto rows = read_materials(bytes, 21, "re3rt");
     if (mesh_slots.empty()) return rows;
     return in_mesh_order(std::move(rows), mesh_slots);
 }
@@ -258,10 +285,10 @@ void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
 
 Re2StaticModel read_legacy_static_model(Bytes mesh, Bytes mdf, StaticProfile profile)
 {
-    const bool re3 = profile == StaticProfile::Re3Legacy;
+    const auto& entry = static_layout(profile);
     require(mesh.size() <= 128u * 1024 * 1024 && mdf.size() <= 16u * 1024 * 1024,
             "Static model exceeds inspection budget.");
-    (void)resource::read_legacy_render_header("mesh", re3 ? 1902042334 : 1808312334, mesh, mesh.size());
+    (void)resource::read_legacy_render_header("mesh", entry.mesh, mesh, mesh.size());
     auto header = section(mesh, 16, 120);
     require(header.read_u16() == 0, "Unsupported mesh flags.");
     const auto names = header.read_u16();
@@ -301,6 +328,37 @@ Re2StaticModel read_legacy_static_model(Bytes mesh, Bytes mdf, StaticProfile pro
     require(reader.indices.eof() && model.draws.size() == draws, "Unaccounted draw or index data.");
     read_vertices(model, mesh, geometry, reader.vertices, minimum, maximum);
     return model;
+}
+
+std::vector<std::byte> write_dmc5_static_indices(
+    Bytes mesh, std::uint32_t mesh_suffix, Bytes mdf, std::uint32_t mdf_suffix,
+    std::span<const std::uint16_t> indices)
+{
+    const auto profile = static_profile(mesh_suffix, mdf_suffix);
+    require(profile == StaticProfile::Dmc5Legacy, "Index editing requires the DMC5 pair.");
+    std::vector<std::byte> result;
+    {
+        const auto model = read_legacy_static_model(mesh, mdf, profile);
+        require(indices.size() == model.indices.size(), "Index count must stay fixed.");
+        const auto offset = section(mesh, 80, 8).read_u64();
+        const auto geometry = buffers(mesh, offset, model.has_uv1 ? 4u : 3u);
+        result.assign(mesh.begin(), mesh.end());
+        core::BinaryWriter writer(std::span<std::byte>(result).subspan(
+            static_cast<std::size_t>(geometry.indices), geometry.index_bytes));
+        for (const auto& draw : model.draws)
+        {
+            for (const auto index : indices.subspan(draw.first_index, draw.index_count))
+            {
+                require(index < draw.vertex_count, "Replacement index outside draw.");
+                writer.write_u16(index);
+            }
+            if (draw.index_count % 2) writer.skip(2);
+        }
+        require(writer.eof(), "Incomplete index rewrite.");
+    }
+    const auto check = read_legacy_static_model(result, mdf, profile);
+    require(std::ranges::equal(check.indices, indices), "Index verification failed.");
+    return result;
 }
 
 std::vector<StaticMaterial> read_re2_materials(Bytes mdf)

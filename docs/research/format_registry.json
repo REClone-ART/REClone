@@ -1,0 +1,2561 @@
+{
+  "baseline": "43f4d5d4b541768dcd9b56ed0479bf6a1691b86a",
+  "scope": "Selected operations by suffix after the DMC5 and TEX changes. Historical E3 is limited to the named subsets in COMPATIBILITY.md. See NATIVE_IMPLEMENTATION_COVERAGE.md. Null means no claim.",
+  "candidates": [
+    {
+      "kind": "mesh",
+      "suffix": 31,
+      "association": "RE7 demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 32,
+      "association": "RE7",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        352921600
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 1808282334,
+      "association": "DMC5",
+      "baseline": "header_only",
+      "header_bytes": 136,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "DMC5 static one LOD, index edits only",
+      "api": "read_legacy_static_model / write_dmc5_static_indices",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false
+      },
+      "internal_candidates": [
+        386270720
+      ],
+      "cli": [
+        "asset inspect --profile dmc5",
+        "asset set-triangle --profile dmc5"
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 1808312334,
+      "association": "RE2 legacy",
+      "baseline": "partial_reader",
+      "header_bytes": 136,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L4",
+      "scope": "RE2 static and skinned",
+      "api": "read_legacy_static_model / read_skinned_model",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": true,
+        "gpu": null,
+        "animation": true,
+        "runtime": null,
+        "original": true
+      },
+      "internal_candidates": [
+        386270720
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 1902042334,
+      "association": "RE3 legacy / Resistance",
+      "baseline": "partial_reader",
+      "header_bytes": 136,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L5",
+      "scope": "RE3 legacy only, internal 386270720",
+      "api": "read_legacy_static_model / read_skinned_model",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true
+      },
+      "internal_candidates": [
+        21011200,
+        386270720
+      ],
+      "exception": "Private comparison covers the RE3 legacy layout only. No Resistance or build-wide claim."
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2005268288,
+      "association": "Ghosts 'n Goblins Resurrection",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2008058288,
+      "association": "Monster Hunter Rise original",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2010098288,
+      "association": "Capcom Arcade Stadium",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2010231143,
+      "association": "RE:Verse beta / RE8 PS5 demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2101050001,
+      "association": "RE8",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        2020091500
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2102020001,
+      "association": "RE:Verse retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2109108288,
+      "association": "RE2 RT / RE3 RT",
+      "baseline": "partial_reader",
+      "header_bytes": 128,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L5",
+      "scope": "RT single-LOD skinned subset, mixed files",
+      "api": "read_skinned_model",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": true,
+        "gpu": null,
+        "animation": true,
+        "runtime": null,
+        "original": true
+      },
+      "current_original_check": "6 XYZ and index comparisons, 4 more headers",
+      "internal_candidates": [
+        21041600
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2109148288,
+      "association": "Monster Hunter Rise Sunbreak",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        21041600,
+        21061800,
+        21091000
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 2110272984,
+      "association": "Capcom Arcade 2nd Stadium",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 220128762,
+      "association": "RE7 RT",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        21041600
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 220301866,
+      "association": "Exoprimal beta",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 220622606,
+      "association": "Ghost Trick PC/console",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 220721329,
+      "association": "SF6 beta / RE8 Apple",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 220907984,
+      "association": "Exoprimal retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 221108797,
+      "association": "RE4",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        220822879
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 230110883,
+      "association": "SF6",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        220705151,
+        230403828
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 230612127,
+      "association": "Apollo Justice",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 230727984,
+      "association": "Ghost Trick Android",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 230914984,
+      "association": "RE4 Mac",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 231011879,
+      "association": "DD2 original",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        230517984
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 240306278,
+      "association": "Kunitsu-Gami",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        230727984
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 240423143,
+      "association": "DD2 historical update",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        230517984
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 240424828,
+      "association": "Dead Rising Deluxe Remaster",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 240820143,
+      "association": "Monster Hunter Wilds beta",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": []
+    },
+    {
+      "kind": "mesh",
+      "suffix": 240827123,
+      "association": "O2 upstream identifier",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        240704828,
+        240827123
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 241111606,
+      "association": "Monster Hunter Wilds",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        240704828
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 250604100,
+      "association": "Monster Hunter Stories 3",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        250203152
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 250925211,
+      "association": "RE9 / Pragmata demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        250707828,
+        250904410
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 251121828,
+      "association": "Pragmata retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        250707828
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 251215606,
+      "association": "Onimusha WotS demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        250203152
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 260209350,
+      "association": "Onimusha WotS retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        250203152
+      ]
+    },
+    {
+      "kind": "mesh",
+      "suffix": 260421070,
+      "association": "DD2 updated",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "internal_candidates": [
+        251205828
+      ]
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 5,
+      "association": "RE7 demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 6,
+      "association": "RE7",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 10,
+      "association": "RE2 / DMC5",
+      "baseline": "partial_reader",
+      "header_bytes": 16,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L4",
+      "scope": "RE2 and synthetic DMC5, explicit game",
+      "api": "read_legacy_materials",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true
+      },
+      "exception": "E3 applies only to RE2. DMC5 material mapping has E2 and E4 synthetic evidence.",
+      "dmc5_cli": [
+        "asset materials --profile dmc5",
+        "asset inspect --profile dmc5"
+      ]
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 13,
+      "association": "RE3 / Resistance",
+      "baseline": "partial_reader",
+      "header_bytes": 16,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L5",
+      "scope": "RE3 legacy",
+      "api": "read_legacy_materials",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true
+      },
+      "exception": "Private comparison covers the RE3 legacy layout only. No Resistance or build-wide claim."
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 16,
+      "association": "Ghosts 'n Goblins Resurrection",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 19,
+      "association": "RE8 / MHRise / RE:Verse variants / Arcade Stadium",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 20,
+      "association": "RE:Verse PC",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 21,
+      "association": "RE2 RT / RE3 RT / RE7 RT",
+      "baseline": "partial_reader",
+      "header_bytes": 16,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L5",
+      "scope": "RT empty GPBF",
+      "api": "read_re3_rt_materials",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true
+      },
+      "current_original_check": "17 descriptor count comparisons"
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 23,
+      "association": "MHRise Sunbreak",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 24,
+      "association": "Arcade 2nd Stadium",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 30,
+      "association": "Exoprimal beta",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 31,
+      "association": "SF6 / Exoprimal / Ghost Trick / RE8 Apple",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 32,
+      "association": "RE4",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 37,
+      "association": "Apollo Justice",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 40,
+      "association": "DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 45,
+      "association": "Monster Hunter Wilds",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 46,
+      "association": "O2",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 49,
+      "association": "Monster Hunter Stories 3",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 50,
+      "association": "Onimusha WotS",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 51,
+      "association": "RE9 / Pragmata / DD2 updated / Onimusha WotS",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "level": "L1",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      }
+    },
+    {
+      "kind": "tex",
+      "suffix": 6,
+      "association": "RE7 demo",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 8,
+      "association": "RE7",
+      "baseline": "unsupported",
+      "header_bytes": 32,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Tight 2D BC1/4/7, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "legacy",
+      "native_storage": [
+        "legacy"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 10,
+      "association": "RE2",
+      "baseline": "partial_reader",
+      "header_bytes": 32,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "RE2 tight BC1/4/7",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": true,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "legacy",
+      "native_storage": [
+        "legacy"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 11,
+      "association": "DMC5",
+      "baseline": "header_only",
+      "header_bytes": 32,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "DMC5 tight 2D BC1/4/7",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "legacy",
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level"
+      ],
+      "native_storage": [
+        "legacy"
+      ],
+      "row_alignment": 1
+    },
+    {
+      "kind": "tex",
+      "suffix": 25,
+      "association": "Ghosts 'n Goblins Resurrection",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 28,
+      "association": "MHRise",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 30,
+      "association": "RE8 / RE:Verse beta / Arcade Stadium",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 31,
+      "association": "RE:Verse retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 34,
+      "association": "RE2 RT / RE3 RT / Sunbreak demo / Arcade 2nd Stadium",
+      "baseline": "partial_reader",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "RT tight subset",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true,
+        "editing": true,
+        "creation": true
+      },
+      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations",
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8",
+        "tex pair"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 35,
+      "association": "RE7 RT / Exoprimal beta / Ghost Trick",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 36,
+      "association": "SF6 beta",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 40,
+      "association": "Exoprimal retail",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 143221013,
+      "association": "RE4",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 143221104,
+      "association": "RE8 Apple",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 143230113,
+      "association": "SF6",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 190820018,
+      "association": "RE3 / Resistance",
+      "baseline": "partial_reader",
+      "header_bytes": 32,
+      "evidence": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "RE3 documented tight subset",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": true,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "legacy",
+      "current_original_check": "20 RE3 legacy files, 133 mips, exact copies, single-block edits and single-mip creations",
+      "native_storage": [
+        "legacy"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 231106777,
+      "association": "Kunitsu-Gami",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 240606151,
+      "association": "Dead Rising Deluxe Remaster",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 240701001,
+      "association": "O2 / MHWilds beta",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 241101895,
+      "association": "SF6 update",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 241106027,
+      "association": "Monster Hunter Wilds",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image raw stored 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "stored",
+      "native_storage": [
+        "stored"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 250813143,
+      "association": "RE9 / Pragmata demo",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image raw stored 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "stored",
+      "native_storage": [
+        "stored"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 251111100,
+      "association": "MHST3 / Pragmata / Onimusha WotS",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Explicit inline or raw stored 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "stored",
+      "native_storage": [
+        "inline",
+        "stored"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 251211553,
+      "association": "DD2 updated",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 256,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    },
+    {
+      "kind": "tex",
+      "suffix": 691230823,
+      "association": "RE4 Mac / Ghost Trick Android",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 719230324,
+      "association": "Apollo Justice",
+      "baseline": "unsupported",
+      "header_bytes": 0,
+      "evidence": [
+        "E1"
+      ],
+      "level": "L0",
+      "scope": "No native reader established",
+      "api": null,
+      "flags": {
+        "inspection": false,
+        "reading": false,
+        "writing": null,
+        "lossless": null,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": null
+      },
+      "reasy_storage": null
+    },
+    {
+      "kind": "tex",
+      "suffix": 760230703,
+      "association": "DD2 original / RE:Verse (conflicting profile labels)",
+      "baseline": "unsupported",
+      "header_bytes": 40,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L7",
+      "scope": "Single-image inline 2D, flags 0",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": true,
+        "lossless": true,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false,
+        "editing": true,
+        "creation": true
+      },
+      "reasy_storage": "inline",
+      "native_storage": [
+        "inline"
+      ],
+      "row_alignment": 1,
+      "cli": [
+        "tex inspect",
+        "tex copy",
+        "tex replace",
+        "tex create-level",
+        "tex create-rgba8"
+      ]
+    }
+  ]
+}

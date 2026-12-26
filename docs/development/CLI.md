@@ -43,11 +43,21 @@ reclone metadata render --game RE3 --pass ADeferredSkinning
 
 See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions and game-specific behavior, enum and timeline lookups.
 
-### Edit an RE3 legacy material parameter
+### Edit a legacy material parameter
 
-List the file's material and property names first. The example uses a generated material named `Steel` and the third component of `Tint`.
+Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.
+
+| Profile | Input and output suffix | Validation |
+|---|---|---|
+| `re2-legacy` | `.mdf2.10` | Generated and original files |
+| `dmc5` | `.mdf2.10` | Generated files only |
+| `re3-legacy` | `.mdf2.13` | Generated and original files |
 
 ```sh
+reclone asset materials source.mdf2.10 --profile re2-legacy
+reclone asset set-parameter source.mdf2.10 --profile re2-legacy --material Steel --property Tint --component 2 --value 0.375 --output edited.mdf2.10
+reclone asset materials edited.mdf2.10 --profile re2-legacy
+
 reclone asset materials source.mdf2.13 --profile re3-legacy
 reclone asset set-parameter source.mdf2.13 --profile re3-legacy --material Steel --property Tint --component 2 --value 0.375 --output edited.mdf2.13
 reclone asset materials edited.mdf2.13 --profile re3-legacy
@@ -55,7 +65,7 @@ reclone asset materials edited.mdf2.13 --profile re3-legacy
 
 Use the option order shown, exact case-sensitive names and a zero-based component. Enter a finite float with a decimal point or exponent as needed. The command stages a new file, compares every byte with the encoded result and verifies the selected float after reopening. Existing destinations are protected. Choose a trusted output directory with hard-link support.
 
-Only the selected four bytes may change. The [layout checks](../research/MDF2_LAYOUT_REGISTRY.md#re3-legacy-property-edits) reject overlapping parameters, including overlaps in a different material. The command cannot add properties, resize the file or change its profile.
+Only the selected four bytes may change. Reusing the exact float preserves the entire input, including signed zero. The [layout checks](../research/MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) reject inconsistent descriptor counts and overlapping parameters, even in a different material. The command cannot add properties, resize the file or change its profile. Keep Resistance and RT materials outside this edit path.
 
 ### Texture documents
 
@@ -82,6 +92,7 @@ Use the explicit `dmc5` profile for a single ordinary static LOD with one or two
 
 ```bash
 reclone asset materials sample.mdf2.10 --profile dmc5
+reclone asset set-parameter sample.mdf2.10 --profile dmc5 --material Steel --property Tint --component 1 --value 0.5 --output changed.mdf2.10
 reclone asset inspect sample.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --vertex 0 --triangle 0
 reclone asset set-triangle sample.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --triangle 0 --indices 0 2 1 --output changed.mesh.1808282334
 reclone asset inspect changed.mesh.1808282334 --material sample.mdf2.10 --profile dmc5 --triangle 0
@@ -94,7 +105,7 @@ Triangle numbers start at zero across the unpadded index stream. Read the select
 
 The materials command returns file order. Inspection binds material names in mesh order. The `listed` field is null when the optional DMC5 name list is absent. If the list is installed, REClone verifies it and returns a membership map. A listed name does not establish that the referenced resource is present on disk. A damaged installed list is an error.
 
-TEX.11 currently accepts tight 2D single-image BC1, BC4 and BC7 levels. Replacement takes an encoded level of the same size. Existing output paths, different suffixes and DMC5 streaming pairs are rejected. DMC5 skeletons, mounting via `--x64`, rendering, and an MDF2 writer remain out of scope. See [the layout registry](../research/MESH_LAYOUT_REGISTRY.md) and [the acceptance checks](../research/ORIGINAL_BINARY_VALIDATION.md).
+TEX.11 currently accepts tight 2D single-image BC1, BC4 and BC7 levels. Replacement takes an encoded level of the same size. Existing output paths, different suffixes and DMC5 streaming pairs are rejected. The [material editor](#edit-a-legacy-material-parameter) supports existing float components. DMC5 skeletons, mounting via `--x64`, rendering and new MDF2 documents remain out of scope. See [the layout registry](../research/MESH_LAYOUT_REGISTRY.md) and [the acceptance checks](../research/ORIGINAL_BINARY_VALIDATION.md).
 
 ### Inspect a scene
 

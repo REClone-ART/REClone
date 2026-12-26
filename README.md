@@ -40,7 +40,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
 | Check DMC5 static assets | Inspect MESH.1808282334 with MDF2.10, edit one triangle in a new file and check TEX.11 on synthetic fixtures | [DMC5 CLI](docs/development/CLI.md#dmc5-static-models) |
-| Edit an RE3 legacy material | Set one named MDF2.13 property component in a new file and verify the result | [Material edits](docs/development/CLI.md#edit-an-re3-legacy-material-parameter) |
+| Edit legacy material properties | Change one float on a verified copy of RE2 MDF2.10 or RE3 MDF2.13. DMC5 MDF2.10 has generated tests. | [Material edits](docs/development/CLI.md#edit-a-legacy-material-parameter) |
 | Read, edit and create TEX | Inspect 19 versioned subsets, preserve row padding, replace an encoded level or build a single-mip texture | [Commands](docs/development/CLI.md#texture-documents) · [Limits](docs/research/TEX_LAYOUT_REGISTRY.md) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |

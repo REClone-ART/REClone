@@ -1,6 +1,6 @@
 {
   "baseline": "43f4d5d4b541768dcd9b56ed0479bf6a1691b86a",
-  "scope": "Selected operations by suffix after the DMC5 and TEX changes. Historical E3 is limited to the named subsets in COMPATIBILITY.md. See NATIVE_IMPLEMENTATION_COVERAGE.md. Null means no claim.",
+  "scope": "Selected operations by suffix after the DMC5, TEX and legacy MDF2 changes. Historical E3 is limited to the named subsets in COMPATIBILITY.md. See NATIVE_IMPLEMENTATION_COVERAGE.md. Null means no claim.",
   "candidates": [
     {
       "kind": "mesh",
@@ -1109,25 +1109,32 @@
         "E3",
         "E4"
       ],
-      "level": "L4",
-      "scope": "RE2 and synthetic DMC5, explicit game",
-      "api": "read_legacy_materials",
+      "level": "L7",
+      "scope": "RE2 and generated DMC5, one existing float component",
+      "api": "read_legacy_materials / write_legacy_mdf2_parameter",
       "flags": {
         "inspection": true,
         "reading": true,
-        "writing": null,
-        "lossless": null,
+        "writing": true,
+        "lossless": true,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": true
+        "original": true,
+        "editing": true,
+        "creation": false
       },
-      "exception": "E3 applies only to RE2. DMC5 material mapping has E2 and E4 synthetic evidence.",
+      "exception": "E3 applies only to RE2. DMC5 material mapping and edits have E2 and E4 synthetic evidence.",
       "dmc5_cli": [
         "asset materials --profile dmc5",
-        "asset inspect --profile dmc5"
+        "asset inspect --profile dmc5",
+        "asset set-parameter --profile dmc5"
+      ],
+      "cli": [
+        "asset materials --profile re2-legacy",
+        "asset set-parameter --profile re2-legacy"
       ]
     },
     {
@@ -1144,7 +1151,7 @@
       ],
       "level": "L7",
       "scope": "RE3 legacy, one existing float component",
-      "api": "read_legacy_materials / write_re3_mdf2_parameter",
+      "api": "read_legacy_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter",
       "flags": {
         "inspection": true,
         "reading": true,

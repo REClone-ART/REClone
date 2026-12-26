@@ -2,29 +2,32 @@
 
 ## Current task
 
-**25 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
+**26 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
 
 ### Check the checkout first
 
-Compare the current main SHA, open pull requests and CI jobs before starting work. The baseline [43f4d5d](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) passed [CI run 153](https://github.com/REClone-ART/REClone/actions/runs/51743116798) with 39 CTest targets on each of Ubuntu and Windows. That run covers the baseline only. If `tests/cli/tex_profiles.py` and `tests/cli/dmc5_cli.py` are already here, use the checked-out code and skip older review patches. Verify the current revision independently.
+Check main, open PRs and CI before resuming. [PR 60](https://github.com/REClone-ART/REClone/pull/60) merged as [ea8e6ba](https://github.com/REClone-ART/REClone/commit/ea8e6baaf3772766ce270cfe50c31d5d23e18baa). Its Windows and Ubuntu builds each passed 43 targets and both RSZ workflows passed. The [legacy material implementation](https://github.com/REClone-ART/REClone/commit/d66f7181f5f7124bcc297547cb0d6a80436a56b3) includes the recovered MDF2.13 checkpoint, a packed-value alignment fix and explicit MDF2.10 profiles. Check for `write_legacy_mdf2_parameter` and both CLI test files before resuming. Do not reapply earlier patches.
 
 | Area | Implemented and tested scope |
 |---|---|
-| DMC5 | [Generated fixtures](docs/development/CLI.md#dmc5-static-models) cover static MESH.1808282334, same-size triangle edits, read-only MDF2.10 and TEX.11. Keep skeletons, streaming, rendering and game execution open. |
+| DMC5 | [Generated fixtures](docs/development/CLI.md#dmc5-static-models) cover static MESH.1808282334, same-size triangle edits, MDF2.10 property edits and TEX.11. Keep skeletons, streaming, rendering and game execution open. |
 | TEX | [19 suffixes and 20 storage routes](docs/research/TEX_LAYOUT_REGISTRY.md) support scoped read, byte-identical copy, level replacement and single-mip creation. TEX.251111100 requires a storage choice. Eight candidate suffixes and compressed stored chunks remain open. |
 | Original comparisons | [36 textures and 247 mip levels](docs/research/ORIGINAL_BINARY_VALIDATION.md#texture-operations) across the RE3 legacy and mixed RT sets. All copies, localized edits and single-mip outputs matched the expected bytes. Exact game builds remain unverified. |
-| Local verification | Linux Release passed 43 CTest targets and 212 Python tool tests. Six focused suites passed under ASan and UBSan with leak detection disabled. Follow the current pull request for its own CI results. |
+| MDF2.10 and .13 | [Change one float](docs/development/CLI.md#edit-a-legacy-material-parameter) in a new copy. Shared .10 bytes require an explicit RE2 or DMC5 profile. Use .13 only with RE3 legacy. |
+| Original material comparisons | [Five RE2 and eight RE3 files](docs/research/ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) covered 8,183 components. All no-ops, single-word edits and restores matched. The CLI passed 39 output and 39 rejection checks. Keep Resistance, creation and game execution open. |
+
+Local Release verification passed all 46 CTest targets and 212 Python tests. The six focused static model and material suites passed under GCC AddressSanitizer and UndefinedBehaviorSanitizer with leak detection disabled. Both material CLI suites and the original file checks passed with the installed executable. Check GitHub results on the PR head separately.
 
 ### Next implementation
 
-Start with **RE3 legacy MDF2.13 property editing**. Use the existing material reader and an independent table walk. Add a fixed-width edit for one named material, property and float component. Reject ambiguous names, overlapping spans, invalid indices and nonfinite values. Write a new file, reopen it and verify that only the requested four-byte field can change. Exercise generated controls before using matching private RE3 inputs. Keep resource paths and hashes intact.
+Evaluate the [MDF2.21 empty GPBF subset](docs/development/RE3_RT_MODELS.md#material-binding) for the same single-component operation. This route remains read-only. Start with generated 80-byte rows, 32-byte textures and 24-byte property descriptors. Verify the shared empty GPBF cursor, alias rejection, exact copies, edits and restores. Require an explicit RT profile and independent original comparisons before claiming game coverage. Keep nonempty GPBF and new material documents separate.
 
 Leave the nine texture filename matches unresolved until exact normalized paths match. Do not bind by basename. Track the separate RE2 RT comparison and Resistance attribution independently. Use the [84-entry registry](docs/research/MASTER_FORMAT_REGISTRY.md), [native coverage](docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md) and [repository instructions](AGENTS.md).
 
 After a [Release build](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
 
 ```sh
-ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(tex_.*|dmc5_.*|skeleton)_tests$'
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf1[03]_edit.*|static_model|tex_.*|dmc5_.*|skeleton)_tests$'
 ```
 
 For the full local checks run `python3 .agents/skills/reclone-quality-security/scripts/verify.py --root .`. Keep all proprietary inputs, sample hashes, local paths and temporary outputs private.

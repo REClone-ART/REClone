@@ -665,11 +665,31 @@ void set_triangle(std::span<const std::byte> mesh, std::span<const std::byte> md
     std::cout << Json{{"profile", layout.game}, {"triangle", triangle}, {"reopened", true}}.dump(2) << '\n';
 }
 
+void set_parameter(std::span<const std::byte> source, const render::StaticLayout& layout,
+                   const std::string& material, const std::string& property, unsigned component, float value,
+                   const std::filesystem::path& destination)
+{
+    const auto suffix = ".mdf2." + std::to_string(layout.mdf);
+    if (!destination.filename().string().ends_with(suffix))
+        throw std::runtime_error("Expected a new output file ending in " + suffix);
+    const auto encoded = render::write_legacy_mdf2_parameter(
+        source, layout.mdf, layout.profile, material, property, component, value);
+    publish_asset(destination, encoded, [&](auto file) {
+        const auto rows = render::read_legacy_materials(file, layout.profile);
+        const auto row = std::ranges::find(rows, material, &render::StaticMaterial::name);
+        if (row == rows.end() ||
+            std::bit_cast<std::uint32_t>(row->parameters.at(property).at(component)) !=
+                std::bit_cast<std::uint32_t>(value))
+            throw std::runtime_error("Staged MDF parameter differs.");
+    });
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
                  "--profile <re2-legacy|re3-legacy|dmc5> [--vertex N] [--x64 DIR (RE2)] [--triangle N (DMC5)]\n"
                  "       reclone asset set-triangle MESH --material MDF --profile dmc5 --triangle N --indices I J K --output NEW_MESH\n"
+                 "       reclone asset set-parameter MDF --profile <re2-legacy|re3-legacy|dmc5> --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
@@ -963,7 +983,16 @@ int handle_asset_command(int argc, char* argv[])
     }
     const bool edit = argc >= 3 && std::string_view(argv[2]) == "set-triangle";
     const bool materials = argc >= 3 && std::string_view(argv[2]) == "materials";
-    if (materials)
+    const bool parameter = argc >= 3 && std::string_view(argv[2]) == "set-parameter";
+    if (parameter)
+    {
+        if (argc != 16 || std::string_view(argv[4]) != "--profile" ||
+            std::string_view(argv[6]) != "--material" || std::string_view(argv[8]) != "--property" ||
+            std::string_view(argv[10]) != "--component" || std::string_view(argv[12]) != "--value" ||
+            std::string_view(argv[14]) != "--output")
+            return usage();
+    }
+    else if (materials)
     {
         if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||
             (argc == 8 && !argv[7][0]))
@@ -973,7 +1002,7 @@ int handle_asset_command(int argc, char* argv[])
              std::string_view(argv[4]) != "--material" || std::string_view(argv[6]) != "--profile")
         return usage();
 
-    const std::string_view profile = argv[materials ? 5 : 7];
+    const std::string_view profile = argv[(materials || parameter) ? 5 : 7];
     const bool re3 = profile == "re3-legacy";
     const bool rt = materials && profile == "re3-rt";
     const bool dmc = profile == "dmc5";
@@ -982,12 +1011,21 @@ int handle_asset_command(int argc, char* argv[])
                       re3 ? render::StaticProfile::Re3Legacy : render::StaticProfile::Re2Legacy;
     const auto& layout = render::static_layout(kind);
     const auto suffix = rt ? ".mdf2.21" : ".mdf2." + std::to_string(layout.mdf);
-    if (materials)
+    if (materials || parameter)
     {
         if (argc == 8 && (dmc || re3 || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
             return usage();
         const auto mdf = input(argv[3], suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
+        if (parameter)
+        {
+            const auto component = asset_index(argv[11]);
+            const auto value = real_value(argv[13]);
+            set_parameter(bytes, layout, argv[7], argv[9], component, value, argv[15]);
+            std::cout << Json{{"profile", profile}, {"material", argv[7]}, {"property", argv[9]},
+                               {"component", component}, {"value", value}, {"reopened", true}}.dump(2) << '\n';
+            return 0;
+        }
         const auto rows = rt ? render::read_re3_rt_materials(bytes) : render::read_legacy_materials(bytes, kind);
         Json result = {{"profile", profile}};
         report_materials(result, rows);

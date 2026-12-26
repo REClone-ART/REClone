@@ -12,8 +12,8 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mesh | 1808312334 | partial_reader | RE2 static and skinned | E1, E2, E3, E4 | L4 |
 | mesh | 1902042334 | partial_reader | RE3 legacy only, internal 386270720 | E1, E2, E3, E4 | L5 |
 | mesh | 2109108288 | partial_reader | RT single-LOD skinned subset, mixed files | E1, E2, E3, E4 | L5 |
-| mdf2 | 10 | partial_reader | RE2 and synthetic DMC5, explicit game | E1, E2, E3, E4 | L4 |
-| mdf2 | 13 | partial_reader | RE3 legacy | E1, E2, E3, E4 | L5 |
+| mdf2 | 10 | partial_reader | RE2 and generated DMC5, one existing float component | E1, E2, E3, E4 | L7 |
+| mdf2 | 13 | partial_reader | RE3 legacy, one existing float component | E1, E2, E3, E4 | L7 |
 | mdf2 | 21 | partial_reader | RT empty GPBF | E1, E2, E3, E4 | L5 |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
 | tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
@@ -35,8 +35,10 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | tex | 251211553 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 760230703 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 
+The [legacy MDF2 editor](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) has generated no-op, component edit and reopen tests on both suffixes. [Original edit checks](ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) cover RE2 for .10 and RE3 for .13. DMC5 is generated only. MDF2 creation, Resistance editing and in-game acceptance are open.
+
 All 19 TEX versions have generated read, decoded-pixel, identical copy, replacement, creation and reopen checks. TEX.251111100 has two separate storage routes. [The TEX registry](TEX_LAYOUT_REGISTRY.md) lists DXGI restrictions and unsupported storage. Original evidence for edits and single-mip creation is confined to the [two texture sets](ORIGINAL_BINARY_VALIDATION.md#texture-operations). No complete game profile follows from a common suffix.
 
-The two RE3 legacy L5 entries cover a [private comparison of four pairs](ORIGINAL_BINARY_VALIDATION.md#legacy-re3-layout). Only internal MESH version 386270720 was exercised. The other internal candidate, Resistance and in-game acceptance remain open.
+The RE3 legacy mesh and material entries include a [private comparison of four pairs](ORIGINAL_BINARY_VALIDATION.md#legacy-re3-layout). Only internal MESH version 386270720 was exercised. The other internal candidate, Resistance and in-game acceptance remain open.
 
 Run the reclone_dmc5_static_tests target for the proposed C++ API. The generated inputs cover single and double UV planes, two padded draws, exact and edited serialization, both reference game routes, five TEX formats and invalid inputs. Run reclone_dmc5_cli_tests for the [asset and tex commands](../development/CLI.md#dmc5-static-models). The static and CLI regressions use generated inputs. DMC5 catalog membership has also been checked using the optional pinned Ekey list. Recheck all tests before merging.

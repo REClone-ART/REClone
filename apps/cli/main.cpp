@@ -76,6 +76,7 @@ void print_help()
         << "  reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
         << "  reclone asset materials <file.mdf2.21> --profile re3-rt [--stm DIR]\n"
         << "  reclone asset materials <file.mdf2.13> --profile re3-legacy\n"
+        << "  reclone asset set-parameter MDF --profile <re2-legacy|re3-legacy|dmc5> --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
         << "  reclone asset inspect <file.mesh.1902042334> --material <file.mdf2.13> --profile re3-legacy [--vertex <index>]\n"
         << "  reclone asset materials <file.mdf2.10> --profile dmc5\n"
         << "  reclone asset inspect <file.mesh.1808282334> --material <file.mdf2.10> --profile dmc5 [--vertex N] [--triangle N]\n"

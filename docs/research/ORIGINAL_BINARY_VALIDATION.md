@@ -43,8 +43,30 @@ Four privately supplied MESH.1902042334 and MDF2.13 pairs exercised the RE3 lega
 
 The geometry comparison used a separate little-endian table walk. Position and packed lane bytes, expanded UVs and local index words were compared in memory. Active skin weights summed to 255 at each vertex. Exact build attribution, internal version 21011200, Resistance and original DMC5 data remain unverified.
 
+## RE3 legacy parameter edits
+
+The initial checkpoint below is a separate comparison. Do not add its counts to the expanded study.
+
+After generated checks passed, three RE3 legacy-labelled MDF2.13 files from the earlier four-pair comparison were eligible for editing. The mixed-folder file was excluded. An independent little-endian table walk verified 21 materials, 382 texture bindings, 1,031 properties and 1,832 finite components. It identified 112 bytes of value-block padding.
+
+For each file, check a no-op, change one scalar, then change component 2 of a four-component property in a separate copy. All nine outputs matched the independently expected bytes and reopened. Only the selected four bytes could change. Two edits targeted a property name reused in a different material. All nine invalid material, property or component selections failed without output. All three original hashes were unchanged. This establishes an offline edit for these inputs only. Resistance, in-game execution and new-document creation remain unverified.
+
+## Legacy material property edits
+
+A separate run checked 13 distinct supplied documents. The RE3 set excludes the mixed-folder control. The counts apply to this run only. The game labels come from the supplied extracts. Exact builds and in-game acceptance are unverified.
+
+| Profile | Files | Materials | Texture bindings | Properties | Float components | Value padding in bytes | First value base at 2 mod 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RE2 legacy MDF2.10 | 5 | 32 | 346 | 892 | 1,111 | 116 | 4 |
+| RE3 legacy MDF2.13 | 8 | 88 | 1,499 | 3,979 | 7,072 | 448 | 2 |
+| Total | 13 | 120 | 1,845 | 4,871 | 8,183 | 564 | 6 |
+
+An independent little-endian walk checked material order, names, normalized master and texture references, property values and component offsets. For every component, the native editor reproduced the original on a no-op, changed only the requested four-byte word to the expected bits, then restored the exact original bytes. Six documents needed alignment relative to the value region following the UTF-16LE strings.
+
+The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
+
 ## DMC5 generated tests
 
 Use generated static MESH.1808282334, MDF2.10 and TEX.11 inputs and the explicit DMC5 profile. The optional Ekey dictionary at d22c15314e84eecd31480acfe692092c48043ac0 contains 70,771 x64 paths. Of those, 5,065 end in .mesh.1808282334, 6,031 in .mdf2.10, 19,786 in .tex.11 and 800 in .mmtr.1808168797. This includes 8,440 streaming texture paths. The verified dictionary recognized TEX and MMTR references in a generated material. This establishes path membership only.
 
-The [generated tests](../../tests/cli/dmc5_cli.py) exercise positions, packed planes, indices, material order and references, encoded levels and localized edits. Keep original comparisons, streaming, skinning, rendering and game execution unverified for this profile. Continue with new generated fixtures and pinned references.
+The [MDF2.10 tests](../../tests/cli/mdf10_edit.py) use identical generated material bytes under two explicit profiles and check the distinct TEX and MMTR references after editing. The [static asset tests](../../tests/cli/dmc5_cli.py) exercise positions, packed planes, indices, material order and references, encoded levels and localized edits. Keep original comparisons, streaming, skinning, rendering and game execution unverified for this profile. Continue with new generated fixtures and pinned references.

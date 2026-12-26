@@ -65,7 +65,7 @@ reclone asset materials edited.mdf2.13 --profile re3-legacy
 
 Use the option order shown, exact case-sensitive names and a zero-based component. Enter a finite float with a decimal point or exponent as needed. The command stages a new file, compares every byte with the encoded result and verifies the selected float after reopening. Existing destinations are protected. Choose a trusted output directory with hard-link support.
 
-Only the selected four bytes may change. Reusing the exact float preserves the entire input, including signed zero. The [layout checks](../research/MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) reject inconsistent descriptor counts and overlapping parameters, even in a different material. The command cannot add properties, resize the file or change its profile. Keep Resistance and RT materials outside this edit path.
+Only the selected four bytes may change. Reusing the exact float preserves the entire input, including signed zero. The [layout checks](../research/MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) reject inconsistent descriptor counts and overlapping parameters, even in a different material. The command cannot add properties, resize the file or change its profile. Resistance remains unsupported. For MDF2.21 use the [separate RE3 RT edit route](RE3_RT_MODELS.md#edit-one-rt-material-component).
 
 ### Texture documents
 

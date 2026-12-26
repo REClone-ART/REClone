@@ -161,7 +161,8 @@ class Mdf10Edit(unittest.TestCase):
                          dict(dst=self.src), dict(dst=self.root / "wrong.mdf2.13")):
                 self.write(profile, status=1, **args)
         self.write("re3-legacy", status=1)
-        for profile in ("re3-rt", "re2", "unknown", ""):
+        self.write("re3-rt", status=1)
+        for profile in ("re2-rt", "re2", "unknown", ""):
             self.write(profile, status=2)
         self.dst.write_bytes(b"keep")
         self.write("re2-legacy", status=1)

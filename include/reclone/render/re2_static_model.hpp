@@ -114,6 +114,15 @@ struct StaticLayout
 [[nodiscard]] std::vector<StaticMaterial> read_re3_rt_materials(
     std::span<const std::byte> mdf, std::span<const std::string> mesh_slots = {});
 
+// RE3 RT MDF2.21 with empty GPBF directories. The target uses the exact
+// material and property names, independently of any mesh slot reordering.
+[[nodiscard]] std::vector<std::byte> write_re3_rt_mdf2_parameter(
+    std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
+    std::string_view material, std::string_view property, std::uint32_t component, float value);
+
+// Separate RE2 RT inspection profile. A shared suffix cannot identify the game.
+[[nodiscard]] std::vector<StaticMaterial> read_re2_rt_materials(std::span<const std::byte> mdf);
+
 // MDF2.10 rows in file order. Texture and render-target names are references only.
 [[nodiscard]] std::vector<StaticMaterial> read_re2_materials(std::span<const std::byte> mdf);
 

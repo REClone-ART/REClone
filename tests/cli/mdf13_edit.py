@@ -180,10 +180,10 @@ class Mdf13Edit(unittest.TestCase):
         args = self.command()
         for bad in (args[:-1], args[:-2], args + args[-2:], args[:4] + args[6:8] + args[4:6] + args[8:]):
             self.invoke(bad, 2)
-        for profile in ("re3-rt", "unknown"):
+        for profile in ("re2-rt", "unknown"):
             self.invoke(self.command(profile=profile), 2)
-        # Valid editor profiles, but the input must end in .mdf2.10.
-        for profile in ("re2-legacy", "dmc5"):
+        # Valid editors for other suffixes reject the .13 input.
+        for profile in ("re2-legacy", "dmc5", "re3-rt"):
             self.invoke(self.command(profile=profile), 1)
 
     def test_suffix_and_output_protection(self):

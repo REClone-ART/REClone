@@ -1260,14 +1260,16 @@
         "E3",
         "E4"
       ],
-      "level": "L5",
-      "scope": "RT empty GPBF",
-      "api": "read_re3_rt_materials",
+      "level": "L7",
+      "scope": "RE3 RT, one existing component with empty GPBF. RE2 RT inspection on generated fixtures only.",
+      "api": "read_re3_rt_materials / write_re3_rt_mdf2_parameter / read_re2_rt_materials",
       "flags": {
         "inspection": true,
         "reading": true,
-        "writing": null,
-        "lossless": null,
+        "writing": true,
+        "lossless": true,
+        "editing": true,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
@@ -1275,7 +1277,8 @@
         "runtime": null,
         "original": true
       },
-      "current_original_check": "17 descriptor count comparisons"
+      "exception": "E3 and L7 apply only to RE3 RT. No RE2 RT writes, RE7 RT payloads or nonempty GPBF.",
+      "current_original_check": "RE3 Steam, 2648 paths and 195167 components checked for exact no-op, edit, reopen and restoration. Three propertyless inputs reject editing."
     },
     {
       "kind": "mdf2",

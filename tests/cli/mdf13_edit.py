@@ -92,6 +92,20 @@ class Mdf13Edit(unittest.TestCase):
         self.assert_edit(textured(), "Stone", "Tint", 2, "-0", -20)
         self.assert_edit(textured(("Steel", "Stone")), "Steel", "Tint", 0, "0.1", -28)
 
+    def test_packed_values_after_utf16_strings(self):
+        data = textured(("Copper", "Steel"))
+        base, = struct.unpack_from("<Q", data, 64)
+        self.assertEqual(base % 4, 2)
+        self.assert_edit(data, "Copper", "Tint", 0, "0.375", base + 4)
+        self.assert_edit(data, "Steel", "Tint", 2, "-0", base + 28)
+        # An odd start cannot follow a UTF-16 pool. Keep the two rows in
+        # step so the rejection cannot be attributed to an overlapping row.
+        data[base:base] = b"x"
+        struct.pack_into("<Q", data, 64, base + 1)
+        struct.pack_into("<Q", data, 128, base + 17)
+        self.src.write_bytes(data)
+        self.invoke(self.command(), 1)
+
     def test_shared_strings_and_adjacent_ranges(self):
         self.assert_edit(adjacent(), "Stone", "Tint", 0, "2", -28)
         self.assert_edit(adjacent(), "Steel", "ColorMap", 0, "-3", -16)

@@ -143,7 +143,10 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
         if (target)
         {
-            require(values % 4 == 0, "Unaligned MDF parameter block.");
+            // The UTF-16 pool can end at 2 mod 4. Floats are byte-encoded
+            // and aligned relative to the value region, not the file.
+            require(first_value % 2 == 0 && (values - first_value) % 4 == 0,
+                    "Unaligned MDF parameter block.");
             ranges.reserve(properties);
         }
         for (std::uint32_t p = 0; p < properties; ++p)

@@ -11,7 +11,7 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 | 16 | Ghosts 'n Goblins Resurrection | Association | — |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | — |
 | 20 | RE:Verse PC | Association | — |
-| 21 | RE2 RT / RE3 RT / RE7 RT | Selected | L5 |
+| 21 | RE2 RT / RE3 RT / RE7 RT | Selected | L7 for RE3 RT with empty GPBF. Generated RE2 RT inspection only. |
 | 23 | MHRise Sunbreak | Association | — |
 | 24 | Arcade 2nd Stadium | Association | — |
 | 30 | Exoprimal beta | Association | — |
@@ -27,7 +27,26 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 
 Select the game before constructing material keys. DMC5 uses x64, TEX.11 and MMTR.1808168797. RE2 has different references despite the shared MDF2.10 layout. Bind exact, unique names in mesh order. Preserve hashes, locks, flags, raw shader values, texture references and unknowns. Keep [shading](MATERIAL_SHADING_REGISTRY.md) separate from [channels](TEXTURE_KIND_REGISTRY.md).
 
-GPBF counts and names, shader and bake order, LOD redirects, extension flags and property storage need independent bounds. Use pinned references and generated records for .49 and .50. Leave retail compatibility unverified. For .51 test standard 108-byte and Onimusha 104-byte alternatives, including flag, shader and LOD offsets. Reject ambiguous records. Conversion needs an explicit semantic mapping and a loss report. Only the legacy subsets below support editing.
+GPBF counts and names, shader and bake order, LOD redirects, extension flags and property storage need independent bounds. Use pinned references and generated records for .49 and .50. Leave retail compatibility unverified. For .51 test standard 108-byte and Onimusha 104-byte alternatives, including flag, shader and LOD offsets. Reject ambiguous records. Conversion needs an explicit semantic mapping and a loss report.
+
+## RT property edits
+
+The [RE3 RT editor](../../include/reclone/render/re2_static_model.hpp) requires suffix 21 and the same finite, fixed-size component operation as the legacy writer. The 16-byte header has internal revision 1 and zero options. All pointers below are absolute little-endian 64-bit byte offsets except the property value offset.
+
+| Structure | Offsets in bytes |
+|---|---|
+| Material, 80 bytes | Name 0, hash 8, block size 12, property and texture counts 16 and 20, zero GPBF counts 24 and 28, shader type 32, flags 36 |
+| Material pointers | Properties 40, textures 48, empty GPBF 56, value base 64, master 72 |
+| Texture, 32 bytes | Name 0, stored hashes 8 and 12, path 16, zero extension 24 |
+| Property, 24 bytes | Name 0, stored hashes 8 and 12, relative byte offset 16, count 20, zero extension 22 |
+
+The texture and property directories must be consecutive. All GPBF cursors must equal the end of the properties and the first referenced string. Blocks start at even addresses and run consecutively to EOF. Each property covers one to four finite binary32 components at an offset divisible by four relative to its block. Distinct properties in a row cannot overlap in this subset. String pointers can be shared. The editor preserves the rest of the file, including padding.
+
+A single propertyless row can be inspected when texture and value sizes are zero, all directory cursors and the name are at byte 96, and the adjacent name and master strings end exactly at EOF. No component is editable.
+
+The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
+
+The explicit RE2 RT inspection route resolves its own profile and dictionary. The same suffix and matching dependency versions cannot establish the game. Keep RE2 RT editing, RE7 RT payloads, nonempty GPBF and document creation open.
 
 ## Legacy property edits
 

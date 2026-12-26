@@ -92,7 +92,7 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
                              {"master", material.master}, {"textures", material.textures},
                              {"properties", material.parameters}});
-        if (result.at("profile") == "re3-rt")
+        if (result.at("profile") == "re3-rt" || result.at("profile") == "re2-rt")
         {
             auto& row = materials.back();
             row["name_hash"] = material.name_hash;
@@ -665,17 +665,40 @@ void set_triangle(std::span<const std::byte> mesh, std::span<const std::byte> md
     std::cout << Json{{"profile", layout.game}, {"triangle", triangle}, {"reopened", true}}.dump(2) << '\n';
 }
 
-void set_parameter(std::span<const std::byte> source, const render::StaticLayout& layout,
+const render::StaticLayout* legacy_layout(std::string_view profile)
+{
+    using enum render::StaticProfile;
+    if (profile == "re2-legacy") return &render::static_layout(Re2Legacy);
+    if (profile == "re3-legacy") return &render::static_layout(Re3Legacy);
+    if (profile == "dmc5") return &render::static_layout(Dmc5Legacy);
+    return nullptr;
+}
+
+std::vector<render::StaticMaterial> material_rows(std::span<const std::byte> bytes, std::string_view profile)
+{
+    if (profile == "re3-rt") return render::read_re3_rt_materials(bytes);
+    if (profile == "re2-rt") return render::read_re2_rt_materials(bytes);
+    if (const auto* layout = legacy_layout(profile))
+        return render::read_legacy_materials(bytes, layout->profile);
+    throw std::runtime_error("Unsupported material profile.");
+}
+
+void set_parameter(std::span<const std::byte> source, std::string_view profile, std::uint32_t version,
                    const std::string& material, const std::string& property, unsigned component, float value,
                    const std::filesystem::path& destination)
 {
-    const auto suffix = ".mdf2." + std::to_string(layout.mdf);
+    const auto suffix = ".mdf2." + std::to_string(version);
     if (!destination.filename().string().ends_with(suffix))
         throw std::runtime_error("Expected a new output file ending in " + suffix);
-    const auto encoded = render::write_legacy_mdf2_parameter(
-        source, layout.mdf, layout.profile, material, property, component, value);
+    std::vector<std::byte> encoded;
+    if (profile == "re3-rt")
+        encoded = render::write_re3_rt_mdf2_parameter(source, version, material, property, component, value);
+    else if (const auto* layout = legacy_layout(profile))
+        encoded = render::write_legacy_mdf2_parameter(
+            source, version, layout->profile, material, property, component, value);
+    else throw std::runtime_error("Unsupported material edit profile.");
     publish_asset(destination, encoded, [&](auto file) {
-        const auto rows = render::read_legacy_materials(file, layout.profile);
+        const auto rows = material_rows(file, profile);
         const auto row = std::ranges::find(rows, material, &render::StaticMaterial::name);
         if (row == rows.end() ||
             std::bit_cast<std::uint32_t>(row->parameters.at(property).at(component)) !=
@@ -689,7 +712,7 @@ int usage()
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
                  "--profile <re2-legacy|re3-legacy|dmc5> [--vertex N] [--x64 DIR (RE2)] [--triangle N (DMC5)]\n"
                  "       reclone asset set-triangle MESH --material MDF --profile dmc5 --triangle N --indices I J K --output NEW_MESH\n"
-                 "       reclone asset set-parameter MDF --profile <re2-legacy|re3-legacy|dmc5> --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
+                 "       reclone asset set-parameter MDF --profile <re2-legacy|re3-legacy|re3-rt|dmc5> --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
@@ -699,7 +722,7 @@ int usage()
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re3-rt|dmc5> [--x64 DIR (RE2) | --stm DIR (RT)]\n";
+                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re2-rt|re3-rt|dmc5> [--x64 DIR (RE2 legacy) | --stm DIR (RE3 RT)]\n";
     return 2;
 }
 } // namespace
@@ -1004,16 +1027,16 @@ int handle_asset_command(int argc, char* argv[])
 
     const std::string_view profile = argv[(materials || parameter) ? 5 : 7];
     const bool re3 = profile == "re3-legacy";
-    const bool rt = materials && profile == "re3-rt";
+    const bool rt = (materials || parameter) && profile == "re3-rt";
+    const bool re2_rt = materials && profile == "re2-rt";
     const bool dmc = profile == "dmc5";
-    if (!re3 && !rt && !dmc && profile != "re2-legacy") return usage();
-    const auto kind = dmc ? render::StaticProfile::Dmc5Legacy :
-                      re3 ? render::StaticProfile::Re3Legacy : render::StaticProfile::Re2Legacy;
-    const auto& layout = render::static_layout(kind);
-    const auto suffix = rt ? ".mdf2.21" : ".mdf2." + std::to_string(layout.mdf);
+    const auto* layout = legacy_layout(profile);
+    if (!layout && !rt && !re2_rt) return usage();
+    const auto version = layout ? layout->mdf : 21u;
+    const auto suffix = ".mdf2." + std::to_string(version);
     if (materials || parameter)
     {
-        if (argc == 8 && (dmc || re3 || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
+        if (argc == 8 && (dmc || re3 || re2_rt || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
             return usage();
         const auto mdf = input(argv[3], suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
@@ -1021,12 +1044,12 @@ int handle_asset_command(int argc, char* argv[])
         {
             const auto component = asset_index(argv[11]);
             const auto value = real_value(argv[13]);
-            set_parameter(bytes, layout, argv[7], argv[9], component, value, argv[15]);
+            set_parameter(bytes, profile, version, argv[7], argv[9], component, value, argv[15]);
             std::cout << Json{{"profile", profile}, {"material", argv[7]}, {"property", argv[9]},
                                {"component", component}, {"value", value}, {"reopened", true}}.dump(2) << '\n';
             return 0;
         }
-        const auto rows = rt ? render::read_re3_rt_materials(bytes) : render::read_legacy_materials(bytes, kind);
+        const auto rows = material_rows(bytes, profile);
         Json result = {{"profile", profile}};
         report_materials(result, rows);
         if (argc == 8)
@@ -1038,7 +1061,7 @@ int handle_asset_command(int argc, char* argv[])
         return 0;
     }
 
-    const auto mesh_suffix = ".mesh." + std::to_string(layout.mesh);
+    const auto mesh_suffix = ".mesh." + std::to_string(layout->mesh);
     if (edit)
     {
         if (!dmc || argc != 16 || std::string_view(argv[8]) != "--triangle" ||
@@ -1076,7 +1099,7 @@ int handle_asset_command(int argc, char* argv[])
     const auto mesh = input(argv[3], mesh_suffix, 128u * 1024 * 1024);
     const auto mdf = input(argv[5], suffix, 16u * 1024 * 1024);
     const auto model = render::read_legacy_static_model(std::as_bytes(std::span(mesh)),
-                                                        std::as_bytes(std::span(mdf)), kind);
+                                                        std::as_bytes(std::span(mdf)), layout->profile);
     auto result = report(model, index, profile);
     if (triangle)
     {

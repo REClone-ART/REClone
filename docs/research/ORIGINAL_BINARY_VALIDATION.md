@@ -15,6 +15,32 @@ The initial private review checked 121 files with 115 distinct SHA-256 values. A
 
 Keep 36 independently attributable RE2 RT samples pending. The requested set comprises 9 meshes, 9 matching material documents, 15 textures including 3 resident/streaming pairs and 3 master materials. A mixed RT folder cannot authorize profile sharing.
 
+## RE3 RT material property edits
+
+On 26 December 2026 the private comparison used a local RE3 Steam installation identified by app 952060 and build 24468913. The full relative paths matched the pinned [RE3 RT list](../../resources/metadata/ekey.json). Of 2,652 unique material paths, four shared entries were excluded because the metadata words disagreed across two shared compressed spans. No PAK validation rules changed. The 2,648 included paths comprise 2,639 base entries and nine additional DLC entries. Eighteen DLC duplicates matched the base bytes and were counted once. The three patch archives supplied no matching replacements. The source checks covered five archive hashes.
+
+| Independent table walk and native read | Count |
+|---|---:|
+| Material paths / distinct contents | 2,648 / 2,410 |
+| Rows / textureless rows | 9,508 / 35 |
+| TEX.34 / RTEX.5 references | 59,268 / 308 |
+| Scalar / four-component properties | 112,627 / 20,635 |
+| Binary32 components | 195,167 |
+| Files with first block at 2 modulo 4 | 1,311 |
+
+The independent reader located each word and checked names, row indices, stored name hashes, shader types, flags, master paths, texture slots and component bits against the native reader. For **each of the 195,167 components**, writing its current value yielded the original bytes. Changing the value matched a separate four-byte substitution, reopening recovered the requested bits and restoring the prior bits reproduced the entire original. This included 92,583 edits at packed addresses. Three single-row documents had no properties. They opened for inspection and rejected edits. All 2,648 input hashes remained unchanged.
+
+All 17 mixed-folder material digests also appeared in this Steam set. Their 8,107 components are a repeated comparison. A further 1,012 Steam paths appear in the RE2 RT catalog as well. A matching path does not establish a separate RE2 RT original. Counts of two and three components have generated evidence only.
+
+The CLI checks covered the 17 mixed controls and 32 more distinct Steam payloads, excluding mixed digests. The 49 no-ops, 49 scalar edits and 49 interior vector edits produced exactly the expected bytes. Invalid material, property and component selections left no output in 147 cases, as did attempts on the three propertyless paths. The 199 material reports included 6,851 dependency dictionary checks.
+
+| Mesh binding exercise | Accepted pairs | Reordered pairs | Slots edited, rebound and restored | Displaced slots |
+|---|---:|---:|---:|---:|
+| RE3 Steam, exact path stems and material names | 18 | 12 | 118 | 92 |
+| Mixed controls, exact material names | 12 | 8 | 109 | 88 |
+
+Five pairs occurred in both exercises. In the mixed set, six supported meshes crossed with 17 material documents produced 12 matches and 90 rejections. Of those rejections, 82 had different counts and eight had different names. One supported mesh remained unpaired. Four additional meshes were outside the supported layout. These checks cover binary storage and binding, without testing rendering or game execution.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

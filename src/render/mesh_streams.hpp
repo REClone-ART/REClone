@@ -30,7 +30,8 @@ inline std::string label(Bytes bytes, std::uint64_t offset, bool wide)
     require(offset < bytes.size() && (!wide || offset % 2 == 0), "Invalid asset string offset.");
     BinaryReader reader(bytes.subspan(static_cast<std::size_t>(offset)));
     std::string result;
-    for (unsigned i = 0; i < 1024; ++i)
+    const auto unit = wide ? 2u : 1u;
+    for (unsigned i = 0; i < 1024 && reader.remaining() >= unit; ++i)
     {
         const auto c = wide ? reader.read_u16() : reader.read_u8();
         if (c == 0 && !result.empty()) return result;

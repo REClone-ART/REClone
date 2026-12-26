@@ -14,7 +14,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mesh | 2109108288 | partial_reader | RT single-LOD skinned subset, mixed files | E1, E2, E3, E4 | L5 |
 | mdf2 | 10 | partial_reader | RE2 and generated DMC5, one existing float component | E1, E2, E3, E4 | L7 |
 | mdf2 | 13 | partial_reader | RE3 legacy, one existing float component | E1, E2, E3, E4 | L7 |
-| mdf2 | 21 | partial_reader | RT empty GPBF | E1, E2, E3, E4 | L5 |
+| mdf2 | 21 | partial_reader | [RE3 RT component edits](MDF2_LAYOUT_REGISTRY.md#rt-property-edits), empty GPBF. Generated RE2 RT inspection only. | E1, E2, E3, E4 | L7 for RE3 RT |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
 | tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |

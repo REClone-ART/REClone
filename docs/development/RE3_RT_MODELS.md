@@ -1,6 +1,6 @@
 # Inspect RE3 RT character models
 
-Use the [built CLI](../../README.md#requirements) and files from the same extraction. The examples use placeholder names. Commands are read-only. You can inspect the mesh or material file independently, then check whether the pair binds.
+Use the [built CLI](../../README.md#requirements) and files from the same extraction. The examples use placeholder names. You can inspect the mesh or material file independently, then check whether the pair binds. Only `set-parameter` writes a new material file.
 
 ```sh
 reclone metadata identify body.mesh.2109108288
@@ -35,6 +35,20 @@ The [skeleton reader](../../src/render/legacy_skeleton.cpp) verifies parent orde
 [`read_re3_rt_materials`](../../include/reclone/render/re2_static_model.hpp) accepts revision 1, zero header options, 80-byte rows, 32-byte texture descriptors and 24-byte property descriptors. Both GPBF counts must be zero. Their shared empty-table offset must match the end of the property descriptors and start of string storage. The reader accepts tightly packed table regions, zero texture extensions, terminated ASCII labels in UTF-16LE and one to four finite floats per property. It reports name hashes, shader types and flags as stored. It does not infer a shader's semantics from those values.
 
 `asset materials` returns file order. With `asset skeleton --material`, material names must match exactly and uniquely, with no unused rows. The result is in mesh-slot order and `mdf_index` retains the original row. The [RE3 RT profile](../../resources/format_profiles/re3rt/file_extensions.json) supplies TEX.34, RTEX.5 and MMTR.2109101635 suffixes under `natives/stm/`. `listed` reports membership in the path dictionary. Referenced files are opened only when a texture root is supplied.
+
+## Edit one RT material component
+
+Inspect the file first. Substitute its exact, case-sensitive material and property names. The index is zero-based. The selected material keeps its original MDF row even if it appears at a different slot in the mesh.
+
+```sh
+reclone asset set-parameter body.mdf2.21 --profile re3-rt --material Coat --property Tint --component 2 --value 0.375 --output edited.mdf2.21
+reclone asset materials edited.mdf2.21 --profile re3-rt
+reclone asset skeleton body.mesh.2109108288 --profile re3-rt --material edited.mdf2.21
+```
+
+Use a new destination in a trusted directory with hard-link support. The command checks the staged bytes and rereads the component before publishing the new copy. See [layout limits](../research/MDF2_LAYOUT_REGISTRY.md#rt-property-edits) and [original verification](../research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits).
+
+For RE2 RT, `reclone asset materials sample.mdf2.21 --profile re2-rt` inspects references using its own path list. This generated-test route does not provide writes, mesh binding or a texture mount.
 
 ## Load textures from an STM directory
 

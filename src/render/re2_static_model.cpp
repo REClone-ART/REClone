@@ -51,6 +51,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
 {
     const bool rt = version == 21;
     const bool re3 = version >= 13;
+    constexpr auto property_stride = 24u;
     const auto texture_stride = re3 ? 32u : 24u;
     const auto material_stride = rt ? 80u : 64u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
@@ -97,7 +98,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         entries += properties + textures;
         require(entries <= 8192, "Material descriptor budget exceeded.");
         auto tex = section(bytes, texture_table, textures * texture_stride);
-        auto params = section(bytes, property_table, properties * 24);
+        auto params = section(bytes, property_table, properties * property_stride);
         const auto data = section(bytes, values, size);
         if (!i)
         {
@@ -107,6 +108,9 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         if (rt)
             require(texture_table == next_texture && property_table == (i ? next_property : first_property) &&
                     values == (i ? next_value : first_value), "Unexpected MDF2.21 descriptor gap.");
+        if (target)
+            require(texture_table == next_texture && (!i || property_table == next_property),
+                    "Inconsistent MDF descriptor counts.");
         if (!textures && !rt)
         {
             // A textureless row shares the next descriptor cursor. A zeroed count
@@ -119,7 +123,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         require(texture_table >= next_texture && property_table >= next_property && values >= next_value,
                 "Overlapping or unordered MDF tables.");
         next_texture = texture_table + textures * texture_stride;
-        next_property = property_table + properties * 24;
+        next_property = property_table + properties * property_stride;
         next_value = values + size;
         first_string = std::min({first_string, name, master});
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
@@ -191,6 +195,11 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                 gpbf_offset == first_string && next_value == bytes.size(), "Invalid MDF2.21 table endpoints.");
     require(next_texture <= first_property && next_property <= first_string,
             "MDF descriptor regions overlap.");
+    // Short padding before the string pool is allowed. A whole unclaimed
+    // descriptor could conceal an alias of the word about to be written.
+    if (target)
+        require(next_texture == first_property && first_string - next_property < property_stride,
+                "MDF descriptor count leaves an unclaimed record.");
     return result;
 }
 
@@ -240,11 +249,13 @@ std::vector<StaticMaterial> read_legacy_materials(Bytes bytes, StaticProfile pro
     return read_materials(bytes, entry.mdf, entry.game);
 }
 
-std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suffix,
-    std::string_view material, std::string_view property, std::uint32_t component, float value)
+std::vector<std::byte> write_legacy_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suffix,
+    StaticProfile profile, std::string_view material, std::string_view property,
+    std::uint32_t component, float value)
 {
-    const auto& layout = static_layout(StaticProfile::Re3Legacy);
-    require(mdf_suffix == layout.mdf, "Expected RE3 legacy MDF2.13.");
+    const auto& layout = static_layout(profile);
+    require(mdf_suffix == layout.mdf && (mdf_suffix == 10 || mdf_suffix == 13),
+            "MDF suffix does not match the selected legacy profile.");
     require(std::isfinite(value), "Expected a finite MDF parameter value.");
     const auto locate = [&](Bytes file) {
         ParameterTarget target{material, property, component};
@@ -264,6 +275,13 @@ std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suf
             std::bit_cast<std::uint32_t>(reopened.observed) == std::bit_cast<std::uint32_t>(value),
             "Reopened MDF parameter differs.");
     return result;
+}
+
+std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suffix,
+    std::string_view material, std::string_view property, std::uint32_t component, float value)
+{
+    return write_legacy_mdf2_parameter(mdf, mdf_suffix, StaticProfile::Re3Legacy,
+                                       material, property, component, value);
 }
 
 std::vector<StaticMaterial> read_re3_rt_materials(Bytes bytes, std::span<const std::string> mesh_slots)

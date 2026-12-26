@@ -128,6 +128,10 @@ class Mdf13Edit(unittest.TestCase):
                         span = (4, 3) if kind == "exact" else (0, 2)
                         struct.pack_into("<II", data, prop + 40, *span)
                     self.src.write_bytes(data)
+                    if kind == "exact":
+                        rows = self.invoke(["materials", self.src, "--profile", "re3-legacy"])["materials"]
+                        fields = rows[int(prop == 192)]["properties"]
+                        self.assertEqual(fields["Tint"], fields["ColorMap"])
                     self.invoke(self.command(), 1)
         self.src.write_bytes(textured(("Steel", "Steel")))
         self.invoke(self.command(), 1)
@@ -152,6 +156,17 @@ class Mdf13Edit(unittest.TestCase):
             self.src.write_bytes(bad)
             self.invoke(self.command(), 1)
 
+    def test_hidden_descriptors(self):
+        for at in (32, 96):
+            data = adjacent()
+            struct.pack_into("<I", data, at, 1)
+            self.src.write_bytes(data)
+            self.invoke(self.command(), 1)
+        data = textured()
+        struct.pack_into("<H", data, 6, 1)
+        self.src.write_bytes(data)
+        self.invoke(self.command(material="Stone"), 1)
+
     def test_exact_names_and_numeric_arguments(self):
         for field, values in (("material", ("steel", "Missing")), ("key", ("tint", "Missing")),
                               ("index", ("-1", "3", "4294967296", "0.5", "1x")),
@@ -165,8 +180,11 @@ class Mdf13Edit(unittest.TestCase):
         args = self.command()
         for bad in (args[:-1], args[:-2], args + args[-2:], args[:4] + args[6:8] + args[4:6] + args[8:]):
             self.invoke(bad, 2)
-        for profile in ("re2-legacy", "re3-rt", "dmc5", "unknown"):
+        for profile in ("re3-rt", "unknown"):
             self.invoke(self.command(profile=profile), 2)
+        # Valid editor profiles, but the input must end in .mdf2.10.
+        for profile in ("re2-legacy", "dmc5"):
+            self.invoke(self.command(profile=profile), 1)
 
     def test_suffix_and_output_protection(self):
         for suffix in (".mdf2.10", ".mdf2.21", ".mdf2.013", ".mdf2.13.bak"):

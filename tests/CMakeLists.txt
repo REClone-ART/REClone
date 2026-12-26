@@ -271,10 +271,13 @@ add_executable(reclone_mdf13_edit_tests render/mdf13_edit.cpp)
 target_link_libraries(reclone_mdf13_edit_tests PRIVATE reclone_core)
 add_test(NAME reclone_mdf13_edit_tests COMMAND reclone_mdf13_edit_tests)
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
+    add_test(NAME reclone_mdf10_edit_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf10_edit.py"
+                "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf13_edit_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf13_edit.py"
                 "$<TARGET_FILE:reclone_cli>")
-    set_tests_properties(reclone_mdf13_edit_cli_tests PROPERTIES TIMEOUT 120)
+    set_tests_properties(reclone_mdf10_edit_cli_tests reclone_mdf13_edit_cli_tests PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(reclone_skin_tests render/skin_tests.cpp)

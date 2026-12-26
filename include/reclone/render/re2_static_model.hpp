@@ -93,9 +93,15 @@ struct StaticLayout
 [[nodiscard]] std::vector<StaticMaterial> read_legacy_materials(
     std::span<const std::byte> mdf, StaticProfile profile);
 
-// RE3 legacy MDF2.13 only. Exact case-sensitive names and a zero-based
-// component select one finite binary32 value. Reject aliased property storage.
-// Return a reparsed copy, preserving all other bytes including unknown fields.
+// The caller supplies both the physical suffix and the game profile. MDF2.10
+// is shared by RE2 and DMC5. MDF2.13 editing is restricted to legacy RE3.
+// Exact names and a zero-based component select one finite binary32 value.
+// Reject aliased storage. Reparse the result and preserve every other byte.
+[[nodiscard]] std::vector<std::byte> write_legacy_mdf2_parameter(
+    std::span<const std::byte> mdf, std::uint32_t mdf_suffix, StaticProfile profile,
+    std::string_view material, std::string_view property, std::uint32_t component, float value);
+
+// Convenience entry point for RE3 legacy MDF2.13 only.
 [[nodiscard]] std::vector<std::byte> write_re3_mdf2_parameter(
     std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
     std::string_view material, std::string_view property, std::uint32_t component, float value);

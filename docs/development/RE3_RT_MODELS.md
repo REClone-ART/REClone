@@ -48,7 +48,7 @@ reclone asset skeleton body.mesh.2109108288 --profile re3-rt --material edited.m
 
 Use a new destination in a trusted directory with hard-link support. The command checks the staged bytes and rereads the component before publishing the new copy. See [layout limits](../research/MDF2_LAYOUT_REGISTRY.md#rt-property-edits) and [original verification](../research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits).
 
-For RE2 RT and RE7 RT, use the [material inspection profiles](CLI.md#inspect-material-layouts) with their own path lists. Both have generated coverage only. Neither supports writes, mesh binding or a texture mount. Add `--layout` to any of the three RT material inspection commands to check the file-order records and exact component bits.
+For RE2 RT and RE7 RT, use the [material inspection profiles](CLI.md#inspect-material-layouts) with their own path lists. Both have generated coverage only. Neither supports writes, mesh binding or a texture mount. Add `--layout` to any RT material inspection command to check the file-order records and exact component bits. This inspection mode also accepts [one packed GPBF pair per row](../research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection). Binding, mounting and editing still require empty GPBF directories.
 
 ## Load textures from an STM directory
 

@@ -29,6 +29,14 @@ struct Mdf2PropertyRecord
     std::string name;
 };
 
+// Physical GPBF pair. The two words following the path are opaque.
+struct Mdf2GpbfRecord
+{
+    std::uint64_t offset, name_offset, path_offset;
+    std::array<std::uint32_t, 2> hashes, words;
+    std::string name, path;
+};
+
 struct Mdf2MaterialRecord
 {
     std::uint64_t offset, name_offset, master_offset;
@@ -37,6 +45,8 @@ struct Mdf2MaterialRecord
     std::string master_path;
     std::vector<Mdf2TextureRecord> textures;
     std::vector<Mdf2PropertyRecord> properties;
+    std::array<std::uint32_t, 2> gpbf_counts{}; // Name count, data count.
+    std::vector<Mdf2GpbfRecord> gpbf;
 };
 
 // Each record describes materials[i] in file order. A descriptor's exact
@@ -51,9 +61,11 @@ struct Mdf2Inspection
 };
 
 // The caller supplies the physical suffix and the independently selected
-// profile. Only revision 1 with empty GPBF directories is supported.
+// profile. Semantic reads require revision 1 and empty GPBF directories.
 [[nodiscard]] std::vector<StaticMaterial> read_mdf2_materials(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
+// Inspection also accepts one packed GPBF pair per material. Multiple
+// pairs in a single row have conflicting physical ordering conventions.
 [[nodiscard]] Mdf2Inspection inspect_mdf2(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
 } // namespace reclone::render

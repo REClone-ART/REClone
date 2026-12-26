@@ -55,13 +55,53 @@ struct ParameterTarget
     float observed{};
 };
 
+constexpr std::uint32_t gpbf_stride = 32;
+
+// Only inspect after validating the complete directory and value boundaries.
+// The first string may be referenced exclusively by a GPBF record.
+void inspect_gpbf(Bytes before_values, std::span<Mdf2MaterialRecord> rows,
+                  std::uint64_t pool, std::uint64_t first_string)
+{
+    const auto check_start = [&](std::uint64_t offset) {
+        require(offset >= pool && offset < before_values.size() && offset % 2 == 0,
+                "MDF2 string outside the GPBF string pool.");
+        // Exact aliases are valid. A reference into a label is ambiguous.
+        require(offset == pool || section(before_values, offset - 2, 2).read_u16() == 0,
+                "MDF2 string starts inside another label.");
+    };
+    for (auto& row : rows)
+    {
+        check_start(row.name_offset);
+        check_start(row.master_offset);
+        for (const auto& texture : row.textures)
+        {
+            check_start(texture.name_offset);
+            check_start(texture.path_offset);
+        }
+        for (const auto& property : row.properties) check_start(property.name_offset);
+        if (!row.gpbf_counts[0]) continue;
+
+        auto pair = section(before_values, row.gpbf_offset, gpbf_stride);
+        const auto name = pair.read_u64();
+        const std::array hashes{pair.read_u32(), pair.read_u32()};
+        const auto path = pair.read_u64();
+        const std::array words{pair.read_u32(), pair.read_u32()};
+        check_start(name);
+        check_start(path);
+        first_string = std::min({first_string, name, path});
+        row.gpbf.push_back({row.gpbf_offset, name, path, hashes, words,
+                            label(before_values, name, true), label(before_values, path, true)});
+    }
+    require(first_string == pool, "Unexpected gap after the MDF2 GPBF records.");
+}
+
 std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                                            std::string_view game, ParameterTarget* target = nullptr,
                                            Mdf2Inspection* inspection = nullptr)
 {
     const auto material_stride = resource::mdf2_row_size(version);
-    const bool gpbf = material_stride == 80;
-    const bool offset_first = gpbf || version == 13;
+    const bool extended = material_stride == 80;
+    const bool offset_first = extended || version == 13;
     constexpr auto property_stride = 24u;
     const auto texture_stride = offset_first ? 32u : 24u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
@@ -88,7 +128,8 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     std::uint64_t first_value = 0;
     std::uint64_t next_value = 0;
     std::uint64_t first_string = bytes.size();
-    std::uint64_t gpbf_offset = 0;
+    std::uint64_t first_gpbf = 0;
+    std::uint64_t next_gpbf = 0;
     std::size_t entries = 0;
     for (unsigned i = 0; i < slots; ++i)
     {
@@ -97,16 +138,29 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         const auto size = rows.read_u32();
         const auto properties = rows.read_u32();
         const auto textures = rows.read_u32();
-        if (gpbf) require(rows.read_u64() == 0, "Unsupported MDF2 GPBF counts.");
+        std::array<std::uint32_t, 2> gpbf_counts{};
+        if (extended)
+        {
+            gpbf_counts = {rows.read_u32(), rows.read_u32()};
+            require(gpbf_counts[0] == gpbf_counts[1], "Mismatched MDF2 GPBF counts.");
+            // Alternating and grouped 16-byte entries coincide only for one pair.
+            require(gpbf_counts[0] <= 1, "Unsupported MDF2 GPBF pair count or ordering.");
+            require(!gpbf_counts[0] || (inspection && !target),
+                    "Nonempty MDF2 GPBF requires layout inspection.");
+        }
         const auto shader_type = rows.read_u32();
         const auto flags = rows.read_u32();
         const auto property_table = rows.read_u64();
         const auto texture_table = rows.read_u64();
-        if (gpbf)
+        const auto gpbf_offset = extended ? rows.read_u64() : 0;
+        if (extended)
         {
-            const auto offset = rows.read_u64();
-            if (!i) gpbf_offset = offset;
-            require(offset == gpbf_offset, "Inconsistent empty MDF2 GPBF tables.");
+            if (!i) first_gpbf = gpbf_offset;
+            const auto length = gpbf_counts[0] * gpbf_stride;
+            require(gpbf_offset % 8 == 0 && (!i || gpbf_offset == next_gpbf) &&
+                    gpbf_offset <= bytes.size() && length <= bytes.size() - gpbf_offset,
+                    "Invalid MDF2 GPBF table extent or order.");
+            next_gpbf = gpbf_offset + length;
         }
         const auto values = rows.read_u64();
         const auto master = rows.read_u64();
@@ -114,10 +168,10 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         // three directory cursors coincide and the zero-byte block is at EOF.
         const bool empty = version == 21 && slots == 1 && !properties && !textures && !size &&
                            name == table_end && texture_table == table_end && property_table == table_end &&
-                           gpbf_offset == table_end && values == bytes.size();
+                           !gpbf_counts[0] && gpbf_offset == table_end && values == bytes.size();
         require((properties || empty) && properties <= 1024 && textures <= 256 && size % 4 == 0,
                 "Unsupported material descriptor counts or size.");
-        entries += properties + textures;
+        entries += properties + textures + gpbf_counts[0];
         require(entries <= 8192, "Material descriptor budget exceeded.");
         auto tex = section(bytes, texture_table, textures * texture_stride);
         auto params = section(bytes, property_table, properties * property_stride);
@@ -127,12 +181,12 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             first_property = property_table;
             first_value = values;
         }
-        if (gpbf || target)
+        if (extended || target)
             require(texture_table == next_texture && (!i || property_table == next_property),
                     "Inconsistent MDF descriptor counts.");
-        if (gpbf)
+        if (extended)
             require(values % 2 == 0 && (!i || values == next_value), "Invalid MDF2 value block.");
-        if (!textures && !gpbf)
+        if (!textures && !extended)
         {
             // A textureless row shares the next descriptor cursor. A zeroed count
             // must not silently skip an existing block of texture descriptors.
@@ -161,7 +215,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         if (inspection)
         {
             inspection->rows.push_back({16u + i * material_stride, name, master, texture_table,
-                property_table, gpbf_offset, values, size, master_path, {}, {}});
+                property_table, gpbf_offset, values, size, master_path, {}, {}, gpbf_counts, {}});
             record = &inspection->rows.back();
             record->textures.reserve(textures);
             record->properties.reserve(properties);
@@ -183,7 +237,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         }
         // Legacy inspection allows aliases. The supported 80-byte rows and all
         // edits require disjoint spans, including in rows other than the target.
-        const bool check_ranges = gpbf || target != nullptr;
+        const bool check_ranges = extended || target != nullptr;
         std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
         if (check_ranges)
         {
@@ -230,14 +284,21 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         require(material_names.insert(material.name).second, "Ambiguous MDF material name.");
         result.push_back(std::move(material));
     }
-    if (gpbf)
-        require(next_texture == first_property && next_property == gpbf_offset &&
-                gpbf_offset == first_string && next_value == bytes.size(), "Invalid MDF2 table endpoints.");
+    if (extended)
+    {
+        require(next_texture == first_property && next_property == first_gpbf &&
+                next_gpbf <= first_string && next_value == bytes.size(), "Invalid MDF2 table endpoints.");
+        if (first_gpbf != next_gpbf && inspection)
+            inspect_gpbf(bytes.first(static_cast<std::size_t>(first_value)), inspection->rows,
+                         next_gpbf, first_string);
+        else
+            require(next_gpbf == first_string, "Invalid empty MDF2 GPBF endpoint.");
+    }
     require(next_texture <= first_property && next_property <= first_string,
             "MDF descriptor regions overlap.");
     // Short padding before the string pool is allowed. A whole unclaimed
     // descriptor could conceal an alias of the word about to be written.
-    if (target && !gpbf)
+    if (target && !extended)
         require(next_texture == first_property && first_string - next_property < property_stride,
                 "MDF descriptor count leaves an unclaimed record.");
     return result;

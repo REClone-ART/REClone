@@ -1,6 +1,6 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes and require both GPBF counts to be zero. Texture headers use 24 bytes in .10 and 32 in the other four layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
+The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. Only [layout inspection](#gpbf-inspection) accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other four layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
@@ -47,6 +47,26 @@ The [Noesis table](https://github.com/alphazolam/fmt_RE_MESH-Noesis-Plugin/blob/
 
 The [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L324-L356) provides a separate stride check. [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L48-L75) and [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L41-L56) differ on flag boundaries. Preserve the raw bits. Shader type 19 also has different names in the [shading tables](MATERIAL_SHADING_REGISTRY.md) for RE8 and the RT profiles.
 
+## GPBF inspection
+
+For the five profiles above, `inspect_mdf2` and `asset materials --layout` accept zero or one **packed pair per material**. Multiple materials may each have a pair. This subset has generated evidence only. It preserves the physical records and makes no GPU binding or execution claim. All semantic readers, mesh binding, mounts and edits still require both counts to be zero in every row.
+
+| Structure | Byte offsets and interpretation |
+|---|---|
+| Material | At +24 and +28, two little-endian 32-bit count words in name and data order. Accept only (0,0) or (1,1). At +56, an absolute 64-bit directory cursor, including for empty rows. |
+| GPBF pair, 32 bytes | Absolute 64-bit name pointer at +0, two stored 32-bit hashes at +8 and +12, absolute 64-bit path pointer at +16 and two opaque 32-bit words at +24 and +28. |
+| Strings | NUL-terminated UTF-16LE within the string pool, limited to 1–1,023 printable ASCII code units. Exact pointers may be shared. Pointers into another label or the value region are invalid. |
+
+With `M` materials, `T` textures and `P` properties, the first cursor is `16 + 80*M + 32*T + 24*P`. Each row advances it by its pair count times 32 bytes. A zero count leaves the cursor in place. The minimum referenced string offset, including GPBF references, must equal the final cursor. The first value block bounds the string pool. The total descriptor budget of 8,192 includes the pairs.
+
+### Evidence and conflicting interpretations
+
+- [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L78-L101) compares the counts as signed integers. [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L644-L654) and [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L368-L379) iterate the first count and read alternating name and path entries. The supported count check rejects negatives and mismatches before computing a span.
+- The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L255-L283) groups 16-byte entries in two loops and [checks the first row before visiting the others](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L634-L649). For two pairs, grouped and alternating order occupy the same space. Reject either ordering above one pair in a row. Check every row even when the first is empty. The [REE-Lib writer](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L318-L338) emits trailing words 0 and 1. Preserve their actual values without using them to infer order.
+- [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L697-L722) and [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L635-L642) use packed cursors. [REE-Lib at b207aeb](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L556-L571) aligns to eight, equivalent at these strides. [REE-Lib at 92e62b6](https://github.com/kagenocookie/RE-Engine-Lib/blob/92e62b610efa87266f52b85fc86c55ac9cdb29aa/REE-Lib/RszFile/MdfFile.cs#L419-L439) and [MDF-Manager](https://github.com/Silvris/MDF-Manager/blob/fa24960ee32ad0c4971c5a668b9efd8354647e13/MDF-Manager/Classes/MDFFile.cs#L205-L228) align to 16. An odd property total adds eight bytes under that convention. The current reader rejects the extra gap.
+
+The [CLI fixtures](../../tests/cli/mdf_gpbf.py) distinguish a packed cursor at 152 from a padded cursor at 160. For three materials with counts zero, one and one, they check cursors 496, 496 and 528 and a pool starting at 560. The [native controls](../../tests/render/mdf21_edit.cpp) cover every truncated prefix, label sharing, pointer bounds and refusal of nonempty writes.
+
 ## RT property edits
 
 The [RE3 RT editor](../../include/reclone/render/re2_static_model.hpp) requires suffix 21 and the same finite, fixed-size component operation as the legacy writer. The 16-byte header has internal revision 1 and zero options. All pointers below are absolute little-endian 64-bit byte offsets except the property value offset.
@@ -64,7 +84,7 @@ A single propertyless row can be inspected when texture and value sizes are zero
 
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
-Only RE3 RT supports component edits among the five inspection profiles. Keep nonempty GPBF, new documents and edits for the other four profiles open.
+Only RE3 RT supports component edits among the five inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
 
 ## Legacy property edits
 

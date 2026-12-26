@@ -59,7 +59,9 @@ Omit `--layout` for the usual material summary. With it, `layout.rows` follows f
 
 Each texture includes the source `path` and the normalized versioned `key`. The summary contains the resolved master key. `listed` reports exact dictionary membership. A missing optional RE8 or MH Rise list yields `null`. An installed list that fails verification causes an error. Each resolved key must fit in 1,024 bytes including its root and version.
 
-Only the [documented subset](../research/MDF2_LAYOUT_REGISTRY.md#material-inspection) is supported. Use the exact suffix, including `.23` for the Sunbreak profile. Select `--stm DIR` separately on RE3 RT to load textures. The layout report cannot be combined with a mount. Only RE3 RT among these five profiles supports [component edits](RE3_RT_MODELS.md#edit-one-rt-material-component).
+For a document with [nonempty GPBF](../research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection), use `--layout`. Each material can have zero or one packed pair. Every `layout.rows` entry then includes `gpbf_counts` in name and data order and a `gpbf` array. A pair reports its file `offset`, `name_offset`, `name`, two stored `hashes`, `path_offset`, the original `path` and two raw `words`. GPBF paths are reported verbatim without resolving or loading them. If all rows have zero pairs the JSON keeps its previous shape, including `gpbf_offset`.
+
+Use the exact suffix, including `.23` for the Sunbreak profile. A material summary without `--layout`, mesh binding, texture mounts and parameter edits still require empty GPBF directories. Select `--stm DIR` separately on RE3 RT to load textures. Only RE3 RT among these five profiles supports [component edits](RE3_RT_MODELS.md#edit-one-rt-material-component).
 
 ### Edit a legacy material parameter
 

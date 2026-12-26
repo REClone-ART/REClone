@@ -1209,7 +1209,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "RE8 inspection with empty GPBF on generated fixtures only.",
+      "scope": "RE8 inspection on generated fixtures. Only inspect_mdf2 accepts a packed GPBF pair per material.",
       "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
         "inspection": true,
@@ -1264,7 +1264,7 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 RT, one existing component with empty GPBF. RE2 RT and RE7 RT inspection on generated fixtures only.",
+      "scope": "RE3 RT, one existing component with empty GPBF. Generated inspection for RE2 RT and RE7 RT. Only inspect_mdf2 accepts a packed GPBF pair per material on all three profiles.",
       "api": "read_mdf2_materials / inspect_mdf2 / read_re3_rt_materials / write_re3_rt_mdf2_parameter / read_re2_rt_materials",
       "flags": {
         "inspection": true,
@@ -1280,7 +1280,7 @@
         "runtime": null,
         "original": true
       },
-      "exception": "E3 and L7 apply only to RE3 RT. RE2 RT and RE7 RT are read-only at L4. Nonempty GPBF is unsupported.",
+      "exception": "E3 and L7 apply only to RE3 RT with empty GPBF. Nonempty GPBF inspection is generated only at L4. No nonempty writes, binding or mounts.",
       "current_original_check": "RE3 Steam, 2648 paths and 195167 components checked for layout, exact no-op, edit, reopen and restoration. Three propertyless inputs reject editing. Four separate loose controls cover 602 more components. Archive exclusions stand."
     },
     {
@@ -1295,7 +1295,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "MH Rise Sunbreak inspection with empty GPBF on generated fixtures only.",
+      "scope": "MH Rise Sunbreak inspection on generated fixtures. Only inspect_mdf2 accepts a packed GPBF pair per material.",
       "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
         "inspection": true,

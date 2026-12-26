@@ -43,6 +43,20 @@ reclone metadata render --game RE3 --pass ADeferredSkinning
 
 See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions and game-specific behavior, enum and timeline lookups.
 
+### Edit an RE3 legacy material parameter
+
+List the file's material and property names first. The example uses a generated material named `Steel` and the third component of `Tint`.
+
+```sh
+reclone asset materials source.mdf2.13 --profile re3-legacy
+reclone asset set-parameter source.mdf2.13 --profile re3-legacy --material Steel --property Tint --component 2 --value 0.375 --output edited.mdf2.13
+reclone asset materials edited.mdf2.13 --profile re3-legacy
+```
+
+Use the option order shown, exact case-sensitive names and a zero-based component. Enter a finite float with a decimal point or exponent as needed. The command stages a new file, compares every byte with the encoded result and verifies the selected float after reopening. Existing destinations are protected. Choose a trusted output directory with hard-link support.
+
+Only the selected four bytes may change. The [layout checks](../research/MDF2_LAYOUT_REGISTRY.md#re3-legacy-property-edits) reject overlapping parameters, including overlaps in a different material. The command cannot add properties, resize the file or change its profile.
+
 ### Texture documents
 
 Choose an exact version from the [TEX registry](../research/TEX_LAYOUT_REGISTRY.md). The following example makes its own 5 by 3 pixel RGBA8 input. It exercises padded inline rows, a copy, a replacement and both layouts of a shared version. Use a fresh directory for each run.

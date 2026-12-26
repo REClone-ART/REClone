@@ -43,6 +43,12 @@ Four privately supplied MESH.1902042334 and MDF2.13 pairs exercised the RE3 lega
 
 The geometry comparison used a separate little-endian table walk. Position and packed lane bytes, expanded UVs and local index words were compared in memory. Active skin weights summed to 255 at each vertex. Exact build attribution, internal version 21011200, Resistance and original DMC5 data remain unverified.
 
+## RE3 legacy parameter edits
+
+After generated checks passed, three RE3 legacy-labelled MDF2.13 files from the earlier four-pair comparison were eligible for editing. The mixed-folder file was excluded. An independent little-endian table walk verified 21 materials, 382 texture bindings, 1,031 properties and 1,832 finite components. It identified 112 bytes of value-block padding.
+
+For each file, check a no-op, change one scalar, then change component 2 of a four-component property in a separate copy. All nine outputs matched the independently expected bytes and reopened. Only the selected four bytes could change. Two edits targeted a property name reused in a different material. All nine invalid material, property or component selections failed without output. All three original hashes were unchanged. This establishes an offline edit for these inputs only. Resistance, in-game execution and new-document creation remain unverified.
+
 ## DMC5 generated tests
 
 Use generated static MESH.1808282334, MDF2.10 and TEX.11 inputs and the explicit DMC5 profile. The optional Ekey dictionary at d22c15314e84eecd31480acfe692092c48043ac0 contains 70,771 x64 paths. Of those, 5,065 end in .mesh.1808282334, 6,031 in .mdf2.10, 19,786 in .tex.11 and 800 in .mmtr.1808168797. This includes 8,440 streaming texture paths. The verified dictionary recognized TEX and MMTR references in a generated material. This establishes path membership only.

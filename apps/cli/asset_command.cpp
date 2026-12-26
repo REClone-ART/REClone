@@ -665,11 +665,36 @@ void set_triangle(std::span<const std::byte> mesh, std::span<const std::byte> md
     std::cout << Json{{"profile", layout.game}, {"triangle", triangle}, {"reopened", true}}.dump(2) << '\n';
 }
 
+void set_parameter(const std::filesystem::path& source, const std::string& material,
+                   const std::string& property, unsigned component, float value,
+                   const std::filesystem::path& destination)
+{
+    constexpr auto profile = render::StaticProfile::Re3Legacy;
+    const auto version = render::static_layout(profile).mdf;
+    const auto suffix = ".mdf2." + std::to_string(version);
+    if (!destination.filename().string().ends_with(suffix))
+        throw std::runtime_error("Expected a new MDF2.13 output path.");
+    const auto data = input(source, suffix, 16u << 20);
+    const auto encoded = render::write_re3_mdf2_parameter(
+        std::as_bytes(std::span(data)), version, material, property, component, value);
+    publish_asset(destination, encoded, [&](auto file) {
+        const auto rows = render::read_legacy_materials(file, profile);
+        const auto row = std::ranges::find(rows, material, &render::StaticMaterial::name);
+        if (row == rows.end() ||
+            std::bit_cast<std::uint32_t>(row->parameters.at(property).at(component)) !=
+                std::bit_cast<std::uint32_t>(value))
+            throw std::runtime_error("Staged MDF parameter differs.");
+    });
+    std::cout << Json{{"profile", "re3-legacy"}, {"material", material}, {"property", property},
+                       {"component", component}, {"value", value}, {"reopened", true}}.dump(2) << '\n';
+}
+
 int usage()
 {
     std::cerr << "Usage: reclone asset inspect MESH --material MDF "
                  "--profile <re2-legacy|re3-legacy|dmc5> [--vertex N] [--x64 DIR (RE2)] [--triangle N (DMC5)]\n"
                  "       reclone asset set-triangle MESH --material MDF --profile dmc5 --triangle N --indices I J K --output NEW_MESH\n"
+                 "       reclone asset set-parameter MDF --profile re3-legacy --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
                  "       reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
                  "       reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
                  "       reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"
@@ -686,6 +711,16 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "set-parameter")
+    {
+        if (argc != 16 || std::string_view(argv[4]) != "--profile" ||
+            std::string_view(argv[5]) != "re3-legacy" || std::string_view(argv[6]) != "--material" ||
+            std::string_view(argv[8]) != "--property" || std::string_view(argv[10]) != "--component" ||
+            std::string_view(argv[12]) != "--value" || std::string_view(argv[14]) != "--output")
+            return usage();
+        set_parameter(argv[3], argv[7], argv[9], asset_index(argv[11]), real_value(argv[13]), argv[15]);
+        return 0;
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "constraints")
     {
         if ((argc != 8 && argc != 14) || std::string_view(argv[4]) != "--mesh" ||

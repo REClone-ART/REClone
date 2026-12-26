@@ -1,0 +1,166 @@
+#include "reclone/render/re2_static_model.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cstdint>
+#include <initializer_list>
+#include <iostream>
+#include <limits>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace
+{
+using namespace reclone::render;
+using File = std::vector<std::byte>;
+using Bytes = std::span<const std::byte>;
+using U32 = std::uint32_t;
+constexpr U32 values = 448;
+constexpr U32 one = 0x3f800000;
+
+void check(bool valid, const char* message)
+{
+    if (!valid) throw std::logic_error(message);
+}
+
+void words(File& data, std::size_t offset, std::initializer_list<U32> fields)
+{
+    for (U32 word : fields)
+        for (unsigned bit = 0; bit < 32; bit += 8)
+            data.at(offset++) = static_cast<std::byte>((word >> bit) & 255);
+}
+
+// Two materials share all string pointers except their names. Both lists
+// put the higher offset first. Some gaps deliberately look like NaNs.
+File fixture()
+{
+    File data(values + 64);
+    U32 cursor = 304;
+    const auto text = [&](std::string_view name) {
+        const auto start = cursor;
+        for (char c : name) { data.at(cursor) = static_cast<std::byte>(c); cursor += 2; }
+        cursor += 2;
+        return start;
+    };
+    const auto steel = text("Steel"), stone = text("Stone");
+    const auto master = text("Library/Surface.mmtr"), slot = text("ColorMap");
+    const auto path = text("Paint/Color.tex"), tint = text("ZTint"), alpha = text("Alpha");
+    check(cursor <= values, "Fixture string overflow");
+    words(data, 0, {0x0046444d, 0x00020001, 0, 0});
+    words(data, 16, {steel,0,17,32,2,1,3,0xdeadbeef,208,0,144,0,values,0,master,0});
+    words(data, 80, {stone,0,18,32,2,1,2,0x12345678,256,0,176,0,values+32,0,master,0});
+    for (auto offset : {144u,176u}) words(data, offset, {slot,0,101,102,path,0,0,0});
+    words(data, 208, {tint,0,201,202,16,3, alpha,0,203,204,4,1});
+    words(data, 256, {tint,0,201,202,16,4, alpha,0,203,204,8,2});
+    std::fill(data.begin() + values, data.end(), std::byte{255});
+    words(data, values + 4, {0});
+    words(data, values + 16, {one,one,one});
+    words(data, values + 40, {one,one,one,one,one,one});
+    return data;
+}
+
+void reject(Bytes data, U32 suffix = 13, std::string_view material = "Steel",
+            std::string_view property = "ZTint", U32 index = 1, float value = 2.0f)
+{
+    const File before(data.begin(), data.end());
+    bool failed = false;
+    try { (void)write_re3_mdf2_parameter(data, suffix, material, property, index, value); }
+    catch (const std::runtime_error&) { failed = true; }
+    catch (const std::invalid_argument&) { failed = true; }
+    check(std::ranges::equal(data, before), "Rejected edit changed the source");
+    check(failed, "Invalid MDF2.13 edit accepted");
+}
+
+void edits(const File& original)
+{
+    const auto test = [&](U32 row, std::string_view property, U32 offset, U32 count) {
+        const auto name = row ? "Stone" : "Steel";
+        for (U32 i = 0; i < count; ++i)
+        {
+            const auto bits = offset == 4 ? 0x80000000u : 0xc1234567u;
+            auto input = original;
+            auto output = write_re3_mdf2_parameter(input, 13, name, property, i, std::bit_cast<float>(bits));
+            check(input == original, "Edit modified input");
+            std::ranges::fill(input, std::byte{});
+            auto expected = original;
+            words(expected, values + offset + i * 4, {bits});
+            check(output == expected, "Edit escaped the specified component");
+            const auto parsed = read_legacy_materials(output, StaticProfile::Re3Legacy);
+            const auto component = parsed.at(row).parameters.at(std::string(property)).at(i);
+            check(std::bit_cast<U32>(component) == bits, "Component bit mismatch after reopen");
+            check(write_re3_mdf2_parameter(output, 13, name, property, i, component) == expected,
+                  "No-op lost original bytes");
+        }
+        reject(original, 13, name, property, count);
+    };
+    test(0, "Alpha", 4, 1);
+    test(0, "ZTint", 16, 3);
+    test(1, "Alpha", 40, 2);
+    test(1, "ZTint", 48, 4);
+}
+
+void malformed(const File& original)
+{
+    for (auto suffix : {0u,10u,21u,51u}) reject(original, suffix);
+    for (auto index : {0x40000000u,0xffffffffu}) reject(original, 13, "Steel", "ZTint", index);
+    using F = std::numeric_limits<float>;
+    for (float value : {F::infinity(), -F::infinity(), F::quiet_NaN()})
+        reject(original, 13, "Steel", "ZTint", 1, value);
+    reject(original, 13, "steel");
+    reject(original, 13, "Steel", "ztint");
+    reject(original, 13, "Steel", "Missing");
+    for (std::size_t n = 0; n < original.size(); ++n) reject(Bytes(original).first(n));
+
+    const auto bad = [&](U32 at, U32 word) {
+        auto data = original;
+        words(data, at, {word});
+        reject(data);
+    };
+    bad(8, 1);            // Options
+    bad(80, 304);         // Duplicate material
+    bad(232, 420);        // Duplicate property
+    bad(172, 1);          // High word of texture extension
+    bad(228, 0x10003);    // Nonzero component extension
+    bad(64, values - 2);  // Misaligned first value block
+    bad(128, values + 28); // Cross-material value overlap
+    bad(224, 2);          // Misaligned relative offset
+    bad(224, 0xfffffffc);
+    bad(224, 24);         // Three floats exceed this block
+    bad(248, 20);         // Aliases selected component
+    bad(296, 12);         // Partial overlap in unrelated material
+    bad(values + 60, 0x7fc00000);
+    auto alias = original;
+    words(alias, 296, {16,4}); // Identical ranges under different names
+    reject(alias);
+}
+
+// Flip every bit in the other material's block. Only bit 30 of a live
+// 1.0f produces infinity. Gaps are opaque even when they encode NaNs.
+void mutations(const File& original)
+{
+    for (U32 at = values + 32; at < original.size(); at += 4)
+        for (U32 bit = 0; bit < 32; ++bit)
+        {
+            const bool live = at >= values + 40;
+            auto input = original;
+            words(input, at, {(live ? one : 0xffffffffu) ^ (1u << bit)});
+            if (live && bit == 30) { reject(input); continue; }
+            auto expected = input;
+            words(expected, values + 20, {0x40000000});
+            check(write_re3_mdf2_parameter(input, 13, "Steel", "ZTint", 1, 2.0f) == expected,
+                  "Mutation escaped its owning value block");
+        }
+}
+} // namespace
+
+int main()
+{
+    const auto original = fixture();
+    edits(original);
+    malformed(original);
+    mutations(original);
+    std::cout << "MDF2.13 parameter checks passed\n";
+}

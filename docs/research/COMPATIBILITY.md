@@ -24,6 +24,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [DMC5 MDF2.10, static bindings](MDF2_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
 | [TEX.8 and 14 additional modern suffixes, generated single-image 2D subsets](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |
 | [DMC5 TEX.11, tight 2D BC1, BC4 and BC7](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | – |
+| [RE3 legacy MDF2.13, existing parameter components](MDF2_LAYOUT_REGISTRY.md#re3-legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
 | [RE3 static MESH.1902042334 and MDF2.13](../development/RE2_STATIC_MODELS.md) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [TEX.34 tight linear and BC formats, arrays, cubes and volumes](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | – | Y |
 | TEX.10, tight BC1, BC4 and BC7 | Y | Y | Y | Y | Y | P | Y | P | Y | Y | – | P | Y |

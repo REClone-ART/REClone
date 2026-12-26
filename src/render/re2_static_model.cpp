@@ -6,7 +6,9 @@
 #include "reclone/resource/path.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <utility>
@@ -36,8 +38,16 @@ std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suf
     return path;
 }
 
+struct ParameterTarget
+{
+    std::string_view material, property;
+    std::uint32_t component;
+    std::optional<std::size_t> offset{};
+    float observed{};
+};
+
 std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
-                                           std::string_view game)
+                                           std::string_view game, ParameterTarget* target = nullptr)
 {
     const bool rt = version == 21;
     const bool re3 = version >= 13;
@@ -128,6 +138,14 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                                                              resource_key(strings, path, ".tex", game));
             require(inserted.second, "Duplicate material texture slot.");
         }
+        // Inspection may describe shared data. Editing needs exclusive value
+        // ranges in every material, including rows other than the target.
+        std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
+        if (target)
+        {
+            require(values % 4 == 0, "Unaligned MDF parameter block.");
+            ranges.reserve(properties);
+        }
         for (std::uint32_t p = 0; p < properties; ++p)
         {
             const auto key = params.read_u64();
@@ -145,6 +163,22 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             auto [entry, unique] = material.parameters.try_emplace(label(strings, key, true));
             require(unique, "Duplicate material parameter.");
             for (std::uint32_t c = 0; c < count; ++c) entry->second.push_back(scalar(floats));
+            if (target)
+            {
+                ranges.emplace_back(relative, relative + count * 4);
+                if (target->material == material.name && target->property == entry->first)
+                {
+                    require(target->component < count, "MDF component outside property.");
+                    target->offset = static_cast<std::size_t>(values + relative + target->component * 4);
+                    target->observed = entry->second[target->component];
+                }
+            }
+        }
+        if (target)
+        {
+            std::ranges::sort(ranges);
+            for (std::size_t j = 1; j < ranges.size(); ++j)
+                require(ranges[j - 1].second <= ranges[j].first, "Overlapping MDF parameter values.");
         }
         require(material_names.insert(material.name).second, "Ambiguous MDF material name.");
         result.push_back(std::move(material));
@@ -201,6 +235,32 @@ std::vector<StaticMaterial> read_legacy_materials(Bytes bytes, StaticProfile pro
 {
     const auto& entry = static_layout(profile);
     return read_materials(bytes, entry.mdf, entry.game);
+}
+
+std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suffix,
+    std::string_view material, std::string_view property, std::uint32_t component, float value)
+{
+    const auto& layout = static_layout(StaticProfile::Re3Legacy);
+    require(mdf_suffix == layout.mdf, "Expected RE3 legacy MDF2.13.");
+    require(std::isfinite(value), "Expected a finite MDF parameter value.");
+    const auto locate = [&](Bytes file) {
+        ParameterTarget target{material, property, component};
+        // Read to completion before using the offset. A later descriptor may
+        // invalidate the selected span or repeat its material name.
+        (void)read_materials(file, layout.mdf, layout.game, &target);
+        require(target.offset.has_value(), "MDF material or property not found.");
+        return target;
+    };
+    const auto offset = *locate(mdf).offset;
+    std::vector<std::byte> result(mdf.begin(), mdf.end());
+    core::BinaryWriter writer{std::span(result).subspan(offset, 4)};
+    writer.write_f32(value);
+
+    const auto reopened = locate(result);
+    require(reopened.offset == offset &&
+            std::bit_cast<std::uint32_t>(reopened.observed) == std::bit_cast<std::uint32_t>(value),
+            "Reopened MDF parameter differs.");
+    return result;
 }
 
 std::vector<StaticMaterial> read_re3_rt_materials(Bytes bytes, std::span<const std::string> mesh_slots)

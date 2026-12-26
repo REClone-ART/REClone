@@ -92,6 +92,14 @@ struct StaticLayout
 // RE2 uses MESH.1808312334 and MDF2.10, RE3 uses MESH.1902042334 and MDF2.13.
 [[nodiscard]] std::vector<StaticMaterial> read_legacy_materials(
     std::span<const std::byte> mdf, StaticProfile profile);
+
+// RE3 legacy MDF2.13 only. Exact case-sensitive names and a zero-based
+// component select one finite binary32 value. Reject aliased property storage.
+// Return a reparsed copy, preserving all other bytes including unknown fields.
+[[nodiscard]] std::vector<std::byte> write_re3_mdf2_parameter(
+    std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
+    std::string_view material, std::string_view property, std::uint32_t component, float value);
+
 [[nodiscard]] Re2StaticModel read_legacy_static_model(
     std::span<const std::byte> mesh, std::span<const std::byte> mdf, StaticProfile profile);
 

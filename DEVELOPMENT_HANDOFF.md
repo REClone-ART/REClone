@@ -6,25 +6,25 @@
 
 ### Check the checkout first
 
-Compare the current main SHA, open pull requests and CI jobs before starting work. The baseline [43f4d5d](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) passed [CI run 153](https://github.com/REClone-ART/REClone/actions/runs/51743116798) with 39 CTest targets on each of Ubuntu and Windows. That run covers the baseline only. If `tests/cli/tex_profiles.py` and `tests/cli/dmc5_cli.py` are already here, use the checked-out code and skip older review patches. Verify the current revision independently.
+Check main, open PRs and CI before resuming. [PR 60](https://github.com/REClone-ART/REClone/pull/60) merged as [ea8e6ba](https://github.com/REClone-ART/REClone/commit/ea8e6baaf3772766ce270cfe50c31d5d23e18baa). Its Windows and Ubuntu builds each passed 43 targets and both RSZ workflows passed. Do not reapply the TEX19 or earlier DMC5 patches. If `tests/cli/mdf13_edit.py` is already present, inspect the working tree before applying any additional patch.
 
 | Area | Implemented and tested scope |
 |---|---|
 | DMC5 | [Generated fixtures](docs/development/CLI.md#dmc5-static-models) cover static MESH.1808282334, same-size triangle edits, read-only MDF2.10 and TEX.11. Keep skeletons, streaming, rendering and game execution open. |
 | TEX | [19 suffixes and 20 storage routes](docs/research/TEX_LAYOUT_REGISTRY.md) support scoped read, byte-identical copy, level replacement and single-mip creation. TEX.251111100 requires a storage choice. Eight candidate suffixes and compressed stored chunks remain open. |
 | Original comparisons | [36 textures and 247 mip levels](docs/research/ORIGINAL_BINARY_VALIDATION.md#texture-operations) across the RE3 legacy and mixed RT sets. All copies, localized edits and single-mip outputs matched the expected bytes. Exact game builds remain unverified. |
-| Local verification | Linux Release passed 43 CTest targets and 212 Python tool tests. Six focused suites passed under ASan and UBSan with leak detection disabled. Follow the current pull request for its own CI results. |
+| MDF2.13 | [One existing float component](docs/development/CLI.md#edit-an-re3-legacy-material-parameter) can be changed on a new copy. Three RE3 legacy files passed nine exact output comparisons and nine rejection checks. Leave Resistance, creation and game execution open. |
 
 ### Next implementation
 
-Start with **RE3 legacy MDF2.13 property editing**. Use the existing material reader and an independent table walk. Add a fixed-width edit for one named material, property and float component. Reject ambiguous names, overlapping spans, invalid indices and nonfinite values. Write a new file, reopen it and verify that only the requested four-byte field can change. Exercise generated controls before using matching private RE3 inputs. Keep resource paths and hashes intact.
+After verifying the MDF2.13 changes on the current checkout, extend the generated property tests to legacy MDF2.10. Check its reversed count and relative-offset order, 24-byte texture descriptors and the distinct RE2 and DMC5 resource profiles. Keep the .13 writer restricted to RE3. Require explicit profiles and a separate compatibility decision before enabling .10 writes.
 
 Leave the nine texture filename matches unresolved until exact normalized paths match. Do not bind by basename. Track the separate RE2 RT comparison and Resistance attribution independently. Use the [84-entry registry](docs/research/MASTER_FORMAT_REGISTRY.md), [native coverage](docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md) and [repository instructions](AGENTS.md).
 
 After a [Release build](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
 
 ```sh
-ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(tex_.*|dmc5_.*|skeleton)_tests$'
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf13_edit.*|static_model|tex_.*|dmc5_.*|skeleton)_tests$'
 ```
 
 For the full local checks run `python3 .agents/skills/reclone-quality-security/scripts/verify.py --root .`. Keep all proprietary inputs, sample hashes, local paths and temporary outputs private.

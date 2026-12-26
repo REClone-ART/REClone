@@ -1142,22 +1142,28 @@
         "E3",
         "E4"
       ],
-      "level": "L5",
-      "scope": "RE3 legacy",
-      "api": "read_legacy_materials",
+      "level": "L7",
+      "scope": "RE3 legacy, one existing float component",
+      "api": "read_legacy_materials / write_re3_mdf2_parameter",
       "flags": {
         "inspection": true,
         "reading": true,
-        "writing": null,
-        "lossless": null,
+        "writing": true,
+        "lossless": true,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": true
+        "original": true,
+        "editing": true,
+        "creation": false
       },
-      "exception": "Private comparison covers the RE3 legacy layout only. No Resistance or build-wide claim."
+      "exception": "Private comparison covers the RE3 legacy layout only. No Resistance or build-wide claim.",
+      "cli": [
+        "asset materials",
+        "asset set-parameter"
+      ]
     },
     {
       "kind": "mdf2",

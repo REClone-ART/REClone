@@ -6,7 +6,7 @@
 
 ### Check the checkout first
 
-Check main, open PRs and CI before resuming. [PR 61](https://github.com/REClone-ART/REClone/pull/61) merged as [fc128e4](https://github.com/REClone-ART/REClone/commit/fc128e423d38776419ed60ea26dd5cb000984e17). All four PR jobs passed. The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/51909347783) each passed 46 tests. Legacy .10 and .13 editing is already present. Do not stack a prior MDF patch on this revision.
+Check main, open PRs and CI before resuming. This work starts from [PR 62](https://github.com/REClone-ART/REClone/pull/62), merged as [21171c0](https://github.com/REClone-ART/REClone/commit/21171c01f50f10573360c6be8af571daf6b0a4dd). The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/51942788014) each passed 49 tests. Legacy .10 and .13 edits and RE3 RT .21 edits are already on that base.
 
 | Area | Implemented and tested scope |
 |---|---|
@@ -15,13 +15,16 @@ Check main, open PRs and CI before resuming. [PR 61](https://github.com/REClone-
 | Original comparisons | [36 textures and 247 mip levels](docs/research/ORIGINAL_BINARY_VALIDATION.md#texture-operations) across the RE3 legacy and mixed RT sets. All copies, localized edits and single-mip outputs matched the expected bytes. Exact game builds remain unverified. |
 | MDF2.10 and .13 | [Change one float](docs/development/CLI.md#edit-a-legacy-material-parameter) in a new copy. Shared .10 bytes require an explicit RE2 or DMC5 profile. Use .13 only with RE3 legacy. |
 | Original material comparisons | [Five RE2 and eight RE3 files](docs/research/ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) covered 8,183 components. All no-ops, single-word edits and restores matched. The CLI passed 39 output and 39 rejection checks. Keep Resistance, creation and game execution open. |
-| MDF2.21 | [RE3 RT component edits](docs/development/RE3_RT_MODELS.md#edit-one-rt-material-component) require empty GPBF directories. Generated RE2 RT inspection uses its own profile. [Original validation](docs/research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) covered 2,648 Steam paths and 195,167 exact edit and restore cycles. |
+| MDF2.21 | [RE3 RT component edits](docs/development/RE3_RT_MODELS.md#edit-one-rt-material-component) require empty GPBF directories. [Original validation](docs/research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) covered 2,648 Steam paths and 195,167 exact edit and restore cycles. |
+| MDF2.19, .21 and .23 | [Inspect in file order](docs/development/CLI.md#inspect-material-layouts) with explicit profiles. RE8, RE2 RT, RE7 RT and MH Rise Sunbreak use generated controls only. [RE3 RT reports](docs/research/ORIGINAL_BINARY_VALIDATION.md#file-order-material-reports) matched the Steam corpus and four separate loose controls with 602 components. Archive exclusions stand. |
 
-The MDF2.21 change passed 49 Windows Release targets, 212 Python tests and 10 focused Debug ASan and UBSan targets with leak detection disabled. The native mutation test covers all proper prefixes and individual bit flips of a packed document. Two CLI suites check profile selection, edits and mesh binding.
+Local Windows verification passed 52 Release targets, 212 Python tests and 51 Debug ASan and UBSan targets with leak detection disabled. The MinGW Release test launches an isolated copy with only Windows directories on `PATH`. Use `ctest -C Release` to include it. The default static Release CLI no longer imports `libc++.dll` or `libunwind.dll`. Keep the installed resources next to the executable for offline lookups.
 
 ### Next implementation
 
-Check the current revision for `write_re3_rt_mdf2_parameter` and the MDF2.21 test targets before applying a checkpoint. Next, compare independently attributable RE2 RT materials with `asset materials sample.mdf2.21 --profile re2-rt`. Verify every component, binding and resource key against an independent table walk before considering RE2 RT writes. Keep the four archive exclusions, nonempty GPBF, new material documents and in-game acceptance open.
+Check for `inspect_mdf2` and the [five profiles](docs/research/MDF2_LAYOUT_REGISTRY.md#material-inspection) before applying a checkpoint. When independently attributable RE2 RT materials are available, compare `asset materials sample.mdf2.21 --profile re2-rt --layout` against an independent table walk. Verify every component, binding and resource key before considering RE2 RT writes.
+
+In parallel with sample collection, investigate nonempty GPBF on generated .19, .21 and .23 records. Compare the two counts, table offsets, strides, alignment and string boundaries in the pinned readers. Add positive fixtures only for layouts with independent agreement and reject ambiguous or overlapping spans. Keep new material documents and game execution open.
 
 Leave the nine texture filename matches unresolved until exact normalized paths match. Do not bind by basename. Track the separate RE2 RT comparison and Resistance attribution independently. Use the [84-entry registry](docs/research/MASTER_FORMAT_REGISTRY.md), [native coverage](docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md) and [repository instructions](AGENTS.md).
 

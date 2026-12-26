@@ -1,4 +1,5 @@
 #include "reclone/render/re2_static_model.hpp"
+#include "reclone/render/mdf2.hpp"
 
 #include <bit>
 #include <cstdint>
@@ -62,11 +63,51 @@ template<class F> void reject(F attempt)
     catch (const std::invalid_argument&) { return; }
     throw std::logic_error("Unexpected MDF2.21 acceptance");
 }
+
+void check_inspection(File bytes)
+{
+    using reclone::resource::Mdf2Profile;
+    // Same physical record, explicitly chosen dependency versions.
+    struct Example { Mdf2Profile profile; U32 suffix; std::string_view master; };
+    constexpr Example examples[] = {
+        {Mdf2Profile::Re8, 19, "natives/stm/lib/m.mmtr.2102188797"},
+        {Mdf2Profile::Re2Rt, 21, "natives/stm/lib/m.mmtr.2109101635"},
+        {Mdf2Profile::Re3Rt, 21, "natives/stm/lib/m.mmtr.2109101635"},
+        {Mdf2Profile::Re7Rt, 21, "natives/stm/lib/m.mmtr.220128762"},
+        {Mdf2Profile::MhRiseSunbreak, 23, "natives/stm/lib/m.mmtr.220427553"},
+    };
+    put(bytes, 104, 0x80000001u);
+    put(bytes, 108, 0xffffffffu);
+    put(bytes, base + 4, 0x80000000u);
+    for (const auto& test : examples)
+    {
+        const auto doc = inspect_mdf2(bytes, test.suffix, test.profile);
+        check(doc.size == bytes.size() && doc.suffix == test.suffix && doc.revision == 1);
+        check(doc.rows.size() == 1 && doc.materials.size() == 1);
+        const auto& row = doc.rows.at(0);
+        check(row.offset == 16 && row.name_offset == 120 && row.master_offset == 130);
+        check(row.master_path == "Lib/M.mmtr" && doc.materials.at(0).master == test.master);
+        check(row.textures.empty() && row.properties.size() == 1 && row.gpbf_offset == 120);
+        const auto& p = row.properties.at(0);
+        check(p.name == "Tint" && p.name_offset == 152 && p.offset == 96);
+        check(p.hashes[0] == 0x80000001u && p.hashes[1] == 0xffffffffu);
+        check(row.value_offset + p.relative_offset == base + 4 && row.value_size == 24);
+        check(std::bit_cast<U32>(doc.materials.at(0).parameters.at(p.name).at(0)) == 0x80000000u);
+        for (const auto& other : examples)
+            if (other.suffix != test.suffix)
+            {
+                reject([&] { return inspect_mdf2(bytes, other.suffix, test.profile); });
+                reject([&] { return read_mdf2_materials(bytes, other.suffix, test.profile); });
+            }
+    }
+    reject([&] { return inspect_mdf2(bytes, 21, static_cast<Mdf2Profile>(999)); });
+}
 } // namespace
 
 int main()
 {
     const auto original = fixture();
+    check_inspection(original);
     const auto patch = [](std::span<const std::byte> file, U32 version, U32 component, float value) {
         return write_re3_rt_mdf2_parameter(file, version, "Coat", "Tint", component, value);
     };

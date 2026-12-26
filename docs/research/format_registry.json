@@ -1,6 +1,6 @@
 {
   "baseline": "43f4d5d4b541768dcd9b56ed0479bf6a1691b86a",
-  "scope": "Selected operations by suffix after the DMC5, TEX and legacy MDF2 changes. Historical E3 is limited to the named subsets in COMPATIBILITY.md. See NATIVE_IMPLEMENTATION_COVERAGE.md. Null means no claim.",
+  "scope": "Selected MESH, MDF2 and TEX operations by suffix. E3 is limited to the named subsets in COMPATIBILITY.md and ORIGINAL_BINARY_VALIDATION.md. See NATIVE_IMPLEMENTATION_COVERAGE.md. Null means no claim.",
   "candidates": [
     {
       "kind": "mesh",
@@ -1202,25 +1202,28 @@
       "suffix": 19,
       "association": "RE8 / MHRise / RE:Verse variants / Arcade Stadium",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
         "E1",
-        "E2"
+        "E2",
+        "E4"
       ],
-      "level": "L1",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "RE8 inspection with empty GPBF on generated fixtures only.",
+      "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
+        "original": false
       }
     },
     {
@@ -1261,8 +1264,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 RT, one existing component with empty GPBF. RE2 RT inspection on generated fixtures only.",
-      "api": "read_re3_rt_materials / write_re3_rt_mdf2_parameter / read_re2_rt_materials",
+      "scope": "RE3 RT, one existing component with empty GPBF. RE2 RT and RE7 RT inspection on generated fixtures only.",
+      "api": "read_mdf2_materials / inspect_mdf2 / read_re3_rt_materials / write_re3_rt_mdf2_parameter / read_re2_rt_materials",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1277,32 +1280,36 @@
         "runtime": null,
         "original": true
       },
-      "exception": "E3 and L7 apply only to RE3 RT. No RE2 RT writes, RE7 RT payloads or nonempty GPBF.",
-      "current_original_check": "RE3 Steam, 2648 paths and 195167 components checked for exact no-op, edit, reopen and restoration. Three propertyless inputs reject editing."
+      "exception": "E3 and L7 apply only to RE3 RT. RE2 RT and RE7 RT are read-only at L4. Nonempty GPBF is unsupported.",
+      "current_original_check": "RE3 Steam, 2648 paths and 195167 components checked for layout, exact no-op, edit, reopen and restoration. Three propertyless inputs reject editing. Four separate loose controls cover 602 more components. Archive exclusions stand."
     },
     {
       "kind": "mdf2",
       "suffix": 23,
       "association": "MHRise Sunbreak",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "MH Rise Sunbreak inspection with empty GPBF on generated fixtures only.",
+      "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
+        "original": false
       }
     },
     {

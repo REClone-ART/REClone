@@ -1,6 +1,6 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Existing native .10/.13 rows use 64 bytes and .21 uses 80. Texture headers use 24 bytes in .10 and 32 in .13/.21. Check descriptor ordering, values relative to each block, parameter counts and exact row endings. Require empty GPBF counts for the native RT subset.
+The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes and require both GPBF counts to be zero. Texture headers use 24 bytes in .10 and 32 in the other four layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
@@ -9,10 +9,10 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 | 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
 | 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits |
 | 16 | Ghosts 'n Goblins Resurrection | Association | — |
-| 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | — |
+| 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection |
 | 20 | RE:Verse PC | Association | — |
-| 21 | RE2 RT / RE3 RT / RE7 RT | Selected | L7 for RE3 RT with empty GPBF. Generated RE2 RT inspection only. |
-| 23 | MHRise Sunbreak | Association | — |
+| 21 | RE2 RT / RE3 RT / RE7 RT | Selected | L7 for RE3 RT with empty GPBF. L4 for RE2 RT and RE7 RT, generated inspection. |
+| 23 | MHRise Sunbreak | Selected | L4 for Sunbreak, generated inspection |
 | 24 | Arcade 2nd Stadium | Association | — |
 | 30 | Exoprimal beta | Association | — |
 | 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | — |
@@ -28,6 +28,24 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 Select the game before constructing material keys. DMC5 uses x64, TEX.11 and MMTR.1808168797. RE2 has different references despite the shared MDF2.10 layout. Bind exact, unique names in mesh order. Preserve hashes, locks, flags, raw shader values, texture references and unknowns. Keep [shading](MATERIAL_SHADING_REGISTRY.md) separate from [channels](TEXTURE_KIND_REGISTRY.md).
 
 GPBF counts and names, shader and bake order, LOD redirects, extension flags and property storage need independent bounds. Use pinned references and generated records for .49 and .50. Leave retail compatibility unverified. For .51 test standard 108-byte and Onimusha 104-byte alternatives, including flag, shader and LOD offsets. Reject ambiguous records. Conversion needs an explicit semantic mapping and a loss report.
+
+## Material inspection
+
+The [native reader](../../include/reclone/render/mdf2.hpp) and [CLI layout report](../development/CLI.md#inspect-material-layouts) require a [profile](../../include/reclone/resource/mdf2_profile.hpp) and its matching suffix. These five routes use the 80/32/24-byte records and limits below, including revision 1 and zero options. Only .21 accepts the single propertyless row. The inspection report preserves physical descriptor order, source spelling, both stored hashes and binary32 component bits. See the [generated controls](../../tests/cli/mdf_modern.py) and [original comparisons](ORIGINAL_BINARY_VALIDATION.md#file-order-material-reports).
+
+| Profile | MDF2 | TEX | RTEX | MMTR | Exact MDF2 paths | Dictionary |
+|---|---:|---:|---:|---:|---:|---|
+| `re8` | 19 | 30 | 5 | 2102188797 | 6,116 | Optional |
+| `re2-rt` | 21 | 34 | 5 | 2109101635 | 2,801 | Required |
+| `re3-rt` | 21 | 34 | 5 | 2109101635 | 2,652 | Required |
+| `re7-rt` | 21 | 35 | 5 | 220128762 | 3,768 | Required |
+| `mhrise` | 23 | 28 | 5 | 220427553 | 8,780 | Optional |
+
+Across 433,828 rows in the five [pinned dictionaries](../../resources/metadata/ekey.json), count only paths ending at the numeric suffix. The [additional Sunbreak pair](https://github.com/Ekey/REE.PAK.Tool/blob/d22c15314e84eecd31480acfe692092c48043ac0/Projects/MHR_STM_Release.list#L92118-L92119) ends in `.stm` and falls outside this scope. RE2 RT and RE3 RT share 1,015 material paths, including four also present in RE7 RT. Exact membership cannot identify the source game.
+
+The [Noesis table](https://github.com/alphazolam/fmt_RE_MESH-Noesis-Plugin/blob/7950d27bf521f90bf250a9d43239957018d2a294/fmt_RE_MESH.py#L287-L291) gives RE7 RT MMTR.2109101635. Use [MMTR.220128762](https://github.com/kagenocookie/REE-Lib-Resources/blob/3f14ace91dff014b3767f124e5c67212e35c02e1/re7rt/file_extensions.json#L6) because both version tables and all 203 RE7 RT master paths agree on it. The Sunbreak profile excludes base Rise .19.
+
+The [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L324-L356) provides a separate stride check. [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L48-L75) and [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L41-L56) differ on flag boundaries. Preserve the raw bits. Shader type 19 also has different names in the [shading tables](MATERIAL_SHADING_REGISTRY.md) for RE8 and the RT profiles.
 
 ## RT property edits
 
@@ -46,7 +64,7 @@ A single propertyless row can be inspected when texture and value sizes are zero
 
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
-The explicit RE2 RT inspection route resolves its own profile and dictionary. The same suffix and matching dependency versions cannot establish the game. Keep RE2 RT editing, RE7 RT payloads, nonempty GPBF and document creation open.
+Only RE3 RT supports component edits among the five inspection profiles. Keep nonempty GPBF, new documents and edits for the other four profiles open.
 
 ## Legacy property edits
 

@@ -8,8 +8,6 @@ namespace reclone::resource
 {
 namespace
 {
-constexpr std::size_t max_key_bytes = 1024;
-
 // Only classify an explicit physical spelling. These never create candidates.
 constexpr std::string_view qualified_suffixes[] = {
 #include "re3_qualified.inc"

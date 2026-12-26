@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -7,6 +8,9 @@
 namespace reclone::resource
 {
 enum class PathRoot { Stm, X64 };
+
+// Includes the native root, separators and the physical version suffix.
+inline constexpr std::size_t max_key_bytes = 1024;
 
 [[nodiscard]] constexpr std::string_view native_prefix(PathRoot root)
 {

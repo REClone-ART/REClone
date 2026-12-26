@@ -48,7 +48,7 @@ reclone asset skeleton body.mesh.2109108288 --profile re3-rt --material edited.m
 
 Use a new destination in a trusted directory with hard-link support. The command checks the staged bytes and rereads the component before publishing the new copy. See [layout limits](../research/MDF2_LAYOUT_REGISTRY.md#rt-property-edits) and [original verification](../research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits).
 
-For RE2 RT, `reclone asset materials sample.mdf2.21 --profile re2-rt` inspects references using its own path list. This generated-test route does not provide writes, mesh binding or a texture mount.
+For RE2 RT and RE7 RT, use the [material inspection profiles](CLI.md#inspect-material-layouts) with their own path lists. Both have generated coverage only. Neither supports writes, mesh binding or a texture mount. Add `--layout` to any of the three RT material inspection commands to check the file-order records and exact component bits.
 
 ## Load textures from an STM directory
 

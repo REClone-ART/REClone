@@ -63,7 +63,10 @@ Re3RtTextureResource load(resource::Catalog& catalog, const std::string& key,
         return result;
     }
 
-    const auto high = resolve(catalog, "natives/stm/streaming/" + key.substr(prefix.size()));
+    // A valid resident key can leave no room for an optional streaming prefix.
+    resource::Match high{};
+    if (key.size() + std::string_view("streaming/").size() <= resource::max_key_bytes)
+        high = resolve(catalog, "natives/stm/streaming/" + key.substr(prefix.size()));
     if (!base.selected)
     {
         if (high.selected)

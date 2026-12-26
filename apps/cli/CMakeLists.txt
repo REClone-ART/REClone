@@ -30,6 +30,11 @@ target_sources(reclone_cli PRIVATE
     sha256.cpp
 )
 target_link_libraries(reclone_cli PRIVATE nlohmann_json::nlohmann_json)
+# Release copies must start outside the compiler shell. LLVM-MinGW otherwise
+# imports libc++.dll and libunwind.dll from the toolchain's bin directory.
+if(MINGW AND NOT BUILD_SHARED_LIBS)
+    target_link_options(reclone_cli PRIVATE "$<$<CONFIG:Release>:-static>")
+endif()
 if(WIN32)
     target_link_libraries(reclone_cli PRIVATE bcrypt)
 else()

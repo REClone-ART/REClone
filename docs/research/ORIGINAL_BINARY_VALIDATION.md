@@ -41,6 +41,19 @@ The CLI checks covered the 17 mixed controls and 32 more distinct Steam payloads
 
 Five pairs occurred in both exercises. In the mixed set, six supported meshes crossed with 17 material documents produced 12 matches and 90 rejections. Of those rejections, 82 had different counts and eight had different names. One supported mesh remained unpaired. Four additional meshes were outside the supported layout. These checks cover binary storage and binding, without testing rendering or game execution.
 
+## File-order material reports
+
+The [layout report](../development/CLI.md#inspect-material-layouts) was compared with an independent little-endian table walk for each RE3 RT input. The comparison covered physical row and descriptor order, offsets, UTF-16 strings, both stored descriptor hashes, shader and flag words, resolved keys, exact list membership and every component bit pattern. Repeating the comparison with the installed Windows Release executable produced the same totals. All input hashes were unchanged.
+
+| RE3 RT set | Paths | Distinct contents | Rows | Texture bindings | Properties | Components | Exact dictionary checks |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Steam build 24468913 | 2,648 | 2,410 | 9,508 | 59,576 | 133,262 | 195,167 | 32,468 |
+| Separate loose controls, build unverified | 4 | 2 | 10 | 130 | 500 | 602 | 40 |
+
+The Steam row repeats the [edit corpus](#re3-rt-material-property-edits). Its bindings include 59,268 TEX and 308 RTEX references. The loose files correspond to the four excluded names. They passed 602 exact no-op, change, reopen and restore cycles, including 50 edits at packed addresses. These loose copies provide no evidence that the conflicting archive entries can be read safely. Keep both sets separate.
+
+None of the 17 mixed-folder materials establishes independent RE2 RT provenance. Keep the 36 requested RE2 RT samples pending. The RE2 RT, RE7 RT, RE8 and MH Rise Sunbreak [inspection profiles](MDF2_LAYOUT_REGISTRY.md#material-inspection) have generated payload tests only. No game execution was tested.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

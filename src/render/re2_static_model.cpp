@@ -1,4 +1,5 @@
 #include "reclone/render/re2_static_model.hpp"
+#include "reclone/render/mdf2.hpp"
 #include "mesh_streams.hpp"
 #include "reclone/core/binary_writer.hpp"
 #include "reclone/resource/game_profile.hpp"
@@ -25,9 +26,9 @@ constexpr StaticLayout layouts[] = {
     {StaticProfile::Dmc5Legacy, 1808282334, 10, "dmc5"},
 };
 
-std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suffix, std::string_view game)
+std::string resource_key(std::string_view reference, std::string_view suffix, std::string_view game)
 {
-    auto path = resource::normalize_path(label(bytes, offset, true),
+    auto path = resource::normalize_path(reference,
                                          (game == "re2" || game == "dmc5") ?
                                              resource::PathRoot::X64 : resource::PathRoot::Stm);
     if (suffix == ".tex" && path.ends_with(".rtex")) suffix = ".rtex";
@@ -35,7 +36,15 @@ std::string resource_key(Bytes bytes, std::uint64_t offset, std::string_view suf
     const auto version = resource::format_version(game, suffix.substr(1));
     require(version.has_value(), "Unresolved material resource version.");
     path += "." + std::to_string(*version);
+    require(path.size() <= resource::max_key_bytes, "Versioned material resource key is too long.");
     return path;
+}
+
+std::string_view material_game(std::uint32_t suffix, resource::Mdf2Profile profile)
+{
+    for (const auto& route : resource::mdf2_routes)
+        if (route.profile == profile && route.suffix == suffix) return route.game;
+    throw std::runtime_error("MDF2 suffix does not match the selected profile.");
 }
 
 struct ParameterTarget
@@ -47,13 +56,14 @@ struct ParameterTarget
 };
 
 std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
-                                           std::string_view game, ParameterTarget* target = nullptr)
+                                           std::string_view game, ParameterTarget* target = nullptr,
+                                           Mdf2Inspection* inspection = nullptr)
 {
-    const bool rt = version == 21;
-    const bool offset_first = version >= 13;
+    const auto material_stride = resource::mdf2_row_size(version);
+    const bool gpbf = material_stride == 80;
+    const bool offset_first = gpbf || version == 13;
     constexpr auto property_stride = 24u;
     const auto texture_stride = offset_first ? 32u : 24u;
-    const auto material_stride = rt ? 80u : 64u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
     (void)resource::read_legacy_render_header("mdf2", version, bytes, bytes.size());
     auto header = section(bytes, 4, 12);
@@ -61,6 +71,13 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     const auto slots = header.read_u16();
     require(revision == 1 && slots && slots <= 255 && header.read_u64() == 0,
             "Unsupported MDF revision, material count or options.");
+    if (inspection)
+    {
+        inspection->suffix = version;
+        inspection->revision = revision;
+        inspection->size = bytes.size();
+        inspection->rows.reserve(slots);
+    }
     const auto table_end = 16u + material_stride * slots;
     auto rows = section(bytes, 16, table_end - 16);
     std::vector<StaticMaterial> result;
@@ -80,22 +97,22 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         const auto size = rows.read_u32();
         const auto properties = rows.read_u32();
         const auto textures = rows.read_u32();
-        if (rt) require(rows.read_u64() == 0, "Unsupported MDF2.21 GPBF counts.");
+        if (gpbf) require(rows.read_u64() == 0, "Unsupported MDF2 GPBF counts.");
         const auto shader_type = rows.read_u32();
         const auto flags = rows.read_u32();
         const auto property_table = rows.read_u64();
         const auto texture_table = rows.read_u64();
-        if (rt)
+        if (gpbf)
         {
             const auto offset = rows.read_u64();
             if (!i) gpbf_offset = offset;
-            require(offset == gpbf_offset, "Inconsistent empty MDF2.21 GPBF tables.");
+            require(offset == gpbf_offset, "Inconsistent empty MDF2 GPBF tables.");
         }
         const auto values = rows.read_u64();
         const auto master = rows.read_u64();
         // The empty RT documents have one row and a two-string pool. All
         // three directory cursors coincide and the zero-byte block is at EOF.
-        const bool empty = rt && slots == 1 && !properties && !textures && !size &&
+        const bool empty = version == 21 && slots == 1 && !properties && !textures && !size &&
                            name == table_end && texture_table == table_end && property_table == table_end &&
                            gpbf_offset == table_end && values == bytes.size();
         require((properties || empty) && properties <= 1024 && textures <= 256 && size % 4 == 0,
@@ -110,12 +127,12 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             first_property = property_table;
             first_value = values;
         }
-        if (rt || target)
+        if (gpbf || target)
             require(texture_table == next_texture && (!i || property_table == next_property),
                     "Inconsistent MDF descriptor counts.");
-        if (rt)
-            require(values % 2 == 0 && (!i || values == next_value), "Invalid MDF2.21 value block.");
-        if (!textures && !rt)
+        if (gpbf)
+            require(values % 2 == 0 && (!i || values == next_value), "Invalid MDF2 value block.");
+        if (!textures && !gpbf)
         {
             // A textureless row shares the next descriptor cursor. A zeroed count
             // must not silently skip an existing block of texture descriptors.
@@ -132,27 +149,41 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         first_string = std::min({first_string, name, master});
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
         const auto strings = bytes.first(static_cast<std::size_t>(first_value));
+        const auto master_path = label(strings, master, true);
         StaticMaterial material{i, label(strings, name, true),
-                                resource_key(strings, master, ".mmtr", game), {}, {},
+                                resource_key(master_path, ".mmtr", game), {}, {},
                                 name_hash, shader_type, flags};
         if (empty)
             require(master == name + 2 * (material.name.size() + 1) &&
-                    values == master + 2 * (label(strings, master, true).size() + 1),
+                    values == master + 2 * (master_path.size() + 1),
                     "Inconsistent empty MDF2.21 string pool.");
+        Mdf2MaterialRecord* record = nullptr;
+        if (inspection)
+        {
+            inspection->rows.push_back({16u + i * material_stride, name, master, texture_table,
+                property_table, gpbf_offset, values, size, master_path, {}, {}});
+            record = &inspection->rows.back();
+            record->textures.reserve(textures);
+            record->properties.reserve(properties);
+        }
         for (std::uint32_t t = 0; t < textures; ++t)
         {
             const auto type = tex.read_u64();
-            tex.skip(8);
+            const std::array hashes{tex.read_u32(), tex.read_u32()};
             const auto path = tex.read_u64();
             if (offset_first) require(tex.read_u64() == 0, "Unsupported MDF texture extension.");
             first_string = std::min({first_string, type, path});
-            const auto inserted = material.textures.emplace(label(strings, type, true),
-                                                             resource_key(strings, path, ".tex", game));
-            require(inserted.second, "Duplicate material texture slot.");
+            const auto reference = label(strings, path, true);
+            const auto [slot, unique] = material.textures.emplace(label(strings, type, true),
+                                                                  resource_key(reference, ".tex", game));
+            require(unique, "Duplicate material texture slot.");
+            if (record)
+                record->textures.push_back({texture_table + t * texture_stride, type, path,
+                                            hashes, slot->first, reference});
         }
-        // Legacy inspection allows aliases. The supported RT subset and all
+        // Legacy inspection allows aliases. The supported 80-byte rows and all
         // edits require disjoint spans, including in rows other than the target.
-        const bool check_ranges = rt || target != nullptr;
+        const bool check_ranges = gpbf || target != nullptr;
         std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
         if (check_ranges)
         {
@@ -166,8 +197,8 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         {
             const auto key = params.read_u64();
             first_string = std::min(first_string, key);
-            params.skip(8);
-            // MDF2.13 and .21 store the offset before the count. Only the
+            const std::array hashes{params.read_u32(), params.read_u32()};
+            // MDF2.13 and the 80-byte rows store the offset before the count. Only the
             // zero extension of the 16-bit count is supported by this reader.
             const auto first = params.read_u32();
             const auto second = params.read_u32();
@@ -178,6 +209,9 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             auto floats = section(bytes, values + relative, count * 4);
             auto [entry, unique] = material.parameters.try_emplace(label(strings, key, true));
             require(unique, "Duplicate material parameter.");
+            if (record)
+                record->properties.push_back({property_table + p * property_stride, key,
+                                              hashes, relative, entry->first});
             for (std::uint32_t c = 0; c < count; ++c) entry->second.push_back(scalar(floats));
             if (check_ranges) ranges.emplace_back(relative, relative + count * 4);
             if (target && target->material == material.name && target->property == entry->first)
@@ -196,14 +230,14 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         require(material_names.insert(material.name).second, "Ambiguous MDF material name.");
         result.push_back(std::move(material));
     }
-    if (rt)
+    if (gpbf)
         require(next_texture == first_property && next_property == gpbf_offset &&
-                gpbf_offset == first_string && next_value == bytes.size(), "Invalid MDF2.21 table endpoints.");
+                gpbf_offset == first_string && next_value == bytes.size(), "Invalid MDF2 table endpoints.");
     require(next_texture <= first_property && next_property <= first_string,
             "MDF descriptor regions overlap.");
     // Short padding before the string pool is allowed. A whole unclaimed
     // descriptor could conceal an alias of the word about to be written.
-    if (target && !rt)
+    if (target && !gpbf)
         require(next_texture == first_property && first_string - next_property < property_stride,
                 "MDF descriptor count leaves an unclaimed record.");
     return result;
@@ -308,14 +342,26 @@ std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suf
                                        material, property, component, value);
 }
 
+std::vector<StaticMaterial> read_mdf2_materials(Bytes bytes, std::uint32_t suffix, resource::Mdf2Profile profile)
+{
+    return read_materials(bytes, suffix, material_game(suffix, profile));
+}
+
+Mdf2Inspection inspect_mdf2(Bytes bytes, std::uint32_t suffix, resource::Mdf2Profile profile)
+{
+    Mdf2Inspection result;
+    result.materials = read_materials(bytes, suffix, material_game(suffix, profile), nullptr, &result);
+    return result;
+}
+
 std::vector<StaticMaterial> read_re2_rt_materials(Bytes bytes)
 {
-    return read_materials(bytes, 21, "re2rt");
+    return read_mdf2_materials(bytes, 21, resource::Mdf2Profile::Re2Rt);
 }
 
 std::vector<StaticMaterial> read_re3_rt_materials(Bytes bytes, std::span<const std::string> mesh_slots)
 {
-    auto rows = read_materials(bytes, 21, "re3rt");
+    auto rows = read_mdf2_materials(bytes, 21, resource::Mdf2Profile::Re3Rt);
     if (mesh_slots.empty()) return rows;
     return in_mesh_order(std::move(rows), mesh_slots);
 }

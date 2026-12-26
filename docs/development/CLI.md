@@ -43,6 +43,24 @@ reclone metadata render --game RE3 --pass ADeferredSkinning
 
 See [game resources](GAME_RESOURCES.md) for header checks, ambiguous versions and game-specific behavior, enum and timeline lookups.
 
+### Inspect material layouts
+
+Select the game that supplied the file. The physical suffix selects a record layout, and the profile selects the dictionary and dependency versions. The following commands read the material document without loading referenced assets.
+
+```sh
+reclone asset materials sample.mdf2.19 --profile re8 --layout
+reclone asset materials sample.mdf2.21 --profile re2-rt --layout
+reclone asset materials sample.mdf2.21 --profile re3-rt --layout
+reclone asset materials sample.mdf2.21 --profile re7-rt --layout
+reclone asset materials sample.mdf2.23 --profile mhrise --layout
+```
+
+Omit `--layout` for the usual material summary. With it, `layout.rows` follows file order, including texture and property descriptors. Match rows by `mdf_index`. Offsets count bytes from the start of the file, except a property's `relative_offset`, which starts at its material's value block. For component `i`, read the little-endian 32-bit word at the property's `value_offset + 4*i` and compare it with `component_bits[i]`. This preserves the sign of zero. The two stored name hashes are reported in order.
+
+Each texture includes the source `path` and the normalized versioned `key`. The summary contains the resolved master key. `listed` reports exact dictionary membership. A missing optional RE8 or MH Rise list yields `null`. An installed list that fails verification causes an error. Each resolved key must fit in 1,024 bytes including its root and version.
+
+Only the [documented subset](../research/MDF2_LAYOUT_REGISTRY.md#material-inspection) is supported. Use the exact suffix, including `.23` for the Sunbreak profile. Select `--stm DIR` separately on RE3 RT to load textures. The layout report cannot be combined with a mount. Only RE3 RT among these five profiles supports [component edits](RE3_RT_MODELS.md#edit-one-rt-material-component).
+
 ### Edit a legacy material parameter
 
 Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.

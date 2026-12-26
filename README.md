@@ -24,6 +24,8 @@ python3 -m unittest discover -s tests/tools
 
 On Windows with a configured C++20 toolchain and Ninja, use `-G Ninja` at configuration and run `.\build\apps\cli\reclone.exe`. A multi-configuration build places it under `Release` when built with `--config Release`.
 
+For a MinGW Release build, run `ctest --test-dir build -C Release --output-on-failure` to include the isolated startup test. The default static build links the MinGW runtimes into the CLI so it can start outside the compiler shell. Run `cmake --install build --config Release --prefix dist` and keep `dist/bin/resources` beside the executable for offline lookups.
+
 The example prints the RE3 schema identity, the ordered fields of `via.Transform` and scene metadata. The rotation and scale defaults are suggestions for new instances. To read values stored in an RE3 scene, use the bundled schema with a local file or [generate a sample scene](docs/development/RE3_SCENE_FIELDS.md#try-a-generated-scene).
 
 ```bash
@@ -41,7 +43,8 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
 | Check DMC5 static assets | Inspect MESH.1808282334 with MDF2.10, edit one triangle in a new file and check TEX.11 on synthetic fixtures | [DMC5 CLI](docs/development/CLI.md#dmc5-static-models) |
 | Edit legacy material properties | Change one float on a verified copy of RE2 MDF2.10 or RE3 MDF2.13. DMC5 MDF2.10 has generated tests. | [Material edits](docs/development/CLI.md#edit-a-legacy-material-parameter) |
-| Edit RE3 RT material properties | Change one existing MDF2.21 component with empty GPBF directories. Reopen the copy by material name or bind it to a mesh. RE2 RT inspection has generated coverage. | [RT material edits](docs/development/RE3_RT_MODELS.md#edit-one-rt-material-component) |
+| Inspect material layouts | Read MDF2.19 for RE8, .21 for RE2 RT, RE3 RT and RE7 RT, and .23 for MH Rise Sunbreak. Compare record offsets, path spellings and exact component bits. | [Layout report](docs/development/CLI.md#inspect-material-layouts) |
+| Edit RE3 RT material properties | Change one existing MDF2.21 component with empty GPBF directories. Reopen the copy by material name or bind it to a mesh. | [RT material edits](docs/development/RE3_RT_MODELS.md#edit-one-rt-material-component) |
 | Read, edit and create TEX | Inspect 19 versioned subsets, preserve row padding, replace an encoded level or build a single-mip texture | [Commands](docs/development/CLI.md#texture-documents) · [Limits](docs/research/TEX_LAYOUT_REGISTRY.md) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |

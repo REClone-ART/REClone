@@ -1,4 +1,4 @@
-"""Compare read-only RE2/RE3 RT MDF2.21 reports with generated little-endian records."""
+"""Compare RE2, RE3 and RE7 RT MDF2.21 reports with generated little-endian records."""
 import json
 from pathlib import Path
 import struct
@@ -10,10 +10,12 @@ import unittest
 from skeleton_tests import rt_mesh
 
 
-PROFILES = ("re2-rt", "re3-rt")
+# TEX and MMTR suffixes. All three profiles resolve RTEX.5.
+PROFILES = {"re2-rt": (34, 2109101635), "re3-rt": (34, 2109101635), "re7-rt": (35, 220128762)}
 
 
-def fixture(key="Mix", color_path="Paint/Detail.tex", target_path="Paint/Mask.rtex"):
+def fixture(key="Mix", color_path="Paint/Detail.tex", target_path="Paint/Mask.rtex",
+            master_path="Library/Layer.mmtr"):
     # Header + two 80-byte rows + three 32-byte textures + four 24-byte
     # properties. Both empty GPBF directories point at the first string.
     data = bytearray(368)
@@ -24,7 +26,7 @@ def fixture(key="Mix", color_path="Paint/Detail.tex", target_path="Paint/Mask.rt
         data.extend((text + "\0").encode("utf-16le"))
         return offset
 
-    master = label("Library/Layer.mmtr")
+    master = label(master_path)
     glaze, clay = label("Glaze"), label("Clay")
     detail, mask = label("Detail"), label("Mask")
     color, target = label(color_path), label(target_path)
@@ -50,7 +52,23 @@ def fixture(key="Mix", color_path="Paint/Detail.tex", target_path="Paint/Mask.rt
     return data
 
 
-class Mdf21Read(unittest.TestCase):
+def empty_fixture():
+    # A single propertyless row has two adjacent strings after byte 96.
+    name = "Vacant\0".encode("utf-16le")
+    master = "Library/Layer.mmtr\0".encode("utf-16le")
+    data = bytearray(96) + name + master
+    struct.pack_into("<4sHHQ", data, 0, b"MDF\0", 1, 1, 0)
+    struct.pack_into("<Q8I5Q", data, 16, 96, 7, 0, 0, 0, 0, 0, 2, 3,
+                     96, 96, 96, len(data), 96 + len(name))
+    return data
+
+
+def longest_path(suffix, version):
+    length = 1024 - len(f"natives/stm/{suffix}.{version}")
+    return ("folder/" * 140).ljust(length, "a") + suffix
+
+
+class Mdf21Case(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -63,7 +81,7 @@ class Mdf21Read(unittest.TestCase):
             return {p.name: p.read_bytes() for p in self.root.iterdir()}
 
         before = contents()
-        proc = subprocess.run([CLI, "asset", *map(str, args)], cwd=self.root, timeout=15,
+        proc = subprocess.run([self.cli, "asset", *map(str, args)], cwd=self.root, timeout=15,
                               capture_output=True)
         self.assertEqual(proc.returncode, status, (args, proc.stderr[:400]))
         self.assertEqual(contents(), before)
@@ -74,6 +92,8 @@ class Mdf21Read(unittest.TestCase):
         self.assertFalse(proc.stderr)
         return json.loads(proc.stdout)
 
+
+class Mdf21Read(Mdf21Case):
     def reject(self, data):
         self.src.write_bytes(data)
         for profile in PROFILES:
@@ -81,16 +101,16 @@ class Mdf21Read(unittest.TestCase):
                 self.invoke("materials", self.src, "--profile", profile, status=1)
 
     def test_components_and_references(self):
-        master = "natives/stm/library/layer.mmtr.2109101635"
-        detail = "natives/stm/paint/detail.tex.34"
         mask = "natives/stm/paint/mask.rtex.5"
         # A one-code-unit change moves both blocks off a four-byte boundary.
         for key, base in (("Mix", 536), ("Gain", 538)):
             data = fixture(key)
             self.assertEqual(len(data), base + 64)
             self.src.write_bytes(data)
-            for profile in PROFILES:
+            for profile, (tex, mmtr) in PROFILES.items():
                 with self.subTest(base=base, profile=profile):
+                    master = f"natives/stm/library/layer.mmtr.{mmtr}"
+                    detail = f"natives/stm/paint/detail.tex.{tex}"
                     report = self.invoke("materials", self.src, "--profile", profile)
                     self.assertEqual(report["profile"], profile)
                     self.assertEqual(set(report["listed"]), {master, detail, mask})
@@ -107,37 +127,58 @@ class Mdf21Read(unittest.TestCase):
                     self.assertEqual(struct.pack("<f", negative_zero), struct.pack("<I", 0x80000000))
 
     def test_profile_specific_dictionary(self):
-        # These synthetic references are exclusive to opposite bundled lists.
+        # Each synthetic reference is present in just one bundled list.
         color = "sectionroot/ui/bg/tonemap01.tex"
         target = "escape/ui/ui3400/tex/game_render_tex.rtex"
-        self.src.write_bytes(fixture(color_path=color, target_path=target))
-        for profile in PROFILES:
+        master = "ui/ui_shader/ui_blur.mmtr"
+        self.src.write_bytes(fixture(color_path=color, target_path=target, master_path=master))
+        for profile, (tex, mmtr) in PROFILES.items():
             with self.subTest(profile=profile):
                 report = self.invoke("materials", self.src, "--profile", profile)
                 self.assertEqual(report["listed"], {
-                    "natives/stm/library/layer.mmtr.2109101635": False,
-                    f"natives/stm/{color}.34": profile == "re2-rt",
+                    f"natives/stm/{master}.{mmtr}": profile == "re7-rt",
+                    f"natives/stm/{color}.{tex}": profile == "re2-rt",
                     f"natives/stm/{target}.5": profile == "re3-rt"
                 })
 
+    def test_versioned_resource_key_limit(self):
+        # A valid label can still exceed the key budget once the root and version are added.
+        for profile, (tex, mmtr) in PROFILES.items():
+            for field, suffix, version in (("color_path", ".tex", tex), ("target_path", ".rtex", 5),
+                                           ("master_path", ".mmtr", mmtr)):
+                with self.subTest(profile=profile, field=field):
+                    path = longest_path(suffix, version)
+                    self.src.write_bytes(fixture(**{field: path}))
+                    report = self.invoke("materials", self.src, "--profile", profile)
+                    expected = f"natives/stm/{path}.{version}"
+                    self.assertEqual(len(expected), 1024)
+                    self.assertIn(expected, report["listed"])
+                    if field == "master_path":
+                        self.assertEqual(report["materials"][0]["master"], expected)
+                    self.src.write_bytes(fixture(**{field: "a" + path}))
+                    self.invoke("materials", self.src, "--profile", profile, status=1)
+
+    def test_long_resident_key_with_empty_mount(self):
+        # A streaming companion would exceed the key budget. The resident key still fits.
+        path = longest_path(".tex", 34)
+        self.src.write_bytes(fixture(color_path=path))
+        with tempfile.TemporaryDirectory() as stm:
+            report = self.invoke("materials", self.src, "--profile", "re3-rt", "--stm", stm)
+            self.assertEqual(list(Path(stm).iterdir()), [])
+        self.assertEqual(report["missing_textures"], [f"natives/stm/{path}.34", "natives/stm/paint/mask.rtex.5"])
+
     def test_empty_material(self):
-        # A single propertyless row has two adjacent strings after byte 96.
-        name = "Vacant\0".encode("utf-16le")
-        master = "Library/Layer.mmtr\0".encode("utf-16le")
-        data = bytearray(96) + name + master
-        struct.pack_into("<4sHHQ", data, 0, b"MDF\0", 1, 1, 0)
-        struct.pack_into("<Q8I5Q", data, 16, 96, 7, 0, 0, 0, 0, 0, 2, 3,
-                         96, 96, 96, len(data), 96 + len(name))
+        data = empty_fixture()
         self.src.write_bytes(data)
-        for profile in PROFILES:
+        for profile, (_, mmtr) in PROFILES.items():
             report = self.invoke("materials", self.src, "--profile", profile)
             self.assertEqual(report["materials"], [
                 {"mdf_index": 0, "name": "Vacant", "name_hash": 7, "shader_type": 2, "flags": 3,
-                 "master": "natives/stm/library/layer.mmtr.2109101635", "properties": {}, "textures": {}}])
+                 "master": f"natives/stm/library/layer.mmtr.{mmtr}", "properties": {}, "textures": {}}])
         self.invoke("set-parameter", self.src, "--profile", "re3-rt", "--material", "Vacant",
                     "--property", "Tint", "--component", 0, "--value", "1",
                     "--output", self.root / "vacant.mdf2.21", status=1)
-        for at, val in ((16, 98), (56, 98), (64, 98), (72, 98), (80, len(data)-2), (88, 98 + len(name))):
+        for at, val in ((16, 98), (56, 98), (64, 98), (72, 98), (80, len(data)-2), (88, 112)):
             with self.subTest(at=at):
                 bad = data.copy()
                 struct.pack_into("<Q", bad, at, val)
@@ -205,12 +246,13 @@ class Mdf21Read(unittest.TestCase):
 
     def test_profile_suffix_and_write_rejection(self):
         self.invoke("materials", self.src, status=2)
-        self.invoke("materials", self.src, "--profile", "re7-rt", status=2)
-        self.invoke("materials", self.src, "--profile", "re2-rt", "--stm", self.root, status=2)
+        self.invoke("materials", self.src, "--profile", "unknown-rt", status=2)
         mesh = self.root / "sample.mesh.2109108288"
         mesh.write_bytes(rt_mesh())
-        self.invoke("skeleton", mesh, "--profile", "re2-rt", status=1)
-        self.invoke("skeleton", mesh, "--profile", "re2-rt", "--material", self.src, status=2)
+        for profile in ("re2-rt", "re7-rt"):
+            self.invoke("materials", self.src, "--profile", profile, "--stm", self.root, status=2)
+            self.invoke("skeleton", mesh, "--profile", profile, status=1)
+            self.invoke("skeleton", mesh, "--profile", profile, "--material", self.src, status=2)
         for profile in ("re3-legacy", "re2-legacy", "dmc5"):
             self.invoke("materials", self.src, "--profile", profile, status=1)
         for suffix in ("10", "13", "021", "21.bak"):
@@ -218,7 +260,7 @@ class Mdf21Read(unittest.TestCase):
             wrong.write_bytes(fixture())
             for profile in PROFILES:
                 self.invoke("materials", wrong, "--profile", profile, status=1)
-        for profile, suffix, status in (("re2-rt", 21, 2), ("re3-rt", 13, 1),
+        for profile, suffix, status in (("re2-rt", 21, 2), ("re7-rt", 21, 2), ("re3-rt", 13, 1),
                                         ("re3-legacy", 13, 1), ("re2-legacy", 10, 1), ("dmc5", 10, 1)):
             self.invoke("set-parameter", self.src, "--profile", profile, "--material", "Glaze",
                         "--property", "Tint", "--component", 1, "--value", "1",
@@ -226,5 +268,5 @@ class Mdf21Read(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    CLI = Path(sys.argv.pop(1)).resolve()
+    Mdf21Read.cli = Path(sys.argv.pop(1)).resolve()
     unittest.main()

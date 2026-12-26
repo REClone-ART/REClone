@@ -20,9 +20,13 @@ Re2BoundTexture load(resource::Catalog& catalog, const std::string& key, std::si
     const auto base = catalog.resolve(key);
     if (!base.selected)
         throw std::runtime_error("Cannot resolve " + key + " (" + base.status + ").");
-    const auto high = catalog.resolve("natives/x64/streaming/" + key.substr(root.size()));
-    if (!high.selected && high.status != "missing")
-        throw std::runtime_error("Cannot resolve " + high.key + " (" + high.status + ").");
+    resource::Match high{};
+    if (key.size() + std::string_view("streaming/").size() <= resource::max_key_bytes)
+    {
+        high = catalog.resolve("natives/x64/streaming/" + key.substr(root.size()));
+        if (!high.selected && high.status != "missing")
+            throw std::runtime_error("Cannot resolve " + high.key + " (" + high.status + ").");
+    }
 
     const auto size = [&](std::size_t index) {
         const auto bytes = catalog.entries().at(index).size;

@@ -18,6 +18,7 @@
 #include "reclone/resource/re3_rt_mmtr.hpp"
 #include "reclone/render/re2_material_textures.hpp"
 #include "reclone/render/re2_static_model.hpp"
+#include "reclone/render/mdf2.hpp"
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -83,6 +84,8 @@ Json attribute_summary(const render::Re2StaticModel& model)
 
 void report_materials(Json& result, std::span<const render::StaticMaterial> rows)
 {
+    const auto profile = result.at("profile").get<std::string>();
+    const bool extended = resource::find_mdf2_route(profile) != nullptr;
     Json materials = Json::array();
     std::set<std::string> paths;
     for (const auto& material : rows)
@@ -92,7 +95,7 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
                              {"master", material.master}, {"textures", material.textures},
                              {"properties", material.parameters}});
-        if (result.at("profile") == "re3-rt" || result.at("profile") == "re2-rt")
+        if (extended)
         {
             auto& row = materials.back();
             row["name_hash"] = material.name_hash;
@@ -101,17 +104,15 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         }
     }
     // Dictionary membership is independent of files in an optional local mount.
-    const auto profile = result.at("profile").get<std::string>();
-    if (profile == "dmc5")
+    const auto& catalog = ekey_catalog();
+    const auto path = catalog.at("profiles").at(profile).at("list").get<std::string>();
+    if (catalog.at("files").at(path).value("optional", false) &&
+        std::filesystem::symlink_status(offline_root() / path).type() == std::filesystem::file_type::not_found)
     {
-        const auto path = ekey_catalog().at("profiles").at(profile).at("list").get<std::string>();
-        if (std::filesystem::symlink_status(offline_root() / path).type() == std::filesystem::file_type::not_found)
-        {
-            // The optional dictionary is absent. The material references are still useful.
-            result["materials"] = std::move(materials);
-            result["listed"] = nullptr;
-            return;
-        }
+        // A missing optional list supplies no evidence about membership.
+        result["materials"] = std::move(materials);
+        result["listed"] = nullptr;
+        return;
     }
     std::istringstream names(bundled_names(profile));
     std::string line;
@@ -124,6 +125,37 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
     }
     result["materials"] = std::move(materials);
     result["listed"] = std::move(listed);
+}
+
+Json material_layout(const render::Mdf2Inspection& file)
+{
+    Json rows = Json::array();
+    for (const auto& material : file.materials)
+    {
+        const auto& row = file.rows.at(material.mdf_index);
+        Json textures = Json::array();
+        for (const auto& slot : row.textures)
+            textures.push_back({{"offset", slot.offset}, {"name_offset", slot.name_offset},
+                {"name", slot.name}, {"hashes", slot.hashes}, {"path_offset", slot.path_offset},
+                {"path", slot.path}, {"key", material.textures.at(slot.name)}});
+        Json properties = Json::array();
+        for (const auto& field : row.properties)
+        {
+            Json bits = Json::array();
+            for (float value : material.parameters.at(field.name))
+                bits.push_back(std::bit_cast<std::uint32_t>(value));
+            properties.push_back({{"offset", field.offset}, {"name_offset", field.name_offset},
+                {"name", field.name}, {"hashes", field.hashes}, {"relative_offset", field.relative_offset},
+                {"value_offset", row.value_offset + field.relative_offset}, {"component_bits", std::move(bits)}});
+        }
+        rows.push_back({{"mdf_index", material.mdf_index}, {"offset", row.offset},
+            {"name_offset", row.name_offset}, {"master_offset", row.master_offset},
+            {"master_path", row.master_path}, {"texture_table", row.texture_table},
+            {"property_table", row.property_table}, {"gpbf_offset", row.gpbf_offset},
+            {"value_offset", row.value_offset}, {"value_size", row.value_size},
+            {"textures", std::move(textures)}, {"properties", std::move(properties)}});
+    }
+    return {{"suffix", file.suffix}, {"revision", file.revision}, {"size", file.size}, {"rows", std::move(rows)}};
 }
 
 Json draw_ranges(std::span<const render::StaticDraw> ranges)
@@ -676,8 +708,8 @@ const render::StaticLayout* legacy_layout(std::string_view profile)
 
 std::vector<render::StaticMaterial> material_rows(std::span<const std::byte> bytes, std::string_view profile)
 {
-    if (profile == "re3-rt") return render::read_re3_rt_materials(bytes);
-    if (profile == "re2-rt") return render::read_re2_rt_materials(bytes);
+    if (const auto* route = resource::find_mdf2_route(profile))
+        return render::read_mdf2_materials(bytes, route->suffix, route->profile);
     if (const auto* layout = legacy_layout(profile))
         return render::read_legacy_materials(bytes, layout->profile);
     throw std::runtime_error("Unsupported material profile.");
@@ -722,7 +754,8 @@ int usage()
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|re2-rt|re3-rt|dmc5> [--x64 DIR (RE2 legacy) | --stm DIR (RE3 RT)]\n";
+                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
+                 "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n";
     return 2;
 }
 } // namespace
@@ -1017,8 +1050,9 @@ int handle_asset_command(int argc, char* argv[])
     }
     else if (materials)
     {
-        if ((argc != 6 && argc != 8) || std::string_view(argv[4]) != "--profile" ||
-            (argc == 8 && !argv[7][0]))
+        if (argc < 6 || argc > 8 || std::string_view(argv[4]) != "--profile" ||
+            (argc == 7 && std::string_view(argv[6]) != "--layout") ||
+            (argc == 8 && (!argv[7][0] || std::string_view(argv[7]).starts_with("--"))))
             return usage();
     }
     else if (argc < 8 || argc % 2 || (!edit && std::string_view(argv[2]) != "inspect") ||
@@ -1027,17 +1061,19 @@ int handle_asset_command(int argc, char* argv[])
 
     const std::string_view profile = argv[(materials || parameter) ? 5 : 7];
     const bool re3 = profile == "re3-legacy";
-    const bool rt = (materials || parameter) && profile == "re3-rt";
-    const bool re2_rt = materials && profile == "re2-rt";
     const bool dmc = profile == "dmc5";
     const auto* layout = legacy_layout(profile);
-    if (!layout && !rt && !re2_rt) return usage();
-    const auto version = layout ? layout->mdf : 21u;
-    const auto suffix = ".mdf2." + std::to_string(version);
     if (materials || parameter)
     {
-        if (argc == 8 && (dmc || re3 || re2_rt || std::string_view(argv[6]) != (rt ? "--stm" : "--x64")))
+        const auto* route = resource::find_mdf2_route(profile);
+        if (!layout && !route) return usage();
+        if (parameter && route && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
+        if (argc == 7 && !route) return usage();
+        if (argc == 8 && !(profile == "re2-legacy" && std::string_view(argv[6]) == "--x64") &&
+            !(profile == "re3-rt" && std::string_view(argv[6]) == "--stm"))
             return usage();
+        const auto version = layout ? layout->mdf : route->suffix;
+        const auto suffix = ".mdf2." + std::to_string(version);
         const auto mdf = input(argv[3], suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
         if (parameter)
@@ -1049,18 +1085,29 @@ int handle_asset_command(int argc, char* argv[])
                                {"component", component}, {"value", value}, {"reopened", true}}.dump(2) << '\n';
             return 0;
         }
-        const auto rows = material_rows(bytes, profile);
         Json result = {{"profile", profile}};
-        report_materials(result, rows);
-        if (argc == 8)
+        if (argc == 7)
         {
-            if (rt) bind_rt_textures(result, rows, argv[7]);
-            else bind_textures(result, rows, argv[7]);
+            const auto file = render::inspect_mdf2(bytes, version, route->profile);
+            report_materials(result, file.materials);
+            result["layout"] = material_layout(file);
+        }
+        else
+        {
+            const auto rows = material_rows(bytes, profile);
+            report_materials(result, rows);
+            if (argc == 8)
+            {
+                if (route) bind_rt_textures(result, rows, argv[7]);
+                else bind_textures(result, rows, argv[7]);
+            }
         }
         std::cout << result.dump(2) << '\n';
         return 0;
     }
 
+    if (!layout) return usage();
+    const auto suffix = ".mdf2." + std::to_string(layout->mdf);
     const auto mesh_suffix = ".mesh." + std::to_string(layout->mesh);
     if (edit)
     {

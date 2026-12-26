@@ -22,6 +22,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [RE3 RT MDF2.21, empty GPBF, binding and one existing component](../development/RE3_RT_MODELS.md#material-binding) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
 | [RE2 RT and RE7 RT MDF2.21, generated material inspection](MDF2_LAYOUT_REGISTRY.md#material-inspection) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
 | [RE8 MDF2.19 and MH Rise Sunbreak MDF2.23, generated material inspection](MDF2_LAYOUT_REGISTRY.md#material-inspection) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
+| [MDF2.19, .21 and .23, generated GPBF inspection, one packed pair per row](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
 | [DMC5 static MESH.1808282334, same-size index edits](MESH_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
 | [DMC5 MDF2.10, static bindings and existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
 | [RE2 legacy MDF2.10, existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |

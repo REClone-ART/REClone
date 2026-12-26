@@ -88,6 +88,7 @@ void check_inspection(File bytes)
         check(row.offset == 16 && row.name_offset == 120 && row.master_offset == 130);
         check(row.master_path == "Lib/M.mmtr" && doc.materials.at(0).master == test.master);
         check(row.textures.empty() && row.properties.size() == 1 && row.gpbf_offset == 120);
+        check(row.gpbf_counts[0] == 0 && row.gpbf_counts[1] == 0 && row.gpbf.empty());
         const auto& p = row.properties.at(0);
         check(p.name == "Tint" && p.name_offset == 152 && p.offset == 96);
         check(p.hashes[0] == 0x80000001u && p.hashes[1] == 0xffffffffu);
@@ -102,12 +103,75 @@ void check_inspection(File bytes)
     }
     reject([&] { return inspect_mdf2(bytes, 21, static_cast<Mdf2Profile>(999)); });
 }
+
+void check_gpbf()
+{
+    using reclone::resource::Mdf2Profile;
+    // Insert one pair after the property and share both labels with other
+    // descriptors. The value block remains at 2 mod 4.
+    auto data = fixture();
+    data.insert(data.begin() + 120, 32, std::byte{});
+    put(data, 16, 152);
+    put(data, 40, 1);
+    put(data, 44, 1);
+    put(data, 80, base + 32);
+    put(data, 88, 162);
+    put(data, 96, 184);
+    put(data, 120, 184);
+    put(data, 128, 0x87654321u);
+    put(data, 132, 0xfedcba98u);
+    put(data, 136, 162);
+    put(data, 144, 0x80000000u);
+    put(data, 148, 0xffffffffu);
+    const auto original = data;
+    for (const auto& route : reclone::resource::mdf2_routes)
+    {
+        const auto doc = inspect_mdf2(data, route.suffix, route.profile);
+        const auto& row = doc.rows.at(0);
+        check(row.gpbf_offset == 120 && row.gpbf_counts[0] == 1 && row.gpbf_counts[1] == 1);
+        check(row.gpbf.size() == 1 && row.value_offset == base + 32);
+        const auto& pair = row.gpbf.front();
+        check(pair.offset == 120 && pair.name_offset == 184 && pair.path_offset == 162);
+        check(pair.name == "Tint" && pair.path == "Lib/M.mmtr");
+        check(pair.hashes[0] == 0x87654321u && pair.hashes[1] == 0xfedcba98u);
+        check(pair.words[0] == 0x80000000u && pair.words[1] == 0xffffffffu);
+        reject([&] { return read_mdf2_materials(data, route.suffix, route.profile); });
+    }
+    reject([&] { return read_re3_rt_materials(data); });
+    reject([&] { return read_re2_rt_materials(data); });
+    for (float value : {0.0f, 1.0f})
+        reject([&] { return write_re3_rt_mdf2_parameter(data, 21, "Coat", "Tint", 2, value); });
+    check(data == original);
+
+    const auto inspect = [](std::span<const std::byte> file) {
+        return inspect_mdf2(file, 21, Mdf2Profile::Re3Rt);
+    };
+    for (std::size_t end = 0; end < data.size(); ++end)
+        reject([&] { return inspect(std::span(data).first(end)); });
+
+    // Try every possible byte offset in this fixture. Only the three
+    // complete labels can be shared, including across name and path roles.
+    for (auto field : {120u, 136u})
+    {
+        auto copy = original;
+        for (U32 offset = 0; offset <= data.size(); ++offset)
+        {
+            put(copy, field, offset);
+            if (offset == 152 || offset == 162 || offset == 184) (void)inspect(copy);
+            else reject([&] { return inspect(copy); });
+        }
+        put(copy, field, 152);
+        put(copy, field + 4, 1);
+        reject([&] { return inspect(copy); });
+    }
+}
 } // namespace
 
 int main()
 {
     const auto original = fixture();
     check_inspection(original);
+    check_gpbf();
     const auto patch = [](std::span<const std::byte> file, U32 version, U32 component, float value) {
         return write_re3_rt_mdf2_parameter(file, version, "Coat", "Tint", component, value);
     };

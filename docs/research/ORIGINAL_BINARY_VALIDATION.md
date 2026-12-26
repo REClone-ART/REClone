@@ -54,6 +54,12 @@ The Steam row repeats the [edit corpus](#re3-rt-material-property-edits). Its bi
 
 None of the 17 mixed-folder materials establishes independent RE2 RT provenance. Keep the 36 requested RE2 RT samples pending. The RE2 RT, RE7 RT, RE8 and MH Rise Sunbreak [inspection profiles](MDF2_LAYOUT_REGISTRY.md#material-inspection) have generated payload tests only. No game execution was tested.
 
+## GPBF evidence boundary
+
+The [packed pair inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) change was checked against the same two RE3 RT sets above. All 9,508 Steam rows and all 10 loose rows had two zero counts. The independent layout comparison and all 195,167 Steam and 602 loose component cycles reproduced the prior results. These are regression checks on the existing corpus. No independently attributable RE2 RT materials or nonempty original GPBF records were available.
+
+Separately, a generated comparison across the five profiles matched 136 layout reports with 1,723 materials and 1,528 GPBF pairs. It covered every nonempty distribution of pairs over one through four rows, 255 rows with one pair each and a document at the 8,192-descriptor limit. Both readers rejected a generated 8,193-descriptor input. Keep these checks separate from the original-file totals.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

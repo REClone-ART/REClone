@@ -129,6 +129,8 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
 
 Json material_layout(const render::Mdf2Inspection& file)
 {
+    // Keep reports for documents without GPBF byte-for-byte compatible.
+    const bool has_gpbf = std::ranges::any_of(file.rows, [](const auto& row) { return !row.gpbf.empty(); });
     Json rows = Json::array();
     for (const auto& material : file.materials)
     {
@@ -154,6 +156,16 @@ Json material_layout(const render::Mdf2Inspection& file)
             {"property_table", row.property_table}, {"gpbf_offset", row.gpbf_offset},
             {"value_offset", row.value_offset}, {"value_size", row.value_size},
             {"textures", std::move(textures)}, {"properties", std::move(properties)}});
+        if (has_gpbf)
+        {
+            Json records = Json::array();
+            for (const auto& pair : row.gpbf)
+                records.push_back({{"offset", pair.offset}, {"name_offset", pair.name_offset},
+                    {"name", pair.name}, {"hashes", pair.hashes}, {"path_offset", pair.path_offset},
+                    {"path", pair.path}, {"words", pair.words}});
+            rows.back()["gpbf_counts"] = row.gpbf_counts;
+            rows.back()["gpbf"] = std::move(records);
+        }
     }
     return {{"suffix", file.suffix}, {"revision", file.revision}, {"size", file.size}, {"rows", std::move(rows)}};
 }

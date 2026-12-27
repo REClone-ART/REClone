@@ -1,6 +1,6 @@
 # Native coverage by scoped operation
 
-The [baseline](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) has 11 header routes with 9 partial payload readers. DMC5 adds payload operations on two previously header-only rows, TEX adds 15 suffixes, and the MDF2 inspection profiles add .19 and .23. This gives **28 of 84** suffixes with a scoped reader across four MESH, five MDF2 and nineteen TEX entries. The other 56 entries remain outside these readers. [The registry](format_registry.json) records operations independently for each suffix.
+The [baseline](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) has 11 header routes with 9 partial payload readers. DMC5 adds payload operations on two previously header-only rows, TEX adds 15 suffixes, and the MDF2 inspection profiles add .19, .23 and .31. This gives **29 of 84** suffixes with a scoped reader across four MESH, six MDF2 and nineteen TEX entries. The other 55 entries remain outside these readers. [The registry](format_registry.json) records operations independently for each suffix.
 
 E0 denotes unresolved evidence, E1 an association, E2 a layout source, E3 an original comparison and E4 a native regression. E4 here includes existing documented subset regressions. E3 follows [repository history](COMPATIBILITY.md) or [the private study](ORIGINAL_BINARY_VALIDATION.md). Synthetic DMC5 work has E2 and E4 with E3 still open. Shared suffixes carry evidence only for their named subset.
 
@@ -17,6 +17,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mdf2 | 19 | unsupported | RE8, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
 | mdf2 | 21 | partial_reader | [RE3 RT component edits](MDF2_LAYOUT_REGISTRY.md#rt-property-edits) with empty GPBF. RE2 RT and RE7 RT inspection only. Generated [GPBF inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) for all three. | E1, E2, E3, E4 | L7 for RE3 RT with empty GPBF, L4 for generated inspection |
 | mdf2 | 23 | unsupported | MH Rise Sunbreak, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
+| mdf2 | 31 | unsupported | [SF6 Viewer](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection), generated inspection of aligned alternating GPBF pairs and material values, zero bake and LOD fields | E1, E2, E4 | L4 |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
 | tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |

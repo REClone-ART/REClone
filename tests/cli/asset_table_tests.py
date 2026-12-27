@@ -362,9 +362,10 @@ class AssetTables(unittest.TestCase):
     def test_material_headers(self):
         for suffix, candidates in ((10, ["RE2", "DMC5"]), (13, ["RE3", "RE Resistance"]),
                                    (19, ["RE8"]), (21, ["RE2RT", "RE3RT", "RE7RT"]),
-                                   (23, ["MHRise"])):
+                                   (23, ["MHRise"]), (31, ["SF6"])):
             path = self.root / f"sample.mdf2.{suffix}"
-            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(128 if suffix in (10, 13) else 160)
+            stride = {10: 64, 13: 64, 31: 100}.get(suffix, 80)
+            data = struct.pack("<4shhQ", b"MDF\0", 1, 2, 1) + bytes(2 * stride)
             path.write_bytes(data)
             report = self.invoke("identify", path)
             self.assertFalse(report["version_in_header"])

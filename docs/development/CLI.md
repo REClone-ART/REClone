@@ -63,6 +63,18 @@ For a document with [nonempty GPBF](../research/MDF2_LAYOUT_REGISTRY.md#gpbf-ins
 
 Use the exact suffix, including `.23` for the Sunbreak profile. A material summary without `--layout`, mesh binding, texture mounts and parameter edits still require empty GPBF directories. Select `--stm DIR` separately on RE3 RT to load textures. Only RE3 RT among these five profiles supports [component edits](RE3_RT_MODELS.md#edit-one-rt-material-component).
 
+### Inspect generated SF6 Viewer materials
+
+```sh
+reclone asset materials sample.mdf2.31 --profile sf6-viewer --layout
+```
+
+Select this profile only for the [SF6 Viewer convention](../research/MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection). The suffix alone cannot identify the writer or the game. Both options are required. The report includes the physical offsets, property bits and raw paths described above. Every row includes `gpbf_counts` and `gpbf`, even when empty. Each 32-byte pair holds a name followed by a path. Multiple pairs are allowed. The complete tables and each value block end on 16-byte boundaries.
+
+Read `shader_type` and `flags` in `materials` alongside `bake_count`, `flags_b`, `shader_lods` and `lod_redirect` in the corresponding layout row. The inspection requires zero bake and LOD fields. The two flag words and shader bits are reported without assigning shader behavior.
+
+Here `master`, texture bindings and texture `key` are normalized **unversioned** Steam paths. Look each up in `key_candidates` for the physical names. The two version tables give TEX.143230113 and TEX.241101895, MMTR.221102761 and MMTR.250109895, and a single RTEX.5. The optional SF6 Steam dictionary checks each candidate separately in `listed`. A missing list gives `null` and a corrupt one fails. A match cannot establish the title update. Mesh binding, mounts, edits and game execution are outside this generated inspection.
+
 ### Edit a legacy material parameter
 
 Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.

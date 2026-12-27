@@ -6,6 +6,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -37,6 +39,14 @@ struct Mdf2GpbfRecord
     std::string name, path;
 };
 
+// Additional words in the generated SF6 .31 layout. The shader and
+// first flag word remain in StaticMaterial. No bake or LOD data is read.
+struct Mdf2Sf6Fields
+{
+    std::uint32_t bake_count, flags_b, shader_lods;
+    std::uint64_t lod_redirect;
+};
+
 struct Mdf2MaterialRecord
 {
     std::uint64_t offset, name_offset, master_offset;
@@ -47,10 +57,13 @@ struct Mdf2MaterialRecord
     std::vector<Mdf2PropertyRecord> properties;
     std::array<std::uint32_t, 2> gpbf_counts{}; // Name count, data count.
     std::vector<Mdf2GpbfRecord> gpbf;
+    std::optional<Mdf2Sf6Fields> sf6{};
 };
 
 // Each record describes materials[i] in file order. A descriptor's exact
-// name selects its resolved key or binary32 values in that material.
+// name selects its resource key or binary32 values in that material.
+// Sf6Viewer uses normalized unversioned keys and lists the possible
+// physical keys separately. The .31 suffix cannot select a title update.
 struct Mdf2Inspection
 {
     std::uint32_t suffix{};
@@ -58,14 +71,15 @@ struct Mdf2Inspection
     std::size_t size{};
     std::vector<StaticMaterial> materials;
     std::vector<Mdf2MaterialRecord> rows;
+    std::map<std::string, std::vector<std::string>> key_candidates;
 };
 
 // The caller supplies the physical suffix and the independently selected
-// profile. Semantic reads require revision 1 and empty GPBF directories.
+// profile. Semantic reads require 80-byte rows, revision 1 and empty GPBF.
 [[nodiscard]] std::vector<StaticMaterial> read_mdf2_materials(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
-// Inspection also accepts one packed GPBF pair per material. Multiple
-// pairs in a single row have conflicting physical ordering conventions.
+// Inspection accepts one packed GPBF pair per 80-byte row. Only the
+// explicit Sf6Viewer convention supports aligned, alternating pairs.
 [[nodiscard]] Mdf2Inspection inspect_mdf2(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
 } // namespace reclone::render

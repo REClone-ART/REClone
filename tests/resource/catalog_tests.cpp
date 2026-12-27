@@ -59,11 +59,14 @@ void formats()
         const auto key = std::pair{row.game, row.extension};
         require(key > last, "duplicate or out-of-order extension");
         last = key;
+        require(find_format_version(row.game, row.extension) == &row, "raw version lookup");
         require(format_version(row.game, row.extension) == row.candidate(), "binary search");
     }
     require(format_version("re2", "tex") == 10 && format_version("re2rt", "tex") == 34 &&
             format_version("re3", "tex") == 190820018, "separate legacy and RT candidates");
     require(format_version("re9", "mesh") == 250925211, "global hint");
+    require(!find_format_version("sf6", ".tex") && !find_format_version("unknown", "tex"),
+            "unknown raw version");
     require(!format_version("dd2", "mesh") && !format_version("sf6", "lmap") &&
             !format_version("oniws", "mmtr") && !format_version("dd2", "eem"),
             "conflicting or nonpositive version");

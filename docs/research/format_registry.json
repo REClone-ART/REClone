@@ -1367,25 +1367,28 @@
       "suffix": 31,
       "association": "SF6 / Exoprimal / Ghost Trick / RE8 Apple",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
         "E1",
-        "E2"
+        "E2",
+        "E4"
       ],
-      "level": "L1",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated sf6-viewer inspection only. Aligned alternating GPBF pairs, zero bake and LOD fields, unversioned Steam keys with separate candidates.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
+        "original": false
       }
     },
     {

@@ -75,6 +75,18 @@ Read `shader_type` and `flags` in `materials` alongside `bake_count`, `flags_b`,
 
 Here `master`, texture bindings and texture `key` are normalized **unversioned** Steam paths. Look each up in `key_candidates` for the physical names. The two version tables give TEX.143230113 and TEX.241101895, MMTR.221102761 and MMTR.250109895, and a single RTEX.5. The optional SF6 Steam dictionary checks each candidate separately in `listed`. A missing list gives `null` and a corrupt one fails. A match cannot establish the title update. Mesh binding, mounts, edits and game execution are outside this generated inspection.
 
+### Inspect packed SF6 REasy materials
+
+```sh
+reclone asset materials sample.mdf2.31 --profile sf6-reasy --layout
+```
+
+Use this profile for the [packed REasy convention](../research/MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection). The caller must know the writer. Two .31 files can share a header, and some generated files satisfy both layouts. The CLI never switches profiles on failure.
+
+Each `layout.rows` entry retains raw `bake_count`, `flags_b`, texture `locked` and property `component_locked` fields. `shader_lods` gives the length of `lod_redirects`. For each level, `texture_indices` indexes that row's `textures` array and `gpbf_indices` indexes its `gpbf` array. Use the arrays in file order. A value of `[1, 0]` selects the second descriptor followed by the first. The `offset` field identifies the directory entry. `texture_indices_offset` and `gpbf_indices_offset` point to each list's length word, even for an empty list.
+
+The master path keeps its original `.mmtr` or `.mmtrs` suffix. Both have version candidates 221102761 and 250109895. As with the Viewer profile, dictionary membership is reported separately. The command does not open the master family, select an active LOD, bind resources or write a file.
+
 ### Edit a legacy material parameter
 
 Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.

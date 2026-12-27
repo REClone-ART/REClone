@@ -169,8 +169,11 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         match.layout = "mdf2-" + std::to_string(version);
         if (version == 10) match.candidates = {"RE2", "DMC5"};
         if (version == 13) match.candidates = {"RE3", "RE Resistance"};
+        // Multiple writer conventions can identify the same game.
         for (const auto& route : mdf2_routes)
-            if (route.suffix == version) match.candidates.emplace_back(route.candidate);
+            if (route.suffix == version &&
+                std::ranges::find(match.candidates, route.candidate) == match.candidates.end())
+                match.candidates.emplace_back(route.candidate);
     }
     if (match.candidates.empty()) throw std::runtime_error("Unsupported legacy render asset version.");
     if (prefix.size() < match.header_size || prefix.size() > file_size)

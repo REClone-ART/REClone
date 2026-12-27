@@ -1,6 +1,6 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. The [SF6 Viewer profile](#sf6-viewer-inspection) uses 100 bytes for .31. Only layout inspection accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other five layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
+The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. Both [SF6 Viewer](#sf6-viewer-inspection) and [SF6 REasy](#sf6-reasy-inspection) use 100 bytes for .31. Only layout inspection accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other five suffixes. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
@@ -15,7 +15,7 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 | 23 | MHRise Sunbreak | Selected | L4 for Sunbreak, generated inspection |
 | 24 | Arcade 2nd Stadium | Association | — |
 | 30 | Exoprimal beta | Association | — |
-| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | L4 for generated SF6 Viewer inspection only |
+| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | L4 for generated SF6 Viewer and SF6 REasy inspection only |
 | 32 | RE4 | Association | — |
 | 37 | Apollo Justice | Association | — |
 | 40 | DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac | Association | — |
@@ -94,7 +94,36 @@ The [writer aligns complete tables](https://github.com/maxhorng/sf6-mod-viewer/b
 
 The [native fixture](../../tests/render/mdf31_inspect.cpp) puts textures at 128, properties at 160, GPBF at 192 after eight pad bytes, and the pool at 256 for two pairs. The [CLI tests](../../tests/cli/mdf31_inspect.py) vary both counts across rows and distinguish a shader of five from a zero bake word. A grouped sequence of equally sized records can be structurally identical. The caller must know the convention. The [80-byte profiles](#gpbf-inspection) retain their packed one-pair limit.
 
-### SF6 dependency evidence
+## SF6 REasy inspection
+
+Select [`sf6-reasy`](../development/CLI.md#inspect-packed-sf6-reasy-materials) explicitly for the packed [SF6 profile](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L319). This is a generated, read-only subset of the REasy writer with its descriptor checks. Some bytes satisfy both SF6 profiles. The suffix, a successful parse and the game dictionary cannot identify the writer.
+
+### Packed tables and values
+
+The [header](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L196-L210) preserves the loaded revision and options. Accept only little-endian `MDF\0`, revision 1, 1–255 materials and zero options. Newly created revision-zero documents remain outside this profile. The [reader and writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L250-L375) agree on these offsets within each row.
+
+| Bytes from row start | Stored fields |
+|---|---|
+| +0, +8 | Absolute name pointer and raw 32-bit hash |
+| +12, +16, +20, +24, +28 | Nonnegative i32 value size, property count, texture count and two equal GPBF pair counts |
+| +32, +36, +40, +44, +48 | Raw bake word, shader bits, both flag words, u32 level count N |
+| +52, +60, +68, +76, +84, +92 | Absolute 64-bit offsets for properties, textures, GPBF, values, master path and LOD directory |
+
+[Table emission](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L677-L722) places the pool at `16 + 100M + 32T + 24P + 32G` for file totals of materials, textures, properties and GPBF pairs. Empty tables use the running offset. No alignment gaps intervene. An odd material count places GPBF at 4 modulo 8. Each pair alternates name and path. Keep the two name hashes and both raw path words.
+
+[Texture and property descriptors](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L384-L507) carry a signed texture lock at +24 followed by a zero word, and a u16 component count at +20 followed by a u16 lock. Preserve both locks without interpreting them. Each row has up to 256 textures and 1–1,024 properties of one to four finite binary32 components. Use ordered, disjoint ranges at relative multiples of four. Require zero-filled gaps and block tails.
+
+The [pool writer](../../third_party/references/asset_formats/utils/binary_handler.py#L243-L257) emits one physical copy per pointer field in field order. Every duplicate points to the global first occurrence. Verify even the unused copies. Labels use 1–1,023 printable ASCII characters encoded in NUL-terminated UTF-16LE. [Consecutive value blocks](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L724-L781) follow immediately. Their absolute offsets and the subsequent directory can be 2 modulo 4.
+
+### Shader LOD redirects
+
+After all values, the [writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L783-L811) emits one directory per nonempty row in material order. With N zero, +92 must be zero. Otherwise it points to the next byte. Read N pairs of absolute 64-bit offsets, followed in that order by 2N lists. Every list starts with a nonnegative i32 length, even when empty, then that many i32 indices. One level with empty lists takes 24 bytes. Require exact cursors, distinct list extents and EOF after the last row.
+
+The [descriptor validator](../../third_party/references/asset_formats/file_handlers/mdf/material_layout.py#L12-L32) and [consumer](../../third_party/references/asset_formats/file_handlers/mdf/material_layout.py#L49-L67) give these integer lists a narrower meaning. The first selects texture slots, the second GPBF slots, both in the current material. Preserve order and reject negative, repeated or out-of-range indices within a list. Slots can recur at other levels. Require unique case-sensitive names within each group. The [native checks](../../src/render/mdf2_reasy.cpp) limit each file to 16 MiB, 8,192 descriptors including levels and 65,536 indices across all lists. These are inspection budgets.
+
+The [010 template](https://github.com/alphazolam/RE-Engine-010-Templates/blob/96b84be60ba0792b0fab470b505dbbe39143cd77/RE_Engine_MDF.bt#L666-L703) follows four pointers. [REE-Lib](https://github.com/kagenocookie/RE-Engine-Lib/blob/b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9/REE-Lib/OtherFiles/MdfFile.cs#L391-L423) and [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L237-L260) use eight. These can coincide with two or four REasy levels. The [native](../../tests/render/mdf31_reasy.cpp) and [CLI](../../tests/cli/mdf31_reasy.py) controls vary the count and check malformed tables, aliases and limits. Retain the Viewer's zero-only rule. No retail layout, runtime selection, binding or editing follows from this evidence.
+
+## SF6 dependency evidence
 
 The [individual](../../resources/format_profiles/sf6/file_extensions.json#L3-L6) and [global](../../resources/format_profiles/global/file_extensions.json#L11417-L11456) version tables agree on MDF2.31 and RTEX.5. The [Steam release dictionary](https://github.com/Ekey/REE.PAK.Tool/blob/d22c15314e84eecd31480acfe692092c48043ac0/Projects/SF6_STM_Release.list#L1-L7) contains both TEX and MMTR choices. Of 293,342 paths, 12,147 end in MDF2.31. Count only exact numeric endings, including streaming paths, and remove only the last numeric segment to compare stems.
 
@@ -102,7 +131,10 @@ The [individual](../../resources/format_profiles/sf6/file_extensions.json#L3-L6)
 |---|---|---|---:|
 | TEX | 143230113 · 14,182 | 241101895 · 75,354 | 14,164 |
 | MMTR | 221102761 · 3 | 250109895 · 843 | 3 |
+| MMTRS (REasy only) | 221102761 · 3 | 250109895 · 100 | 3 |
 | RTEX | 5 · 151 | 5 · 151 | 151 |
+
+The [MMTRS reader](../../third_party/references/asset_formats/file_handlers/mmtr/mmtrs_file.py#L18-L35) lists both [individual](../../resources/format_profiles/sf6/file_extensions.json#L72-L76) and [global](../../resources/format_profiles/global/file_extensions.json#L11389-L11398) suffixes. Preserve the master extension. [Family binding](../../third_party/references/asset_formats/file_handlers/mmtr/material_context.py#L64-L76) also needs the members and a matching count. A material report alone cannot verify either.
 
 The generic version lookup continues to reject disagreement. Only the inspection exposes both candidates and checks each against the [optional pinned dictionary](../../resources/metadata/ekey.json#L289-L294). No streaming, language, beta or platform fallback is implied. See [source licenses](UPSTREAM_SOURCE_MANIFEST.md).
 

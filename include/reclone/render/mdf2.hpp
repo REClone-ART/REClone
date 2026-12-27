@@ -21,6 +21,7 @@ struct Mdf2TextureRecord
     std::uint64_t offset, name_offset, path_offset;
     std::array<std::uint32_t, 2> hashes;
     std::string name, path;
+    std::int32_t locked{}; // Raw REasy field at +24.
 };
 
 struct Mdf2PropertyRecord
@@ -29,6 +30,7 @@ struct Mdf2PropertyRecord
     std::array<std::uint32_t, 2> hashes;
     std::uint32_t relative_offset;
     std::string name;
+    std::uint16_t component_locked{}; // Raw REasy field at +22.
 };
 
 // Physical GPBF pair. The two words following the path are opaque.
@@ -39,12 +41,21 @@ struct Mdf2GpbfRecord
     std::string name, path;
 };
 
-// Additional words in the generated SF6 .31 layout. The shader and
-// first flag word remain in StaticMaterial. No bake or LOD data is read.
+// One entry in a REasy shader LOD directory. Each absolute pointer
+// addresses the length word of a list of indices local to this material.
+struct Mdf2LodRedirect
+{
+    std::uint64_t offset, texture_indices_offset, gpbf_indices_offset;
+    std::vector<std::int32_t> texture_indices, gpbf_indices;
+};
+
+// The shader and first flag word remain in StaticMaterial. Only the
+// packed REasy profile permits nonzero bake and shader LOD fields.
 struct Mdf2Sf6Fields
 {
     std::uint32_t bake_count, flags_b, shader_lods;
     std::uint64_t lod_redirect;
+    std::vector<Mdf2LodRedirect> lod_redirects;
 };
 
 struct Mdf2MaterialRecord
@@ -62,7 +73,7 @@ struct Mdf2MaterialRecord
 
 // Each record describes materials[i] in file order. A descriptor's exact
 // name selects its resource key or binary32 values in that material.
-// Sf6Viewer uses normalized unversioned keys and lists the possible
+// SF6 profiles use normalized unversioned keys and list the possible
 // physical keys separately. The .31 suffix cannot select a title update.
 struct Mdf2Inspection
 {
@@ -72,14 +83,15 @@ struct Mdf2Inspection
     std::vector<StaticMaterial> materials;
     std::vector<Mdf2MaterialRecord> rows;
     std::map<std::string, std::vector<std::string>> key_candidates;
+    resource::Mdf2Profile profile{};
 };
 
 // The caller supplies the physical suffix and the independently selected
 // profile. Semantic reads require 80-byte rows, revision 1 and empty GPBF.
 [[nodiscard]] std::vector<StaticMaterial> read_mdf2_materials(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
-// Inspection accepts one packed GPBF pair per 80-byte row. Only the
-// explicit Sf6Viewer convention supports aligned, alternating pairs.
+// Inspection accepts one packed GPBF pair per 80-byte row. The explicit
+// SF6 conventions use alternating pairs in aligned or packed tables.
 [[nodiscard]] Mdf2Inspection inspect_mdf2(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
 } // namespace reclone::render

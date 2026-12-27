@@ -1374,7 +1374,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "Generated sf6-viewer inspection only. Aligned alternating GPBF pairs, zero bake and LOD fields, unversioned Steam keys with separate candidates.",
+      "scope": "Generated inspection only. sf6-viewer uses aligned tables with zero bake and LOD fields. sf6-reasy uses packed tables with raw locks and per-level texture and GPBF indices. Both use alternating GPBF pairs and unversioned Steam keys with separate candidates.",
       "api": "inspect_mdf2",
       "flags": {
         "inspection": true,

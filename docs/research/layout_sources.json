@@ -1138,7 +1138,62 @@
         }
       ]
     },
-    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. The sf6-viewer choice only covers its named inspection profile. No writing contract is established."
+    "sf6-reasy": {
+      "suffix": 31,
+      "scope": "Generated Steam inspection only. Revision 1, zero options, packed tables, alternating GPBF pairs, global string aliases with physical copies, locks and one ordered texture and GPBF index list per level.",
+      "sources": [
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/profiles/re_engine_profiles.py",
+          "blob": "7759a66ec1ea0f35b5b0f77e4402bd3427216561",
+          "sha256": "364a5381a7d6735c38bcd27543da5f855a0eb9651e42de76e2160dc5e96e5ad5",
+          "lines": [[311, 319]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mdf/mdf_file.py",
+          "blob": "701ad2d09048054bd204f92e17cd584c15e0395a",
+          "sha256": "8f5a8e361e914a36c913302d92cb9bcacb4535bd4bba6c8b4d4d2da3468d0af9",
+          "lines": [[196, 210], [250, 375], [384, 415], [435, 507], [656, 675], [677, 811]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "utils/binary_handler.py",
+          "blob": "c509e47a938e518146505ff40ec139aa409ef8c2",
+          "sha256": "af037c4890c622079aeeadc72c49f7f0c51ace73259e0450cf87635c132c5aeb",
+          "lines": [[163, 192], [224, 231], [243, 257]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mdf/material_layout.py",
+          "blob": "91abcaaba2bbf4c0b00f70ace1a05c5045ff02fc",
+          "sha256": "70d48b7b582e305b8f9f2121ca82d5cd19653e9cac93a32a2fe629a151505319",
+          "lines": [[12, 32], [49, 67]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mdf/mdf_viewer.py",
+          "blob": "dbfd500c4b649981283589afc60005edbc8a7cb8",
+          "sha256": "a4eeb96f05f8ad752691f561b0122870599f1c6b262a5d7347df5b7eecef2631",
+          "lines": [[345, 358], [1190, 1229]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/mmtrs_file.py",
+          "blob": "5efb65f206e5c386ec30e3cdd8248c824096e8d2",
+          "sha256": "f479964d5cc077f7d35e99169ad58aa54cafca6d12f0ec221cca8eb1d2b9c94f",
+          "lines": [[18, 35]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/material_context.py",
+          "blob": "c7080143bd7716c0ace8f3639633df22877fb0ce",
+          "sha256": "c3c0d3efd38c7325917f532df6417e2e7acdcd564b3a72bbf11ea26bc6363f22",
+          "lines": [[64, 76]]
+        }
+      ]
+    },
+    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. Each SF6 profile applies only to its named writer. Neither establishes a writing contract."
   },
   "tex_storage": {
     "8": "legacy",

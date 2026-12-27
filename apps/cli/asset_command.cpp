@@ -141,7 +141,8 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
 
 Json material_layout(const render::Mdf2Inspection& file)
 {
-    // Keep reports for documents without GPBF byte-for-byte compatible.
+    const bool reasy = file.profile == resource::Mdf2Profile::Sf6Reasy;
+    // Keep existing reports byte-for-byte compatible.
     const bool has_gpbf = std::ranges::any_of(file.rows, [](const auto& row) { return !row.gpbf.empty(); });
     Json rows = Json::array();
     for (const auto& material : file.materials)
@@ -149,9 +150,12 @@ Json material_layout(const render::Mdf2Inspection& file)
         const auto& row = file.rows.at(material.mdf_index);
         Json textures = Json::array();
         for (const auto& slot : row.textures)
+        {
             textures.push_back({{"offset", slot.offset}, {"name_offset", slot.name_offset},
                 {"name", slot.name}, {"hashes", slot.hashes}, {"path_offset", slot.path_offset},
                 {"path", slot.path}, {"key", material.textures.at(slot.name)}});
+            if (reasy) textures.back()["locked"] = slot.locked;
+        }
         Json properties = Json::array();
         for (const auto& field : row.properties)
         {
@@ -161,6 +165,7 @@ Json material_layout(const render::Mdf2Inspection& file)
             properties.push_back({{"offset", field.offset}, {"name_offset", field.name_offset},
                 {"name", field.name}, {"hashes", field.hashes}, {"relative_offset", field.relative_offset},
                 {"value_offset", row.value_offset + field.relative_offset}, {"component_bits", std::move(bits)}});
+            if (reasy) properties.back()["component_locked"] = field.component_locked;
         }
         rows.push_back({{"mdf_index", material.mdf_index}, {"offset", row.offset},
             {"name_offset", row.name_offset}, {"master_offset", row.master_offset},
@@ -174,6 +179,16 @@ Json material_layout(const render::Mdf2Inspection& file)
             rows.back()["flags_b"] = row.sf6->flags_b;
             rows.back()["shader_lods"] = row.sf6->shader_lods;
             rows.back()["lod_redirect"] = row.sf6->lod_redirect;
+            if (reasy)
+            {
+                Json redirects = Json::array();
+                for (const auto& lod : row.sf6->lod_redirects)
+                    redirects.push_back({{"offset", lod.offset},
+                        {"texture_indices_offset", lod.texture_indices_offset},
+                        {"gpbf_indices_offset", lod.gpbf_indices_offset},
+                        {"texture_indices", lod.texture_indices}, {"gpbf_indices", lod.gpbf_indices}});
+                rows.back()["lod_redirects"] = std::move(redirects);
+            }
         }
         if (has_gpbf || row.sf6)
         {
@@ -787,7 +802,7 @@ int usage()
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
                  "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"
-                 "       reclone asset materials MDF --profile sf6-viewer --layout\n";
+                 "       reclone asset materials MDF --profile <sf6-viewer|sf6-reasy> --layout\n";
     return 2;
 }
 } // namespace
@@ -1099,7 +1114,7 @@ int handle_asset_command(int argc, char* argv[])
     {
         const auto* route = resource::find_mdf2_route(profile);
         if (!layout && !route) return usage();
-        if (route && route->profile == resource::Mdf2Profile::Sf6Viewer && argc != 7) return usage();
+        if (route && route->inspection_only() && argc != 7) return usage();
         if (parameter && route && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
         if (argc == 7 && !route) return usage();
         if (argc == 8 && !(profile == "re2-legacy" && std::string_view(argv[6]) == "--x64") &&

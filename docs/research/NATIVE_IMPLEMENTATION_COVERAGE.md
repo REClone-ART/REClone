@@ -17,7 +17,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mdf2 | 19 | unsupported | RE8, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
 | mdf2 | 21 | partial_reader | [RE3 RT component edits](MDF2_LAYOUT_REGISTRY.md#rt-property-edits) with empty GPBF. RE2 RT and RE7 RT inspection only. Generated [GPBF inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) for all three. | E1, E2, E3, E4 | L7 for RE3 RT with empty GPBF, L4 for generated inspection |
 | mdf2 | 23 | unsupported | MH Rise Sunbreak, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
-| mdf2 | 31 | unsupported | [SF6 Viewer](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection), generated inspection of aligned alternating GPBF pairs and material values, zero bake and LOD fields | E1, E2, E4 | L4 |
+| mdf2 | 31 | unsupported | Generated [SF6 Viewer](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection) aligned tables with zero bake and LOD fields, or [SF6 REasy](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) packed tables with checked texture and GPBF redirect indices | E1, E2, E4 | L4 |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
 | tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |

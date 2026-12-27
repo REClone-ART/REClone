@@ -30,4 +30,6 @@ Ekey/REE.PAK.Tool at the revision above supplies Projects/DMC5_STM_Release.list,
 
 The [SF6 Viewer layout study](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection) uses the pinned reader and writer as research references. The viewer credits RE Mesh Editor and Workbench credits REasy. No implementation code from these sources is included in the inspector. Keep the optional SF6 dictionary private. Its catalog entry pins Git blob `3ab0134304f4a6e5081bd6d19741c189be2a7735`, byte length and SHA-256.
 
+The [SF6 REasy study](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) uses the existing MIT [REasy revision](https://github.com/seifhassine/REasy/tree/51336e71740970d350af1a2827ce82d8bdfaf2da). [File identities](layout_sources.json) cover packed serialization, descriptor validation and MMTRS references. The writer and validator belong to the same project. Related forks and the Workbench reader do not supply independent retail evidence. The native checks and fixtures were implemented independently.
+
 Record newly observed upstream commits separately. Compare the changed Git blobs against the exact shared ancestor or recorded fork pin before reopening semantic work. Do not silently advance a target.

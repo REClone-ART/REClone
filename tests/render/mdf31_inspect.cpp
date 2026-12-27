@@ -120,7 +120,10 @@ int main()
         if (route.profile != profile)
         {
             reject([&] { return inspect_mdf2(data, 31, route.profile); });
-            reject([&] { return inspect_mdf2(data, route.suffix, profile); });
+            if (route.suffix != 31)
+                reject([&] { return inspect_mdf2(data, route.suffix, profile); });
+            else
+                check(inspect_mdf2(data, route.suffix, profile).profile == profile);
         }
     for (U32 pairs : {0u, 1u, 2u, 8190u})
     {

@@ -5,9 +5,9 @@
 
 namespace reclone::resource
 {
-// Sf6Viewer selects the SF6 Viewer's generated, aligned .31 convention.
+// The two .31 writers share a suffix and a game, but not a layout.
 // Legacy .10/.13 rows use the separate static layouts.
-enum class Mdf2Profile { Re8, Re2Rt, Re3Rt, Re7Rt, MhRiseSunbreak, Sf6Viewer };
+enum class Mdf2Profile { Re8, Re2Rt, Re3Rt, Re7Rt, MhRiseSunbreak, Sf6Viewer, Sf6Reasy };
 
 struct Mdf2Route
 {
@@ -19,6 +19,11 @@ struct Mdf2Route
 
     std::uint32_t row_size = 80;
     std::string_view dictionary = name;
+
+    [[nodiscard]] constexpr bool inspection_only() const noexcept
+    {
+        return profile == Mdf2Profile::Sf6Viewer || profile == Mdf2Profile::Sf6Reasy;
+    }
 };
 
 inline constexpr Mdf2Route mdf2_routes[] = {
@@ -28,6 +33,7 @@ inline constexpr Mdf2Route mdf2_routes[] = {
     {Mdf2Profile::Re7Rt, 21, "re7-rt", "re7rt", "RE7RT"},
     {Mdf2Profile::MhRiseSunbreak, 23, "mhrise", "mhrise", "MHRise"},
     {Mdf2Profile::Sf6Viewer, 31, "sf6-viewer", "sf6", "SF6", 100, "sf6"},
+    {Mdf2Profile::Sf6Reasy, 31, "sf6-reasy", "sf6", "SF6", 100, "sf6"},
 };
 
 [[nodiscard]] constexpr const Mdf2Route* find_mdf2_route(std::string_view name) noexcept

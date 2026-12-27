@@ -1,6 +1,6 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. Only [layout inspection](#gpbf-inspection) accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other four layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
+The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. The [SF6 Viewer profile](#sf6-viewer-inspection) uses 100 bytes for .31. Only layout inspection accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other five layouts. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
@@ -15,7 +15,7 @@ The signed header revision is independent of the suffix. [Candidate byte offsets
 | 23 | MHRise Sunbreak | Selected | L4 for Sunbreak, generated inspection |
 | 24 | Arcade 2nd Stadium | Association | — |
 | 30 | Exoprimal beta | Association | — |
-| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | — |
+| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | L4 for generated SF6 Viewer inspection only |
 | 32 | RE4 | Association | — |
 | 37 | Apollo Justice | Association | — |
 | 40 | DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac | Association | — |
@@ -67,6 +67,45 @@ With `M` materials, `T` textures and `P` properties, the first cursor is `16 + 8
 
 The [CLI fixtures](../../tests/cli/mdf_gpbf.py) distinguish a packed cursor at 152 from a padded cursor at 160. For three materials with counts zero, one and one, they check cursors 496, 496 and 528 and a pool starting at 560. The [native controls](../../tests/render/mdf21_edit.cpp) cover every truncated prefix, label sharing, pointer bounds and refusal of nonempty writes.
 
+## SF6 Viewer inspection
+
+Select [`sf6-viewer`](../development/CLI.md#inspect-generated-sf6-viewer-materials) explicitly for generated Steam layouts. The [native inspector](../../include/reclone/render/mdf2.hpp) decodes material values and alternating GPBF records in this writer convention. The profile does not establish a general .31 rule, retail compatibility or GPU behavior. Ordinary material reads, mesh binding, mounts and editing remain closed.
+
+### Why the shader is at +36
+
+- [RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L324-L356) reads bake at +32 and shader at +36. Its [old-import correction](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/blender_re_mdf.py#L435-L447) explicitly moves the old shader into bake and the old unknown into shader. Compare the [earlier reader](https://github.com/NSACloud/RE-Mesh-Editor/blob/72cdf17ad268f92801e5d65e7cfa7d9991dcf3ff/modules/mdf/file_re_mdf.py#L292-L300) and [corrected writer](https://github.com/NSACloud/RE-Mesh-Editor/blob/c30818763237b69a5c06abbf831b1a3a2c06a6b3/modules/mdf/file_re_mdf.py#L455-L462).
+- The [SF6 Viewer reader](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2File.cs#L26-L61) credits RE Mesh Editor. Its [writer](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs#L241-L262) explicitly zeros +32 and writes the shader at +36. It also clears +44 where the reader exposes a second flag word. Preserve both raw words. The zero at +32 alone cannot establish bake semantics.
+- [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L250-L284) changed the [older order](https://github.com/seifhassine/REasy/blob/746882bba003668d0882c590fbf0855134eb8e36/file_handlers/mdf/mdf_file.py#L91-L100) to [bake then shader](https://github.com/seifhassine/REasy/blob/47cc522b91d69be6af2f87d6cdc55ad0d270fec8/file_handlers/mdf/mdf_file.py#L119-L129). [MMTR Workbench](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/mmtr_editor/mdf.py#L30-L49) credits REasy and [tests the two fields separately](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/tests/test_mdf_editing.py#L105-L113). Count shared ancestry once.
+- [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L78-L101) and the [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L475-L511) place shader at +32 and an unknown at +36. Keep that conflict open outside this profile. Neither shader enum ranges nor plausible strings select a layout.
+
+### Physical checks
+
+The little-endian header requires `MDF\0`, revision 1, 1–255 rows and zero options. All pointers are absolute 64-bit byte offsets, including unaligned fields. The 16 MiB file and 8,192 combined descriptor limits apply. Each GPBF pair counts once.
+
+| Structure | Offsets in bytes |
+|---|---|
+| Material, 100 bytes | Name 0, hash 8, value size 12, property and texture counts 16 and 20, equal GPBF counts 24 and 28, zero bake 32, shader bits 36, flag words 40 and 44, zero LOD count 48 |
+| Material pointers | Properties 52, textures 60, GPBF 68, values 76, master 84, zero LOD redirect 92 |
+| Texture, 32 bytes | Name 0, hashes 8 and 12, path 16, zero extension 24. Up to 256 per row. |
+| Property, 24 bytes | Name 0, hashes 8 and 12, block-relative byte offset 16, 16-bit count 20, zero extension 22. Require 1–1,024 properties with disjoint ranges of 1–4 finite binary32 components. |
+| GPBF pair, 32 bytes | Name pointer 0, two stored words 8 and 12, path pointer 16, two stored words 24 and 28. Preserve all words and source strings. |
+
+The [writer aligns complete tables](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs#L147-L178) in material, texture, property and GPBF order. The [pair loop](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs#L287-L310) writes alternating names and paths, hashing both. The [pool and value blocks](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs#L180-L235) each end on a 16-byte boundary including EOF. Require exact zero padding and a contiguous pool of referenced, NUL-terminated UTF-16LE labels in the printable ASCII subset. Exact aliases are valid. Reject unequal counts even though the [reference reader](https://github.com/maxhorng/sf6-mod-viewer/blob/6a0280d6f69c360ed0401ee225f430b2270f2fa3/src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs#L101-L112) takes their minimum.
+
+The [native fixture](../../tests/render/mdf31_inspect.cpp) puts textures at 128, properties at 160, GPBF at 192 after eight pad bytes, and the pool at 256 for two pairs. The [CLI tests](../../tests/cli/mdf31_inspect.py) vary both counts across rows and distinguish a shader of five from a zero bake word. A grouped sequence of equally sized records can be structurally identical. The caller must know the convention. The [80-byte profiles](#gpbf-inspection) retain their packed one-pair limit.
+
+### SF6 dependency evidence
+
+The [individual](../../resources/format_profiles/sf6/file_extensions.json#L3-L6) and [global](../../resources/format_profiles/global/file_extensions.json#L11417-L11456) version tables agree on MDF2.31 and RTEX.5. The [Steam release dictionary](https://github.com/Ekey/REE.PAK.Tool/blob/d22c15314e84eecd31480acfe692092c48043ac0/Projects/SF6_STM_Release.list#L1-L7) contains both TEX and MMTR choices. Of 293,342 paths, 12,147 end in MDF2.31. Count only exact numeric endings, including streaming paths, and remove only the last numeric segment to compare stems.
+
+| Resource | Individual suffix and count | Global suffix and count | Shared stems |
+|---|---|---|---:|
+| TEX | 143230113 · 14,182 | 241101895 · 75,354 | 14,164 |
+| MMTR | 221102761 · 3 | 250109895 · 843 | 3 |
+| RTEX | 5 · 151 | 5 · 151 | 151 |
+
+The generic version lookup continues to reject disagreement. Only the inspection exposes both candidates and checks each against the [optional pinned dictionary](../../resources/metadata/ekey.json#L289-L294). No streaming, language, beta or platform fallback is implied. See [source licenses](UPSTREAM_SOURCE_MANIFEST.md).
+
 ## RT property edits
 
 The [RE3 RT editor](../../include/reclone/render/re2_static_model.hpp) requires suffix 21 and the same finite, fixed-size component operation as the legacy writer. The 16-byte header has internal revision 1 and zero options. All pointers below are absolute little-endian 64-bit byte offsets except the property value offset.
@@ -84,7 +123,7 @@ A single propertyless row can be inspected when texture and value sizes are zero
 
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
-Only RE3 RT supports component edits among the five inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
+Only RE3 RT supports component edits among the five 80-byte inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
 
 ## Legacy property edits
 

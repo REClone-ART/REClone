@@ -33,11 +33,17 @@ std::span<const FormatVersion> format_versions() noexcept
     return versions;
 }
 
-std::optional<std::uint32_t> format_version(std::string_view game, std::string_view extension) noexcept
+const FormatVersion* find_format_version(std::string_view game, std::string_view extension) noexcept
 {
     const auto rows = format_versions();
     const auto wanted = std::pair{game, extension};
     const auto it = std::ranges::lower_bound(rows, wanted, {}, key);
-    return it != rows.end() && key(*it) == wanted ? it->candidate() : std::nullopt;
+    return it != rows.end() && key(*it) == wanted ? &*it : nullptr;
+}
+
+std::optional<std::uint32_t> format_version(std::string_view game, std::string_view extension) noexcept
+{
+    const auto* row = find_format_version(game, extension);
+    return row ? row->candidate() : std::nullopt;
 }
 } // namespace reclone::resource

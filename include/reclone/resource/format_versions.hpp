@@ -23,6 +23,9 @@ struct FormatVersion
 };
 
 [[nodiscard]] std::span<const FormatVersion> format_versions() noexcept;
+// Inspect the underlying records, including conflicts. Null if absent.
+[[nodiscard]] const FormatVersion* find_format_version(
+    std::string_view game, std::string_view extension) noexcept;
 [[nodiscard]] std::optional<std::uint32_t> format_version(
     std::string_view game, std::string_view extension) noexcept;
 } // namespace reclone::resource

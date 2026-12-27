@@ -3,6 +3,8 @@
     "seifhassine/REasy": "51336e71740970d350af1a2827ce82d8bdfaf2da",
     "kagenocookie/RE-Engine-Lib": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
     "NSACloud/RE-Mesh-Editor": "622daa75b41ec622c3444ecb44ef31a651692687",
+    "maxhorng/sf6-mod-viewer": "6a0280d6f69c360ed0401ee225f430b2270f2fa3",
+    "Monkeysama/MMTR-Workbench": "516a7822e715bfe607ae0b663642ea105afce3fd",
     "alphazolam/fmt_RE_MESH-Noesis-Plugin": "7950d27bf521f90bf250a9d43239957018d2a294",
     "alphazolam/RE-Engine-010-Templates": "96b84be60ba0792b0fab470b505dbbe39143cd77",
     "kagenocookie/REE-Lib-Resources": "3f14ace91dff014b3767f124e5c67212e35c02e1",
@@ -1102,7 +1104,41 @@
         ]
       }
     },
-    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. These are size calculations, not a writing contract."
+    "sf6-viewer": {
+      "suffix": 31,
+      "scope": "Generated Steam inspection only. Revision 1, zero options, bake at 32, shader at 36, zero bake and LOD fields. Tables and value blocks end at 16-byte boundaries. Alternate name and path entries within each GPBF pair.",
+      "sources": [
+        {
+          "repo": "maxhorng/sf6-mod-viewer",
+          "path": "src/SF6Viewer.Formats/Mdf/Mdf2File.cs",
+          "blob": "a37cae013d24ff60f001b3bb07902457df80d09e",
+          "sha256": "4138ddc7404f70d5ccbfe3d9789cf861f9e6c475070cc37cde3fb0f96a42afa4",
+          "lines": [[26, 81]]
+        },
+        {
+          "repo": "maxhorng/sf6-mod-viewer",
+          "path": "src/SF6Viewer.Formats/Mdf/Mdf2Writer.cs",
+          "blob": "dcc2422c39cfceefa5e3080496b705a4dc968af8",
+          "sha256": "c787e0a07cd9e1603ed0b608f7c4af694623f5b5d926b104ac31cbec5b585cf1",
+          "lines": [[39, 74], [101, 112], [141, 235], [241, 310]]
+        },
+        {
+          "repo": "NSACloud/RE-Mesh-Editor",
+          "path": "modules/mdf/blender_re_mdf.py",
+          "blob": "2a03f45845e8797360d2618c47684e5084ceb2c6",
+          "sha256": "4d6fa95cf86e3505fb3d00b48a1db675d1f56ce042a566e3dc79d4f3b8d07930",
+          "lines": [[435, 447]]
+        },
+        {
+          "repo": "Monkeysama/MMTR-Workbench",
+          "path": "mmtr_editor/mdf.py",
+          "blob": "69da56b1ab717cc7d1642dc8181825c2a869389a",
+          "sha256": "f4e96650e3bb624bf1e5f91de174588807d8c33f4f62c525e02f6255a3a7ce99",
+          "lines": [[30, 49], [298, 317], [429, 440]]
+        }
+      ]
+    },
+    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. The sf6-viewer choice only covers its named inspection profile. No writing contract is established."
   },
   "tex_storage": {
     "8": "legacy",

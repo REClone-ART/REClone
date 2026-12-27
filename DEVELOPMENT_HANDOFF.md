@@ -2,11 +2,11 @@
 
 ## Current task
 
-**26 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
+**27 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
 
 ### Check the checkout first
 
-Check main, open PRs and CI before resuming. This work starts from [PR 63](https://github.com/REClone-ART/REClone/pull/63), merged as [c65d3d1](https://github.com/REClone-ART/REClone/commit/c65d3d10a38e06031748f684a72dd33b673b3089). The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/52000883802) each passed 51 tests. File-order inspection with empty GPBF, legacy .10 and .13 edits and RE3 RT .21 edits are already on that base.
+Check main, open PRs and CI before resuming. The base is [PR 64](https://github.com/REClone-ART/REClone/pull/64), merged as [0c90e6d](https://github.com/REClone-ART/REClone/commit/0c90e6d111db7c79b73d741a67a9ae3d354f255b). The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/52005273712) each passed 52 tests. That tree already includes [PR 63](https://github.com/REClone-ART/REClone/pull/63), the packed GPBF inspection, the MinGW startup fix and the earlier material editors.
 
 | Area | Implemented and tested scope |
 |---|---|
@@ -17,22 +17,25 @@ Check main, open PRs and CI before resuming. This work starts from [PR 63](https
 | Original material comparisons | [Five RE2 and eight RE3 files](docs/research/ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) covered 8,183 components. All no-ops, single-word edits and restores matched. The CLI passed 39 output and 39 rejection checks. Keep Resistance, creation and game execution open. |
 | MDF2.21 | [RE3 RT component edits](docs/development/RE3_RT_MODELS.md#edit-one-rt-material-component) require empty GPBF directories. [Original validation](docs/research/ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) covered 2,648 Steam paths and 195,167 exact edit and restore cycles. |
 | MDF2.19, .21 and .23 | [Inspect in file order](docs/development/CLI.md#inspect-material-layouts) with explicit profiles. RE8, RE2 RT, RE7 RT and MH Rise Sunbreak use generated controls only. [RE3 RT reports](docs/research/ORIGINAL_BINARY_VALIDATION.md#file-order-material-reports) matched the Steam corpus and four separate loose controls with 602 components. Archive exclusions stand. |
-| Nonempty GPBF | [Inspect one packed pair per material](docs/research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) in the five profiles with `inspect_mdf2` or `--layout`. Generated evidence only. Preserve both raw trailing words. Semantic reading, mesh binding, mounts and edits still require empty GPBF throughout the file. |
+| GPBF in 80-byte rows | [Inspect one packed pair per material](docs/research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) in the five profiles with `inspect_mdf2` or `--layout`. Generated evidence only. Preserve both raw trailing words. Semantic reading, mesh binding, mounts and edits still require empty GPBF throughout the file. |
+| MDF2.31 | [Generated SF6 Viewer inspection](docs/development/CLI.md#inspect-generated-sf6-viewer-materials) uses 100-byte rows, zero bake at +32, shader at +36, two raw flag words and zero LOD fields. The selected writer alternates GPBF names and paths and aligns whole tables and individual value blocks to 16. Keep both TEX and MMTR candidates. |
 
-Local Windows verification passed 53 Release targets, 212 Python tests and 52 Debug ASan and UBSan targets with leak detection disabled. The [GPBF comparison](docs/research/ORIGINAL_BINARY_VALIDATION.md#gpbf-evidence-boundary) covered generated records and repeated the original RE3 RT checks separately. The MinGW Release test launches an isolated copy with only Windows directories on `PATH`. Use `ctest -C Release` to include it. The default static Release CLI no longer imports `libc++.dll` or `libunwind.dll`. Keep the installed resources next to the executable for offline lookups.
+For PR 64, local Windows verification passed 53 Release targets, 212 Python tests and 52 Debug ASan and UBSan targets with leak detection disabled. The [GPBF comparison](docs/research/ORIGINAL_BINARY_VALIDATION.md#gpbf-evidence-boundary) covered generated records and repeated the original RE3 RT checks separately. The MinGW Release test launches an isolated copy with only Windows directories on `PATH`. Use `ctest -C Release` to include it. The default static Release CLI no longer imports `libc++.dll` or `libunwind.dll`. Keep the installed resources next to the executable for offline lookups.
+
+For MDF2.31 the [native](tests/render/mdf31_inspect.cpp) and [CLI](tests/cli/mdf31_inspect.py) regressions cover odd and even material tables, shared labels, empty and multi-pair GPBF, mismatched counts, malformed pointers, padding and the descriptor limit. The independent generated check passed eight valid and fifteen invalid cases. Against the optional pinned SF6 dictionary, eight candidates were present and eight absent. Thirty earlier reports matched the PR 64 CLI byte for byte and twenty rejection cases agreed. These are generated checks only.
 
 ### Next implementation
 
-Check for `Mdf2GpbfRecord` and [the generated GPBF cases](tests/cli/mdf_gpbf.py) before applying a checkpoint. When independently attributable RE2 RT materials are available, compare `asset materials sample.mdf2.21 --profile re2-rt --layout` against an independent table walk. Verify every component, binding, GPBF descriptor and resource key before considering RE2 RT writes.
+Check for `Mdf2Profile::Sf6Viewer` and [the generated .31 tests](tests/cli/mdf31_inspect.py) before applying a checkpoint. No attributable RE2 RT materials were available for this step. When independently attributable RE2 RT materials are available, compare `asset materials sample.mdf2.21 --profile re2-rt --layout` against an independent table walk. Verify every component, binding, GPBF descriptor and resource key before considering RE2 RT writes.
 
-For a row with multiple pairs, first establish whether the two lists are grouped or alternating. Check a distinguishing sample or an explicit profile rule before assigning roles. Keep the 16-byte alignment variant separate and test the eight-byte difference for an odd property count. Do not infer either choice from names or trailing words. If no such evidence is available, move to generated inspection of the [MDF2.31 candidate](docs/research/layout_sources.json) and resolve the shader and bake field order for a named profile. Keep nonempty writes, document creation and game execution open.
+For MDF2.19, .21 and .23, keep [the one-pair limit](docs/research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) until a named profile or distinguishing input establishes both the order and padding. Test the eight-byte difference for an odd property count. The SF6 Viewer rule only applies to that writer. For the next generated .31 study, compare packed table writers against [the aligned controls](docs/research/MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection) and resolve the conflicting +48 and +92 LOD interpretations before following nonzero redirects. Keep nonempty writes, document creation and game execution open.
 
 Leave the nine texture filename matches unresolved until exact normalized paths match. Do not bind by basename. Track the separate RE2 RT comparison and Resistance attribution independently. Use the [84-entry registry](docs/research/MASTER_FORMAT_REGISTRY.md), [native coverage](docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md) and [repository instructions](AGENTS.md).
 
 After a [Release build](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
 
 ```sh
-ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf.*|static_model|tex_.*|dmc5_.*|skeleton)_tests$'
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf.*|static_model|tex_.*|dmc5_.*|skeleton|asset_table|resource)_tests$'
 ```
 
 For the full local checks run `python3 .agents/skills/reclone-quality-security/scripts/verify.py --root .`. Keep all proprietary inputs, sample hashes, local paths and temporary outputs private.

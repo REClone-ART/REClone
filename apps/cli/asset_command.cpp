@@ -82,20 +82,25 @@ Json attribute_summary(const render::Re2StaticModel& model)
     return result;
 }
 
-void report_materials(Json& result, std::span<const render::StaticMaterial> rows)
+void report_materials(Json& result, std::span<const render::StaticMaterial> rows,
+                      const render::Mdf2Inspection* inspection = nullptr)
 {
     const auto profile = result.at("profile").get<std::string>();
-    const bool extended = resource::find_mdf2_route(profile) != nullptr;
+    const auto* route = resource::find_mdf2_route(profile);
+    const bool candidates = inspection && !inspection->key_candidates.empty();
     Json materials = Json::array();
     std::set<std::string> paths;
     for (const auto& material : rows)
     {
-        paths.insert(material.master);
-        for (const auto& item : material.textures) paths.insert(item.second);
+        if (!candidates)
+        {
+            paths.insert(material.master);
+            for (const auto& item : material.textures) paths.insert(item.second);
+        }
         materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
                              {"master", material.master}, {"textures", material.textures},
                              {"properties", material.parameters}});
-        if (extended)
+        if (route)
         {
             auto& row = materials.back();
             row["name_hash"] = material.name_hash;
@@ -104,8 +109,15 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         }
     }
     // Dictionary membership is independent of files in an optional local mount.
+    if (candidates)
+    {
+        result["key_candidates"] = inspection->key_candidates;
+        for (const auto& entry : inspection->key_candidates)
+            paths.insert(entry.second.begin(), entry.second.end());
+    }
+    const auto dictionary = route ? std::string(route->dictionary) : profile;
     const auto& catalog = ekey_catalog();
-    const auto path = catalog.at("profiles").at(profile).at("list").get<std::string>();
+    const auto path = catalog.at("profiles").at(dictionary).at("list").get<std::string>();
     if (catalog.at("files").at(path).value("optional", false) &&
         std::filesystem::symlink_status(offline_root() / path).type() == std::filesystem::file_type::not_found)
     {
@@ -114,7 +126,7 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         result["listed"] = nullptr;
         return;
     }
-    std::istringstream names(bundled_names(profile));
+    std::istringstream names(bundled_names(dictionary));
     std::string line;
     Json listed = Json::object();
     for (const auto& key : paths) listed[key] = false;
@@ -156,7 +168,14 @@ Json material_layout(const render::Mdf2Inspection& file)
             {"property_table", row.property_table}, {"gpbf_offset", row.gpbf_offset},
             {"value_offset", row.value_offset}, {"value_size", row.value_size},
             {"textures", std::move(textures)}, {"properties", std::move(properties)}});
-        if (has_gpbf)
+        if (row.sf6)
+        {
+            rows.back()["bake_count"] = row.sf6->bake_count;
+            rows.back()["flags_b"] = row.sf6->flags_b;
+            rows.back()["shader_lods"] = row.sf6->shader_lods;
+            rows.back()["lod_redirect"] = row.sf6->lod_redirect;
+        }
+        if (has_gpbf || row.sf6)
         {
             Json records = Json::array();
             for (const auto& pair : row.gpbf)
@@ -767,7 +786,8 @@ int usage()
                  "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
-                 "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n";
+                 "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"
+                 "       reclone asset materials MDF --profile sf6-viewer --layout\n";
     return 2;
 }
 } // namespace
@@ -1079,6 +1099,7 @@ int handle_asset_command(int argc, char* argv[])
     {
         const auto* route = resource::find_mdf2_route(profile);
         if (!layout && !route) return usage();
+        if (route && route->profile == resource::Mdf2Profile::Sf6Viewer && argc != 7) return usage();
         if (parameter && route && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
         if (argc == 7 && !route) return usage();
         if (argc == 8 && !(profile == "re2-legacy" && std::string_view(argv[6]) == "--x64") &&
@@ -1101,7 +1122,7 @@ int handle_asset_command(int argc, char* argv[])
         if (argc == 7)
         {
             const auto file = render::inspect_mdf2(bytes, version, route->profile);
-            report_materials(result, file.materials);
+            report_materials(result, file.materials, &file);
             result["layout"] = material_layout(file);
         }
         else

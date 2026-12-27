@@ -126,6 +126,11 @@ void check_gpbf()
     const auto original = data;
     for (const auto& route : reclone::resource::mdf2_routes)
     {
+        if (route.profile == Mdf2Profile::Sf6Viewer)
+        {
+            reject([&] { return inspect_mdf2(data, route.suffix, route.profile); });
+            continue;
+        }
         const auto doc = inspect_mdf2(data, route.suffix, route.profile);
         const auto& row = doc.rows.at(0);
         check(row.gpbf_offset == 120 && row.gpbf_counts[0] == 1 && row.gpbf_counts[1] == 1);

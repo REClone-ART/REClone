@@ -5,17 +5,20 @@
 
 namespace reclone::resource
 {
-// The supported 80-byte material records have two GPBF counts and a
-// directory cursor. Legacy .10/.13 rows use the separate static layouts.
-enum class Mdf2Profile { Re8, Re2Rt, Re3Rt, Re7Rt, MhRiseSunbreak };
+// Sf6Viewer selects the SF6 Viewer's generated, aligned .31 convention.
+// Legacy .10/.13 rows use the separate static layouts.
+enum class Mdf2Profile { Re8, Re2Rt, Re3Rt, Re7Rt, MhRiseSunbreak, Sf6Viewer };
 
 struct Mdf2Route
 {
     Mdf2Profile profile;
     std::uint32_t suffix;
-    std::string_view name;      // Public profile and Ekey dictionary.
+    std::string_view name;      // Explicit public profile.
     std::string_view game;      // Version table for referenced assets.
     std::string_view candidate; // Header identification only.
+
+    std::uint32_t row_size = 80;
+    std::string_view dictionary = name;
 };
 
 inline constexpr Mdf2Route mdf2_routes[] = {
@@ -24,6 +27,7 @@ inline constexpr Mdf2Route mdf2_routes[] = {
     {Mdf2Profile::Re3Rt, 21, "re3-rt", "re3rt", "RE3RT"},
     {Mdf2Profile::Re7Rt, 21, "re7-rt", "re7rt", "RE7RT"},
     {Mdf2Profile::MhRiseSunbreak, 23, "mhrise", "mhrise", "MHRise"},
+    {Mdf2Profile::Sf6Viewer, 31, "sf6-viewer", "sf6", "SF6", 100, "sf6"},
 };
 
 [[nodiscard]] constexpr const Mdf2Route* find_mdf2_route(std::string_view name) noexcept
@@ -37,7 +41,7 @@ inline constexpr Mdf2Route mdf2_routes[] = {
 {
     if (suffix == 10 || suffix == 13) return 64;
     for (const auto& route : mdf2_routes)
-        if (route.suffix == suffix) return 80;
+        if (route.suffix == suffix) return route.row_size;
     return 0;
 }
 } // namespace reclone::resource

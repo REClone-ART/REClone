@@ -6,7 +6,7 @@
 
 ### Check the checkout first
 
-Check main, open PRs and CI before resuming. The base is [PR 65](https://github.com/REClone-ART/REClone/pull/65), merged as [7cb466a](https://github.com/REClone-ART/REClone/commit/7cb466aee60ba59f61dd80f9e573ae58ab39950c). The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/52065502120) each passed 54 tests. That tree includes the SF6 Viewer inspector and [PR 64](https://github.com/REClone-ART/REClone/pull/64), merged as [0c90e6d](https://github.com/REClone-ART/REClone/commit/0c90e6d111db7c79b73d741a67a9ae3d354f255b) with [52 tests on each platform](https://github.com/REClone-ART/REClone/actions/runs/52005273712). It also includes [PR 63](https://github.com/REClone-ART/REClone/pull/63), the MinGW startup fix and the earlier material editors.
+Check main, open PRs and CI before resuming. The base is [PR 66](https://github.com/REClone-ART/REClone/pull/66), merged as [32799e3](https://github.com/REClone-ART/REClone/commit/32799e39fe810b89496084f5f1689be4dc118660). The [post-merge builds](https://github.com/REClone-ART/REClone/actions/runs/52069699926) passed on Windows and Ubuntu. This includes [PR 65](https://github.com/REClone-ART/REClone/pull/65), merged as [7cb466a](https://github.com/REClone-ART/REClone/commit/7cb466aee60ba59f61dd80f9e573ae58ab39950c). The [post-merge Windows and Ubuntu builds](https://github.com/REClone-ART/REClone/actions/runs/52065502120) each passed 54 tests. That tree includes the SF6 Viewer inspector and [PR 64](https://github.com/REClone-ART/REClone/pull/64), merged as [0c90e6d](https://github.com/REClone-ART/REClone/commit/0c90e6d111db7c79b73d741a67a9ae3d354f255b) with [52 tests on each platform](https://github.com/REClone-ART/REClone/actions/runs/52005273712). It also includes [PR 63](https://github.com/REClone-ART/REClone/pull/63), the MinGW startup fix and the earlier material editors.
 
 | Area | Implemented and tested scope |
 |---|---|
@@ -20,6 +20,8 @@ Check main, open PRs and CI before resuming. The base is [PR 65](https://github.
 | GPBF in 80-byte rows | [Inspect one packed pair per material](docs/research/MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) in the five profiles with `inspect_mdf2` or `--layout`. Generated evidence only. Preserve both raw trailing words. Semantic reading, mesh binding, mounts and edits still require empty GPBF throughout the file. |
 | MDF2.31 | [Generated SF6 Viewer inspection](docs/development/CLI.md#inspect-generated-sf6-viewer-materials) uses 100-byte rows, zero bake at +32, shader at +36, two raw flag words and zero LOD fields. The selected writer alternates GPBF names and paths and aligns whole tables and individual value blocks to 16. Keep both TEX and MMTR candidates. |
 | MDF2.31 packed | [Generated SF6 REasy inspection](docs/development/CLI.md#inspect-packed-sf6-reasy-materials) uses consecutive tables, locks, duplicate string copies, unaligned absolute value offsets and ordered shader LOD lists. Keep both MMTRS candidates. Require an explicit profile and layout inspection for either writer. |
+| MMTRS | [Inspect SF6 families](docs/development/CLI.md#inspect-an-sf6-master-family) at .221102761 and .250109895. Compare one packed MDF2.31 row against the full mounted key and ordered member count. Report absent or ambiguous MMTR candidates per level. |
+| Additional packed MDF2 | [28 explicit profiles](docs/research/MDF2_PACKED_PROFILES.md#profile-matrix) across 17 suffixes, including RE7 .6 and both .51 layouts. Use `asset materials --profiles` and select `--profile NAME --layout`. All 28 are generated inspection only. |
 
 For PR 64, local Windows verification passed 53 Release targets, 212 Python tests and 52 Debug ASan and UBSan targets with leak detection disabled. The [GPBF comparison](docs/research/ORIGINAL_BINARY_VALIDATION.md#gpbf-evidence-boundary) covered generated records and repeated the original RE3 RT checks separately. The MinGW Release test launches an isolated copy with only Windows directories on `PATH`. Use `ctest -C Release` to include it. The default static Release CLI no longer imports `libc++.dll` or `libunwind.dll`. Keep the installed resources next to the executable for offline lookups.
 
@@ -27,9 +29,11 @@ For MDF2.31 the [native](tests/render/mdf31_inspect.cpp) and [CLI](tests/cli/mdf
 
 On `codex/mdf31-packed-and-lod-inspection`, Windows passed 57 Release targets, 212 Python tests and 56 Debug ASan and UBSan targets with leak detection disabled. The [native](tests/render/mdf31_reasy.cpp) and [CLI](tests/cli/mdf31_reasy.py) tests check table order, locks, pooled strings, index domains, exact endpoints and file-wide budgets. An independent walk matched 43 generated documents containing 9,119 levels and 91,830 indices. All 92 malformed cases were rejected. Two generated documents also matched the independent walk across 14,176 single-bit changes. The optional SF6 dictionary check found 11 present and 11 absent candidates. Repeating the RE3 RT comparisons above produced identical totals and unchanged input hashes.
 
+On `codex/mmtrs-family-inspection`, Linux Release passed 60 CTest targets and 212 Python tests. The [MMTRS](tests/cli/mmtrs.py) and [packed MDF2](tests/cli/mdf_packed.py) regressions include case collisions on case-sensitive filesystems, the full RE7 property offset, empty-table aliases from .40 and the .51 stride conflict. Independent generated checks covered 3,324 family cases with 2,624 single-bit changes. A separate walk agreed on 67 accepted and 518 rejected packed documents across all 28 profiles. Across the ten previous profiles, 44 reports matched the PR 66 CLI byte for byte, 42 rejections agreed and 13 generated component no-op, edit and restore cycles matched. These results add no retail claims.
+
 ### Next implementation
 
-Check for `Mdf2Profile::Sf6Reasy` and [the generated packed tests](tests/cli/mdf31_reasy.py) before applying a checkpoint. For generated SF6 materials, compare the [MMTRS family](docs/research/MDF2_LAYOUT_REGISTRY.md#sf6-dependency-evidence) member count and order with the declared levels. Verify the header, version dispatch, path encoding, missing members and malformed offsets before exposing any cross-file result. Keep the two writers separate and leave runtime selection open.
+Check for `inspect_mmtrs`, `packed_mdf2_routes` and [the new tests](tests/render/mdf_packed.cpp) before applying a checkpoint. Preserve separate writer choices for SF6, the two .51 layouts and candidate-only dependency versions. The next SF6 question is whether each MMTR member's resource and parameter declarations agree with the corresponding MDF2 redirects. Establish revision-specific member layouts and generated controls first. A successful family comparison currently checks names, membership and level order without opening those payloads. Keep .220720447 and PS4 MDF2.5 unsupported.
 
 No new attributable RE2 RT materials were available. When independently attributable samples arrive, compare `asset materials sample.mdf2.21 --profile re2-rt --layout` against an independent table walk. Verify every component, binding, GPBF descriptor and resource key before considering RE2 RT writes.
 
@@ -40,7 +44,7 @@ Leave the nine texture filename matches unresolved until exact normalized paths 
 After a [Release build](README.md#try-it-without-a-game-installation), run the focused checks from the repository root.
 
 ```sh
-ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf.*|static_model|tex_.*|dmc5_.*|skeleton|asset_table|resource)_tests$'
+ctest --test-dir build -C Release --no-tests=error --output-on-failure -R '^reclone_(mdf.*|mmtrs.*|static_model|tex_.*|dmc5_.*|skeleton|asset_table|resource)_tests$'
 ```
 
 For the full local checks run `python3 .agents/skills/reclone-quality-security/scripts/verify.py --root .`. Keep all proprietary inputs, sample hashes, local paths and temporary outputs private.

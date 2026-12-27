@@ -17,8 +17,9 @@ using namespace mesh_detail;
 // the pointer aliases the first occurrence, its later copy occupies space.
 void check_strings(Bytes before_values, const Mdf2Inspection& file)
 {
-    const auto& last = file.rows.back();
-    auto cursor = last.gpbf_offset + 32 * last.gpbf.size();
+    // The last GPBF row can alias an earlier empty table from .40.
+    // The first physical string is always the first material name.
+    auto cursor = file.rows.front().name_offset;
     std::map<std::string_view, std::uint64_t> first;
     const auto visit = [&](std::uint64_t pointer, std::string_view text) {
         const auto origin = first.try_emplace(text, cursor).first->second;
@@ -71,6 +72,14 @@ void check_values(Bytes bytes, const Mdf2MaterialRecord& row, const StaticMateri
         padding(p.relative_offset);
         values.skip(4 * material.parameters.at(p.name).size());
     }
+    if (row.parameter_value_count)
+    {
+        // Onimusha .51 reserves float slots including holes. The storage
+        // must cover that reservation rounded up to a 16-byte boundary.
+        const auto reserved = std::uint64_t{*row.parameter_value_count} * 4;
+        require(values.position() <= reserved && (reserved + 15) / 16 * 16 <= row.value_size,
+                "Invalid Onimusha MDF2 parameter value count.");
+    }
     padding(row.value_size);
 }
 
@@ -113,6 +122,7 @@ void inspect_reasy(std::span<const std::byte> bytes, Mdf2Inspection& file)
     {
         auto& row = file.rows[material.mdf_index];
         check_values(bytes, row, material);
+        if (!row.sf6) continue;
         auto& sf6 = *row.sf6;
         if (!sf6.shader_lods)
         {

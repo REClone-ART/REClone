@@ -1,6 +1,6 @@
 # Native coverage by scoped operation
 
-The [baseline](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) has 11 header routes with 9 partial payload readers. DMC5 adds payload operations on two previously header-only rows, TEX adds 15 suffixes, and the MDF2 inspection profiles add .19, .23 and .31. This gives **29 of 84** suffixes with a scoped reader across four MESH, six MDF2 and nineteen TEX entries. The other 55 entries remain outside these readers. [The registry](format_registry.json) records operations independently for each suffix.
+The [baseline](https://github.com/REClone-ART/REClone/commit/43f4d5d4b541768dcd9b56ed0479bf6a1691b86a) has 11 header routes with 9 partial payload readers. The [registry](format_registry.json) now records a scoped payload reader for **42 of 84 suffixes** across four MESH, nineteen MDF2 and nineteen TEX entries. The 28 additional [packed profiles](MDF2_PACKED_PROFILES.md#profile-matrix) cover 17 MDF2 suffixes. Four overlap earlier readers (.13, .19, .23 and .31), adding thirteen distinct suffixes. MMTRS is a separate family outside this denominator.
 
 E0 denotes unresolved evidence, E1 an association, E2 a layout source, E3 an original comparison and E4 a native regression. E4 here includes existing documented subset regressions. E3 follows [repository history](COMPATIBILITY.md) or [the private study](ORIGINAL_BINARY_VALIDATION.md). Synthetic DMC5 work has E2 and E4 with E3 still open. Shared suffixes carry evidence only for their named subset.
 
@@ -12,12 +12,25 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mesh | 1808312334 | partial_reader | RE2 static and skinned | E1, E2, E3, E4 | L4 |
 | mesh | 1902042334 | partial_reader | RE3 legacy only, internal 386270720 | E1, E2, E3, E4 | L5 |
 | mesh | 2109108288 | partial_reader | RT single-LOD skinned subset, mixed files | E1, E2, E3, E4 | L5 |
+| mdf2 | 6 | unsupported | Generated inspection. RE7, opaque 64-bit field, 24-byte textures and 32-bit property offsets | E1, E2, E4 | L4 |
 | mdf2 | 10 | partial_reader | RE2 and generated DMC5, one existing float component | E1, E2, E3, E4 | L7 |
-| mdf2 | 13 | partial_reader | RE3 legacy, one existing float component | E1, E2, E3, E4 | L7 |
-| mdf2 | 19 | unsupported | RE8, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
+| mdf2 | 13 | partial_reader | RE3 legacy, one existing float component. Generated inspection for `resistance`. | E1, E2, E3, E4 | L7 |
+| mdf2 | 16 | unsupported | Generated inspection. Ghosts 'n Goblins Resurrection, 64-byte records and raw locks | E1, E2, E4 | L4 |
+| mdf2 | 19 | unsupported | RE8, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row. Generated inspection for `cas`, `mhrise-demo`, `reverse-beta`. | E1, E2, E4 | L4 |
+| mdf2 | 20 | unsupported | Generated inspection. RE:Verse release, up to one GPBF pair per row | E1, E2, E4 | L4 |
 | mdf2 | 21 | partial_reader | [RE3 RT component edits](MDF2_LAYOUT_REGISTRY.md#rt-property-edits) with empty GPBF. RE2 RT and RE7 RT inspection only. Generated [GPBF inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) for all three. | E1, E2, E3, E4 | L7 for RE3 RT with empty GPBF, L4 for generated inspection |
-| mdf2 | 23 | unsupported | MH Rise Sunbreak, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row | E1, E2, E4 | L4 |
-| mdf2 | 31 | unsupported | Generated [SF6 Viewer](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection) aligned tables with zero bake and LOD fields, or [SF6 REasy](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) packed tables with checked texture and GPBF redirect indices | E1, E2, E4 | L4 |
+| mdf2 | 23 | unsupported | MH Rise Sunbreak, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row. Generated inspection for `mhrise-sunbreak-demo`. | E1, E2, E4 | L4 |
+| mdf2 | 24 | unsupported | Generated inspection. Arcade 2nd Stadium, up to one GPBF pair per row | E1, E2, E4 | L4 |
+| mdf2 | 30 | unsupported | Generated inspection. Exoprimal beta, up to one GPBF pair per row | E1, E2, E4 | L4 |
+| mdf2 | 31 | unsupported | Generated [SF6 Viewer](MDF2_LAYOUT_REGISTRY.md#sf6-viewer-inspection) aligned tables with zero bake and LOD fields, or [SF6 REasy](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) packed tables with checked texture and GPBF redirect indices. Generated inspection for `exoprimal`, `ghost-trick`. | E1, E2, E4 | L4 |
+| mdf2 | 32 | unsupported | Generated inspection. RE4, packed GPBF and shader LOD lists | E1, E2, E4 | L4 |
+| mdf2 | 37 | unsupported | Generated inspection. Apollo Justice, packed GPBF and shader LOD lists | E1, E2, E4 | L4 |
+| mdf2 | 40 | unsupported | Generated inspection. DD2 character creator and historical release, Kunitsu-Gami and DRDR, shared empty tables | E1, E2, E4 | L4 |
+| mdf2 | 45 | unsupported | Generated inspection. Monster Hunter Wilds beta and release, separate master candidates | E1, E2, E4 | L4 |
+| mdf2 | 46 | unsupported | Generated inspection. O2, packed records with shared empty tables | E1, E2, E4 | L4 |
+| mdf2 | 49 | unsupported | Generated inspection. Monster Hunter Stories 3, 100-byte packed records | E1, E2, E4 | L4 |
+| mdf2 | 50 | unsupported | Generated inspection. Onimusha WotS, 100-byte rows with two historical MMTR candidates | E1, E2, E4 | L4 |
+| mdf2 | 51 | unsupported | Generated inspection. Onimusha WotS, 104 bytes with reserved float slots. DD2 update, Pragmata demo and release, and RE9 use 108 bytes with extra flags | E1, E2, E4 | L4 |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
 | tex | 10 | partial_reader | RE2 tight BC1/4/7 | E1, E2, E3, E4 | L7 |
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |
@@ -37,6 +50,8 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | tex | 251111100 | unsupported | Explicit inline or raw stored 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 251211553 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 760230703 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
+
+The [MMTRS reader](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) inspects two external SF6 revisions and compares a selected packed material row with the ordered family. Generated tests cover exact mounted keys and missing or ambiguous members. These checks do not decode the member payloads. All new [packed material inspections](MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games) are read-only. Retail, serialization and runtime evidence do not transfer between profiles.
 
 The [legacy MDF2 editor](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) has generated no-op, component edit and reopen tests on both suffixes. [Original edit checks](ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) cover RE2 for .10 and RE3 for .13. DMC5 is generated only. MDF2 creation, Resistance editing and in-game acceptance are open.
 

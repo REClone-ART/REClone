@@ -30,7 +30,7 @@ struct Mdf2PropertyRecord
     std::array<std::uint32_t, 2> hashes;
     std::uint32_t relative_offset;
     std::string name;
-    std::uint16_t component_locked{}; // Raw REasy field at +22.
+    std::uint16_t component_locked{}; // Raw bits at +22 for REasy .13 and later.
 };
 
 // Physical GPBF pair. The two words following the path are opaque.
@@ -49,14 +49,15 @@ struct Mdf2LodRedirect
     std::vector<std::int32_t> texture_indices, gpbf_indices;
 };
 
-// The shader and first flag word remain in StaticMaterial. Only the
-// packed REasy profile permits nonzero bake and shader LOD fields.
+// The shader and first flag word remain in StaticMaterial. The original
+// SF6 layout also occurs in the later packed rows.
 struct Mdf2Sf6Fields
 {
     std::uint32_t bake_count, flags_b, shader_lods;
     std::uint64_t lod_redirect;
     std::vector<Mdf2LodRedirect> lod_redirects;
 };
+using Mdf2ShaderFields = Mdf2Sf6Fields;
 
 struct Mdf2MaterialRecord
 {
@@ -68,13 +69,18 @@ struct Mdf2MaterialRecord
     std::vector<Mdf2PropertyRecord> properties;
     std::array<std::uint32_t, 2> gpbf_counts{}; // Name count, data count.
     std::vector<Mdf2GpbfRecord> gpbf;
-    std::optional<Mdf2Sf6Fields> sf6{};
+    std::optional<Mdf2ShaderFields> sf6{}; // Original public member, present from .31.
+    std::optional<std::uint64_t> re7_unknown{}; // .6, +12.
+    std::optional<std::uint32_t> parameter_value_count{}; // Onimusha .51, +20.
+    std::optional<std::uint64_t> flags2{}; // Standard .51, +48.
+
+    [[nodiscard]] const std::optional<Mdf2ShaderFields>& shader_fields() const noexcept { return sf6; }
 };
 
 // Each record describes materials[i] in file order. A descriptor's exact
 // name selects its resource key or binary32 values in that material.
-// SF6 profiles use normalized unversioned keys and list the possible
-// physical keys separately. The .31 suffix cannot select a title update.
+// Inspection-only profiles use normalized unversioned keys and list the
+// possible physical keys separately. A suffix cannot select a title update.
 struct Mdf2Inspection
 {
     std::uint32_t suffix{};
@@ -90,8 +96,8 @@ struct Mdf2Inspection
 // profile. Semantic reads require 80-byte rows, revision 1 and empty GPBF.
 [[nodiscard]] std::vector<StaticMaterial> read_mdf2_materials(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
-// Inspection accepts one packed GPBF pair per 80-byte row. The explicit
-// SF6 conventions use alternating pairs in aligned or packed tables.
+// Inspection accepts at most one GPBF pair per 80-byte row. The explicit
+// .31+ profiles use alternating pairs in aligned or packed tables.
 [[nodiscard]] Mdf2Inspection inspect_mdf2(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
 } // namespace reclone::render

@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -257,6 +258,27 @@ const Json& ekey_catalog()
 #include "ekey.inc"
     );
     return data;
+}
+
+// A missing optional dictionary gives no evidence about membership. An
+// installed copy still passes through the usual integrity checks.
+Json listed_paths(const std::string& profile, const std::set<std::string>& paths)
+{
+    const auto& catalog = ekey_catalog();
+    const auto path = catalog.at("profiles").at(profile).at("list").get<std::string>();
+    if (catalog.at("files").at(path).value("optional", false) &&
+        std::filesystem::symlink_status(offline_root() / path).type() == std::filesystem::file_type::not_found)
+        return nullptr;
+    std::istringstream names(bundled_names(profile));
+    std::string line;
+    Json listed = Json::object();
+    for (const auto& key : paths) listed[key] = false;
+    while (std::getline(names, line))
+    {
+        if (line.ends_with('\r')) line.pop_back();
+        if (paths.contains(line)) listed[line] = true;
+    }
+    return listed;
 }
 
 std::string bundled_names(const std::string& profile)

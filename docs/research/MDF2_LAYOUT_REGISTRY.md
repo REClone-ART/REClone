@@ -1,33 +1,58 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. [Candidate byte offsets](layout_sources.json) are research evidence. The 16-byte header precedes the material table. Native .10 and .13 rows use 64 bytes. The .19, .21 and .23 readers use 80 bytes. Both [SF6 Viewer](#sf6-viewer-inspection) and [SF6 REasy](#sf6-reasy-inspection) use 100 bytes for .31. Only layout inspection accepts a nonempty GPBF directory. Texture headers use 24 bytes in .10 and 32 in the other five suffixes. Check descriptor ordering, values relative to each block, parameter counts and exact row endings.
+The signed header revision is independent of the suffix. The 16-byte header precedes the material table. The selected game and writer determine the [row layout](layout_sources.json), including the two different widths at .51. Only layout inspection accepts a nonempty GPBF directory. The [packed profiles](MDF2_PACKED_PROFILES.md#profile-matrix) have generated evidence only. Existing readers and editors retain their own acceptance rules.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
 | 5 | RE7 demo | Association | — |
-| 6 | RE7 | Selected | — |
+| 6 | RE7 | Selected | L4 for `re7` (generated). |
 | 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
-| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits |
-| 16 | Ghosts 'n Goblins Resurrection | Association | — |
-| 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection |
-| 20 | RE:Verse PC | Association | — |
+| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L4 for `resistance` (generated). |
+| 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
+| 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
+| 20 | RE:Verse PC | Selected | L4 for `reverse` (generated). |
 | 21 | RE2 RT / RE3 RT / RE7 RT | Selected | L7 for RE3 RT with empty GPBF. L4 for RE2 RT and RE7 RT, generated inspection. |
-| 23 | MHRise Sunbreak | Selected | L4 for Sunbreak, generated inspection |
-| 24 | Arcade 2nd Stadium | Association | — |
-| 30 | Exoprimal beta | Association | — |
-| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | L4 for generated SF6 Viewer and SF6 REasy inspection only |
-| 32 | RE4 | Association | — |
-| 37 | Apollo Justice | Association | — |
-| 40 | DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac | Association | — |
-| 45 | Monster Hunter Wilds | Association | — |
-| 46 | O2 | Association | — |
-| 49 | Monster Hunter Stories 3 | Association | — |
-| 50 | Onimusha WotS | Association | — |
-| 51 | RE9 / Pragmata / DD2 updated / Onimusha WotS | Selected | — |
+| 23 | MHRise Sunbreak | Selected | L4 for Sunbreak, generated inspection. L4 for `mhrise-sunbreak-demo` (generated). |
+| 24 | Arcade 2nd Stadium | Selected | L4 for `cas2` (generated). |
+| 30 | Exoprimal beta | Selected | L4 for `exoprimal-beta` (generated). |
+| 31 | SF6 / Exoprimal / Ghost Trick / RE8 Apple | Selected | L4 for both generated SF6 conventions. L4 for `exoprimal`, `ghost-trick` (generated). |
+| 32 | RE4 | Selected | L4 for `re4` (generated). |
+| 37 | Apollo Justice | Selected | L4 for `aj-aat` (generated). |
+| 40 | DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac | Selected | L4 for `dd2-ccs`, `dd2-old`, `kunitsugami`, `drdr` (generated). |
+| 45 | Monster Hunter Wilds | Selected | L4 for `mhws-beta`, `mhws` (generated). |
+| 46 | O2 | Selected | L4 for `o2` (generated). |
+| 49 | Monster Hunter Stories 3 | Selected | L4 for `mhst3` (generated). |
+| 50 | Onimusha WotS | Selected | L4 for `onimushawots-50` (generated). |
+| 51 | RE9 / Pragmata / DD2 updated / Onimusha WotS | Selected | L4 for `onimushawots`, `dd2`, `pragmata-demo`, `pragmata`, `re9` (generated). |
 
 Select the game before constructing material keys. DMC5 uses x64, TEX.11 and MMTR.1808168797. RE2 has different references despite the shared MDF2.10 layout. Bind exact, unique names in mesh order. Preserve hashes, locks, flags, raw shader values, texture references and unknowns. Keep [shading](MATERIAL_SHADING_REGISTRY.md) separate from [channels](TEXTURE_KIND_REGISTRY.md).
 
-GPBF counts and names, shader and bake order, LOD redirects, extension flags and property storage need independent bounds. Use pinned references and generated records for .49 and .50. Leave retail compatibility unverified. For .51 test standard 108-byte and Onimusha 104-byte alternatives, including flag, shader and LOD offsets. Reject ambiguous records. Conversion needs an explicit semantic mapping and a loss report.
+The [additional packed conventions](#packed-profiles-across-games) keep shader words, flags, redirects and property storage separate. A successful parse cannot distinguish games with the same layout. Conversion needs an explicit semantic mapping and a loss report.
+
+## Packed profiles across games
+
+The [28 named profiles](MDF2_PACKED_PROFILES.md#profile-matrix) select an explicit, read-only subset of the [REasy reader and writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L250-L375). Each requires little-endian `MDF\0`, revision 1, 1–255 rows and zero options. The signed count and size fields must be nonnegative and fit their budgets. A 16-byte header precedes the rows. Offsets below are from each row's start. All pointers are absolute 64-bit byte offsets, including unaligned fields.
+
+| Suffix and convention | Row bytes | Value size, property count, texture count | Shader and flags | First pointer |
+|---|---:|---|---|---:|
+| .6 | 72 | 20, 24, 28 | 32, 36 | 40 |
+| .13 and .16 | 64 | 12, 16, 20 | 24, 28 | 32 |
+| .19, .20, .23, .24, .30 | 80 | 12, 16, 20 | 32, 36 | 40 |
+| .31, .32, .37, .40, .45, .46, .49, .50 | 100 | 12, 16, 20 | 36, 40–47 | 52 |
+| .51 Onimusha | 104 | 12, 16, 24 | 40, 44–51 | 56 |
+| .51 standard | 108 | 12, 16, 20 | 36, 40–47 and 48–55 | 60 |
+
+Every row begins with a name pointer and a 32-bit hash at +8. RE7 keeps the next eight bytes opaque. From .19, the two GPBF counts follow the texture count and must agree. From .31 the bake word immediately precedes the shader, and the level count follows the flags. Preserve the raw bits. The [ordering conflict](#sf6-viewer-inspection) remains open outside the named conventions. Pointers appear in property, texture, GPBF (from .19), values, master path and LOD directory (from .31) order.
+
+Select the [.51 layout](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L557-L586) before reading. The native reader checks the actual row boundary and every subsequent cursor against the selected layout. It never retries with a second stride. Onimusha adds a u32 at +20 for [reserved float slots](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L761-L779). Four times the count must reach the end of the last property, including gaps. Round this capacity up to 16 bytes and require it to fit the block. The extra 64-bit `flags2` field occurs only in the standard .51 row.
+
+### Directories, strings and values
+
+The [writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L677-L722) emits all texture directories first, then all property directories, then GPBF. Each kind has a running byte cursor. Empty rows use that cursor before .40. From .40 the first **empty** row of each kind records the current cursor. Later empty rows reuse it even across nonempty rows. An alias never advances or resets the physical end. A first empty row can occur after populated rows. These rules also apply when there are no properties. The existing SF6 profiles retain their original property requirements.
+
+The [descriptors](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L384-L480) keep both stored hashes. RE7 textures occupy 24 bytes. Its 24-byte property record stores a 32-bit component count at +16 and a full 32-bit relative byte offset at +20. The high half of an offset such as 65,536 carries no lock information. From .13, textures occupy 32 bytes including a signed lock at +24 and a zero word at +28. Properties store the relative offset at +16, count at +20 and raw lock bits at +22. Retain the high 16 bits without assigning semantics.
+
+In 80-byte rows accept at most [one packed GPBF pair](#gpbf-inspection) per material. The explicit .31+ profiles use alternating name and path descriptors. The [packed string, value](#packed-tables-and-values) and [redirect](#shader-lod-redirects) checks apply, including physical duplicate strings, zero-filled gaps, finite components, ordered disjoint spans, exact endpoints and file-wide budgets. The final value block ends the file in layouts without redirects. A non-SF6 profile accepts only a direct `.mmtr` master. The [native](../../tests/render/mdf_packed.cpp) and [CLI](../../tests/cli/mdf_packed.py) regressions use generated records throughout.
 
 ## Material inspection
 
@@ -137,6 +162,20 @@ The [individual](../../resources/format_profiles/sf6/file_extensions.json#L3-L6)
 The [MMTRS reader](../../third_party/references/asset_formats/file_handlers/mmtr/mmtrs_file.py#L18-L35) lists both [individual](../../resources/format_profiles/sf6/file_extensions.json#L72-L76) and [global](../../resources/format_profiles/global/file_extensions.json#L11389-L11398) suffixes. Preserve the master extension. [Family binding](../../third_party/references/asset_formats/file_handlers/mmtr/material_context.py#L64-L76) also needs the members and a matching count. A material report alone cannot verify either.
 
 The generic version lookup continues to reject disagreement. Only the inspection exposes both candidates and checks each against the [optional pinned dictionary](../../resources/metadata/ekey.json#L289-L294). No streaming, language, beta or platform fallback is implied. See [source licenses](UPSTREAM_SOURCE_MANIFEST.md).
+
+## SF6 MMTRS families
+
+The [native family inspector](../../include/reclone/render/mmtrs.hpp) accepts the external suffixes 221102761 and 250109895 under `sf6-reasy`. The [pinned reader and writer](../../third_party/references/asset_formats/file_handlers/mmtr/mmtrs_file.py#L18-L69) describe one layout for both. The eight-byte header has no magic or version. Keep [closed beta .220720447](MDF2_PACKED_PROFILES.md#sf6-master-families) outside this scope.
+
+| Absolute byte position | Serialized value |
+|---|---|
+| 0, 4 | Little-endian u32 member count N, zero u32 reserved word |
+| 8 + 8 × level | Absolute little-endian u64 pointer to the first copy of that exact path |
+| 8 + 8 × N | Start of N consecutive NUL-terminated UTF-16LE strings, one per level |
+
+The [parser](../../src/render/mmtrs.cpp) walks physical copies in order and checks each pointer against the first occurrence of the original spelling. A repeated path still occupies bytes. Case and separator variants have separate first copies even if their normalized lookup keys agree. Missing or extra bytes, reordered pointers, interior aliases and an unmatched duplicate fail. Accept 1–8,192 members, a 16 MiB file and printable ASCII labels in UTF-16LE. Require relative, unversioned `.mmtr` paths without empty or traversal segments. The complete normalized STM key including the numeric suffix must fit 1,024 bytes.
+
+The [family loader](../../third_party/references/asset_formats/file_handlers/mmtr/material_family.py#L69-L78) preserves level order even when members repeat. The [material context](../../third_party/references/asset_formats/file_handlers/mmtr/material_context.py#L64-L76) checks the referenced path and the number of shader redirects. The [CLI](../development/CLI.md#inspect-an-sf6-master-family) compares one packed SF6 MDF2.31 row against the full mounted family key, then reports its index lists in family order. Each member keeps both MMTR candidates independent of the family suffix. Mount presence, dictionary membership and payload validity are separate. See the [native](../../tests/render/mmtrs.cpp) and [CLI](../../tests/cli/mmtrs.py) tests. Member decoding, shader binding and runtime selection remain open.
 
 ## RT property edits
 

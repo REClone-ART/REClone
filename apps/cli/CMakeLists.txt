@@ -19,6 +19,7 @@ target_sources(reclone_cli PRIVATE
     game_resources.cpp
     asset_tables.cpp
     asset_command.cpp
+    mmtrs_command.cpp
     tex_command.cpp
     cfil_command.cpp
     scene_inspector.cpp

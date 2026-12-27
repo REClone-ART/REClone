@@ -1154,7 +1154,7 @@
           "path": "file_handlers/mdf/mdf_file.py",
           "blob": "701ad2d09048054bd204f92e17cd584c15e0395a",
           "sha256": "8f5a8e361e914a36c913302d92cb9bcacb4535bd4bba6c8b4d4d2da3468d0af9",
-          "lines": [[196, 210], [250, 375], [384, 415], [435, 507], [656, 675], [677, 811]]
+          "lines": [[196, 210], [250, 375], [384, 415], [435, 507], [557, 586], [656, 675], [677, 811]]
         },
         {
           "repo": "seifhassine/REasy",
@@ -1182,7 +1182,7 @@
           "path": "file_handlers/mmtr/mmtrs_file.py",
           "blob": "5efb65f206e5c386ec30e3cdd8248c824096e8d2",
           "sha256": "f479964d5cc077f7d35e99169ad58aa54cafca6d12f0ec221cca8eb1d2b9c94f",
-          "lines": [[18, 35]]
+          "lines": [[18, 69], [82, 88]]
         },
         {
           "repo": "seifhassine/REasy",
@@ -1190,10 +1190,40 @@
           "blob": "c7080143bd7716c0ace8f3639633df22877fb0ce",
           "sha256": "c3c0d3efd38c7325917f532df6417e2e7acdcd564b3a72bbf11ea26bc6363f22",
           "lines": [[64, 76]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/material_family.py",
+          "blob": "49d053a7c946b90a4419716fb501eb40e8724dfb",
+          "sha256": "962115fc18a0cbbd401f87251034d029f41522bea570ed2f724497e09ff65957",
+          "lines": [[30, 34], [69, 78]]
         }
-      ]
+      ],
+      "mmtrs": {
+        "external_suffixes": [221102761, 250109895],
+        "header": [[0, "count", 4], [4, "reserved_zero", 4]],
+        "pointer_bytes": 8,
+        "offset_base": "absolute",
+        "scope": "Generated SF6 inspection. Ordered UTF-16LE copies, exact first-spelling pointers and one member per shader LOD. The beta suffix 220720447 and member payloads are unverified."
+      }
     },
-    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. Each SF6 profile applies only to its named writer. Neither establishes a writing contract."
+    "packed_reasy": {
+      "profile_evidence": "MDF2_PACKED_PROFILES.md",
+      "source_group": "sf6-reasy",
+      "scope": "Additional generated layout inspections with explicit profiles. The keys below refer to representative material rows only. Texture and property formats depend on the suffix.",
+      "material_rows": {
+        "6": [6],
+        "10": [13, 16],
+        "19": [19, 20, 23, 24, 30],
+        "31": [31, 32, 37, 40, 45, 46, 49, 50],
+        "51": [51],
+        "51_oni": [51]
+      },
+      "onimusha_51_profile": "onimushawots",
+      "first_shared_empty_suffix": 40,
+      "gpbf_limit_for_80_byte_rows": 1
+    },
+    "warning": "Version 31+ shader/bake ordering and 51 flag/LOD interpretation disagree. Each convention applies only to its selected writer. No packed inspection establishes a writing contract."
   },
   "tex_storage": {
     "8": "legacy",

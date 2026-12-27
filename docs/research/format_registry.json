@@ -1076,26 +1076,32 @@
       "suffix": 6,
       "association": "RE7",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
         "E1",
-        "E2"
+        "E2",
+        "E4"
       ],
-      "level": "L1",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. RE7, opaque 64-bit field, 24-byte textures and 32-bit property offsets.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "re7"
+      ]
     },
     {
       "kind": "mdf2",
@@ -1150,8 +1156,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 legacy, one existing float component",
-      "api": "read_legacy_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter",
+      "scope": "RE3 legacy supports one existing float component edit. Resistance has generated inspection of packed 64-byte records and raw locks only.",
+      "api": "read_legacy_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter / inspect_mdf2",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1166,10 +1172,13 @@
         "editing": true,
         "creation": false
       },
-      "exception": "Private comparison covers the RE3 legacy layout only. No Resistance or build-wide claim.",
+      "exception": "Private comparison and edits cover RE3 legacy only. Resistance has generated inspection evidence only.",
       "cli": [
         "asset materials",
         "asset set-parameter"
+      ],
+      "packed_profiles": [
+        "resistance"
       ]
     },
     {
@@ -1177,25 +1186,32 @@
       "suffix": 16,
       "association": "Ghosts 'n Goblins Resurrection",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Ghosts 'n Goblins Resurrection, 64-byte records and raw locks.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "ggr"
+      ]
     },
     {
       "kind": "mdf2",
@@ -1209,7 +1225,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "RE8 inspection on generated fixtures. Only inspect_mdf2 accepts a packed GPBF pair per material.",
+      "scope": "Generated RE8 inspection plus packed inspection for Arcade Stadium, Rise demo and RE:Verse beta. Only inspect_mdf2 accepts a single GPBF pair per material.",
       "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
         "inspection": true,
@@ -1224,32 +1240,44 @@
         "animation": null,
         "runtime": null,
         "original": false
-      }
+      },
+      "packed_profiles": [
+        "cas",
+        "mhrise-demo",
+        "reverse-beta"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 20,
       "association": "RE:Verse PC",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. RE:Verse release, up to one GPBF pair per row.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "reverse"
+      ]
     },
     {
       "kind": "mdf2",
@@ -1295,7 +1323,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "MH Rise Sunbreak inspection on generated fixtures. Only inspect_mdf2 accepts a packed GPBF pair per material.",
+      "scope": "Generated MH Rise Sunbreak inspection. The packed demo profile has separate MMTR and TEX candidates. Only inspect_mdf2 accepts a single GPBF pair per material.",
       "api": "read_mdf2_materials / inspect_mdf2",
       "flags": {
         "inspection": true,
@@ -1310,62 +1338,15 @@
         "animation": null,
         "runtime": null,
         "original": false
-      }
+      },
+      "packed_profiles": [
+        "mhrise-sunbreak-demo"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 24,
       "association": "Arcade 2nd Stadium",
-      "baseline": "unsupported",
-      "header_bytes": 0,
-      "evidence": [
-        "E1"
-      ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
-      "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
-        "conversion": null,
-        "cpu": null,
-        "gpu": null,
-        "animation": null,
-        "runtime": null,
-        "original": null
-      }
-    },
-    {
-      "kind": "mdf2",
-      "suffix": 30,
-      "association": "Exoprimal beta",
-      "baseline": "unsupported",
-      "header_bytes": 0,
-      "evidence": [
-        "E1"
-      ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
-      "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
-        "conversion": null,
-        "cpu": null,
-        "gpu": null,
-        "animation": null,
-        "runtime": null,
-        "original": null
-      }
-    },
-    {
-      "kind": "mdf2",
-      "suffix": 31,
-      "association": "SF6 / Exoprimal / Ghost Trick / RE8 Apple",
       "baseline": "unsupported",
       "header_bytes": 16,
       "evidence": [
@@ -1374,7 +1355,7 @@
         "E4"
       ],
       "level": "L4",
-      "scope": "Generated inspection only. sf6-viewer uses aligned tables with zero bake and LOD fields. sf6-reasy uses packed tables with raw locks and per-level texture and GPBF indices. Both use alternating GPBF pairs and unversioned Steam keys with separate candidates.",
+      "scope": "Generated packed inspection only. Arcade 2nd Stadium, up to one GPBF pair per row.",
       "api": "inspect_mdf2",
       "flags": {
         "inspection": true,
@@ -1389,208 +1370,339 @@
         "animation": null,
         "runtime": null,
         "original": false
-      }
+      },
+      "packed_profiles": [
+        "cas2"
+      ]
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 30,
+      "association": "Exoprimal beta",
+      "baseline": "unsupported",
+      "header_bytes": 16,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L4",
+      "scope": "Generated packed inspection only. Exoprimal beta, up to one GPBF pair per row.",
+      "api": "inspect_mdf2",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false
+      },
+      "packed_profiles": [
+        "exoprimal-beta"
+      ]
+    },
+    {
+      "kind": "mdf2",
+      "suffix": 31,
+      "association": "SF6 / Exoprimal / Ghost Trick / RE8 Apple",
+      "baseline": "unsupported",
+      "header_bytes": 16,
+      "evidence": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "level": "L4",
+      "scope": "Generated inspection only. sf6-viewer uses aligned tables with zero bake and LOD fields. sf6-reasy uses packed tables with raw locks, per-level indices and optional MMTRS comparison. Exoprimal release and Ghost Trick use packed tables with direct MMTR masters. All use alternating GPBF pairs and unversioned Steam keys with separate candidates.",
+      "api": "inspect_mdf2",
+      "flags": {
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
+        "conversion": null,
+        "cpu": null,
+        "gpu": null,
+        "animation": null,
+        "runtime": null,
+        "original": false
+      },
+      "packed_profiles": [
+        "exoprimal",
+        "ghost-trick"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 32,
       "association": "RE4",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. RE4, packed GPBF and shader LOD lists.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "re4"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 37,
       "association": "Apollo Justice",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Apollo Justice, packed GPBF and shader LOD lists.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "aj-aat"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 40,
       "association": "DD2 historical / Kunitsu-Gami / DRDR / RE4 Mac",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. DD2 character creator and historical release, Kunitsu-Gami and DRDR, shared empty tables.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "dd2-ccs",
+        "dd2-old",
+        "kunitsugami",
+        "drdr"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 45,
       "association": "Monster Hunter Wilds",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Monster Hunter Wilds beta and release, separate master candidates.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "mhws-beta",
+        "mhws"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 46,
       "association": "O2",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. O2, packed records with shared empty tables.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "o2"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 49,
       "association": "Monster Hunter Stories 3",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Monster Hunter Stories 3, 100-byte packed records.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "mhst3"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 50,
       "association": "Onimusha WotS",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
-        "E1"
+        "E1",
+        "E2",
+        "E4"
       ],
-      "level": "L0",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Onimusha WotS, 100-byte rows with two historical MMTR candidates.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "onimushawots-50"
+      ]
     },
     {
       "kind": "mdf2",
       "suffix": 51,
       "association": "RE9 / Pragmata / DD2 updated / Onimusha WotS",
       "baseline": "unsupported",
-      "header_bytes": 0,
+      "header_bytes": 16,
       "evidence": [
         "E1",
-        "E2"
+        "E2",
+        "E4"
       ],
-      "level": "L1",
-      "scope": "No native reader established",
-      "api": null,
+      "level": "L4",
+      "scope": "Generated packed inspection only. Onimusha WotS, 104 bytes with reserved float slots. DD2 update, Pragmata demo and release, and RE9 use 108 bytes with extra flags.",
+      "api": "inspect_mdf2",
       "flags": {
-        "inspection": false,
-        "reading": false,
-        "writing": null,
-        "lossless": null,
+        "inspection": true,
+        "reading": true,
+        "writing": false,
+        "lossless": false,
+        "editing": false,
+        "creation": false,
         "conversion": null,
         "cpu": null,
         "gpu": null,
         "animation": null,
         "runtime": null,
-        "original": null
-      }
+        "original": false
+      },
+      "packed_profiles": [
+        "onimushawots",
+        "dd2",
+        "pragmata-demo",
+        "pragmata",
+        "re9"
+      ]
     },
     {
       "kind": "tex",

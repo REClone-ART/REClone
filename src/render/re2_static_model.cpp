@@ -1,6 +1,7 @@
 #include "reclone/render/re2_static_model.hpp"
 #include "reclone/render/mdf2.hpp"
 #include "mdf2_reasy.hpp"
+#include "material_keys.hpp"
 #include "mesh_streams.hpp"
 #include "reclone/core/binary_writer.hpp"
 #include "reclone/resource/game_profile.hpp"
@@ -32,45 +33,45 @@ std::string resource_key(std::string_view reference, std::string_view suffix, st
                          Mdf2Inspection* inspection)
 {
     auto path = resource::normalize_path(reference,
-                                         (game == "re2" || game == "dmc5") ?
+                                         (game == "re2" || game == "dmc5" || game == "re7") ?
                                              resource::PathRoot::X64 : resource::PathRoot::Stm);
     if (suffix == ".tex" && path.ends_with(".rtex")) suffix = ".rtex";
     if (suffix == ".mmtr" && path.ends_with(".mmtrs") && inspection &&
         inspection->profile == resource::Mdf2Profile::Sf6Reasy) suffix = ".mmtrs";
     require(path.ends_with(suffix), "Unexpected material resource extension.");
-    const auto physical = [&](std::uint32_t version) {
-        auto key = path + "." + std::to_string(version);
-        require(key.size() <= resource::max_key_bytes, "Versioned material resource key is too long.");
-        return key;
-    };
-    if (game == "sf6")
+    if (inspection)
     {
-        // Both SF6 version tables have matches in the Steam dictionary.
-        // Keep both candidates even if only one path happens to be listed.
-        require(inspection, "SF6 materials require layout inspection.");
-        auto [entry, added] = inspection->key_candidates.try_emplace(path);
-        if (added)
+        const auto& route = *resource::find_mdf2_route(inspection->profile);
+        if (route.inspection_only())
         {
-            const auto* row = resource::find_format_version(game, suffix.substr(1));
-            require(row && row->global > 0 && row->global_info == row->global &&
-                    row->individual && *row->individual > 0 && row->individual == row->individual_info,
-                    "Incomplete SF6 material resource versions.");
-            entry->second.push_back(physical(static_cast<std::uint32_t>(*row->individual)));
-            if (row->global != *row->individual)
-                entry->second.push_back(physical(static_cast<std::uint32_t>(row->global)));
+            // Version candidates belong to the selected build. Never reduce
+            // the set based on membership in an optional path dictionary.
+            auto [entry, added] = inspection->key_candidates.try_emplace(path);
+            if (!added) return path;
+            if (game == "sf6")
+                entry->second = mdf2_detail::sf6_candidates(path, suffix.substr(1));
+            else
+            {
+                const auto& versions = route.dependencies;
+                const auto version = suffix == ".mmtr" ? versions.mmtr :
+                                     suffix == ".rtex" ? versions.rtex : versions.tex;
+                entry->second.push_back(mdf2_detail::versioned_key(path, version));
+                if (suffix == ".mmtr" && versions.alternate_mmtr)
+                    entry->second.push_back(mdf2_detail::versioned_key(path, versions.alternate_mmtr));
+            }
+            return path;
         }
-        return path;
     }
     const auto version = resource::format_version(game, suffix.substr(1));
     require(version.has_value(), "Unresolved material resource version.");
-    return physical(*version);
+    return mdf2_detail::versioned_key(path, *version);
 }
 
-std::string_view material_game(std::uint32_t suffix, resource::Mdf2Profile profile)
+const resource::Mdf2Route& material_route(std::uint32_t suffix, resource::Mdf2Profile profile)
 {
-    for (const auto& route : resource::mdf2_routes)
-        if (route.profile == profile && route.suffix == suffix) return route.game;
-    throw std::runtime_error("MDF2 suffix does not match the selected profile.");
+    const auto* route = resource::find_mdf2_route(profile);
+    require(route && route->suffix == suffix, "MDF2 suffix does not match the selected profile.");
+    return *route;
 }
 
 struct ParameterTarget
@@ -83,6 +84,27 @@ struct ParameterTarget
 
 constexpr std::uint32_t gpbf_stride = 32;
 constexpr std::uint32_t descriptor_limit = 8192;
+
+// From .40 the packed writer reuses the first empty pointer of each
+// table kind. An alias never advances or rewinds the physical cursor.
+struct TableCursor
+{
+    std::uint64_t next{};
+    std::optional<std::uint64_t> first_empty{};
+
+    // The caller has already checked the span against the file.
+    void consume(std::uint64_t offset, std::uint64_t size, bool exact, bool share_empty)
+    {
+        if (!size && share_empty)
+        {
+            if (!first_empty) first_empty = next;
+            require(offset == *first_empty, "Invalid shared empty MDF2 table pointer.");
+            return;
+        }
+        require(exact ? offset == next : offset >= next, "Inconsistent MDF descriptor counts or order.");
+        next = offset + size;
+    }
+};
 
 // The SF6 Viewer pads each table and each value block to 16 bytes.
 // Check the extent before advancing, including the last block at EOF.
@@ -154,20 +176,23 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                                            std::string_view game, ParameterTarget* target = nullptr,
                                            Mdf2Inspection* inspection = nullptr)
 {
-    const auto material_stride = resource::mdf2_row_size(version);
-    const bool viewer = inspection && inspection->profile == resource::Mdf2Profile::Sf6Viewer;
-    const bool reasy = inspection && inspection->profile == resource::Mdf2Profile::Sf6Reasy;
-    const bool sf6 = viewer || reasy;
-    require((version == 31) == sf6, "MDF2.31 requires an explicit writer profile and layout inspection.");
-    require(!sf6 || (game == "sf6" && inspection && !target),
-            "The SF6 MDF2.31 profiles require layout inspection.");
-    const bool extended = material_stride == 80 || sf6;
-    const bool offset_first = extended || version == 13;
+    const auto* route = inspection ? &material_route(version, inspection->profile) : nullptr;
+    const auto material_stride = route ? route->row_size : resource::mdf2_row_size(version);
+    const bool viewer = route && route->profile == resource::Mdf2Profile::Sf6Viewer;
+    const bool reasy = route && route->packed();
+    const bool wots = route && route->profile == resource::Mdf2Profile::OnimushaWots;
+    const bool has_gpbf = version >= 19;
+    const bool has_lods = version >= 31;
+    const bool offset_first = version >= 13;
+    const bool consecutive = has_gpbf || reasy;
+    const bool share_empty = reasy && version >= 40;
     constexpr auto property_stride = 24u;
     const auto texture_stride = offset_first ? 32u : 24u;
     require(bytes.size() <= 16u * 1024 * 1024, "MDF exceeds inspection budget.");
-    (void)resource::read_legacy_render_header("mdf2", version, bytes, bytes.size());
-    auto header = section(bytes, 4, 12);
+    // Explicit packed profiles need their own stride. Suffix-only header
+    // identification cannot establish it for the two .51 layouts.
+    auto header = section(bytes, 0, 16);
+    require(header.read_u32() == 0x0046444d, "Invalid MDF signature.");
     const auto revision = header.read_u16();
     const auto slots = header.read_u16();
     require(revision == 1 && slots && slots <= 255 && header.read_u64() == 0,
@@ -183,62 +208,63 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     auto rows = section(bytes, 16, table_end - 16);
     std::vector<StaticMaterial> result;
     std::set<std::string> material_names;
-    std::uint64_t next_texture = viewer ? aligned_end(bytes, table_end) : table_end;
-    std::uint64_t next_property = 0;
+    TableCursor texture_cursor{viewer ? aligned_end(bytes, table_end) : table_end};
+    TableCursor property_cursor, gpbf_cursor;
     std::uint64_t first_property = 0;
     std::uint64_t first_value = 0;
     std::uint64_t next_value = 0;
     MaterialStrings strings{bytes.size(), inspection != nullptr, {}};
     std::uint64_t first_gpbf = 0;
-    std::uint64_t next_gpbf = 0;
     std::size_t entries = 0;
     for (unsigned i = 0; i < slots; ++i)
     {
         const auto name = rows.read_u64();
         const auto name_hash = rows.read_u32();
+        std::optional<std::uint64_t> re7_unknown, flags2;
+        std::optional<std::uint32_t> parameter_value_count;
+        if (version == 6) re7_unknown = rows.read_u64();
         const auto size = rows.read_u32();
         const auto properties = rows.read_u32();
+        if (wots) parameter_value_count = rows.read_u32();
         const auto textures = rows.read_u32();
         std::array<std::uint32_t, 2> gpbf_counts{};
-        if (extended)
+        if (has_gpbf)
         {
             gpbf_counts = {rows.read_u32(), rows.read_u32()};
             require(gpbf_counts[0] == gpbf_counts[1], "Mismatched MDF2 GPBF counts.");
-            // Both SF6 writer profiles use alternating name and path entries.
-            // In 80-byte rows both known orders coincide for one pair.
-            require(gpbf_counts[0] <= (sf6 ? descriptor_limit : 1u),
+            // The two proposed orders in 80-byte rows agree for one pair.
+            require(gpbf_counts[0] <= (has_lods ? descriptor_limit : 1u),
                     "Unsupported MDF2 GPBF pair count or ordering.");
             require(!gpbf_counts[0] || (inspection && !target),
                     "Nonempty MDF2 GPBF requires layout inspection.");
         }
-        // SF6 stores the bake count before the shader. The six 64-bit
-        // pointers start at +52 in the packed 100-byte row.
-        Mdf2Sf6Fields extra{};
-        if (sf6) extra.bake_count = rows.read_u32();
+        Mdf2ShaderFields extra{};
+        if (has_lods) extra.bake_count = rows.read_u32();
         const auto shader_type = rows.read_u32();
         const auto flags = rows.read_u32();
-        if (sf6)
+        if (has_lods)
         {
             extra.flags_b = rows.read_u32();
+            if (version == 51 && !wots) flags2 = rows.read_u64();
             extra.shader_lods = rows.read_u32();
         }
         const auto property_table = rows.read_u64();
         const auto texture_table = rows.read_u64();
-        const auto gpbf_offset = extended ? rows.read_u64() : 0;
-        if (extended)
+        const auto gpbf_offset = has_gpbf ? rows.read_u64() : 0;
+        if (has_gpbf)
         {
-            if (!i) first_gpbf = gpbf_offset;
+            if (!i) gpbf_cursor.next = first_gpbf = gpbf_offset;
             const auto length = gpbf_counts[0] * gpbf_stride;
-            // Packed 100-byte rows can leave the table at 4 mod 8.
+            // Packed 100- and 108-byte rows can leave the table at 4 mod 8.
             const auto alignment = viewer ? 16u : reasy ? 4u : 8u;
-            require(gpbf_offset % alignment == 0 && (!i || gpbf_offset == next_gpbf) &&
+            require(gpbf_offset % alignment == 0 &&
                     gpbf_offset <= bytes.size() && length <= bytes.size() - gpbf_offset,
-                    "Invalid MDF2 GPBF table extent or order.");
-            next_gpbf = gpbf_offset + length;
+                    "Invalid MDF2 GPBF table extent.");
+            gpbf_cursor.consume(gpbf_offset, length, true, share_empty);
         }
         const auto values = rows.read_u64();
         const auto master = rows.read_u64();
-        if (sf6)
+        if (has_lods)
         {
             extra.lod_redirect = rows.read_u64();
             if (viewer)
@@ -251,7 +277,8 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         const bool empty = version == 21 && slots == 1 && !properties && !textures && !size &&
                            name == table_end && texture_table == table_end && property_table == table_end &&
                            !gpbf_counts[0] && gpbf_offset == table_end && values == bytes.size();
-        require((properties || empty) && properties <= 1024 && textures <= 256 && size % 4 == 0,
+        const bool packed_empty = reasy && route->profile != resource::Mdf2Profile::Sf6Reasy;
+        require((properties || empty || packed_empty) && properties <= 1024 && textures <= 256 && size % 4 == 0,
                 "Unsupported material descriptor counts or size.");
         entries += properties + textures + gpbf_counts[0] + extra.shader_lods;
         require(entries <= descriptor_limit, "Material descriptor budget exceeded.");
@@ -260,27 +287,23 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         const auto data = section(bytes, values, size);
         if (!i)
         {
-            first_property = property_table;
+            property_cursor.next = first_property = property_table;
             first_value = values;
         }
-        if (extended || target)
-            require(texture_table == next_texture && (!i || property_table == next_property),
-                    "Inconsistent MDF descriptor counts.");
-        if (extended)
+        texture_cursor.consume(texture_table, textures * texture_stride, consecutive || target || !textures, share_empty);
+        property_cursor.consume(property_table, properties * property_stride, consecutive || target, share_empty);
+        if (consecutive)
             require(values % (viewer ? 16 : 2) == 0 && (!i || values == next_value), "Invalid MDF2 value block.");
-        if (!textures && !extended)
+        if (!textures && !consecutive)
         {
             // A textureless row shares the next descriptor cursor. A zeroed count
             // must not silently skip an existing block of texture descriptors.
             const auto next = i + 1 == slots ? first_property :
                 section(bytes, 16 + (i + 1) * 64 + 40, 8).read_u64();
-            require(texture_table == next_texture && texture_table == next,
+            require(texture_table == next,
                     "Inconsistent empty MDF texture table.");
         }
-        require(texture_table >= next_texture && property_table >= next_property && values >= next_value,
-                "Overlapping or unordered MDF tables.");
-        next_texture = texture_table + textures * texture_stride;
-        next_property = property_table + properties * property_stride;
+        require(values >= next_value, "Overlapping or unordered MDF values.");
         next_value = values + size;
         if (viewer) next_value = aligned_end(bytes, next_value);
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
@@ -299,7 +322,10 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             inspection->rows.push_back({16u + i * material_stride, name, master, texture_table,
                 property_table, gpbf_offset, values, size, master_path, {}, {}, gpbf_counts, {}});
             record = &inspection->rows.back();
-            if (sf6) record->sf6 = extra;
+            if (has_lods) record->sf6 = extra;
+            record->re7_unknown = re7_unknown;
+            record->parameter_value_count = parameter_value_count;
+            record->flags2 = flags2;
             record->textures.reserve(textures);
             record->properties.reserve(properties);
         }
@@ -324,7 +350,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         }
         // Legacy inspection allows aliases. The extended rows and all
         // edits require disjoint spans, including in rows other than the target.
-        const bool check_ranges = extended || target != nullptr;
+        const bool check_ranges = consecutive || target != nullptr;
         std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
         if (check_ranges)
         {
@@ -338,11 +364,13 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         {
             const auto key = params.read_u64();
             const std::array hashes{params.read_u32(), params.read_u32()};
-            // Only the REasy profile accepts the lock above the 16-bit count.
+            // Before .13 the second word is entirely the property offset.
+            // Only later packed descriptors have a lock above the count.
             const auto first = params.read_u32();
             const auto second = params.read_u32();
-            const auto count = reasy ? second & 0xffffu : offset_first ? second : first;
+            const auto count = !offset_first ? first : reasy ? second & 0xffffu : second;
             const auto relative = offset_first ? first : second;
+            const auto lock = static_cast<std::uint16_t>(offset_first && reasy ? second >> 16 : 0u);
             require(count && count <= 4 && relative % 4 == 0 && relative <= data.size() &&
                     count <= (data.size() - relative) / 4, "Invalid MDF parameter range.");
             auto floats = section(bytes, values + relative, count * 4);
@@ -350,7 +378,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             require(unique, "Duplicate material parameter.");
             if (record)
                 record->properties.push_back({property_table + p * property_stride, key,
-                                              hashes, relative, entry->first, static_cast<std::uint16_t>(second >> 16)});
+                                              hashes, relative, entry->first, lock});
             for (std::uint32_t c = 0; c < count; ++c) entry->second.push_back(scalar(floats));
             if (check_ranges) ranges.emplace_back(relative, relative + count * 4);
             if (target && target->material == material.name && target->property == entry->first)
@@ -369,22 +397,25 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         require(material_names.insert(material.name).second, "Ambiguous MDF material name.");
         result.push_back(std::move(material));
     }
-    if (extended)
+    const auto next_texture = texture_cursor.next;
+    const auto next_property = property_cursor.next;
+    if (consecutive)
     {
         const auto property_end = viewer ? aligned_end(bytes, next_property) : next_property;
-        require(next_texture == first_property && property_end == first_gpbf &&
-                next_gpbf <= strings.first && (reasy || next_value == bytes.size()), "Invalid MDF2 table endpoints.");
-        if ((sf6 || first_gpbf != next_gpbf) && inspection)
+        const auto pool = has_gpbf ? gpbf_cursor.next : property_end;
+        require(next_texture == first_property && (!has_gpbf || property_end == first_gpbf) &&
+                pool <= strings.first && (reasy || next_value == bytes.size()), "Invalid MDF2 table endpoints.");
+        if ((viewer || reasy || first_gpbf != pool) && inspection)
             inspect_gpbf(bytes.first(static_cast<std::size_t>(first_value)), inspection->rows,
-                         next_gpbf, strings, viewer);
+                         pool, strings, viewer);
         else
-            require(next_gpbf == strings.first, "Invalid empty MDF2 GPBF endpoint.");
+            require(pool == strings.first, "Invalid empty MDF2 GPBF endpoint.");
     }
     require(next_texture <= first_property && next_property <= strings.first,
             "MDF descriptor regions overlap.");
     // Short padding before the string pool is allowed. A whole unclaimed
     // descriptor could conceal an alias of the word about to be written.
-    if (target && !extended)
+    if (target && !consecutive)
         require(next_texture == first_property && strings.first - next_property < property_stride,
                 "MDF descriptor count leaves an unclaimed record.");
     return result;
@@ -491,15 +522,18 @@ std::vector<std::byte> write_re3_mdf2_parameter(Bytes mdf, std::uint32_t mdf_suf
 
 std::vector<StaticMaterial> read_mdf2_materials(Bytes bytes, std::uint32_t suffix, resource::Mdf2Profile profile)
 {
-    return read_materials(bytes, suffix, material_game(suffix, profile));
+    const auto& route = material_route(suffix, profile);
+    require(!route.inspection_only(), "This MDF2 profile requires layout inspection.");
+    return read_materials(bytes, suffix, route.game);
 }
 
 Mdf2Inspection inspect_mdf2(Bytes bytes, std::uint32_t suffix, resource::Mdf2Profile profile)
 {
     Mdf2Inspection result;
     result.profile = profile;
-    result.materials = read_materials(bytes, suffix, material_game(suffix, profile), nullptr, &result);
-    if (profile == resource::Mdf2Profile::Sf6Reasy) mdf2_detail::inspect_reasy(bytes, result);
+    const auto& route = material_route(suffix, profile);
+    result.materials = read_materials(bytes, suffix, route.game, nullptr, &result);
+    if (route.packed()) mdf2_detail::inspect_reasy(bytes, result);
     return result;
 }
 

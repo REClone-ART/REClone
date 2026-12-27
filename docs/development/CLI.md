@@ -87,6 +87,36 @@ Each `layout.rows` entry retains raw `bake_count`, `flags_b`, texture `locked` a
 
 The master path keeps its original `.mmtr` or `.mmtrs` suffix. Both have version candidates 221102761 and 250109895. As with the Viewer profile, dictionary membership is reported separately. The command does not open the master family, select an active LOD, bind resources or write a file.
 
+### Inspect an SF6 master family
+
+```sh
+reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy
+reclone asset mmtrs stm/library/main.mmtrs.250109895 --profile sf6-reasy --stm stm
+reclone asset mmtrs stm/library/main.mmtrs.250109895 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0
+```
+
+The [family file](../research/MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) has no internal version. Give it the exact lower-case extension and one of the two numeric suffixes shown. The first command works without a game directory. Each `members` entry retains its zero-based shader level, original path, normalized key, both MMTR candidates and three byte offsets. `pointer_offset` is the location of the pointer, `path_offset` its target and `copy_offset` the start of this level's string. Repeated paths retain their levels.
+
+Point `--stm` at the directory corresponding to `natives/stm`. The family must be inside it. The CLI reports each member's `available` candidates and lists `missing_levels` and `ambiguous_levels` for zero and two matches respectively. Two distinct versions can coexist. Two files that normalize to the same candidate key cause an error. Without a mount these fields are absent. The independent `listed` dictionary result is null when the optional SF6 list is unavailable.
+
+With `--material` and `--row`, select one row in file order. Its normalized master reference must match the full mounted family path and its shader LOD count must match the member count. Each level then includes the corresponding ordered `texture_indices` and `gpbf_indices`. A missing MMTR remains visible even on a successful comparison. The command never opens MMTR payloads or chooses an active level.
+
+### Inspect packed materials across games
+
+```sh
+reclone asset materials --profiles
+reclone asset materials example.mdf2.6 --profile re7 --layout
+reclone asset materials example.mdf2.40 --profile dd2-old --layout
+reclone asset materials example.mdf2.51 --profile onimushawots --layout
+reclone asset materials example.mdf2.51 --profile re9 --layout
+```
+
+`layout_profiles` lists the 35 choices for `--layout` with game, suffix, row size, dictionary and inspection-only status. The three legacy editing profiles have separate commands below. Choose the [profile](../research/MDF2_PACKED_PROFILES.md#profile-matrix) using independent source information. The last two examples require different files. Onimusha uses 104 bytes per row and RE9 uses 108, despite sharing the suffix.
+
+The 28 additional profiles require `--layout`. They report the [packed records](../research/MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games), original strings, hashes, binary32 component bits and physical offsets. RE7 keeps `re7_unknown` and a full 32-bit property offset. From .13 the report includes the raw lock fields. Onimusha .51 exposes `parameter_value_count`. Standard .51 exposes `flags2`.
+
+Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These generated profiles have no semantic load, mount or edit command.
+
 ### Edit a legacy material parameter
 
 Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.

@@ -30,4 +30,5 @@ void publish_asset(const std::filesystem::path& path, std::span<const std::byte>
 
 int handle_cfil(int argc, char* argv[]);
 int handle_tex(int argc, char* argv[]);
+int handle_mmtrs(int argc, char* argv[]);
 } // namespace reclone::cli

@@ -105,15 +105,21 @@ With `--material` and `--row`, select one row in file order. Its normalized mast
 
 ```sh
 reclone asset mmtr stm/mat/high.mmtr.250109895 --profile sf6-reasy
+reclone asset mmtr --profile sf6-reasy --stm stm --material direct.mdf2.31 --row 2
+reclone asset mmtr stm/mat/high.mmtr.250109895 --profile sf6-reasy --stm stm --material direct.mdf2.31 --row 2
 reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --inspect-members
 reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --level 2 --member stm/mat/high.mmtr.250109895
 ```
 
 The standalone command reads one [MMTR declaration directory](../research/MMTR_MEMBER_INSPECTION.md) with the exact extension `.mmtr.221102761` or `.mmtr.250109895`. Each of three `targets` lists programs in file order. Inspect `declarations` for resource names, stage masks, raw slot bytes and constant-buffer variables. The report includes offsets, sizes and opaque cache keys for the state and shader blocks. It omits bytecode.
 
-Use a trusted, stationary loose-file directory for `--stm`. Mounted keys are normalized for case and separators. Each member can use either revision, independently of the family. With `--inspect-members`, only a unique candidate is opened. Check every level's `inspection` value. A successful command can report `missing` or `ambiguous` alongside `compared`. An explicit `--level` and `--member` pair selects just that zero-based level and requires the complete mounted key. This resolves two available revisions without guessing. Malformed selected files and contradictory declarations fail the command before any JSON is written.
+Use a trusted, stationary loose-file directory for `--stm`. Mounted keys are normalized for case and separators.
 
-In `comparison`, each descriptor gives its original MDF slot index and byte offset in the material allocation. Texture words precede GPU-buffer words in the selected redirect order. `baked_offset` appears once for any nonzero baked count. Parameter offsets are relative to the parameter block. `user_material` includes case variants. `parameter_size_checked` requires an exact `UserMaterial` declaration. Check `extra_parameters` for additional non-overlapping fields. The `match` value distinguishes `exact`, `case_folded`, `ambiguous` and `unobserved`. A shader may access resources indirectly. These reports establish declaration agreement only.
+For a **direct master**, select a zero-based packed MDF2.31 row that names a single `.mmtr` and has no shader redirects. Other rows may use families. Omit the member filename to check both versioned `candidates` against the mount. The report lists the `available` keys. With exactly one match, `inspection` is `compared` and `selected` identifies the master. With zero or multiple matches, `inspection` is `missing` or `ambiguous` and the command returns an inventory without reading either payload. Supply the member filename to choose an installed revision explicitly. The full mounted key must match. A duplicate key, wrong directory or malformed selected file fails the command.
+
+For an **MMTRS family**, each member can use either revision independently of the family. With `--inspect-members`, only a unique candidate is opened. Check every level's `inspection` value. A successful command can report `missing` or `ambiguous` alongside `compared`. An explicit `--level` and `--member` pair selects just that zero-based level and requires the complete mounted key. This resolves two available revisions without guessing. Malformed selected files and contradictory declarations fail the command before any JSON is written.
+
+In `comparison`, each descriptor gives its original MDF slot index and byte offset in the material allocation. Direct rows use all texture slots and then all GPU-buffer slots in file order, starting at `material.value_size`. Family levels use the selected redirect order after rounding that size up to 16. The [worked example](../research/MMTR_MEMBER_INSPECTION.md#comparison-with-a-packed-mdf231-row) distinguishes their offsets. `baked_offset` appears once for any nonzero baked count. Parameter offsets are relative to the parameter block. `user_material` includes case variants. `parameter_size_checked` requires an exact `UserMaterial` declaration. Check `extra_parameters` for additional non-overlapping fields. The `match` value distinguishes `exact`, `case_folded`, `ambiguous` and `unobserved`. A shader may access resources indirectly. These reports establish declaration agreement only.
 
 ### Inspect packed materials across games
 

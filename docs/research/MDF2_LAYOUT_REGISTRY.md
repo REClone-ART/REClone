@@ -177,7 +177,7 @@ The [parser](../../src/render/mmtrs.cpp) walks physical copies in order and chec
 
 The [family loader](../../third_party/references/asset_formats/file_handlers/mmtr/material_family.py#L69-L78) preserves level order even when members repeat. The [material context](../../third_party/references/asset_formats/file_handlers/mmtr/material_context.py#L64-L76) checks the referenced path and the number of shader redirects. The [CLI](../development/CLI.md#inspect-an-sf6-master-family) compares one packed SF6 MDF2.31 row against the full mounted family key, then reports its index lists in family order. Each member keeps both MMTR candidates independent of the family suffix. Mount presence, dictionary membership and payload validity are separate. See the [native](../../tests/render/mmtrs.cpp) and [CLI](../../tests/cli/mmtrs.py) tests.
 
-Opt in to [member inspection](MMTR_MEMBER_INSPECTION.md) to compare physical MMTR declarations with each level's selected slots. Shader binding and runtime selection remain open.
+Opt in to [member inspection](MMTR_MEMBER_INSPECTION.md) to compare physical MMTR declarations with each level's selected slots. A [direct master](MMTR_MEMBER_INSPECTION.md#comparison-with-a-packed-mdf231-row) has no redirects and uses the complete texture and GPBF tables from the selected row. Shader binding and runtime selection remain open.
 
 ## RT property edits
 

@@ -11,7 +11,8 @@ from mdf31_inspect import fixture as viewer_fixture
 PROFILE = "sf6-reasy"
 
 
-def fixture(master=r"Library\Main.mmtrs", levels=(((1, 0), (0, 1)), ((), (1,)), ((0,), ()))):
+def fixture(master=r"Library\Main.mmtrs", levels=(((1, 0), (0, 1)), ((), (1,)), ((0,), ())),
+            *, last_levels=(((0,), (0,)),)):
     # Three rows end at 316. Follow with three textures, five properties,
     # three GPBF pairs and the pool, without aligning any table.
     data = bytearray(628)
@@ -52,7 +53,7 @@ def fixture(master=r"Library\Main.mmtrs", levels=(((1, 0), (0, 1)), ((), (1,)), 
               (4, 1, 0, 0, 460, 380, 596, base + 16),
               (20, 2, 1, 1, 484, 380, 596, base + 20))
     for i, (size, props, tex, gpbf, p, t, g, values) in enumerate(tables):
-        lods = (levels, (), (((0,), (0,)),))[i]
+        lods = (levels, (), last_levels)[i]
         struct.pack_into("<Q11I6Q", data, 16 + 100*i, names[i][0], 91, size, props, tex, gpbf, gpbf,
                          2, 5, 0x80000000, 0xfedcba98, len(lods), p, t, g, values, names[i][1],
                          redirects(lods))

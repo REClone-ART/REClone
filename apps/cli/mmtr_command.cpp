@@ -71,7 +71,7 @@ void describe_master(Json& result, const resource::Sf6MasterMaterial& doc)
 }
 
 void compare_direct(Json& result, const fs::path& root, const fs::path& material_path,
-                    std::size_t row, const char* explicit_member)
+                    std::size_t row, const char* explicit_member, std::optional<sf6::TraceSelection> trace)
 {
     const auto file = sf6::read_material(material_path);
     render::validate_sf6_direct_material(file, row);
@@ -88,6 +88,7 @@ void compare_direct(Json& result, const fs::path& root, const fs::path& material
     // Never use revision order to break a tie or open an unrelated member.
     if (!explicit_member && available.size() != 1)
     {
+        if (trace) throw std::runtime_error("Select one mounted SF6 member for --trace-ps.");
         result["inspection"] = available.empty() ? "missing" : "ambiguous";
         return;
     }
@@ -95,16 +96,19 @@ void compare_direct(Json& result, const fs::path& root, const fs::path& material
     if (std::find(available.begin(), available.end(), key) == available.end())
         throw std::runtime_error("Expected a mounted MMTR candidate for the selected direct material.");
     sf6::InspectionBudget budget;
-    const auto doc = budget.read(catalog, key, layout, 1);
-    result["comparison"] = sf6::comparison(render::compare_sf6_direct(file, row, doc, key));
+    const auto master = budget.read(catalog, key, layout, 1);
+    const auto report = render::compare_sf6_direct(file, row, master.document, key);
+    result["comparison"] = sf6::comparison(report, master, trace);
     result["inspection"] = "compared";
     result["selected"] = key;
-    describe_master(result, doc);
+    describe_master(result, master.document);
 }
 } // namespace
 
 int handle_mmtr(int argc, char* argv[])
 {
+    const auto trace = sf6::trace_selection(argc, argv);
+    if (trace) argc -= 3;
     const bool standalone = argc == 6;
     const int flag = argc == 11 ? 3 : 4;
     if ((!standalone && argc != 11 && argc != 12) ||
@@ -114,7 +118,8 @@ int handle_mmtr(int argc, char* argv[])
                          std::string_view(argv[flag + 6]) != "--row")))
     {
         std::cerr << "Usage: reclone asset mmtr MEMBER --profile sf6-reasy\n"
-                     "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n";
+                     "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N "
+                     "[--trace-ps TARGET PROGRAM]\n";
         return 2;
     }
     Json result = {{"profile", "sf6-reasy"}};
@@ -129,7 +134,7 @@ int handle_mmtr(int argc, char* argv[])
     }
     else
         compare_direct(result, argv[flag + 3], argv[flag + 5], asset_index(argv[flag + 7]),
-                       flag == 4 ? argv[3] : nullptr);
+                       flag == 4 ? argv[3] : nullptr, trace);
     if (!(std::cout << result.dump(2) << '\n' << std::flush))
         throw std::runtime_error("Cannot write the MMTR report.");
     return 0;

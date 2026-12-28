@@ -2,42 +2,20 @@
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import struct
 import subprocess
 import sys
-import tempfile
-import time
 import unittest
 
+from isolated_cli import isolated_cli
 from static_model_tests import material_fixture, mesh_fixture, single_uv_fixture
 from texture_tests import texture, RED, BLUE
 
 
 class Dmc5Cli(unittest.TestCase):
-    def remove_cli_copy(self):
-        # Windows can briefly retain the image after the process has exited.
-        # Retry only this test's copy. Directory cleanup and all other errors
-        # remain strict, including a lock that outlasts the retry window.
-        for delay in (0.02, 0.05, 0.1, 0.25, 0.5):
-            try:
-                self.cli.unlink()
-                return
-            except PermissionError as error:
-                if getattr(error, "winerror", None) not in (5, 32, 33):
-                    raise
-                time.sleep(delay)
-        self.cli.unlink()
-
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
-        # Keep tests independent of the user's optional DMC5 dictionary.
-        self.cli = self.root / EXE.name
-        shutil.copy2(EXE, self.cli)
-        if sys.platform == "win32":
-            self.addCleanup(self.remove_cli_copy)
+        self.cli = isolated_cli(self, EXE)
+        self.root = self.cli.parent
         self.mesh = self.root / 'model.mesh.1808282334'
         self.mdf = self.root / 'model.mdf2.10'
         self.out = self.root / 'edited.mesh.1808282334'

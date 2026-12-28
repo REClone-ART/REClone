@@ -1,8 +1,10 @@
 #include "sf6_material_io.hpp"
 #include "asset_io.hpp"
+#include "reclone/render/sf6_dxil.hpp"
 
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <utility>
 
 namespace reclone::cli::sf6
 {
@@ -56,8 +58,14 @@ render::Mdf2Inspection read_material(const fs::path& path)
     return render::inspect_mdf2(std::as_bytes(std::span(bytes)), 31, resource::Mdf2Profile::Sf6Reasy);
 }
 
-resource::Sf6MasterMaterial InspectionBudget::read(resource::Catalog& catalog, const std::string& key,
-                                                  const render::Mdf2MaterialRecord& row, std::size_t comparisons)
+std::optional<TraceSelection> trace_selection(int argc, char* argv[])
+{
+    if (argc < 14 || std::string_view(argv[argc - 3]) != "--trace-ps") return {};
+    return TraceSelection{asset_index(argv[argc - 2]), asset_index(argv[argc - 1])};
+}
+
+InspectedMaster InspectionBudget::read(resource::Catalog& catalog, const std::string& key,
+                                        const render::Mdf2MaterialRecord& row, std::size_t comparisons)
 {
     const auto index = catalog.resolve(key).selected;
     if (!index) throw std::runtime_error("Expected a unique mounted MMTR resource.");
@@ -79,7 +87,8 @@ resource::Sf6MasterMaterial InspectionBudget::read(resource::Catalog& catalog, c
     if (cost && comparisons > records_left / cost)
         throw std::runtime_error("Too many SF6 MMTR comparison records.");
     records_left -= cost * comparisons;
-    return doc;
+    // Trace only the immutable byte snapshot used to inspect this member.
+    return {std::move(doc), bytes};
 }
 
 namespace
@@ -96,9 +105,46 @@ std::string_view evidence(render::Sf6Match match)
     throw std::logic_error("Invalid SF6 comparison result.");
 }
 
+Json pixel_shader(const InspectedMaster& master, const render::Sf6Comparison& report, TraceSelection selection)
+{
+    const auto& targets = master.document.targets;
+    if (selection.target >= targets.size() || selection.program >= targets[selection.target].size())
+        throw std::runtime_error("Expected an existing SF6 target and program for --trace-ps.");
+    const auto& program = targets[selection.target][selection.program];
+    const auto trace = render::trace_sf6_dxil(std::as_bytes(std::span(*master.bytes)), program, report);
+    Json data = {{"target", selection.target}, {"program", selection.program}, {"program_offset", program.offset},
+                 {"shader_model", "ps_6_6"}, {"payload_offset", trace.payload_offset},
+                 {"bitcode_offset", trace.bitcode_offset}, {"word_reads", Json::array()}};
+    if (trace.arena_register) data["arena_register"] = *trace.arena_register;
+    if (trace.input_id)
+        data["material_input"] = {{"id", *trace.input_id}, {"row", *trace.input_row}};
+    for (const auto& word : trace.reads)
+    {
+        Json read = {{"byte_offset", word.byte_offset}, {"lane", word.lane}, {"load_bit", word.load_bit},
+                     {"extract_bit", word.extract_bit}, {"handles", Json::array()}};
+        if (word.descriptor) read["descriptor"] = *word.descriptor;
+        for (const auto& handle : word.handles)
+        {
+            Json item = {{"create_bit", handle.create_bit}, {"annotation_bit", handle.annotation_bit},
+                         {"properties", handle.properties}, {"srv_type", handle.srv_type},
+                         {"matches_slot", handle.matches_slot}, {"operations", Json::array()}};
+            for (const auto& op : handle.operations)
+            {
+                using Kind = render::Sf6Operation::Kind;
+                const auto kind = op.kind == Kind::GetDimensions ? "getDimensions" :
+                                  op.kind == Kind::TextureLoad ? "textureLoad" : "rawBufferLoad";
+                item["operations"].push_back({{"kind", kind}, {"bit_offset", op.bit_offset}});
+            }
+            read["handles"].push_back(std::move(item));
+        }
+        data["word_reads"].push_back(std::move(read));
+    }
+    return data;
+}
 } // namespace
 
-Json comparison(const render::Sf6Comparison& report)
+Json comparison(const render::Sf6Comparison& report, const InspectedMaster& master,
+                std::optional<TraceSelection> trace)
 {
     Json data = {{"allocation_size", report.allocation_size}, {"user_material", report.user_material},
                  {"parameter_size_checked", report.parameter_size_checked},
@@ -126,6 +172,7 @@ Json comparison(const render::Sf6Comparison& report)
     for (const auto& p : report.extra_parameters)
         data["extra_parameters"].push_back({{"name", p.name}, {"byte_offset", p.byte_offset},
                                             {"byte_size", p.byte_size}});
+    if (trace) data["pixel_shader"] = pixel_shader(master, report, *trace);
     return data;
 }
 } // namespace reclone::cli::sf6

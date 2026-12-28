@@ -16,6 +16,7 @@ HASH = {"UserMaterial": 0xcc71ed34, "usermaterial": 0x25d0e8ce, "Other": 0x8a509
         "X": 0x82e06e10, "Y": 0x804ac47a, "y": 0x26dc17ff, "Z": 0xe982c04d,
         "albedo": 0xb1c1198f, "ALBEDO": 0xb34457c4, "Albedo": 0xb1e87ff5,
         "Mask": 0xb1ce8851, "V": 0x335d344e, "W": 0x024b888a,
+        "BindlessBuffer": 0xea588b27, "UserMaterialInstances": 0x33173334,
         "CAPCOM_MATERIAL_RESERVE0": 0x0e5ed29d, "VAR_CAPCOM_MATERIAL_RESERVE1": 0x470f8bb8}
 
 

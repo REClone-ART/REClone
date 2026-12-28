@@ -1,9 +1,12 @@
 #pragma once
 
 #include "reclone/resource/mdf2_profile.hpp"
+#include "reclone/resource/sf6_mmtr.hpp"
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -38,4 +41,45 @@ struct MmtrsFamily
 // Does not resolve, open or execute any member.
 void validate_mmtrs_material(const MmtrsFamily& family, std::string_view family_key,
                              const Mdf2Inspection& file, std::size_t row);
+
+enum class Sf6Match { Unobserved, Ambiguous, Exact, CaseFolded };
+
+struct Sf6Descriptor
+{
+    bool gpu_buffer;
+    std::size_t index, byte_offset;
+    std::string name;
+    Sf6Match match{};
+    std::string declared_name;
+    std::optional<std::uint8_t> type;
+};
+
+struct Sf6Parameter
+{
+    std::string name;
+    std::uint32_t byte_offset, byte_size;
+    Sf6Match match{};
+    std::string declared_name;
+};
+
+struct Sf6Comparison
+{
+    std::size_t allocation_size{};
+    std::optional<std::size_t> baked_offset;
+    std::vector<Sf6Descriptor> descriptors;
+    std::vector<Sf6Parameter> parameters;
+    std::vector<Sf6Parameter> extra_parameters;
+    // Folded MDF texture names, including those omitted by this redirect.
+    std::map<std::string, std::uint8_t> texture_name_srv_types;
+    bool user_material{};
+    bool parameter_size_checked{};
+};
+
+// Compare one exact physical key at one family level. Offsets in this
+// report are relative to the material allocation, never MMTR file offsets.
+// Named SRVs provide declaration evidence only, not shader access traces.
+[[nodiscard]] Sf6Comparison compare_sf6_member(
+    const MmtrsFamily& family, std::string_view family_key, const Mdf2Inspection& file,
+    std::size_t row, std::size_t level, const resource::Sf6MasterMaterial& member,
+    std::string_view member_key);
 } // namespace reclone::render

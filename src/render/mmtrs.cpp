@@ -1,4 +1,5 @@
 #include "reclone/render/mmtrs.hpp"
+#include "reclone/resource/sf6_mmtr.hpp"
 #include "reclone/render/mdf2.hpp"
 #include "material_keys.hpp"
 #include "mesh_streams.hpp"
@@ -12,11 +13,6 @@ namespace reclone::render
 namespace
 {
 using namespace mesh_detail;
-
-bool supported(std::uint32_t suffix)
-{
-    return suffix == 221102761 || suffix == 250109895;
-}
 
 std::string member_key(const std::string& path)
 {
@@ -34,7 +30,7 @@ std::string member_key(const std::string& path)
 MmtrsFamily inspect_mmtrs(std::span<const std::byte> file, std::uint32_t suffix,
                            resource::Mdf2Profile profile)
 {
-    require(profile == resource::Mdf2Profile::Sf6Reasy && supported(suffix),
+    require(profile == resource::Mdf2Profile::Sf6Reasy && resource::sf6_mmtr_version(suffix),
             "Unsupported MMTRS profile or revision.");
     require(file.size() >= 8 && file.size() <= (16u << 20), "Invalid MMTRS size.");
     core::BinaryReader table(file);
@@ -71,7 +67,7 @@ void validate_mmtrs_material(const MmtrsFamily& family, std::string_view family_
                              const Mdf2Inspection& file, std::size_t row)
 {
     require(file.profile == resource::Mdf2Profile::Sf6Reasy && file.suffix == 31 &&
-            file.revision == 1 && supported(family.suffix), "Expected an SF6 REasy material and family.");
+            file.revision == 1 && resource::sf6_mmtr_version(family.suffix), "Expected an SF6 REasy material and family.");
     require(row < file.rows.size() && row < file.materials.size() && file.materials[row].mdf_index == row,
             "Invalid MMTRS material index.");
     const auto& master = file.materials[row].master;

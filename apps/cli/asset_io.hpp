@@ -31,4 +31,6 @@ void publish_asset(const std::filesystem::path& path, std::span<const std::byte>
 int handle_cfil(int argc, char* argv[]);
 int handle_tex(int argc, char* argv[]);
 int handle_mmtrs(int argc, char* argv[]);
+int handle_mmtr(int argc, char* argv[]);
+std::uint32_t sf6_suffix(std::string_view name, std::string_view extension);
 } // namespace reclone::cli

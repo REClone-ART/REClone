@@ -51,7 +51,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | tex | 251211553 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 760230703 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 
-The [MMTRS reader](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) inspects two external SF6 revisions and compares a selected packed material row with the ordered family. Generated tests cover exact mounted keys and missing or ambiguous members. These checks do not decode the member payloads. All new [packed material inspections](MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games) are read-only. Retail, serialization and runtime evidence do not transfer between profiles.
+The [MMTRS reader](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) inspects two external SF6 revisions and compares a selected packed material row with the ordered family. Generated tests cover exact mounted keys and missing or ambiguous members. The optional [MMTR inspection](MMTR_MEMBER_INSPECTION.md) reads three-target declarations for each resolved level, compares public parameter spans and reports descriptor offsets. Shader code stays opaque. All new [packed material inspections](MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games) are read-only. Retail, serialization and runtime evidence do not transfer between profiles.
 
 The [legacy MDF2 editor](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) has generated no-op, component edit and reopen tests on both suffixes. [Original edit checks](ORIGINAL_BINARY_VALIDATION.md#legacy-material-property-edits) cover RE2 for .10 and RE3 for .13. DMC5 is generated only. MDF2 creation, Resistance editing and in-game acceptance are open.
 

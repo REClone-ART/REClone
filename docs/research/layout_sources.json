@@ -1147,7 +1147,7 @@
           "path": "file_handlers/mmtr/profiles/re_engine_profiles.py",
           "blob": "7759a66ec1ea0f35b5b0f77e4402bd3427216561",
           "sha256": "364a5381a7d6735c38bcd27543da5f855a0eb9651e42de76e2160dc5e96e5ad5",
-          "lines": [[311, 319]]
+          "lines": [[212, 255], [311, 320]]
         },
         {
           "repo": "seifhassine/REasy",
@@ -1168,7 +1168,7 @@
           "path": "file_handlers/mdf/material_layout.py",
           "blob": "91abcaaba2bbf4c0b00f70ace1a05c5045ff02fc",
           "sha256": "70d48b7b582e305b8f9f2121ca82d5cd19653e9cac93a32a2fe629a151505319",
-          "lines": [[12, 32], [49, 67]]
+          "lines": [[12, 32], [49, 72]]
         },
         {
           "repo": "seifhassine/REasy",
@@ -1189,14 +1189,84 @@
           "path": "file_handlers/mmtr/material_context.py",
           "blob": "c7080143bd7716c0ace8f3639633df22877fb0ce",
           "sha256": "c3c0d3efd38c7325917f532df6417e2e7acdcd564b3a72bbf11ea26bc6363f22",
-          "lines": [[64, 76]]
+          "lines": [[10, 94]]
         },
         {
           "repo": "seifhassine/REasy",
           "path": "file_handlers/mmtr/material_family.py",
           "blob": "49d053a7c946b90a4419716fb501eb40e8724dfb",
           "sha256": "962115fc18a0cbbd401f87251034d029f41522bea570ed2f724497e09ff65957",
-          "lines": [[30, 34], [69, 78]]
+          "lines": [[30, 34], [69, 91]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/material_names.py",
+          "blob": "44da9ec392143b80b35158126b40c4f3215cde4e",
+          "sha256": "b3328b5acd5b7aaa1c1032117b801b4dd2bee8720fc4af4330203379eb52eaa2",
+          "lines": [[4, 35]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/mmtr_file.py",
+          "blob": "5e0720e459da016905ce8afc86c39150bef9a319",
+          "sha256": "b66675fee394a5969e2e2ac1bd7109ca39d0bd50c6850119f20f118091bba3f9",
+          "lines": [[121, 318], [390, 415]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/mmtr/material_usage.py",
+          "blob": "e361a9c4df624156a2529a3594ec4784ce76a8ad",
+          "sha256": "88ee10b9e0d4d17c6d59dc36d405ba216d77b12849b11c6fec75a738d9328d4b",
+          "lines": [[174, 215]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/sdf/profiles/re_engine_profiles.py",
+          "blob": "df3c8db6907d70d26a718c859c47216a1ed4c542",
+          "sha256": "2d414507446069af4e62439cc804ea10b7863fdf2b2c58168f19bb3efcbf5da8",
+          "lines": [[23, 65], [78, 174], [195, 273], [414, 439]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/sdf/sdf_file.py",
+          "blob": "f5013c521b73d8593ede87a06e80ffde038ed2ca",
+          "sha256": "b2a4e72933666ad9c87d660518ce40e0fec85c95a1e2aeeb27f8b817cc4d7a2d",
+          "lines": [[179, 428], [438, 599], [925, 1049], [1052, 1128], [1178, 1194], [1272, 1299], [1308, 1669], [1735, 1737]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/sdf/canonical_writer.py",
+          "blob": "474be4749a73a7baf4affc80889b15aca59bfa91",
+          "sha256": "90ca37cec04bfc987bcb7b2218058dd499fb88c2ac5b178cc32c98bc1e8d42cb",
+          "lines": [[21, 38], [286, 425], [448, 465], [543, 581], [591, 636], [656, 997]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "file_handlers/sdf/runtime_cache.py",
+          "blob": "0127d2d8de9bad70e13f945809cab9e602ff3a42",
+          "sha256": "61d50d3a0c33a65c7d6266e832b434a113ce42a0216f09e32956c68ff2a584aa",
+          "lines": [[14, 57], [60, 138]]
+        },
+        {
+          "repo": "seifhassine/REasy",
+          "path": "utils/hash_util.py",
+          "blob": "4d71f0ff726ff807400701c8f739fc03ae44e2c3",
+          "sha256": "20a51fedba8992a90680e43b6cc97f7481eaf72439b4e150c4106d0038b08593",
+          "lines": [[7, 20]]
+        },
+        {
+          "repo": "Monkeysama/MMTR-Workbench",
+          "path": "mmtr_editor/structure.py",
+          "blob": "e72dbc42e53529cd4a3937f352a30432668a57a4",
+          "sha256": "010e350429c6449cbe794c02d77c9818d22f13fd6d0e23bba8c1fd45a6f78948",
+          "lines": [[1, 18], [246, 405]]
+        },
+        {
+          "repo": "Monkeysama/MMTR-Workbench",
+          "path": "tests/test_sf6_dd2_support.py",
+          "blob": "62a84eb65a48b5004f6a3bfd6fa40e3626d106f4",
+          "sha256": "7c631288614b3bd3ca6ec20a03e417f4d208fe2fc7ad724f77dd971a9d3d965a",
+          "lines": [[1, 46]]
         }
       ],
       "mmtrs": {
@@ -1204,7 +1274,25 @@
         "header": [[0, "count", 4], [4, "reserved_zero", 4]],
         "pointer_bytes": 8,
         "offset_base": "absolute",
-        "scope": "Generated SF6 inspection. Ordered UTF-16LE copies, exact first-spelling pointers and one member per shader LOD. The beta suffix 220720447 and member payloads are unverified."
+        "scope": "Generated SF6 inspection. Ordered UTF-16LE copies, exact first-spelling pointers and one member per shader LOD. The beta suffix 220720447 is unsupported."
+      },
+      "mmtr": {
+        "external_suffixes": [221102761, 250109895],
+        "header": [[0, "SDF_NUL", 4], [4, "targets", 2], [6, "programs_per_target", 2], [8, "payload_start", 8]],
+        "targets": 3,
+        "program_bytes": 264,
+        "pointer_bytes": 8,
+        "offset_base": "absolute",
+        "binding_bytes": 8,
+        "kind_columns": ["name", "bindings", "metadata", "count", "stage_counts", "metadata_bytes"],
+        "kinds": [
+          ["constant_buffer", 104, 112, 246, 216, 32],
+          ["sampler", 120, 128, 247, 222, 16],
+          ["shader_resource", 136, 144, 252, 228, 16],
+          ["unordered_access", 152, 160, 253, 234, 16]
+        ],
+        "variable_bytes": 16,
+        "scope": "Generated declaration inspection and comparison only. Optional kind must be absent. Variable offsets are relative to the constant buffer. Shader payloads and runtime keys stay opaque."
       }
     },
     "packed_reasy": {

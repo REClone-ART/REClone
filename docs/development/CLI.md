@@ -99,7 +99,21 @@ The [family file](../research/MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) has no
 
 Point `--stm` at the directory corresponding to `natives/stm`. The family must be inside it. The CLI reports each member's `available` candidates and lists `missing_levels` and `ambiguous_levels` for zero and two matches respectively. Two distinct versions can coexist. Two files that normalize to the same candidate key cause an error. Without a mount these fields are absent. The independent `listed` dictionary result is null when the optional SF6 list is unavailable.
 
-With `--material` and `--row`, select one row in file order. Its normalized master reference must match the full mounted family path and its shader LOD count must match the member count. Each level then includes the corresponding ordered `texture_indices` and `gpbf_indices`. A missing MMTR remains visible even on a successful comparison. The command never opens MMTR payloads or chooses an active level.
+With `--material` and `--row`, select one row in file order. Its normalized master reference must match the full mounted family path and its shader LOD count must match the member count. Each level then includes the corresponding ordered `texture_indices` and `gpbf_indices`. A missing MMTR remains visible even on a successful comparison. The three forms above never open member files.
+
+### Inspect SF6 master materials
+
+```sh
+reclone asset mmtr stm/mat/high.mmtr.250109895 --profile sf6-reasy
+reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --inspect-members
+reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --level 2 --member stm/mat/high.mmtr.250109895
+```
+
+The standalone command reads one [MMTR declaration directory](../research/MMTR_MEMBER_INSPECTION.md) with the exact extension `.mmtr.221102761` or `.mmtr.250109895`. Each of three `targets` lists programs in file order. Inspect `declarations` for resource names, stage masks, raw slot bytes and constant-buffer variables. The report includes offsets, sizes and opaque cache keys for the state and shader blocks. It omits bytecode.
+
+Use a trusted, stationary loose-file directory for `--stm`. Mounted keys are normalized for case and separators. Each member can use either revision, independently of the family. With `--inspect-members`, only a unique candidate is opened. Check every level's `inspection` value. A successful command can report `missing` or `ambiguous` alongside `compared`. An explicit `--level` and `--member` pair selects just that zero-based level and requires the complete mounted key. This resolves two available revisions without guessing. Malformed selected files and contradictory declarations fail the command before any JSON is written.
+
+In `comparison`, each descriptor gives its original MDF slot index and byte offset in the material allocation. Texture words precede GPU-buffer words in the selected redirect order. `baked_offset` appears once for any nonzero baked count. Parameter offsets are relative to the parameter block. `user_material` includes case variants. `parameter_size_checked` requires an exact `UserMaterial` declaration. Check `extra_parameters` for additional non-overlapping fields. The `match` value distinguishes `exact`, `case_folded`, `ambiguous` and `unobserved`. A shader may access resources indirectly. These reports establish declaration agreement only.
 
 ### Inspect packed materials across games
 

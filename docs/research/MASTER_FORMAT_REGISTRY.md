@@ -9,7 +9,7 @@ Use [format_registry.json](format_registry.json) for the 37 MESH, 20 MDF2 and 27
 
 Original tests use only the supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games use pinned references and generated fixtures. Preserve separate evidence for each operation. In TEX entries, `native_storage` lists the tested layouts and `row_alignment` describes new files. A value of 256 also permits tight rows when reading. Creation means a single image with one encoded mip.
 
-For MDF2, `packed_profiles` identifies the additional generated, inspection-only routes by suffix. Look up their [build evidence](MDF2_PACKED_PROFILES.md#profile-matrix) and [row conventions](MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games) before using a route. Existing editing or original-file evidence on the same suffix applies only to its named subset. The [SF6 MMTRS reader](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) covers an associated family outside these 84 entries.
+For MDF2, `packed_profiles` identifies the additional generated, inspection-only routes by suffix. Look up their [build evidence](MDF2_PACKED_PROFILES.md#profile-matrix) and [row conventions](MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games) before using a route. Existing editing or original-file evidence on the same suffix applies only to its named subset. The [SF6 MMTRS family](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) and its [MMTR members](MMTR_MEMBER_INSPECTION.md) are associated resources outside these 84 entries.
 
 ## Related project records
 

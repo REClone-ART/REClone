@@ -282,12 +282,18 @@ add_test(NAME reclone_mdf31_reasy_tests COMMAND reclone_mdf31_reasy_tests)
 add_executable(reclone_mmtrs_tests render/mmtrs.cpp)
 target_link_libraries(reclone_mmtrs_tests PRIVATE reclone_core)
 add_test(NAME reclone_mmtrs_tests COMMAND reclone_mmtrs_tests)
+add_executable(reclone_sf6_mmtr_tests resource/sf6_mmtr.cpp)
+target_link_libraries(reclone_sf6_mmtr_tests PRIVATE reclone_core)
+add_test(NAME reclone_sf6_mmtr_tests COMMAND reclone_sf6_mmtr_tests)
 add_executable(reclone_mdf_packed_tests render/mdf_packed.cpp)
 target_link_libraries(reclone_mdf_packed_tests PRIVATE reclone_core)
 add_test(NAME reclone_mdf_packed_tests COMMAND reclone_mdf_packed_tests)
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_mmtrs_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mmtrs.py"
+                "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_sf6_mmtr_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mmtr.py"
                 "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf_packed_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf_packed.py"
@@ -327,7 +333,8 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     set_tests_properties(reclone_mdf10_edit_cli_tests reclone_mdf13_edit_cli_tests
         reclone_mdf21_read_cli_tests reclone_mdf21_edit_cli_tests reclone_mdf21_layout_cli_tests
         reclone_mdf_modern_cli_tests reclone_mdf_gpbf_cli_tests reclone_mdf31_inspect_cli_tests
-        reclone_mdf31_reasy_cli_tests reclone_mmtrs_cli_tests reclone_mdf_packed_cli_tests
+        reclone_mdf31_reasy_cli_tests reclone_mmtrs_cli_tests reclone_sf6_mmtr_cli_tests
+        reclone_mdf_packed_cli_tests
         PROPERTIES TIMEOUT 120)
 endif()
 

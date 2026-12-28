@@ -17,6 +17,8 @@ State the scope, evidence, changes, verification results, limitations and next a
 
 ## Versioned resource checks
 
-Reuse the handoff inventory of 115 resource lists (22 REasy and 93 Ekey). The registry tracks 21 REasy MESH profile modules, 23 REE-Lib configurations, 22 shading datasets in 12 layouts and 684 definitions in 14 texture catalogs. Compare exact revisions, paths, blobs, licenses and ancestry incrementally. Retain DD2, Rise, Exoprimal, MDF2.51 and shared TEX conflicts until new evidence changes them. Keep E0–E4 distinct.
+Use the [pinned list inventory and counting rules](../../../docs/research/MDF2_PACKED_PROFILES.md#sources-and-counting-rules) for REasy, Ekey and REE-Lib-Resources. Count historical snapshots separately. When comparing forks, record the direct parent and its revision separately from the network root. Compare changed source bodies before treating a fork as independent evidence.
+
+The registry tracks 21 REasy MESH profile modules, 23 REE-Lib configurations, 22 shading datasets in 12 layouts and 684 definitions in 14 texture catalogs. Compare exact revisions, paths, blobs, licenses and ancestry incrementally. Retain DD2, Rise, Exoprimal, MDF2.51 and shared TEX conflicts until new evidence changes them. Keep E0–E4 distinct.
 
 Start with the [format registry](../../../docs/research/MASTER_FORMAT_REGISTRY.md) and [native coverage](../../../docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md).

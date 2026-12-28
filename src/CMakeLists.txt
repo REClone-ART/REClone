@@ -21,10 +21,15 @@ add_library(reclone_core
     resource/re3_rt_motion.cpp
     resource/re3_rt_mmtr.cpp
     resource/sf6_mmtr.cpp
+    resource/dxil_bitstream.cpp
+    resource/dxil_types.cpp
+    resource/dxil_module.cpp
+    resource/dxil_metadata.cpp
     render/re2_static_model.cpp
     render/mdf2_reasy.cpp
     render/mmtrs.cpp
     render/mmtr_bindings.cpp
+    render/sf6_dxil.cpp
     render/legacy_skeleton.cpp
     render/re3_render_profile.cpp
     resource/sound_index.cpp

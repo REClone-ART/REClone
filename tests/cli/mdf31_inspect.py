@@ -1,11 +1,10 @@
 """Generated SF6 Viewer MDF2.31 layout. No original files are needed."""
 from pathlib import Path
-import shutil
 import struct
 import sys
-import tempfile
 import unittest
 
+from isolated_cli import isolated_cli
 from mdf21_read import Mdf21Case, fixture as fixture21, longest_path
 
 
@@ -155,13 +154,12 @@ class Sf6Layout(Mdf21Case):
             key = longest_path(suffix, version)
             self.inspect(fixture(**{field: key}))
             self.inspect(fixture(**{field: "a" + key}), status=1)
-        with tempfile.TemporaryDirectory() as folder:
-            self.cli = Path(shutil.copy2(self.cli, folder))
-            lists = Path(folder) / "resources/metadata/path_lists"
-            lists.mkdir(parents=True)
-            self.assertIsNone(self.inspect(fixture())["listed"])
-            (lists / "SF6_STM_Release.list").write_bytes(b"invalid")
-            self.inspect(fixture(), status=1)
+        self.cli = isolated_cli(self, self.cli)
+        lists = self.cli.parent / "resources/metadata/path_lists"
+        lists.mkdir(parents=True)
+        self.assertIsNone(self.inspect(fixture())["listed"])
+        (lists / "SF6_STM_Release.list").write_bytes(b"invalid")
+        self.inspect(fixture(), status=1)
 
 
 if __name__ == "__main__":

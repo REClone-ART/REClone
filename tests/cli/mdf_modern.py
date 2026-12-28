@@ -1,11 +1,10 @@
 """Generated 80-byte material rows for RE8 and the Sunbreak-era MH Rise profile."""
 from pathlib import Path
-import shutil
 import struct
 import sys
-import tempfile
 import unittest
 
+from isolated_cli import isolated_cli
 from mdf21_layout import expected_layout
 from mdf21_read import Mdf21Case, fixture
 
@@ -54,16 +53,15 @@ class ModernMaterials(Mdf21Case):
 
     def test_absent_and_corrupt_dictionaries(self):
         # Isolate the executable and its optional metadata from the installed copy.
-        with tempfile.TemporaryDirectory() as folder:
-            self.cli = Path(shutil.copy2(self.cli, folder))
-            lists = Path(folder) / "resources/metadata/path_lists"
-            lists.mkdir(parents=True)
-            for profile, (suffix, _, _, name) in PROFILES.items():
-                with self.subTest(profile=profile):
-                    args = ("materials", self.source(suffix, fixture()), "--profile", profile)
-                    self.assertIsNone(self.invoke(*args)["listed"])
-                    (lists / name).write_bytes(b"invalid")
-                    self.invoke(*args, "--layout", status=1)
+        self.cli = isolated_cli(self, self.cli)
+        lists = self.cli.parent / "resources/metadata/path_lists"
+        lists.mkdir(parents=True)
+        for profile, (suffix, _, _, name) in PROFILES.items():
+            with self.subTest(profile=profile):
+                args = ("materials", self.source(suffix, fixture()), "--profile", profile)
+                self.assertIsNone(self.invoke(*args)["listed"])
+                (lists / name).write_bytes(b"invalid")
+                self.invoke(*args, "--layout", status=1)
 
     def test_explicit_read_only_profiles(self):
         for profile, (suffix, *_) in PROFILES.items():

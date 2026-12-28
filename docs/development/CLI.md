@@ -121,6 +121,21 @@ For an **MMTRS family**, each member can use either revision independently of th
 
 In `comparison`, each descriptor gives its original MDF slot index and byte offset in the material allocation. Direct rows use all texture slots and then all GPU-buffer slots in file order, starting at `material.value_size`. Family levels use the selected redirect order after rounding that size up to 16. The [worked example](../research/MMTR_MEMBER_INSPECTION.md#comparison-with-a-packed-mdf231-row) distinguishes their offsets. `baked_offset` appears once for any nonzero baked count. Parameter offsets are relative to the parameter block. `user_material` includes case variants. `parameter_size_checked` requires an exact `UserMaterial` declaration. Check `extra_parameters` for additional non-overlapping fields. The `match` value distinguishes `exact`, `case_folded`, `ambiguous` and `unobserved`. A shader may access resources indirectly. These reports establish declaration agreement only.
 
+### Trace SF6 indirect material reads
+
+Append `--trace-ps TARGET PROGRAM` to a direct comparison or an explicit family selection. Both indices start at zero and follow the order in `targets`. Select one installed MMTR. Direct selection can omit the member filename when exactly one version is present. For a family, supply both `--level` and `--member`.
+
+```sh
+reclone asset mmtr --profile sf6-reasy --stm stm --material direct.mdf2.31 --row 2 --trace-ps 0 0
+reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --level 2 --member stm/mat/high.mmtr.250109895 --trace-ps 0 0
+```
+
+Read `comparison.pixel_shader` in the selected comparison. `program_offset`, `payload_offset` and `bitcode_offset` are absolute byte positions in the MMTR. Instruction positions ending in `_bit` and `bit_offset` are absolute bit positions in that file. `arena_register` and `material_input` appear when the shader confirms the expected buffer and input respectively.
+
+For each `word_reads` entry, `byte_offset` is relative to the material allocation. If `descriptor` is present, use it to index `comparison.descriptors`. That entry's `kind` and `index` identify the original MDF texture or GPU buffer. Reads of private words can have no matching descriptor. Each typed heap handle retains its raw `properties`, projected `srv_type` and `matches_slot` result. A `getDimensions` operation queries size. Only `textureLoad` and `rawBufferLoad` report data loads.
+
+The [static reader](../research/SF6_DXIL.md) accepts a subset of PS 6.6. An empty list means no recognized chain. It cannot prove a resource is unused. A missing selection, an unsupported program or invalid framing fails the trace. Omit the option for declaration-only inspection.
+
 ### Inspect packed materials across games
 
 ```sh

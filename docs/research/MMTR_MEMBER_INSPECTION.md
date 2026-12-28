@@ -58,6 +58,8 @@ The [Workbench tail calculation](https://github.com/Monkeysama/MMTR-Workbench/bl
 
 These checks compare names, layouts and declarations. [Indirect shader reads](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/material_usage.py#L191-L215) can leave a valid descriptor without a named SRV. Conversely a matching declaration cannot establish use. The reports supply no reflection, active shader selection, runtime binding, cache-key verification, editing, rendering or retail evidence. The beta suffix 220720447 and other target counts remain outside this profile.
 
+For one selected program, [`--trace-ps`](SF6_DXIL.md) adds static evidence about indirect reads to a direct or single-level comparison. It preserves the declaration match separately, even when the same name occurs in both slot classes. The shader never runs.
+
 ## Limits and regression cases
 
 The reader limits a document to 32 MiB, 1,024 programs per target, 4,096 variables per buffer, 256 input elements per layout, 4 MiB of expanded name bytes and 65,536 declaration, variable, input and compact records combined. Aliases count again when visited. Comparison limits are 128 MiB of distinct selected member files and 65,536 records across levels. Each level charges all MDF properties, textures and GPBF entries plus each program, resource and variable. These are local work limits.

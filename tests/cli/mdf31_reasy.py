@@ -12,7 +12,7 @@ PROFILE = "sf6-reasy"
 
 
 def fixture(master=r"Library\Main.mmtrs", levels=(((1, 0), (0, 1)), ((), (1,)), ((0,), ())),
-            *, last_levels=(((0,), (0,)),)):
+            *, last_levels=(((0,), (0,)),), last_buffer="V"):
     # Three rows end at 316. Follow with three textures, five properties,
     # three GPBF pairs and the pool, without aligning any table.
     data = bytearray(628)
@@ -32,7 +32,7 @@ def fixture(master=r"Library\Main.mmtrs", levels=(((1, 0), (0, 1)), ((), (1,)), 
     for i, (name, offset, n) in enumerate((("X", 0, 1), ("Y", 8, 1), ("X", 0, 1),
                                             ("X", 0, 1), ("Y", 4, 4))):
         struct.pack_into("<QIIIHH", data, 412 + 24*i, label(name), i, 88, offset, n, 0x8001)
-    for i, name in enumerate(("V", "W", "V")):
+    for i, name in enumerate(("V", "W", last_buffer)):
         struct.pack_into("<QIIQII", data, 532 + 32*i, label(name), i, 99, label("Buffer"), 0, 1)
     base = len(data)
     data.extend(struct.pack("<f4xf4x6f", -0.0, 2, 3, 4, 5, 6, 7, 8))

@@ -1,0 +1,203 @@
+#include "dxil_reader.hpp"
+
+#include <array>
+#include <map>
+#include <set>
+#include <utility>
+
+namespace reclone::resource::dxil
+{
+namespace
+{
+// Metadata node operands are nullable, one-based references. The named
+// directory instead contains zero-based IDs. Neither uses SSA distances.
+class Metadata
+{
+public:
+    Metadata(const Block& module, std::span<const Type> types, const PixelShader& shader)
+        : type_table(types), values(shader.values)
+    {
+        for (const auto& block : module.children)
+        {
+            if (block.id != 15) continue;
+            check(block.children.empty(), "Unexpected nested DXIL metadata.");
+            const auto& records = block.records;
+            for (std::size_t i = 0; i < records.size(); ++i)
+            {
+                const auto& r = records[i];
+                const Words a = r.operands;
+                switch (r.code)
+                {
+                case 1: // String
+                    check(a.size() <= 1024, "DXIL metadata string too long.");
+                    break;
+                case 2: // Typed module value
+                    check(a.size() == 2 && a[0] < types.size() && a[1] < values.size(),
+                          "Invalid DXIL metadata value.");
+                    check_value(static_cast<std::size_t>(a[0]), static_cast<std::size_t>(a[1]));
+                    break;
+                case 3: // Tuple. Accept acyclic references to earlier nodes only.
+                    for (auto ref : a) check(ref <= nodes.size(), "Invalid DXIL metadata reference.");
+                    break;
+                case 4:
+                {
+                    check(!a.empty() && ++i < records.size(), "Missing DXIL named metadata.");
+                    const auto& directory = records[i];
+                    check(directory.code == 10 && directory.operands.size() == 1 &&
+                          directory.operands[0] < nodes.size(), "Invalid DXIL named node.");
+                    const auto id = directory.operands[0] + 1;
+                    check(named.emplace(ascii(a), id).second, "Duplicate DXIL named node.");
+                    (void)tuple(id);
+                    continue;
+                }
+                case 6: // Metadata kind registry. These records consume no IDs.
+                    check(a.size() >= 2, "Empty DXIL metadata kind.");
+                    continue;
+                default: throw std::runtime_error("Unsupported DXIL metadata record.");
+                }
+                nodes.push_back(&r);
+            }
+        }
+    }
+
+    void extract(std::size_t entry, std::string_view name, PixelShader& shader) const
+    {
+        const auto version = tuple(lookup("dx.version"), 2);
+        const auto model = tuple(lookup("dx.shaderModel"), 3);
+        check(number(version[0]) == 1 && number(version[1]) == 6 &&
+              text(model[0]) == "ps" && number(model[1]) == 6 && number(model[2]) == 6,
+              "Expected a DXIL 1.6 pixel shader for shader model 6.6.");
+        const auto point = tuple(lookup("dx.entryPoints"), 5);
+        check(value_id(point[0]) == entry && text(point[1]) == name, "Mismatched DXIL entry point.");
+        check(point[3] == lookup("dx.resources"), "Inconsistent DXIL resource tables.");
+        if (point[2]) inputs(tuple(point[2], 3)[0], shader);
+        if (point[3]) srvs(tuple(point[3], 4)[0], shader);
+    }
+
+private:
+    std::span<const Type> type_table;
+    std::span<const Value> values;
+    std::vector<const Record*> nodes;
+    std::map<std::string, std::uint64_t, std::less<>> named;
+
+    void check_value(std::size_t type, std::size_t id) const
+    {
+        const auto& v = values[id];
+        const auto& t = type_table[type];
+        if (v.op == Op::Function)
+            check(t.tag == Tag::Pointer && t.parts[0] == v.type, "Invalid DXIL function pointer.");
+        else
+            check(v.type == type, "DXIL metadata type mismatch.");
+    }
+
+    std::uint64_t lookup(std::string_view name) const
+    {
+        const auto it = named.find(name);
+        return it == named.end() ? 0 : it->second;
+    }
+
+    Words node(std::uint64_t ref, std::uint32_t code) const
+    {
+        check(ref && ref <= nodes.size(), "Invalid DXIL metadata ID.");
+        const auto& r = *nodes[static_cast<std::size_t>(ref - 1)];
+        check(r.code == code, "Wrong DXIL metadata node kind.");
+        return r.operands;
+    }
+
+    Words tuple(std::uint64_t ref) const { return node(ref, 3); }
+    Words tuple(std::uint64_t ref, std::size_t size) const
+    {
+        const auto t = tuple(ref);
+        check(t.size() == size, "Wrong DXIL metadata field count.");
+        return t;
+    }
+
+    std::string text(std::uint64_t ref) const { return ascii(node(ref, 1)); }
+    std::size_t value_id(std::uint64_t ref) const { return static_cast<std::size_t>(node(ref, 2)[1]); }
+
+    std::uint32_t number(std::uint64_t ref, Tag tag = Tag::I32) const
+    {
+        const auto& v = values[value_id(ref)];
+        check(type_table[v.type].tag == tag && (v.op == Op::Zero || v.op == Op::Integer),
+              "Expected a typed DXIL metadata integer.");
+        return static_cast<std::uint32_t>(v.number);
+    }
+
+    void inputs(std::uint64_t ref, PixelShader& shader) const
+    {
+        if (!ref) return;
+        const auto elements = tuple(ref);
+        check(elements.size() <= 128, "Too many DXIL pixel inputs.");
+        std::set<std::pair<std::string, std::uint32_t>> seen;
+        std::array<unsigned, 32> occupied{};
+        for (std::size_t i = 0; i < elements.size(); ++i)
+        {
+            const auto f = tuple(elements[i], 11);
+            const auto id = number(f[0]);
+            const auto name = text(f[1]);
+            auto folded = name;
+            for (char& c : folded)
+                if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+            const auto rows = number(f[6]), cols = number(f[7], Tag::I8);
+            const auto first_row = number(f[8]), first_col = number(f[9], Tag::I8);
+            check(id == i && !name.empty() && rows && rows <= occupied.size() &&
+                  first_row <= occupied.size() - rows && cols && cols <= 4 && first_col <= 4 - cols,
+                  "Invalid DXIL input signature element.");
+            const auto lanes = ((1u << cols) - 1) << first_col;
+            const auto component = number(f[2], Tag::I8), semantic = number(f[3], Tag::I8);
+            const auto interpolation = number(f[5], Tag::I8);
+            const auto indices = tuple(f[4], rows);
+            // loadInput selects a logical element, relative row and column.
+            // Two different elements can occupy the same hardware register.
+            for (std::uint32_t row = 0; row < rows; ++row)
+            {
+                auto& used = occupied[first_row + row];
+                check(!(used & lanes), "Overlapping DXIL pixel inputs.");
+                used |= lanes;
+                const auto index = number(indices[row]);
+                check(seen.emplace(folded, index).second, "Duplicate DXIL semantic index.");
+                if (index == 0 && component == 5 && semantic == 0 && interpolation == 1)
+                    shader.inputs.push_back({id, row, name});
+            }
+        }
+    }
+
+    void srvs(std::uint64_t ref, PixelShader& shader) const
+    {
+        if (!ref) return;
+        const auto entries = tuple(ref);
+        check(entries.size() <= 1024, "Too many DXIL pixel SRVs.");
+        for (const auto item : entries)
+        {
+            const auto f = tuple(item, 9);
+            const auto& variable = values[value_id(f[1])];
+            check(number(f[0]) == shader.srvs.size() && type_table[variable.type].tag == Tag::Pointer &&
+                  variable.op == Op::Undefined, "Invalid DXIL SRV identity.");
+            Binding srv{number(f[3]), number(f[4]), number(f[5]), number(f[6]), 0, text(f[2])};
+            check(srv.count && srv.count - 1 <= UINT32_MAX - srv.lower, "Invalid DXIL SRV range.");
+            const auto samples = number(f[7]);
+            check(srv.kind != 12 || !samples, "Invalid DXIL structured SRV sample count.");
+            if (f[8])
+            {
+                const auto properties = tuple(f[8]);
+                check(properties.size() <= 32 && properties.size() % 2 == 0, "Invalid DXIL SRV properties.");
+                std::set<std::uint32_t> tags;
+                for (std::size_t i = 0; i < properties.size(); i += 2)
+                {
+                    const auto tag = number(properties[i]);
+                    check(tags.insert(tag).second, "Duplicate DXIL SRV property.");
+                    if (tag == 1) srv.stride = number(properties[i + 1]);
+                }
+            }
+            shader.srvs.push_back(std::move(srv));
+        }
+    }
+};
+} // namespace
+
+void read_metadata(const Block& module, std::span<const Type> types, std::size_t entry,
+                   std::string_view name, PixelShader& shader)
+{
+    Metadata(module, types, shader).extract(entry, name, shader);
+}
+} // namespace reclone::resource::dxil

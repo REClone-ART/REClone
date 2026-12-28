@@ -1,0 +1,53 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace reclone::resource::dxil
+{
+// Internal representation of one straight-line DXIL entry. Operands are
+// value IDs. For dx.op calls, args starts AFTER the checked opcode.
+enum class Op
+{
+    Other, Function, Undefined, Zero, Integer, Aggregate, LogicalShiftRight, Add,
+    Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions
+};
+
+struct Value
+{
+    Op op;
+    std::size_t type;
+    std::size_t bit_offset;
+    std::uint64_t number{};
+    std::vector<std::size_t> args{};
+};
+
+struct Binding
+{
+    std::uint32_t space, lower, count, kind, stride;
+    std::string name;
+};
+
+struct Input
+{
+    std::uint32_t id, row;
+    std::string semantic;
+};
+
+struct PixelShader
+{
+    std::size_t bitcode_offset{};
+    std::vector<Value> values;
+    std::vector<Binding> srvs;
+    std::vector<Input> inputs;
+
+    [[nodiscard]] std::optional<std::uint32_t> integer(std::size_t id) const;
+    [[nodiscard]] std::uint32_t field(std::size_t id, std::size_t index) const;
+};
+
+[[nodiscard]] PixelShader read_pixel_shader(std::span<const std::byte> payload);
+} // namespace reclone::resource::dxil

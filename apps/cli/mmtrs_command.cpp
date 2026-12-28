@@ -59,7 +59,8 @@ render::Mdf2Inspection compare_material(Json& result, const render::MmtrsFamily&
 // revision to open and never turn a serialized string into a host path.
 void inspect_members(Json& result, resource::Catalog& catalog, const render::MmtrsFamily& family,
                      const std::string& key, const render::Mdf2Inspection& file, std::size_t row,
-                     std::optional<std::pair<std::size_t, std::string>> choice)
+                     std::optional<std::pair<std::size_t, std::string>> choice,
+                     std::optional<sf6::TraceSelection> trace)
 {
     auto& members = result["members"];
     std::map<std::string, std::vector<std::size_t>> groups;
@@ -88,17 +89,17 @@ void inspect_members(Json& result, resource::Catalog& catalog, const render::Mmt
     const auto& layout = file.rows.at(row);
     for (const auto& [path, levels] : groups)
     {
-        const auto doc = budget.read(catalog, path, layout, levels.size());
+        const auto master = budget.read(catalog, path, layout, levels.size());
         for (auto level : levels)
         {
-            const auto report = render::compare_sf6_member(family, key, file, row, level, doc, path);
+            const auto report = render::compare_sf6_member(family, key, file, row, level, master.document, path);
             for (const auto& [name, type] : report.texture_name_srv_types)
                 if (texture_types.try_emplace(name, type).first->second != type)
                     throw std::runtime_error("SF6 texture types differ across family levels.");
             auto& member = members[level];
             member["inspection"] = "compared";
             member["selected"] = path;
-            member["comparison"] = sf6::comparison(report);
+            member["comparison"] = sf6::comparison(report, master, trace);
         }
     }
 }
@@ -106,7 +107,9 @@ void inspect_members(Json& result, resource::Catalog& catalog, const render::Mmt
 
 int handle_mmtrs(int argc, char* argv[])
 {
-    if ((argc != 6 && argc != 8 && argc != 12 && argc != 13 && argc != 16) ||
+    const auto trace = sf6::trace_selection(argc, argv);
+    if (trace) argc -= 3;
+    if ((trace && argc != 16) || (argc != 6 && argc != 8 && argc != 12 && argc != 13 && argc != 16) ||
         std::string_view(argv[4]) != "--profile" ||
         std::string_view(argv[5]) != "sf6-reasy" || (argc >= 8 && std::string_view(argv[6]) != "--stm") ||
         (argc >= 12 && (std::string_view(argv[8]) != "--material" || std::string_view(argv[10]) != "--row")) ||
@@ -114,7 +117,8 @@ int handle_mmtrs(int argc, char* argv[])
         (argc == 16 && (std::string_view(argv[12]) != "--level" || std::string_view(argv[14]) != "--member")))
     {
         std::cerr << "Usage: reclone asset mmtrs FAMILY --profile sf6-reasy "
-                     "[--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n";
+                     "[--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE "
+                     "[--trace-ps TARGET PROGRAM]]]]\n";
         return 2;
     }
     const fs::path path(argv[3]);
@@ -153,7 +157,7 @@ int handle_mmtrs(int argc, char* argv[])
             {
                 choice.emplace(asset_index(argv[13]), sf6::mounted_key(*catalog, argv[7], argv[15]));
             }
-            if (argc > 12) inspect_members(result, *catalog, family, key, file, row, choice);
+            if (argc > 12) inspect_members(result, *catalog, family, key, file, row, choice, trace);
         }
     }
     result["listed"] = listed_paths("sf6", paths);

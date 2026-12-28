@@ -6,6 +6,8 @@
 
 #include <nlohmann/json_fwd.hpp>
 #include <filesystem>
+#include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -18,14 +20,28 @@ std::string mounted_key(const resource::Catalog& catalog, const std::filesystem:
                         const std::filesystem::path& file);
 std::vector<std::string> available_keys(const resource::Catalog& catalog, std::span<const std::string> candidates);
 render::Mdf2Inspection read_material(const std::filesystem::path& path);
-nlohmann::json comparison(const render::Sf6Comparison& report);
+
+struct TraceSelection
+{
+    std::size_t target, program;
+};
+
+struct InspectedMaster
+{
+    resource::Sf6MasterMaterial document;
+    std::shared_ptr<const resource::Bytes> bytes;
+};
+
+std::optional<TraceSelection> trace_selection(int argc, char* argv[]);
+nlohmann::json comparison(const render::Sf6Comparison& report, const InspectedMaster& master,
+                          std::optional<TraceSelection> trace);
 
 // Count a shared file once, but charge its declarations for each comparison.
 class InspectionBudget
 {
 public:
-    resource::Sf6MasterMaterial read(resource::Catalog& catalog, const std::string& key,
-                                     const render::Mdf2MaterialRecord& row, std::size_t comparisons);
+    InspectedMaster read(resource::Catalog& catalog, const std::string& key,
+                         const render::Mdf2MaterialRecord& row, std::size_t comparisons);
 
 private:
     std::size_t bytes_left = 128u << 20;

@@ -34,6 +34,10 @@ The [SF6 REasy study](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) uses the exi
 
 The [packed material inventory](MDF2_PACKED_PROFILES.md#sources-and-counting-rules) records 119 lists at the primary revisions and eleven historical snapshots. The [version comparisons](MDF2_PACKED_PROFILES.md#version-conflicts) distinguish older DD2 and Onimusha builds from their updates. The [MMTRS family study](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) extends the same REasy pin with the family loader, exact duplicate-copy rules and level counts. Path inventories establish associations only. Generated fixtures and independently written checks exercise the readers without redistributing the additional lists.
 
+## SF6 indirect material reads
+
+The [PS 6.6 field study](SF6_DXIL.md) compares the existing REasy and MMTR-Workbench pins with [Microsoft DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler/tree/b6a4228f970e6900a4caaf54e8ba95bf0d22f939) at `b6a4228f970e6900a4caaf54e8ba95bf0d22f939`. The [license file](https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/LICENSE.TXT) contains the LLVM University of Illinois/NCSA license and additional notices. This targeted source review adds no compiler dependency. The fixture generator compiles original HLSL using the release identified in the field study.
+
 ## SF6 member declarations
 
 The [MMTR study](MMTR_MEMBER_INSPECTION.md) extends the same SF6 source group in [layout_sources.json](layout_sources.json). It records the program reader, writer, hash bytes, cache extents and descriptor comparison. The [REasy notice](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/LICENSE.txt) and [Workbench notice](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/LICENSE) are MIT. Workbench and the [REasy fork](https://github.com/kagenocookie/REasy/blob/d146091c39879384d37e688f0e0259252b31ae90/file_handlers/mmtr/material_family.py#L63-L85) share upstream work. Keep ancestry visible when counting independent evidence.

@@ -1,7 +1,8 @@
 #include "asset_io.hpp"
-#include "reclone/resource/sf6_mmtr.hpp"
+#include "sf6_material_io.hpp"
 
 #include <nlohmann/json.hpp>
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -11,6 +12,7 @@ namespace reclone::cli
 {
 namespace
 {
+namespace fs = std::filesystem;
 using Json = nlohmann::json;
 
 Json blocks(std::span<const resource::Sf6Block> items)
@@ -54,40 +56,80 @@ Json describe(const resource::Sf6Program& program)
             {"compact", program.compact}, {"states", blocks(program.states)}, {"payloads", blocks(program.payloads)},
             {"declarations", std::move(declarations)}};
 }
-} // namespace
 
-std::uint32_t sf6_suffix(std::string_view name, std::string_view extension)
+void describe_master(Json& result, const resource::Sf6MasterMaterial& doc)
 {
-    const auto at = name.rfind(extension);
-    if (at == std::string_view::npos || !at || name[at-1] == '/')
-        throw std::runtime_error("Expected a versioned SF6 material resource.");
-    const auto digits = name.substr(at + extension.size());
-    const auto version = asset_index(digits);
-    if (digits.front() == '0' || !resource::sf6_mmtr_version(version))
-        throw std::runtime_error("Expected SF6 revision 221102761 or 250109895.");
-    return version;
+    result["suffix"] = doc.suffix;
+    result["size"] = doc.size;
+    result["shader_offset"] = doc.shader_offset;
+    auto& targets = result["targets"] = Json::array();
+    for (const auto& programs : doc.targets)
+    {
+        auto& target = targets.emplace_back(Json::array());
+        for (const auto& program : programs) target.push_back(describe(program));
+    }
 }
+
+void compare_direct(Json& result, const fs::path& root, const fs::path& material_path,
+                    std::size_t row, const char* explicit_member)
+{
+    const auto file = sf6::read_material(material_path);
+    render::validate_sf6_direct_material(file, row);
+    const auto& material = file.materials[row];
+    const auto& layout = file.rows[row];
+    const auto& candidates = file.key_candidates.at(material.master);
+    resource::Catalog catalog({{resource::Source::Stm, root}});
+    const auto available = sf6::available_keys(catalog, candidates);
+    result["material"] = {{"mdf_index", row}, {"name", material.name}, {"master", material.master},
+                          {"value_size", layout.value_size}, {"bake_count", layout.shader_fields()->bake_count}};
+    result["candidates"] = candidates;
+    result["available"] = available;
+
+    // Never use revision order to break a tie or open an unrelated member.
+    if (!explicit_member && available.size() != 1)
+    {
+        result["inspection"] = available.empty() ? "missing" : "ambiguous";
+        return;
+    }
+    const auto key = explicit_member ? sf6::mounted_key(catalog, root, explicit_member) : available.front();
+    if (std::find(available.begin(), available.end(), key) == available.end())
+        throw std::runtime_error("Expected a mounted MMTR candidate for the selected direct material.");
+    sf6::InspectionBudget budget;
+    const auto doc = budget.read(catalog, key, layout, 1);
+    result["comparison"] = sf6::comparison(render::compare_sf6_direct(file, row, doc, key));
+    result["inspection"] = "compared";
+    result["selected"] = key;
+    describe_master(result, doc);
+}
+} // namespace
 
 int handle_mmtr(int argc, char* argv[])
 {
-    if (argc != 6 || std::string_view(argv[4]) != "--profile" || std::string_view(argv[5]) != "sf6-reasy")
+    const bool standalone = argc == 6;
+    const int flag = argc == 11 ? 3 : 4;
+    if ((!standalone && argc != 11 && argc != 12) ||
+        std::string_view(argv[flag]) != "--profile" || std::string_view(argv[flag + 1]) != "sf6-reasy" ||
+        (!standalone && (std::string_view(argv[flag + 2]) != "--stm" ||
+                         std::string_view(argv[flag + 4]) != "--material" ||
+                         std::string_view(argv[flag + 6]) != "--row")))
     {
-        std::cerr << "Usage: reclone asset mmtr MEMBER --profile sf6-reasy\n";
+        std::cerr << "Usage: reclone asset mmtr MEMBER --profile sf6-reasy\n"
+                     "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n";
         return 2;
     }
-    const std::filesystem::path path(argv[3]);
-    const auto suffix = sf6_suffix(path.filename().string(), ".mmtr.");
-    if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path)))
-        throw std::runtime_error("Expected a regular SF6 MMTR file.");
-    const auto bytes = user_io::read_file(path, resource::sf6_mmtr_limit);
-    const auto doc = resource::inspect_sf6_mmtr(std::as_bytes(std::span(bytes)), suffix);
-    Json result = {{"profile", argv[5]}, {"suffix", suffix}, {"size", doc.size},
-                   {"shader_offset", doc.shader_offset}, {"targets", Json::array()}};
-    for (const auto& programs : doc.targets)
+    Json result = {{"profile", "sf6-reasy"}};
+    if (standalone)
     {
-        auto& target = result["targets"].emplace_back(Json::array());
-        for (const auto& program : programs) target.push_back(describe(program));
+        const fs::path path(argv[3]);
+        const auto version = sf6::suffix(path.filename().string(), ".mmtr.");
+        if (!fs::is_regular_file(fs::symlink_status(path)))
+            throw std::runtime_error("Expected a regular SF6 MMTR file.");
+        const auto bytes = user_io::read_file(path, resource::sf6_mmtr_limit);
+        describe_master(result, resource::inspect_sf6_mmtr(std::as_bytes(std::span(bytes)), version));
     }
+    else
+        compare_direct(result, argv[flag + 3], argv[flag + 5], asset_index(argv[flag + 7]),
+                       flag == 4 ? argv[3] : nullptr);
     if (!(std::cout << result.dump(2) << '\n' << std::flush))
         throw std::runtime_error("Cannot write the MMTR report.");
     return 0;

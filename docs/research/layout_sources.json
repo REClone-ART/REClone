@@ -1196,7 +1196,7 @@
           "path": "file_handlers/mmtr/material_family.py",
           "blob": "49d053a7c946b90a4419716fb501eb40e8724dfb",
           "sha256": "962115fc18a0cbbd401f87251034d029f41522bea570ed2f724497e09ff65957",
-          "lines": [[30, 34], [69, 91]]
+          "lines": [[30, 34], [54, 66], [69, 91]]
         },
         {
           "repo": "seifhassine/REasy",
@@ -1253,6 +1253,20 @@
           "blob": "4d71f0ff726ff807400701c8f739fc03ae44e2c3",
           "sha256": "20a51fedba8992a90680e43b6cc97f7481eaf72439b4e150c4106d0038b08593",
           "lines": [[7, 20]]
+        },
+        {
+          "repo": "Monkeysama/MMTR-Workbench",
+          "path": "mmtr_editor/material_addresses.py",
+          "blob": "6b85686487d801a802412ae1794443b8dcbe3b6c",
+          "sha256": "6a00136de847fc315341961ce6d6057d70976c3e077465ba2df26aaa1d991192",
+          "lines": [[14, 30]]
+        },
+        {
+          "repo": "Monkeysama/MMTR-Workbench",
+          "path": "mmtr_editor/material_extension.py",
+          "blob": "5fe9b37f5305b55593e431199cd59e0b91636e1c",
+          "sha256": "464eedd00110938855171515d6a55353ea45e46b6920d60209080ef4acb68750",
+          "lines": [[277, 291]]
         },
         {
           "repo": "Monkeysama/MMTR-Workbench",

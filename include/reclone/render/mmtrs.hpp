@@ -62,6 +62,8 @@ struct Sf6Parameter
     std::string declared_name;
 };
 
+// Byte offsets are relative to the material allocation, never MMTR file
+// offsets. Named SRVs provide declaration evidence only.
 struct Sf6Comparison
 {
     std::size_t allocation_size{};
@@ -69,15 +71,22 @@ struct Sf6Comparison
     std::vector<Sf6Descriptor> descriptors;
     std::vector<Sf6Parameter> parameters;
     std::vector<Sf6Parameter> extra_parameters;
-    // Folded MDF texture names, including those omitted by this redirect.
+    // Folded MDF texture names, including those omitted by a redirect.
     std::map<std::string, std::uint8_t> texture_name_srv_types;
     bool user_material{};
     bool parameter_size_checked{};
 };
 
-// Compare one exact physical key at one family level. Offsets in this
-// report are relative to the material allocation, never MMTR file offsets.
-// Named SRVs provide declaration evidence only, not shader access traces.
+// Check the selected packed SF6 row before resolving its MMTR candidates.
+// A direct master has no MMTRS family or shader LOD directory.
+void validate_sf6_direct_material(const Mdf2Inspection& file, std::size_t row);
+
+// Compare all texture and GPBF slots in file order with one exact MMTR key.
+[[nodiscard]] Sf6Comparison compare_sf6_direct(
+    const Mdf2Inspection& file, std::size_t row, const resource::Sf6MasterMaterial& member,
+    std::string_view member_key);
+
+// Compare the redirected slots for one exact physical key at one family level.
 [[nodiscard]] Sf6Comparison compare_sf6_member(
     const MmtrsFamily& family, std::string_view family_key, const Mdf2Inspection& file,
     std::size_t row, std::size_t level, const resource::Sf6MasterMaterial& member,

@@ -21,6 +21,7 @@ target_sources(reclone_cli PRIVATE
     asset_command.cpp
     mmtrs_command.cpp
     mmtr_command.cpp
+    sf6_material_io.cpp
     tex_command.cpp
     cfil_command.cpp
     scene_inspector.cpp

@@ -798,6 +798,7 @@ int usage()
                  "       reclone asset directory <file.mot.492|file.motlist.524> --profile re3-rt [--mesh MESH (standalone only)]\n"
                  "       reclone asset directory <file.mmtr.2109101635> --profile re3-rt\n"
                  "       reclone asset mmtr MEMBER --profile sf6-reasy\n"
+                 "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n"
                  "       reclone asset mmtrs FAMILY --profile sf6-reasy [--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"

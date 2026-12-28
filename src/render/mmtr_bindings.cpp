@@ -3,9 +3,10 @@
 #include "material_keys.hpp"
 #include "mesh_streams.hpp"
 
-#include <algorithm>
 #include <iterator>
+#include <limits>
 #include <map>
+#include <ranges>
 #include <set>
 #include <utility>
 
@@ -98,6 +99,8 @@ struct Parameters
 
     void claim(std::uint32_t offset, std::uint32_t size)
     {
+        require(size && size <= std::numeric_limits<std::uint32_t>::max() - offset,
+                "Invalid SF6 parameter extent.");
         const auto next = occupied.lower_bound(offset);
         require((next == occupied.end() || next->first >= offset + size) &&
                 (next == occupied.begin() || std::prev(next)->second <= offset),
@@ -147,26 +150,24 @@ struct Parameters
     }
 };
 
+std::size_t add_bytes(std::size_t bytes, std::size_t count)
+{
+    require(count <= std::numeric_limits<std::size_t>::max() - bytes, "SF6 material allocation overflow.");
+    return bytes + count;
+}
+
 std::size_t aligned(std::size_t bytes)
 {
-    return (bytes + 15) / 16 * 16;
+    return add_bytes(bytes, 15) / 16 * 16;
 }
-} // namespace
 
-Sf6Comparison compare_sf6_member(const MmtrsFamily& family, View family_key,
-                                 const Mdf2Inspection& file, std::size_t row, std::size_t level,
-                                 const resource::Sf6MasterMaterial& member, View member_key)
+Sf6Comparison compare_declarations(const Mdf2Inspection& file, std::size_t row,
+                                   const resource::Sf6MasterMaterial& member, const Mdf2LodRedirect* redirect)
 {
-    validate_mmtrs_material(family, family_key, file, row);
-    require(level < family.members.size() && resource::sf6_mmtr_version(member.suffix),
-            "Invalid SF6 member level or revision.");
-    require(resource::normalize_path(member_key) ==
-                mdf2_detail::versioned_key(family.members[level].key, member.suffix),
-            "MMTR resource does not match the selected family level.");
     const auto& layout = file.rows[row];
     const auto& material = file.materials[row];
     const auto& fields = *layout.shader_fields();
-    const auto& lod = fields.lod_redirects[level];
+    require(layout.value_size % 4 == 0, "Invalid SF6 parameter allocation.");
     Resources textures, buffers;
     Parameters parameters;
     Sf6Comparison result;
@@ -176,7 +177,9 @@ Sf6Comparison compare_sf6_member(const MmtrsFamily& family, View family_key,
     {
         if (reserved(p.name)) continue;
         parameters.slots.add(p.name);
-        const auto count = material.parameters.at(p.name).size();
+        const auto parameter = material.parameters.find(p.name);
+        require(parameter != material.parameters.end(), "Missing MDF2 parameter values.");
+        const auto count = parameter->second.size();
         require(count && count <= 4 && p.relative_offset % 4 == 0 && p.relative_offset <= layout.value_size &&
                 count * 4 <= layout.value_size - p.relative_offset, "Invalid MDF2 parameter span.");
         result.parameters.push_back({p.name, p.relative_offset, static_cast<std::uint32_t>(4 * count), {}, {}});
@@ -205,7 +208,9 @@ Sf6Comparison compare_sf6_member(const MmtrsFamily& family, View family_key,
             }
     parameters.compare(result);
 
-    auto cursor = aligned(layout.value_size);
+    // Only a redirected level pads the parameter block before its words.
+    // A direct master uses both complete directories in file order.
+    auto cursor = redirect ? aligned(layout.value_size) : layout.value_size;
     const auto append = [&](const auto& indices, const auto& slots, const Resources& resources, bool gpu) {
         for (auto index : indices)
         {
@@ -213,17 +218,66 @@ Sf6Comparison compare_sf6_member(const MmtrsFamily& family, View family_key,
             require(i < slots.size(), "Invalid SF6 descriptor index.");
             result.descriptors.push_back({gpu, i, cursor, slots[i].name, {}, {}, {}});
             resources.compare(result.descriptors.back());
-            cursor += 4;
+            cursor = add_bytes(cursor, 4);
         }
     };
-    append(lod.texture_indices, layout.textures, textures, false);
-    append(lod.gpbf_indices, layout.gpbf, buffers, true);
+    if (redirect)
+    {
+        append(redirect->texture_indices, layout.textures, textures, false);
+        append(redirect->gpbf_indices, layout.gpbf, buffers, true);
+    }
+    else
+    {
+        append(std::views::iota(std::size_t{0}, layout.textures.size()), layout.textures, textures, false);
+        append(std::views::iota(std::size_t{0}, layout.gpbf.size()), layout.gpbf, buffers, true);
+    }
     if (fields.bake_count)
     {
         result.baked_offset = cursor;
-        cursor += 4; // One word regardless of the baked array length.
+        cursor = add_bytes(cursor, 4); // One word regardless of the baked array length.
     }
     result.allocation_size = aligned(cursor);
     return result;
+}
+} // namespace
+
+void validate_sf6_direct_material(const Mdf2Inspection& file, std::size_t row)
+{
+    require(file.profile == resource::Mdf2Profile::Sf6Reasy && file.suffix == 31 && file.revision == 1,
+            "Expected an SF6 REasy MDF2.31 material.");
+    require(row < file.rows.size() && row < file.materials.size() && file.materials[row].mdf_index == row,
+            "Invalid SF6 material index.");
+    const auto& master = file.materials[row].master;
+    const auto& layout = file.rows[row];
+    require(master.ends_with(".mmtr") && !master.ends_with("/.mmtr") &&
+            resource::normalize_path(layout.master_path) == master,
+            "Expected a direct SF6 MMTR reference.");
+    const auto& fields = layout.shader_fields();
+    require(fields && !fields->shader_lods && !fields->lod_redirect && fields->lod_redirects.empty(),
+            "A direct SF6 master cannot use shader LOD redirects.");
+}
+
+Sf6Comparison compare_sf6_direct(const Mdf2Inspection& file, std::size_t row,
+                                 const resource::Sf6MasterMaterial& member, View member_key)
+{
+    validate_sf6_direct_material(file, row);
+    require(resource::sf6_mmtr_version(member.suffix) &&
+            resource::normalize_path(member_key) ==
+                mdf2_detail::versioned_key(file.materials[row].master, member.suffix),
+            "MMTR resource does not match the selected direct material.");
+    return compare_declarations(file, row, member, nullptr);
+}
+
+Sf6Comparison compare_sf6_member(const MmtrsFamily& family, View family_key,
+                                 const Mdf2Inspection& file, std::size_t row, std::size_t level,
+                                 const resource::Sf6MasterMaterial& member, View member_key)
+{
+    validate_mmtrs_material(family, family_key, file, row);
+    require(level < family.members.size() && resource::sf6_mmtr_version(member.suffix),
+            "Invalid SF6 member level or revision.");
+    require(resource::normalize_path(member_key) ==
+                mdf2_detail::versioned_key(family.members[level].key, member.suffix),
+            "MMTR resource does not match the selected family level.");
+    return compare_declarations(file, row, member, &file.rows[row].shader_fields()->lod_redirects[level]);
 }
 } // namespace reclone::render

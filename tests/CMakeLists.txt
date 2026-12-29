@@ -290,6 +290,11 @@ add_executable(reclone_sf6_bitstream_tests resource/dxil_bitstream.cpp)
 target_link_libraries(reclone_sf6_bitstream_tests PRIVATE reclone_core)
 target_include_directories(reclone_sf6_bitstream_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
 add_test(NAME reclone_sf6_bitstream_tests COMMAND reclone_sf6_bitstream_tests)
+
+add_executable(reclone_sf6_sampling_tests render/sf6_sampling.cpp)
+target_link_libraries(reclone_sf6_sampling_tests PRIVATE reclone_core)
+add_test(NAME reclone_sf6_sampling_tests COMMAND reclone_sf6_sampling_tests
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sf6_dxil")
 add_executable(reclone_mdf_packed_tests render/mdf_packed.cpp)
 target_link_libraries(reclone_mdf_packed_tests PRIVATE reclone_core)
 add_test(NAME reclone_mdf_packed_tests COMMAND reclone_mdf_packed_tests)
@@ -323,6 +328,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
                 "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_sf6_sample_cmp_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/sf6_sample_cmp.py"
+                "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_sf6_sample_cmp_level_zero_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/sf6_sample_cmp_level_zero.py"
                 "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf_packed_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf_packed.py"
@@ -365,7 +373,8 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         reclone_mdf31_reasy_cli_tests reclone_mmtrs_cli_tests reclone_sf6_mmtr_cli_tests
         reclone_sf6_direct_cli_tests reclone_sf6_dxil_cli_tests reclone_sf6_bound_arrays_cli_tests
         reclone_sf6_sample_level_cli_tests reclone_sf6_sample_cli_tests reclone_sf6_sample_bias_cli_tests
-        reclone_sf6_sample_grad_cli_tests reclone_sf6_sample_cmp_cli_tests reclone_mdf_packed_cli_tests
+        reclone_sf6_sample_grad_cli_tests reclone_sf6_sample_cmp_cli_tests
+        reclone_sf6_sample_cmp_level_zero_cli_tests reclone_mdf_packed_cli_tests
         PROPERTIES TIMEOUT 120)
 endif()
 

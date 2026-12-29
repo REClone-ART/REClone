@@ -295,7 +295,7 @@ std::optional<std::uint32_t> float_bits(const Value& value)
 bool is_sampling(Op op)
 {
     return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel ||
-           op == Op::SampleGrad || op == Op::SampleCmp;
+           op == Op::SampleGrad || op == Op::SampleCmp || op == Op::SampleCmpLevelZero;
 }
 
 std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
@@ -303,14 +303,14 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
 {
     // The checked signatures share texture, sampler, coordinates and offsets.
     if ((texture.properties[1] & 0xff) != 9) return {};
-    const bool comparison = call.op == Op::SampleCmp;
+    const bool level_zero = call.op == Op::SampleCmpLevelZero;
+    const bool comparison = call.op == Op::SampleCmp || level_zero;
     if (comparison && texture.srv_type == 3) return {}; // No Texture3D comparison sampling.
     const auto shape = texture_shape(texture.srv_type);
     const auto& args = call.args;
     const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : shape.spatial_offsets;
     const auto& last = shader.values[args.back()];
-    const bool present = last.op != Op::Undefined;
-    if (call.op == Op::SampleLevel && !present) return {};
+    if (call.op == Op::SampleLevel && last.op == Op::Undefined) return {};
     const auto mode = comparison ? SamplerMode::Comparison : SamplerMode::Ordinary;
     const auto sampler = sampler_binding(shader, shader.values[args[1]], mode, words, trace);
     if (!sampler) return {};
@@ -347,11 +347,11 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
     std::optional<std::uint32_t> bias_bits, compare_value_bits;
     if (comparison)
     {
-        // SampleCmp and SampleBias have identical argument types. The
-        // comparison value has no bias interval and precedes the clamp.
+        // Both comparison calls require a reference at argument 10 (index 9
+        // after removing the opcode). Only SampleCmp has a following clamp.
         const auto& value = shader.values[args[9]];
         if (value.op == Op::Undefined) return {};
-        kind = Kind::SampleCmp;
+        kind = level_zero ? Kind::SampleCmpLevelZero : Kind::SampleCmp;
         compare_value_bits = float_bits(value);
         record_input(value, Operand::CompareValue);
     }
@@ -378,7 +378,6 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         if (!read_vector(Operand::Ddx, 9, 3, shape.gradient_components, ddx_bits) ||
             !read_vector(Operand::Ddy, 12, 3, shape.gradient_components, ddy_bits)) return {};
     }
-    record_input(last, call.op == Op::SampleLevel ? Operand::Lod : Operand::Clamp);
     for (unsigned i = 0; i < 3; ++i)
     {
         const auto id = args[6 + i];
@@ -394,12 +393,18 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
 
     const auto bit = trace.payload_offset * 8 + call.bit_offset;
     if (call.op == Op::SampleLevel)
+    {
+        record_input(last, Operand::Lod);
         return Sf6Operation{Kind::SampleLevel, bit,
                             Sf6SampleLevel{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
                                            float_bits(last), std::move(inputs)}};
+    }
+    const bool clamp_present = !level_zero && last.op != Op::Undefined;
+    if (clamp_present) record_input(last, Operand::Clamp);
     return Sf6Operation{kind, bit, {},
                         Sf6Sample{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
-                                  present, float_bits(last), std::move(inputs), bias_bits,
+                                  clamp_present, clamp_present ? float_bits(last) : std::nullopt,
+                                  std::move(inputs), bias_bits,
                                   std::move(ddx_bits), std::move(ddy_bits), compare_value_bits}};
 }
 

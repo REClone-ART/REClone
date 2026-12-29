@@ -44,6 +44,39 @@ def shaders():
     yield "field4", ps(row.replace("uint4", "Record"), image.replace("r.y", "r.image"), f"return {fetch};",
                        header="struct Record { uint base; uint image; uint2 other; };\n" + arena.replace("uint4", "Record"))
 
+    textures = "Texture2D<float4> images[128] : register(t1);"
+    buffers = "ByteAddressBuffer bins[128] : register(t1);"
+    load = "images[r.y].Load(int3(0,0,0))"
+    raw = "asfloat(bins[r.z].Load(0))"
+    yield "bound_texture", ps(row, f"return {load};", header=arena + "\n" + textures)
+    yield "bound_raw", ps(row, f"return {raw};", header=arena + "\n" + buffers)
+    pair_header = (arena + "\nTexture2D<float4> images[9] : register(t7);\n"
+                   "ByteAddressBuffer bins[4] : register(t7, space3);")
+    dynamic = raw.replace("r.z", "NonUniformResourceIndex(r.z)")
+    yield "bound_pair", ps(row, f"return {load} + {dynamic};", header=pair_header)
+    next_row = row.replace("+ 1", "+ 2")
+    yield "bound_redirect", ps(next_row, "return images[r.x].Load(int3(0,0,0)) + asfloat(bins[r.y].Load(0));",
+                               header=pair_header.replace("t7, space3", "t16"))
+    yield "bound_zero", ps(row, "uint x,y;", "images[r.y].GetDimensions(x,y);", "return asfloat(x);",
+                           header=arena.replace("t0", "t11") + "\nTexture2D<float4> images[9] : register(t0);")
+    yield "bound_dimensions", ps(next_row, "uint n;", "bins[r.x].GetDimensions(n);", "return asfloat(n);",
+                                 header=arena + "\n" + buffers)
+    yield "bound_hybrid", ps(row, image, f"return {fetch} + {load};", header=arena + "\n" + textures)
+    yield "bound_changed", ps(row, "return images[r.y+1].Load(int3(0,0,0)) + asfloat(bins[x].Load(0));",
+                              header=pair_header, inputs=f"{handle}, {other}")
+    yield "bound_unlimited", ps(row, f"return {load};", header=arena + "\n" + textures.replace("[128]", "[]"))
+    yield "bound_shared", ps(row, f"return {load} + asfloat(bins[r.y].Load(0));", header=pair_header)
+    yield "bound_uint", ps(row, f"return asfloat({load}.x);",
+                           header=arena + "\n" + textures.replace("float4", "uint2"))
+    yield "bound_tail", ps(row, "return images[r.w].Load(int3(0,0,0));", header=arena + "\n" + textures)
+    cube = "TextureCube<int> cubes[7] : register(t33, space5);"
+    slots = "struct Slots { uint words[2]; };"
+    record = "struct Record { float base; Slots slots; uint other; };"
+    yield "bound_cube", ps(row.replace("uint4", "Record"), "uint x,y;",
+                           "cubes[NonUniformResourceIndex(r.slots.words[0])].GetDimensions(x,y);",
+                           "return asfloat(x);",
+                           header="\n".join((slots, record, arena.replace("uint4", "Record"), cube)))
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

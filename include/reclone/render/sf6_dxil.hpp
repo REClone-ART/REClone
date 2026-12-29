@@ -29,6 +29,18 @@ struct Sf6HeapHandle
     std::vector<Sf6Operation> operations;
 };
 
+// Keep the original public struct tag available to forward declarations.
+using Sf6ResourceHandle = Sf6HeapHandle;
+
+struct Sf6BoundArray
+{
+    // Inclusive DXIL SRV register range. The runtime element is unknown.
+    std::uint32_t space, lower, upper;
+    bool non_uniform;
+    std::optional<std::size_t> index_add_bit;
+    Sf6ResourceHandle handle;
+};
+
 struct Sf6WordRead
 {
     std::uint32_t byte_offset, lane;
@@ -37,6 +49,7 @@ struct Sf6WordRead
     // texture or GPBF ordinal. A word can have no corresponding slot.
     std::optional<std::size_t> descriptor;
     std::vector<Sf6HeapHandle> handles;
+    std::vector<Sf6BoundArray> bound_arrays{};
 };
 
 struct Sf6DxilTrace

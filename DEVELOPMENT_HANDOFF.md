@@ -2,11 +2,13 @@
 
 ## Current task
 
-**28 December 2026 · Multi-game rendering resources.** Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
+**29 December 2026 · Multi-game rendering resources.** Every RE Engine title is a compatibility target. Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
 
 ### Check the checkout first
 
-Check main, open PRs and CI before resuming. The base is [PR 69](https://github.com/REClone-ART/REClone/pull/69), merged as [04ae77a](https://github.com/REClone-ART/REClone/commit/04ae77aa3719cf5e9f935cc7894167e7fb3b519a). The post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52299522501/job/161742631972) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52299522501/job/161742632373) jobs passed 63 CTest targets each.
+Check main, open PRs and CI before resuming. The base is [PR 70](https://github.com/REClone-ART/REClone/pull/70), merged as [db16564](https://github.com/REClone-ART/REClone/commit/db165648143564ea7596656e5f9f3a11dae8f618). Its post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52371707784/job/161989324314) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52371707784/job/161989325040) jobs passed 65 CTest targets each.
+
+It includes [PR 69](https://github.com/REClone-ART/REClone/pull/69), merged as [04ae77a](https://github.com/REClone-ART/REClone/commit/04ae77aa3719cf5e9f935cc7894167e7fb3b519a). The post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52299522501/job/161742631972) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52299522501/job/161742632373) jobs passed 63 CTest targets each.
 
 It includes [PR 68](https://github.com/REClone-ART/REClone/pull/68), merged as [9737bc9](https://github.com/REClone-ART/REClone/commit/9737bc9e62b3ba91785a26ef141797c9bb18f239). Both [post-merge platform builds](https://github.com/REClone-ART/REClone/actions/runs/52247061397) passed 62 CTest targets.
 
@@ -28,7 +30,7 @@ That revision includes [PR 66](https://github.com/REClone-ART/REClone/pull/66), 
 | MDF2.31 packed | [Generated SF6 REasy inspection](docs/development/CLI.md#inspect-packed-sf6-reasy-materials) uses consecutive tables, locks, duplicate string copies, unaligned absolute value offsets and ordered shader LOD lists. Keep both MMTRS candidates. Require an explicit profile and layout inspection for either writer. |
 | MMTRS | [Inspect SF6 families](docs/development/CLI.md#inspect-an-sf6-master-family) at .221102761 and .250109895. Compare one packed MDF2.31 row against the full mounted key and ordered member count. Report absent or ambiguous MMTR candidates per level. |
 | MMTR | [Inspect SF6 member declarations](docs/development/CLI.md#inspect-sf6-master-materials) at .221102761 and .250109895. Use `--inspect-members` for unique matches or `--level L --member FILE` for an exact mounted candidate. For a direct master, use `asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N`. Compare public parameter spans and descriptor offsets. Generated, read-only evidence. |
-| Indirect material reads | [Trace one SF6 pixel program](docs/development/CLI.md#trace-sf6-indirect-material-reads) with `--trace-ps TARGET PROGRAM` in a direct or explicit single-level comparison. Generated PS 6.6 evidence only. |
+| Indirect material reads | [Trace one SF6 pixel program](docs/development/CLI.md#trace-sf6-indirect-material-reads) with `--trace-ps TARGET PROGRAM` in a direct or explicit single-level comparison. Heap handles and finite SRV arrays have separate reports. Generated PS 6.6 evidence only. |
 | Additional packed MDF2 | [28 explicit profiles](docs/research/MDF2_PACKED_PROFILES.md#profile-matrix) across 17 suffixes, including RE7 .6 and both .51 layouts. Use `asset materials --profiles` and select `--profile NAME --layout`. All 28 are generated inspection only. |
 
 For PR 64, local Windows verification passed 53 Release targets, 212 Python tests and 52 Debug ASan and UBSan targets with leak detection disabled. The [GPBF comparison](docs/research/ORIGINAL_BINARY_VALIDATION.md#gpbf-evidence-boundary) covered generated records and repeated the original RE3 RT checks separately. The MinGW Release test launches an isolated copy with only Windows directories on `PATH`. Use `ctest -C Release` to include it. The default static Release CLI no longer imports `libc++.dll` or `libunwind.dll`. Keep the installed resources next to the executable for offline lookups.
@@ -45,9 +47,13 @@ On `codex/sf6-direct-mmtr`, [direct master comparison](docs/research/MMTR_MEMBER
 
 On `codex/sf6-dxil-indirect-materials`, [`--trace-ps`](docs/research/SF6_DXIL.md) separates word extraction, slot correspondence, typed heap handles and consumers. The [CLI controls](tests/cli/sf6_dxil.py) and [bitstream tests](tests/resource/dxil_bitstream.cpp) use generated inputs. All 16 fixture programs reproduce with the pinned compiler. The separate comparison against PR 69 matched 44 reports, 42 rejections and 13 generated edit and restore cycles. Shader execution, automatic permutation selection and retail evidence remain open.
 
+On `local/sf6-bound-material-arrays`, the [finite SRV array reader](docs/research/SF6_DXIL.md#finite-srv-arrays) compares the declared interval and space, handle constant, index expression, annotation and consumer. It preserves the heap path and reports an unknown runtime element. The [new CLI tests](tests/cli/sf6_bound_arrays.py) add 13 generated shaders, including a cube query from a nested record. The two MMTR suffixes share the generated checks. Keep the results scoped to the selected program and profile.
+
 ### Next implementation
 
-Check for `trace_sf6_dxil` and run the SF6 tests before applying any recovery patch. Investigate how bound texture and raw buffer arrays relate to a selected material word. Start with a nonzero SRV range base, an unrelated index and a nonuniform index. Compare the binding space, range bounds and actual consumer before assigning a slot. Preserve the existing heap path, direct file order and per-level redirects. Keep both SF6 writer profiles, both .51 layouts, packed material tests and candidate-only dependency versions. Keep .220720447 and PS4 MDF2.5 unsupported.
+Check for `Sf6WordRead::bound_arrays` and run the SF6 tests before applying any recovery patch. Investigate a generated `SampleLevel` operation with a separately bound sampler. Compare its texture and sampler operands, coordinates and explicit mip against the pinned compiler. Preserve size-only queries and distinguish sampling from raw and texel loads. Keep direct file order, per-level redirects, both SF6 writer profiles, both .51 layouts, packed material tests and candidate-only dependency versions. Keep .220720447 and PS4 MDF2.5 unsupported.
+
+The established RE3 legacy MDF2.13 reader rejects three propertyless inputs in the supplied set. The same inputs fail on the merged base. Investigate their empty spans independently before allowing inspection. Preserve edit rejection when no component exists.
 
 No new attributable RE2 RT materials were available. When independently attributable samples arrive, compare `asset materials sample.mdf2.21 --profile re2-rt --layout` against an independent table walk. Verify every component, binding, GPBF descriptor and resource key before considering RE2 RT writes.
 

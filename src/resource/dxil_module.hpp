@@ -5,6 +5,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace reclone::resource::dxil
@@ -30,6 +31,16 @@ struct Binding
 {
     std::uint32_t space, lower, count, kind, stride;
     std::string name;
+    // Expected second annotation word for a finite, typed SRV array.
+    // A read-only raw array has a present value of zero.
+    std::optional<std::uint32_t> array_details{};
+    bool four_word_element{};
+
+    [[nodiscard]] auto key() const { return std::pair{space, lower}; }
+    [[nodiscard]] std::uint32_t upper() const
+    {
+        return count == UINT32_MAX ? UINT32_MAX : lower + (count - 1);
+    }
 };
 
 struct Input

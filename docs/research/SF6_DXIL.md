@@ -9,7 +9,7 @@
 3. For an aligned material base, follow the logical shift right by four and optional constant row displacement. Require the exact arena binding and a read-only structured annotation with first word 12, 524 or 780 and second word 16. Check the masked four-byte load and extracted lane. The material-relative byte offset is `16 * displacement + element_offset + 4 * lane`.
 4. Look up this offset in the selected comparison. At 20 parameter bytes, a texture followed by one GPBF word occupies 20 and 24 directly, or 32 and 36 in a level redirecting both. Redirecting just the GPBF moves its word to 32. The optional descriptor index addresses the comparison list, whose entries retain original MDF ordinals. Shared names and baked words do not imply a slot.
 5. Follow the extracted value unchanged into a resource heap handle or through the [bound array rule](#finite-srv-arrays). Preserve both annotation words. DXIL texture kinds 1, 2, 4, 5, 6 and 7 project to MMTR types 1 through 6 respectively for one to four 32-bit integer or float components. The raw read-only pair `(11, 0)` projects to 128. Compare slot class and any known declared type separately from the declaration's name match. A mismatch stays visible.
-6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions` and [`sampleLevel`](#explicit-mip-sampling) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
+6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions`, [`sample`](#implicit-mip-sampling) and [`sampleLevel`](#explicit-mip-sampling) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
 
 ## Finite SRV arrays
 
@@ -44,6 +44,14 @@ Use the [coordinate counts][samplecoords] and [offset counts][sampleoffsets] sep
 
 Preserve [binary32 constants][floatconst] including negative or fractional LOD. Dynamic values remain unknown. Only a direct `i32` to `f32` bitcast of a verified extraction links a coordinate or the LOD to a material word. The trace records the input role and both instruction positions. Arithmetic and unrelated sources produce no such link. See the [JSON fields](../development/CLI.md#trace-sf6-indirect-material-reads). C++ callers should rebuild for the added `Sf6Operation::sample_level` member and update any structured bindings of that aggregate.
 
+## Implicit mip sampling
+
+`dx.op.sample.f32` and `dx.op.sampleLevel.f32` have [identical argument types][samplecalls]. Check the exact symbol and [opcode][samplecodes] together. For `Sample` (60), [argument 10][implicitargs] is an optional minimum LOD clamp. For `SampleLevel` (62) the same position requires a defined LOD. Both use the texture, sampler, coordinate and spatial offset checks above. The validator [checks derivatives][derivative] for `Sample`. Inspection cannot compute those derivatives, the chosen mip or the filtered value.
+
+The [DXIL documentation][clampdefault] gives 0.0 as the default clamp. DXC's [SetClamp][setclamp] supplies `undef` for an omitted operand and [passes it through][lodlower]. In the [generated controls](../../tests/cli/sf6_sample.py), `implicit_direct` and `implicit_zero` both read byte 20, use `t7..t15` and `s0`, and encode two zero offsets. Only the latter encodes a zero clamp. Preserve that distinction with [`clamp_present`](../development/CLI.md#trace-sf6-indirect-material-reads). A defined dynamic clamp has no literal bits. Only a direct bitcast of a verified material word gives it a source. [REasy][reasycalls] groups sampling calls by prefix and identifies the texture handle. This alone cannot distinguish the final operands.
+
+In `implicit_redirect`, the word at byte 32 indexes a texture array in space 3. The call uses offsets `[-8, 7]`, sampler `s2` in space 4 and clamp 1.5. For the same program in three family levels, that byte corresponds to a texture, a GPBF word or no descriptor. Retain the operation in all three traces and report the slot match separately. In `implicit_pair` the same texture is sampled with and without a clamp and with an explicit LOD. Preserve instruction order and each call's sampler. Exclude the unrelated fixed texture. C++ consumers should rebuild for the appended `Sf6Operation::sample` field and handle `Kind::Sample` separately.
+
 ## Evidence and disagreements
 
 The [SF6 profile][sf6] and [default prefix][prefix] inform the selected path. [REasy's allocation][allocation] distinguishes direct and redirected placement. Its [input recognition][input], [element addressing][element], [lane extraction][lane] and [property decoder][properties] cover more patterns than this reader. The [buffer search][buffer] can recognize an annotation without proving a load. [MMTR-Workbench][workbench] can count a word read and has incomplete redirected handling. The tools share ancestry. This review keeps their observations separate and leaves game behavior unverified.
@@ -57,6 +65,7 @@ The container and bitcode references are pinned to [DirectXShaderCompiler v1.10.
 | [Metadata](../../src/resource/dxil_metadata.cpp) | [Signature elements][sig], [SRV records][srv], [resource flags][flags] and [resource kinds][kinds] |
 | [Consumers](../../src/render/sf6_dxil.cpp) | [Texture loads][texture] and [raw buffer loads][raw] |
 | Bound arrays | [Binding fields][binding], [count sentinel][upper], [absolute index and flag][lowering], [range and sample checks][intervals] and [size queries][size] |
+| Implicit mip | [Opcode][samplecodes], [operands][implicitargs], [unused clamp][setclamp] and [derivative check][derivative] |
 | Explicit mip | [Signature][samplelevel], [sampler fields][samplerfields], [resource classes and component checks][sampleclasses] and [LOD lowering][lodlower] |
 
 [REasy's lookup][lookup] compares the class, space and lower register. Its [texture path][reasytex] handles zero additions. The [Workbench example][wbtex] uses an unbounded range and another material source. Neither establishes the nonzero-base rule above. That rule follows the pinned compiler and generated controls.
@@ -71,11 +80,11 @@ Unbounded and multidimensional descriptor arrays, modified heap indices, arbitra
 
 ## Reproduce the generated controls
 
-The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 38 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
+The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 48 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The Linux archive from the same release `linux_dxc_2026_11_25.x86_64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
 
 ```sh
 python tests/fixtures/sf6_dxil/generate.py PATH_TO_DXC PATH_TO_DXV
-ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sample_level)'
+ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sample_level|sample)_'
 ```
 
 [sf6]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L320
@@ -124,3 +133,10 @@ ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bo
 [samplerfields]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilMetadataHelper.h#L225-L229
 [sampleclasses]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilValidation/DxilValidation.cpp#L416-L484
 [lodlower]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3550-L3574
+[samplecodes]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilConstants.h#L1032-L1043
+[samplecalls]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L5026-L5068
+[implicitargs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L2516-L2565
+[clampdefault]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/docs/DXIL.rst#L1269-L1271
+[setclamp]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3313-L3321
+[derivative]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilValidation/DxilValidation.cpp#L2435-L2444
+[reasycalls]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/native/fastdxiltext.cpp#L1398-L1405

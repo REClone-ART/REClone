@@ -52,6 +52,8 @@ const Intrinsic& intrinsic(std::string_view name)
         {"dx.op.textureLoad.f32", 66, Op::TextureLoadF32, {RetF, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
         {"dx.op.textureLoad.i32", 66, Op::TextureLoadI32, {RetI, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
         {"dx.op.getDimensions", 72, Op::Dimensions, {Dimensions, I32, Handle, I32}},
+        {"dx.op.sample.f32", 60, Op::Sample,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}},
         {"dx.op.sampleLevel.f32", 62, Op::SampleLevel,
          {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
     };

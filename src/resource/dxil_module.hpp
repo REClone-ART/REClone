@@ -15,7 +15,7 @@ namespace reclone::resource::dxil
 enum class Op
 {
     Other, Function, Undefined, Zero, Integer, Float, Aggregate, LogicalShiftRight, Add, Bitcast,
-    Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions, SampleLevel
+    Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions, SampleLevel, Sample
 };
 
 struct Value

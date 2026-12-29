@@ -129,6 +129,30 @@ std::optional<std::uint8_t> srv_type(std::uint32_t kind, std::uint32_t details)
     }
 }
 
+// The PS 6.6 subset uses signed four-bit texel offsets.
+std::optional<std::int32_t> texel_offset(const PixelShader& shader, std::size_t id)
+{
+    const auto value = shader.integer(id);
+    if (!value) return {};
+    const auto offset = static_cast<std::int32_t>(*value);
+    if (offset < -8 || offset > 7) return {};
+    return offset;
+}
+
+struct TextureShape
+{
+    unsigned coordinates, spatial_offsets;
+};
+
+// Projected texture types from srv_type(). An array slice adds a
+// coordinate without a spatial offset. Cubes take a direction only.
+TextureShape texture_shape(std::uint8_t type)
+{
+    if (type == 4) return {3, 0};
+    if (type >= 5) return {type - 3u, type - 4u};
+    return {type, type};
+}
+
 // A correctly typed handle can still feed an incompatible instruction.
 // Check active operands against the shape before attributing an operation.
 bool consumes(const PixelShader& shader, const Sf6ResourceHandle& handle, const Value& call)
@@ -145,51 +169,44 @@ bool consumes(const PixelShader& shader, const Sf6ResourceHandle& handle, const 
     if (raw || handle.srv_type == 4 || !defined(1)) return false;
     const bool floating = (handle.properties[1] & 0xff) == 9;
     if ((call.op == Op::TextureLoadF32) != floating) return false;
-    const bool array = handle.srv_type >= 5;
-    const unsigned dimensions = array ? handle.srv_type - 4u : handle.srv_type;
-    const unsigned coordinates = dimensions + (array ? 1u : 0u);
+    const auto [coordinates, dimensions] = texture_shape(handle.srv_type);
     const unsigned offsets = defined(5) ? dimensions : 0u;
     for (unsigned i = 0; i < 3; ++i)
     {
         if (defined(i + 2) != (i < coordinates) || defined(i + 5) != (i < offsets)) return false;
-        if (i >= offsets) continue;
-        // PS 6.6 allows only constant signed four-bit texel offsets.
-        const auto offset = shader.integer(call.args[i + 5]);
-        if (!offset || (*offset > 7 && *offset < 0xfffffff8u)) return false;
+        if (i < offsets && !texel_offset(shader, call.args[i + 5])) return false;
     }
     return true;
 }
 
-struct HandleSource
+template<class T>
+const T* bound_range(const PixelShader& shader, const Value& create, std::uint32_t resource_class,
+                     const std::vector<T>& ranges)
+{
+    if (create.op != Op::Binding) return nullptr;
+    const auto range = create.args[0];
+    const auto lower = shader.field(range, 0), upper = shader.field(range, 1);
+    if (shader.field(range, 3) != resource_class || upper < lower || upper == UINT32_MAX) return nullptr;
+    const auto key = std::pair{shader.field(range, 2), lower};
+    const auto it = std::lower_bound(ranges.begin(), ranges.end(), key,
+                                     [](const T& b, auto k) { return b.key() < k; });
+    if (it == ranges.end() || it->key() != key || it->upper() != upper) return nullptr;
+    return &*it;
+}
+
+struct IndexedWord
 {
     std::size_t word;
-    const Binding* array{};
-    bool non_uniform{};
     std::optional<std::size_t> add_bit{};
 };
 
-std::optional<HandleSource> handle_source(const PixelShader& shader, const Value& create, std::size_t base)
+std::optional<IndexedWord> indexed_word(const PixelShader& shader, std::size_t id,
+                                        std::uint32_t lower, std::size_t base)
 {
-    if (create.op == Op::Heap)
-    {
-        if (shader.integer(create.args[1]) != 0 || !shader.integer(create.args[2])) return {};
-        return HandleSource{create.args[0]};
-    }
-    if (create.op != Op::Binding) return {};
-    const auto range = create.args[0];
-    const auto lower = shader.field(range, 0), upper = shader.field(range, 1);
-    const auto non_uniform = shader.integer(create.args[2]);
-    if (shader.field(range, 3) != 0 || !non_uniform || upper <= lower || upper == UINT32_MAX) return {};
-    const auto key = std::pair{shader.field(range, 2), lower};
-    const auto& ranges = shader.srvs;
-    const auto it = std::lower_bound(ranges.begin(), ranges.end(), key,
-                                     [](const Binding& b, auto k) { return b.key() < k; });
-    if (it == ranges.end() || it->key() != key || it->upper() != upper || !it->array_details) return {};
-
     // createHandleFromBinding indexes absolute registers. DXC can emit
     // an explicit add of zero. Do not follow other index arithmetic.
-    HandleSource source{create.args[1], &*it, *non_uniform != 0};
-    const auto& index = shader.values[source.word];
+    IndexedWord source{id};
+    const auto& index = shader.values[id];
     if (index.op == Op::Add)
     {
         if (shader.integer(index.args[1]) == lower) source.word = index.args[0];
@@ -201,6 +218,28 @@ std::optional<HandleSource> handle_source(const PixelShader& shader, const Value
     return source;
 }
 
+struct HandleSource
+{
+    IndexedWord index;
+    const Binding* array{};
+    bool non_uniform{};
+};
+
+std::optional<HandleSource> handle_source(const PixelShader& shader, const Value& create, std::size_t base)
+{
+    if (create.op == Op::Heap)
+    {
+        if (shader.integer(create.args[1]) != 0 || !shader.integer(create.args[2])) return {};
+        return HandleSource{{create.args[0]}};
+    }
+    const auto* srv = bound_range(shader, create, 0, shader.srvs);
+    if (!srv || !srv->array_details) return {};
+    const auto non_uniform = shader.integer(create.args[2]);
+    const auto index = indexed_word(shader, create.args[1], srv->lower, base);
+    if (!non_uniform || !index) return {};
+    return HandleSource{*index, srv, *non_uniform != 0};
+}
+
 struct HandleLocation
 {
     std::size_t word, index;
@@ -208,6 +247,95 @@ struct HandleLocation
 };
 
 using Index = std::map<std::size_t, std::size_t>;
+
+// Resolve the second operand by its own SSA identity. The sampler may have
+// been created before the material was loaded and can share tN's number.
+std::optional<Sf6SamplerBinding> sampler_binding(const PixelShader& shader, const Value& annotation,
+                                                 const Index& words, const Sf6DxilTrace& trace)
+{
+    if (annotation.op != Op::Annotate) return {};
+    const auto& create = shader.values[annotation.args[0]];
+    const auto* sampler = bound_range(shader, create, 3, shader.samplers);
+    if (!sampler || !sampler->ordinary) return {};
+    const auto non_uniform = shader.integer(create.args[2]);
+    const auto properties = annotation.args[1];
+    if (!non_uniform || shader.field(properties, 0) != 14 || shader.field(properties, 1) != 0) return {};
+    const auto base = trace.payload_offset * 8;
+    Sf6SamplerBinding result{base + create.bit_offset, base + annotation.bit_offset, {14, 0},
+                             sampler->space, sampler->lower, sampler->upper(), *non_uniform != 0};
+    if (const auto reg = shader.integer(create.args[1]))
+    {
+        if (*reg < result.lower || *reg > result.upper) return {};
+        result.register_index = *reg;
+    }
+    else
+    {
+        if (sampler->count == 1) return {};
+        const auto index = indexed_word(shader, create.args[1], sampler->lower, base);
+        if (!index) return {};
+        const auto word = words.find(index->word);
+        if (word == words.end()) return {};
+        const auto& read = trace.reads[word->second];
+        result.material_index = Sf6SamplerIndex{read.byte_offset, read.extract_bit, index->add_bit};
+    }
+    return result;
+}
+
+std::optional<std::uint32_t> float_bits(const Value& value)
+{
+    if (value.op == Op::Zero) return 0;
+    if (value.op == Op::Float) return static_cast<std::uint32_t>(value.number);
+    return {};
+}
+
+std::optional<Sf6SampleLevel> sample_level(const PixelShader& shader, const Sf6ResourceHandle& texture,
+                                           const Value& call, const Index& words, const Sf6DxilTrace& trace)
+{
+    // SampleLevel.f32 on the supported float textures. Preserve DXC's
+    // explicit zero offsets separately from three inactive operands.
+    if ((texture.properties[1] & 0xff) != 9) return {};
+    const auto [coordinates, dimensions] = texture_shape(texture.srv_type);
+    const auto& args = call.args;
+    const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : dimensions;
+    const auto& lod = shader.values[args[9]];
+    if (lod.op == Op::Undefined) return {};
+    const auto sampler = sampler_binding(shader, shader.values[args[1]], words, trace);
+    if (!sampler) return {};
+    Sf6SampleLevel result{*sampler, {}, {}, float_bits(lod)};
+    const auto record_input = [&](const Value& value, std::optional<std::uint32_t> coordinate)
+    {
+        if (value.op != Op::Bitcast) return;
+        const auto word = words.find(value.args[0]);
+        if (word == words.end()) return;
+        const auto& read = trace.reads[word->second];
+        result.material_inputs.push_back({coordinate, read.byte_offset, read.extract_bit,
+                                          trace.payload_offset * 8 + value.bit_offset});
+    };
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        const auto& coord = shader.values[args[2 + i]];
+        if ((coord.op != Op::Undefined) != (i < coordinates)) return {};
+        if (i < coordinates)
+        {
+            result.coordinate_bits.push_back(float_bits(coord));
+            record_input(coord, i);
+        }
+    }
+    record_input(lod, std::nullopt);
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        const auto id = args[6 + i];
+        if (i >= offsets)
+        {
+            if (shader.values[id].op != Op::Undefined) return {};
+            continue;
+        }
+        const auto offset = texel_offset(shader, id);
+        if (!offset) return {};
+        result.offsets.push_back(*offset);
+    }
+    return result;
+}
 
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)
 {
@@ -235,7 +363,7 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             const auto& create = shader.values[value.args[0]];
             const auto source = handle_source(shader, create, base);
             if (!source) continue;
-            const auto word = words.find(source->word);
+            const auto word = words.find(source->index.word);
             if (word == words.end()) continue;
             const auto kind = shader.field(value.args[1], 0), details = shader.field(value.args[1], 1);
             const auto* array = source->array;
@@ -254,7 +382,7 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             {
                 handles.emplace(id, HandleLocation{word->second, read.bound_arrays.size(), true});
                 read.bound_arrays.push_back({array->space, array->lower, array->upper(), source->non_uniform,
-                                             source->add_bit, std::move(handle)});
+                                             source->index.add_bit, std::move(handle)});
             }
             else
             {
@@ -263,15 +391,21 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             }
         }
         else if (value.op == Op::TextureLoadF32 || value.op == Op::TextureLoadI32 ||
-                 value.op == Op::RawLoad || value.op == Op::Dimensions)
+                 value.op == Op::RawLoad || value.op == Op::Dimensions || value.op == Op::SampleLevel)
         {
             const auto found = handles.find(value.args[0]);
             if (found == handles.end()) continue;
             const auto [word, index, bound] = found->second;
             auto& read = trace.reads[word];
             auto& handle = bound ? read.bound_arrays[index].handle : read.handles[index];
-            if (!consumes(shader, handle, value)) continue;
             using Kind = Sf6Operation::Kind;
+            if (value.op == Op::SampleLevel)
+            {
+                if (auto sample = sample_level(shader, handle, value, words, trace))
+                    handle.operations.push_back({Kind::SampleLevel, base + value.bit_offset, std::move(sample)});
+                continue;
+            }
+            if (!consumes(shader, handle, value)) continue;
             const auto kind = value.op == Op::Dimensions ? Kind::GetDimensions :
                               value.op == Op::RawLoad ? Kind::RawBufferLoad : Kind::TextureLoad;
             handle.operations.push_back({kind, base + value.bit_offset});

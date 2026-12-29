@@ -12,12 +12,49 @@
 namespace reclone::render
 {
 // Bit positions identify instruction records relative to the MMTR file.
-// A size query is distinct from a texel or byte-address load.
+struct Sf6SamplerIndex
+{
+    std::uint32_t word_byte_offset;
+    std::size_t extract_bit;
+    std::optional<std::size_t> index_add_bit;
+};
+
+struct Sf6SamplerBinding
+{
+    std::size_t create_bit, annotation_bit;
+    std::array<std::uint32_t, 2> properties;
+    std::uint32_t space, lower, upper;
+    bool non_uniform;
+    // Either an absolute s register or the material word indexing the array.
+    std::optional<std::uint32_t> register_index{};
+    std::optional<Sf6SamplerIndex> material_index{};
+};
+
+struct Sf6SampleInput
+{
+    // A direct i32 -> f32 reinterpretation of a proven material word.
+    // The coordinate is zero-based. An absent coordinate denotes the LOD.
+    std::optional<std::uint32_t> coordinate;
+    std::uint32_t word_byte_offset;
+    std::size_t extract_bit, bitcast_bit;
+};
+
+struct Sf6SampleLevel
+{
+    Sf6SamplerBinding sampler;
+    // Only active operands. Empty optionals are dynamic float operands.
+    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    std::vector<std::int32_t> offsets;
+    std::optional<std::uint32_t> lod_bits;
+    std::vector<Sf6SampleInput> material_inputs{};
+};
+
 struct Sf6Operation
 {
-    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions };
+    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel };
     Kind kind;
     std::size_t bit_offset;
+    std::optional<Sf6SampleLevel> sample_level{};
 };
 
 struct Sf6HeapHandle

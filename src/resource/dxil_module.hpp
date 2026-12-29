@@ -14,8 +14,8 @@ namespace reclone::resource::dxil
 // value IDs. For dx.op calls, args starts AFTER the checked opcode.
 enum class Op
 {
-    Other, Function, Undefined, Zero, Integer, Aggregate, LogicalShiftRight, Add,
-    Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions
+    Other, Function, Undefined, Zero, Integer, Float, Aggregate, LogicalShiftRight, Add, Bitcast,
+    Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions, SampleLevel
 };
 
 struct Value
@@ -27,20 +27,30 @@ struct Value
     std::vector<std::size_t> args{};
 };
 
-struct Binding
+struct BindingRange
 {
-    std::uint32_t space, lower, count, kind, stride;
-    std::string name;
-    // Expected second annotation word for a finite, typed SRV array.
-    // A read-only raw array has a present value of zero.
-    std::optional<std::uint32_t> array_details{};
-    bool four_word_element{};
+    std::uint32_t space, lower, count;
 
     [[nodiscard]] auto key() const { return std::pair{space, lower}; }
     [[nodiscard]] std::uint32_t upper() const
     {
         return count == UINT32_MAX ? UINT32_MAX : lower + (count - 1);
     }
+};
+
+struct Binding : BindingRange
+{
+    std::uint32_t kind, stride;
+    std::string name;
+    // Expected second annotation word for a finite, typed SRV array.
+    // A read-only raw array has a present value of zero.
+    std::optional<std::uint32_t> array_details{};
+    bool four_word_element{};
+};
+
+struct SamplerBinding : BindingRange
+{
+    bool ordinary;
 };
 
 struct Input
@@ -54,6 +64,7 @@ struct PixelShader
     std::size_t bitcode_offset{};
     std::vector<Value> values;
     std::vector<Binding> srvs;
+    std::vector<SamplerBinding> samplers;
     std::vector<Input> inputs;
 
     [[nodiscard]] std::optional<std::uint32_t> integer(std::size_t id) const;

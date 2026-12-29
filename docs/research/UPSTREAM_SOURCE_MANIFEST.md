@@ -40,6 +40,8 @@ The [PS 6.6 field study](SF6_DXIL.md) compares the existing REasy and MMTR-Workb
 
 The [bound array evidence](SF6_DXIL.md#finite-srv-arrays) uses the same compiler revision. It follows register range construction, the unbounded count marker, the lowering of an element index to an absolute register and the validator's interval rules. The texture wrapper shapes come from generated PS 6.6 programs. They apply to the pinned compiler profile. REasy and Workbench supply comparison cases with different index and material conventions.
 
+The [explicit mip study](SF6_DXIL.md#explicit-mip-sampling) uses the same DXC pin and license. It compares the opcode definition with the emitted call, separate sampler metadata, handle annotations, coordinate and offset counts, and literal encodings. The compiler and its validator share one lineage. Nine additional generated programs exercise this subset without game data or a graphics driver.
+
 ## SF6 member declarations
 
 The [MMTR study](MMTR_MEMBER_INSPECTION.md) extends the same SF6 source group in [layout_sources.json](layout_sources.json). It records the program reader, writer, hash bytes, cache extents and descriptor comparison. The [REasy notice](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/LICENSE.txt) and [Workbench notice](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/LICENSE) are MIT. Workbench and the [REasy fork](https://github.com/kagenocookie/REasy/blob/d146091c39879384d37e688f0e0259252b31ae90/file_handlers/mmtr/material_family.py#L63-L85) share upstream work. Keep ancestry visible when counting independent evidence.

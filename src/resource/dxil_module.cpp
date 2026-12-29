@@ -57,7 +57,10 @@ const Intrinsic& intrinsic(std::string_view name)
         {"dx.op.sampleBias.f32", 61, Op::SampleBias,
          {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32, F32}},
         {"dx.op.sampleLevel.f32", 62, Op::SampleLevel,
-         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}},
+        {"dx.op.sampleGrad.f32", 63, Op::SampleGrad,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32,
+          F32, F32, F32, F32, F32, F32, F32}}
     };
     for (const auto& item : table)
         if (item.name == name) return item;

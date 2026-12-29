@@ -142,16 +142,16 @@ std::optional<std::int32_t> texel_offset(const PixelShader& shader, std::size_t 
 
 struct TextureShape
 {
-    unsigned coordinates, spatial_offsets;
+    unsigned coordinates, spatial_offsets, gradient_components;
 };
 
-// Projected texture types from srv_type(). An array slice adds a
-// coordinate without a spatial offset. Cubes take a direction only.
+// An array slice contributes only a coordinate. Cube directions have
+// three components per gradient even though cube samples take no offsets.
 TextureShape texture_shape(std::uint8_t type)
 {
-    if (type == 4) return {3, 0};
-    if (type >= 5) return {type - 3u, type - 4u};
-    return {type, type};
+    if (type == 4) return {3, 0, 3};
+    if (type >= 5) return {type - 3u, type - 4u, type - 4u};
+    return {type, type, type};
 }
 
 // A correctly typed handle can still feed an incompatible instruction.
@@ -170,11 +170,11 @@ bool consumes(const PixelShader& shader, const Sf6ResourceHandle& handle, const 
     if (raw || handle.srv_type == 4 || !defined(1)) return false;
     const bool floating = (handle.properties[1] & 0xff) == 9;
     if ((call.op == Op::TextureLoadF32) != floating) return false;
-    const auto [coordinates, dimensions] = texture_shape(handle.srv_type);
-    const unsigned offsets = defined(5) ? dimensions : 0u;
+    const auto shape = texture_shape(handle.srv_type);
+    const unsigned offsets = defined(5) ? shape.spatial_offsets : 0u;
     for (unsigned i = 0; i < 3; ++i)
     {
-        if (defined(i + 2) != (i < coordinates) || defined(i + 5) != (i < offsets)) return false;
+        if (defined(i + 2) != (i < shape.coordinates) || defined(i + 5) != (i < offsets)) return false;
         if (i < offsets && !texel_offset(shader, call.args[i + 5])) return false;
     }
     return true;
@@ -291,46 +291,51 @@ std::optional<std::uint32_t> float_bits(const Value& value)
 
 bool is_sampling(Op op)
 {
-    return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel;
+    return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel || op == Op::SampleGrad;
 }
 
 std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
                                              const Value& call, const Index& words, const Sf6DxilTrace& trace)
 {
     // The checked signatures share texture, sampler, coordinates and offsets.
-    // SampleBias adds a required float immediately before the optional clamp.
+    // SampleBias and SampleGrad insert their operands before the optional clamp.
     if ((texture.properties[1] & 0xff) != 9) return {};
-    const auto [coordinates, dimensions] = texture_shape(texture.srv_type);
+    const auto shape = texture_shape(texture.srv_type);
     const auto& args = call.args;
-    const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : dimensions;
+    const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : shape.spatial_offsets;
     const auto& last = shader.values[args.back()];
     const bool present = last.op != Op::Undefined;
     if (call.op == Op::SampleLevel && !present) return {};
     const auto sampler = sampler_binding(shader, shader.values[args[1]], words, trace);
     if (!sampler) return {};
-    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    using Components = std::vector<std::optional<std::uint32_t>>;
+    Components coordinate_bits, ddx_bits, ddy_bits;
     std::vector<std::int32_t> texel_offsets;
     std::vector<Sf6SampleInput> inputs;
     using Operand = Sf6SampleInput::Operand;
-    const auto record_input = [&](const Value& value, Operand operand, std::optional<std::uint32_t> coordinate = {})
+    const auto record_input = [&](const Value& value, Operand operand, std::optional<std::uint32_t> component = {})
     {
         if (value.op != Op::Bitcast) return;
         const auto word = words.find(value.args[0]);
         if (word == words.end()) return;
         const auto& read = trace.reads[word->second];
-        inputs.push_back({coordinate, read.byte_offset, read.extract_bit,
+        inputs.push_back({component, read.byte_offset, read.extract_bit,
                           trace.payload_offset * 8 + value.bit_offset, operand});
     };
-    for (unsigned i = 0; i < 4; ++i)
+    const auto read_vector = [&](Operand operand, unsigned start, unsigned width, unsigned active, Components& bits)
     {
-        const auto& coord = shader.values[args[2 + i]];
-        if ((coord.op != Op::Undefined) != (i < coordinates)) return {};
-        if (i < coordinates)
+        bits.reserve(active);
+        for (unsigned i = 0; i < width; ++i)
         {
-            coordinate_bits.push_back(float_bits(coord));
-            record_input(coord, Operand::Coordinate, i);
+            const auto& value = shader.values[args[start + i]];
+            if ((value.op != Op::Undefined) != (i < active)) return false;
+            if (i >= active) continue;
+            bits.push_back(float_bits(value));
+            record_input(value, operand, i);
         }
-    }
+        return true;
+    };
+    if (!read_vector(Operand::Coordinate, 2, 4, shape.coordinates, coordinate_bits)) return {};
     std::optional<std::uint32_t> bias_bits;
     if (call.op == Op::SampleBias)
     {
@@ -345,6 +350,13 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
             if (!(value >= -16.0f && value <= 15.99f)) return {};
         }
         record_input(bias, Operand::Bias);
+    }
+    else if (call.op == Op::SampleGrad)
+    {
+        // The opcode is already removed. Each axis occupies three slots,
+        // including undef padding, followed by the clamp in args[15].
+        if (!read_vector(Operand::Ddx, 9, 3, shape.gradient_components, ddx_bits) ||
+            !read_vector(Operand::Ddy, 12, 3, shape.gradient_components, ddy_bits)) return {};
     }
     record_input(last, call.op == Op::SampleLevel ? Operand::Lod : Operand::Clamp);
     for (unsigned i = 0; i < 3; ++i)
@@ -366,10 +378,12 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         return Sf6Operation{Kind::SampleLevel, bit,
                             Sf6SampleLevel{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
                                            float_bits(last), std::move(inputs)}};
-    const auto kind = call.op == Op::SampleBias ? Kind::SampleBias : Kind::Sample;
+    const auto kind = call.op == Op::SampleBias ? Kind::SampleBias :
+                      call.op == Op::SampleGrad ? Kind::SampleGrad : Kind::Sample;
     return Sf6Operation{kind, bit, {},
                         Sf6Sample{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
-                                  present, float_bits(last), std::move(inputs), bias_bits}};
+                                  present, float_bits(last), std::move(inputs), bias_bits,
+                                  std::move(ddx_bits), std::move(ddy_bits)}};
 }
 
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)

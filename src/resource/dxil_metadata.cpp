@@ -270,12 +270,17 @@ private:
             (void)text(f[2]); // The compiler can strip the name.
             const auto& type = type_table[type_table[variable.type].parts.front()];
             const auto range = binding_range(f, type);
-            const bool compatible = type.tag == Tag::Array
-                ? type.count == range.count && type_table[type.parts.front()].tag == Tag::SamplerState
-                : range.count == 1 && type.tag == Tag::SamplerState;
+            const bool array = type.tag == Tag::Array;
+            const auto element = array ? type_table[type.parts.front()].tag : type.tag;
             const auto kind = number(f[6]);
             if (f[7]) (void)tuple(f[7]);
-            shader.samplers.push_back({range, compatible && kind == 0 && !f[7]});
+            auto mode = SamplerMode::Unsupported;
+            if (!f[7] && (array ? type.count == range.count : range.count == 1))
+            {
+                if (kind == 0 && element == Tag::SamplerState) mode = SamplerMode::Ordinary;
+                if (kind == 1 && element == Tag::SamplerComparisonState) mode = SamplerMode::Comparison;
+            }
+            shader.samplers.push_back({range, mode});
         }
         sort_ranges(shader.samplers, "Overlapping DXIL pixel sampler ranges.");
     }

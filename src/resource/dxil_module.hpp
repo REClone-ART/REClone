@@ -16,7 +16,7 @@ enum class Op
 {
     Other, Function, Undefined, Zero, Integer, Float, Aggregate, LogicalShiftRight, Add, Bitcast,
     Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions,
-    SampleLevel, Sample, SampleBias, SampleGrad
+    SampleLevel, Sample, SampleBias, SampleGrad, SampleCmp
 };
 
 struct Value
@@ -49,9 +49,11 @@ struct Binding : BindingRange
     bool four_word_element{};
 };
 
+enum class SamplerMode { Unsupported, Ordinary, Comparison };
+
 struct SamplerBinding : BindingRange
 {
-    bool ordinary;
+    SamplerMode mode;
 };
 
 struct Input

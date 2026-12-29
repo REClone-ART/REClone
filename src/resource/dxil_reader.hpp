@@ -19,7 +19,7 @@ std::string ascii(Words words);
 enum class Tag
 {
     Void, I1, I8, I16, I32, I64, F32, Metadata, Pointer, Array, Vector, Struct, Function,
-    Handle, Bind, Properties, RetI, RetF, Dimensions, SamplerState
+    Handle, Bind, Properties, RetI, RetF, Dimensions, SamplerState, SamplerComparisonState
 };
 
 struct Type

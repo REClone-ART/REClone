@@ -288,28 +288,30 @@ std::optional<std::uint32_t> float_bits(const Value& value)
     return {};
 }
 
-std::optional<Sf6SampleLevel> sample_level(const PixelShader& shader, const Sf6ResourceHandle& texture,
-                                           const Value& call, const Index& words, const Sf6DxilTrace& trace)
+std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
+                                             const Value& call, const Index& words, const Sf6DxilTrace& trace)
 {
-    // SampleLevel.f32 on the supported float textures. Preserve DXC's
-    // explicit zero offsets separately from three inactive operands.
+    // Both signatures share the same texture, sampler, coordinates and
+    // offsets. Only Sample accepts undef for the final float operand.
     if ((texture.properties[1] & 0xff) != 9) return {};
     const auto [coordinates, dimensions] = texture_shape(texture.srv_type);
     const auto& args = call.args;
     const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : dimensions;
-    const auto& lod = shader.values[args[9]];
-    if (lod.op == Op::Undefined) return {};
+    const auto& last = shader.values[args[9]];
+    const bool present = last.op != Op::Undefined;
+    if (call.op == Op::SampleLevel && !present) return {};
     const auto sampler = sampler_binding(shader, shader.values[args[1]], words, trace);
     if (!sampler) return {};
-    Sf6SampleLevel result{*sampler, {}, {}, float_bits(lod)};
+    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    std::vector<std::int32_t> texel_offsets;
+    std::vector<Sf6SampleInput> inputs;
     const auto record_input = [&](const Value& value, std::optional<std::uint32_t> coordinate)
     {
         if (value.op != Op::Bitcast) return;
         const auto word = words.find(value.args[0]);
         if (word == words.end()) return;
         const auto& read = trace.reads[word->second];
-        result.material_inputs.push_back({coordinate, read.byte_offset, read.extract_bit,
-                                          trace.payload_offset * 8 + value.bit_offset});
+        inputs.push_back({coordinate, read.byte_offset, read.extract_bit, trace.payload_offset * 8 + value.bit_offset});
     };
     for (unsigned i = 0; i < 4; ++i)
     {
@@ -317,11 +319,11 @@ std::optional<Sf6SampleLevel> sample_level(const PixelShader& shader, const Sf6R
         if ((coord.op != Op::Undefined) != (i < coordinates)) return {};
         if (i < coordinates)
         {
-            result.coordinate_bits.push_back(float_bits(coord));
+            coordinate_bits.push_back(float_bits(coord));
             record_input(coord, i);
         }
     }
-    record_input(lod, std::nullopt);
+    record_input(last, std::nullopt);
     for (unsigned i = 0; i < 3; ++i)
     {
         const auto id = args[6 + i];
@@ -332,9 +334,18 @@ std::optional<Sf6SampleLevel> sample_level(const PixelShader& shader, const Sf6R
         }
         const auto offset = texel_offset(shader, id);
         if (!offset) return {};
-        result.offsets.push_back(*offset);
+        texel_offsets.push_back(*offset);
     }
-    return result;
+
+    using Kind = Sf6Operation::Kind;
+    const auto bit = trace.payload_offset * 8 + call.bit_offset;
+    if (call.op == Op::Sample)
+        return Sf6Operation{Kind::Sample, bit, {},
+                            Sf6Sample{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
+                                      present, float_bits(last), std::move(inputs)}};
+    return Sf6Operation{Kind::SampleLevel, bit,
+                        Sf6SampleLevel{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
+                                       float_bits(last), std::move(inputs)}};
 }
 
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)
@@ -391,7 +402,8 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             }
         }
         else if (value.op == Op::TextureLoadF32 || value.op == Op::TextureLoadI32 ||
-                 value.op == Op::RawLoad || value.op == Op::Dimensions || value.op == Op::SampleLevel)
+                 value.op == Op::RawLoad || value.op == Op::Dimensions ||
+                 value.op == Op::SampleLevel || value.op == Op::Sample)
         {
             const auto found = handles.find(value.args[0]);
             if (found == handles.end()) continue;
@@ -399,10 +411,10 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             auto& read = trace.reads[word];
             auto& handle = bound ? read.bound_arrays[index].handle : read.handles[index];
             using Kind = Sf6Operation::Kind;
-            if (value.op == Op::SampleLevel)
+            if (value.op == Op::SampleLevel || value.op == Op::Sample)
             {
-                if (auto sample = sample_level(shader, handle, value, words, trace))
-                    handle.operations.push_back({Kind::SampleLevel, base + value.bit_offset, std::move(sample)});
+                if (auto op = sample_operation(shader, handle, value, words, trace))
+                    handle.operations.push_back(std::move(*op));
                 continue;
             }
             if (!consumes(shader, handle, value)) continue;

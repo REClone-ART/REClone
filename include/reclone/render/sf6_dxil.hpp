@@ -33,7 +33,8 @@ struct Sf6SamplerBinding
 struct Sf6SampleInput
 {
     // A direct i32 -> f32 reinterpretation of a proven material word.
-    // The coordinate is zero-based. An absent coordinate denotes the LOD.
+    // A coordinate is zero-based. Otherwise this is the final operand,
+    // the explicit LOD for SampleLevel or the minimum LOD clamp for Sample.
     std::optional<std::uint32_t> coordinate;
     std::uint32_t word_byte_offset;
     std::size_t extract_bit, bitcast_bit;
@@ -49,12 +50,25 @@ struct Sf6SampleLevel
     std::vector<Sf6SampleInput> material_inputs{};
 };
 
+struct Sf6Sample
+{
+    Sf6SamplerBinding sampler;
+    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    std::vector<std::int32_t> offsets;
+    // An unused DXIL clamp is undef. A dynamic clamp is present without
+    // literal bits. Neither supplies the mip selected by the hardware.
+    bool clamp_present;
+    std::optional<std::uint32_t> clamp_bits;
+    std::vector<Sf6SampleInput> material_inputs{};
+};
+
 struct Sf6Operation
 {
-    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel };
+    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample };
     Kind kind;
     std::size_t bit_offset;
     std::optional<Sf6SampleLevel> sample_level{};
+    std::optional<Sf6Sample> sample{};
 };
 
 struct Sf6HeapHandle

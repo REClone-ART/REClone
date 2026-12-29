@@ -115,6 +115,37 @@ Json float_value(std::optional<std::uint32_t> bits)
     return value;
 }
 
+void sample_arguments(Json& item, const auto& sample, const char* final_operand)
+{
+    const auto& s = sample.sampler;
+    Json sampler = {{"create_bit", s.create_bit}, {"annotation_bit", s.annotation_bit},
+                    {"properties", s.properties}, {"space", s.space}, {"lower", s.lower},
+                    {"upper", s.upper}, {"non_uniform", s.non_uniform},
+                    {"register", s.register_index ? Json(*s.register_index) : Json(nullptr)}};
+    if (s.material_index)
+    {
+        const auto& index = *s.material_index;
+        sampler["word_byte_offset"] = index.word_byte_offset;
+        sampler["extract_bit"] = index.extract_bit;
+        if (index.index_add_bit) sampler["index_add_bit"] = *index.index_add_bit;
+    }
+    item["sampler"] = std::move(sampler);
+    for (const auto bits : sample.coordinate_bits)
+    {
+        item["coordinates"].push_back(float_value(bits));
+        item["coordinate_bits"].push_back(bits ? Json(*bits) : Json(nullptr));
+    }
+    item["offsets"] = sample.offsets;
+    for (const auto& input : sample.material_inputs)
+    {
+        Json source = {{"operand", input.coordinate ? "coordinate" : final_operand},
+                       {"word_byte_offset", input.word_byte_offset}, {"extract_bit", input.extract_bit},
+                       {"bitcast_bit", input.bitcast_bit}};
+        if (input.coordinate) source["component"] = *input.coordinate;
+        item["material_inputs"].push_back(std::move(source));
+    }
+}
+
 Json operation(const render::Sf6Operation& op)
 {
     using Kind = render::Sf6Operation::Kind;
@@ -127,36 +158,20 @@ Json operation(const render::Sf6Operation& op)
     case Kind::SampleLevel:
     {
         const auto& sample = op.sample_level.value();
-        const auto& s = sample.sampler;
-        Json sampler = {{"create_bit", s.create_bit}, {"annotation_bit", s.annotation_bit},
-                        {"properties", s.properties}, {"space", s.space}, {"lower", s.lower},
-                        {"upper", s.upper}, {"non_uniform", s.non_uniform},
-                        {"register", s.register_index ? Json(*s.register_index) : Json(nullptr)}};
-        if (s.material_index)
-        {
-            const auto& index = *s.material_index;
-            sampler["word_byte_offset"] = index.word_byte_offset;
-            sampler["extract_bit"] = index.extract_bit;
-            if (index.index_add_bit) sampler["index_add_bit"] = *index.index_add_bit;
-        }
         item["kind"] = "sampleLevel";
-        item["sampler"] = std::move(sampler);
-        for (const auto bits : sample.coordinate_bits)
-        {
-            item["coordinates"].push_back(float_value(bits));
-            item["coordinate_bits"].push_back(bits ? Json(*bits) : Json(nullptr));
-        }
-        item["offsets"] = sample.offsets;
+        sample_arguments(item, sample, "lod");
         item["lod"] = float_value(sample.lod_bits);
         item["lod_bits"] = sample.lod_bits ? Json(*sample.lod_bits) : Json(nullptr);
-        for (const auto& input : sample.material_inputs)
-        {
-            Json source = {{"operand", input.coordinate ? "coordinate" : "lod"},
-                           {"word_byte_offset", input.word_byte_offset}, {"extract_bit", input.extract_bit},
-                           {"bitcast_bit", input.bitcast_bit}};
-            if (input.coordinate) source["component"] = *input.coordinate;
-            item["material_inputs"].push_back(std::move(source));
-        }
+        break;
+    }
+    case Kind::Sample:
+    {
+        const auto& sample = op.sample.value();
+        item["kind"] = "sample";
+        sample_arguments(item, sample, "clamp");
+        item["clamp_present"] = sample.clamp_present;
+        item["clamp"] = float_value(sample.clamp_bits);
+        item["clamp_bits"] = sample.clamp_bits ? Json(*sample.clamp_bits) : Json(nullptr);
         break;
     }
     }

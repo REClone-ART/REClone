@@ -134,13 +134,23 @@ Read `comparison.pixel_shader` in the selected comparison. `program_offset`, `pa
 
 For each `word_reads` entry, `byte_offset` is relative to the material allocation. If `descriptor` is present, use it to index `comparison.descriptors`. That entry's `kind` and `index` identify the original MDF texture or GPU buffer. Reads of private words can have no matching descriptor.
 
-`handles` lists descriptor heap handles. When the same word indexes a recognized finite SRV array, `bound_arrays` appears alongside it. Each list preserves annotation order. Both report raw `properties`, projected `srv_type`, `matches_slot`, instruction positions and `operations`. The reader distinguishes size queries (`getDimensions`), direct loads (`textureLoad`, `rawBufferLoad`) and explicit mip sampling (`sampleLevel`).
+`handles` lists descriptor heap handles. When the same word indexes a recognized finite SRV array, `bound_arrays` appears alongside it. Each list preserves annotation order. Both report raw `properties`, projected `srv_type`, `matches_slot`, instruction positions and `operations`. The reader distinguishes size queries (`getDimensions`), direct loads (`textureLoad`, `rawBufferLoad`) and sampling with an implicit (`sample`) or explicit (`sampleLevel`) mip.
 
 For example, a declaration at `t7` in space 3 with four raw buffers yields `space = 3`, `lower = 7` and `upper = 10`. Both endpoints are inclusive. `non_uniform` is the flag on the handle creation instruction. `index_add_bit` marks the addition of the register base, including an explicit addition of zero. It is absent when a zero-based binding uses the word directly. `element` is always `null` because the shader's runtime index is unknown. A matching slot establishes agreement with the material layout. It cannot identify the resource selected by an invocation.
 
-For [`sampleLevel`](../research/SF6_DXIL.md#explicit-mip-sampling), the containing handle identifies the texture. Read the operation's `sampler` separately. It has its own `space`, inclusive `lower` and `upper`, `non_uniform` flag, annotation `properties`, `create_bit` and `annotation_bit`. A constant `register` is absolute. For an array indexed by a material word, `register` is `null` and `word_byte_offset`, `extract_bit` and an optional `index_add_bit` identify the source.
+For both [`sample`](../research/SF6_DXIL.md#implicit-mip-sampling) and [`sampleLevel`](../research/SF6_DXIL.md#explicit-mip-sampling), the containing handle identifies the texture. Read the operation's `sampler` separately. It has its own `space`, inclusive `lower` and `upper`, `non_uniform` flag, annotation `properties`, `create_bit` and `annotation_bit`. A constant `register` is absolute. For an array indexed by a material word, `register` is `null` and `word_byte_offset`, `extract_bit` and an optional `index_add_bit` identify the source.
 
-`coordinates` includes only active components, including an array slice. `offsets` contains signed spatial offsets or an empty list when absent. `lod` is the explicit mip input. `coordinate_bits` and `lod_bits` preserve raw binary32 literals, including nonfinite values whose JSON numbers are `null`. Dynamic inputs have `null` for both value and bits. When a direct bitcast establishes the source, `material_inputs` gives the `operand` (`coordinate` with zero-based `component`, or `lod`), `word_byte_offset`, `extract_bit` and `bitcast_bit`. For example, the generated dynamic case takes X, the texture index, the sampler index and the mip from bytes 16, 20, 24 and 28 respectively. None of those word values is inferred.
+`coordinates` includes only active components, including an array slice. `offsets` contains signed spatial offsets or an empty list when absent. `coordinate_bits` preserves binary32 literals. Only `sampleLevel` reports `lod` and `lod_bits` for an explicit mip. For `sample`, the last operand can place a lower bound on the implicit mip. The selected mip remains unknown.
+
+| Encoded `sample` operand | `clamp_present` | `clamp` | `clamp_bits` |
+|---|---|---|---|
+| Unused (`undef`) | `false` | `null` | `null` |
+| Literal positive zero | `true` | `0` | `0` |
+| Literal 1.5 | `true` | `1.5` | `1069547520` |
+| Nonfinite literal | `true` | `null` | Raw binary32 bits |
+| Dynamic | `true` | `null` | `null` |
+
+For each float, nonfinite literals retain their bits and dynamic values have `null` for both value and bits. When a direct bitcast establishes the source, `material_inputs` gives the `operand` (`coordinate` with zero-based `component`, `lod` or `clamp`), `word_byte_offset`, `extract_bit` and `bitcast_bit`. In the generated dynamic examples, X, the texture index and the sampler index come from bytes 16, 20 and 24. Byte 28 supplies the clamp for `sample` or the explicit mip for `sampleLevel`. None of those word values is inferred.
 
 The [static reader](../research/SF6_DXIL.md) accepts a subset of PS 6.6. An empty list means no recognized chain. It cannot prove a resource is unused. A missing selection, an unsupported program or invalid framing fails the trace. Omit the option for declaration-only inspection.
 

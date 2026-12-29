@@ -113,6 +113,40 @@ def shaders():
                                     "return images[r.y].SampleLevel(state,float2(0,0),0);",
                                     header=arena + "\n" + images)
 
+    # Sample and SampleLevel have distinct opcodes. Only Sample permits
+    # an unused last argument. Explicit zero and undef must stay distinct.
+    yield "implicit_direct", ps(row, "return images[r.y].Sample(s,float2(0,0));", header=header)
+    yield "implicit_zero", ps(row, "return images[r.y].Sample(s,float2(0,0),int2(0,0),0);", header=header)
+    yield "implicit_redirect", ps(next_row,
+                                  "return images[NonUniformResourceIndex(r.x)].Sample("
+                                  "s,float2(-0.25,0.5),int2(-8,7),1.5);",
+                                  header=header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    yield "implicit_dynamic", ps(row, "return images[r.y].Sample(samplers[NonUniformResourceIndex(r.z)],"
+                                 "float2(asfloat(r.x),0.5),int2(-1,2),asfloat(r.w));",
+                                 header="\n".join((arena, images, samplers)))
+    yield "implicit_pair", ps(row, "return images[r.y].Sample(a,float2(0,0)) +",
+                              "       other.Sample(s,float2(0,0)) +",
+                              "       images[r.y].SampleLevel(b,float2(0,0),3) +",
+                              "       images[r.y].Sample(b,float2(1,0),int2(1,-2),2);",
+                              header=header + "\nTexture2D<float4> other : register(t16);\n"
+                              "SamplerState a : register(s2);\nSamplerState b : register(s2, space4);")
+    yield "implicit_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                              f"return asfloat(x) + {fetch} + image.Sample(samplers[2],float2(0,0));",
+                              header=arena + "\n" + samplers)
+    yield "implicit_cube", ps(row, "return images[r.y].Sample(s,float3(0,1,0));",
+                              header=header.replace("Texture2D", "TextureCube"))
+    yield "implicit_linear", ps(row, "return images[r.y].Sample(s,0.25,4,0.5) +",
+                                "       slices[r.y].Sample(s,float2(0.5,2),-1);",
+                                header=header.replace("Texture2D", "Texture1D") +
+                                "\nTexture1DArray<float4> slices[4] : register(t16);")
+    yield "implicit_spatial", ps(row, "return images[r.y].Sample(s,float3(0,1,2),int2(2,3)) +",
+                                 "       volume[r.y].Sample(s,float3(1,2,3),int3(3,2,1),2);",
+                                 header=header.replace("Texture2D", "Texture2DArray") +
+                                 "\nTexture3D<float4> volume[8] : register(t16);")
+    yield "implicit_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
+                                      "return images[r.y].Sample(state,float2(0,0));",
+                                      header=arena + "\n" + images)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -147,6 +147,41 @@ def shaders():
                                       "return images[r.y].Sample(state,float2(0,0));",
                                       header=arena + "\n" + images)
 
+    # SampleBias has two trailing floats. The bias is mandatory, even
+    # when zero. Only the optional minimum LOD clamp may be omitted.
+    yield "bias_direct", ps(row, "return images[r.y].SampleBias(s,float2(0,0),-0.75);", header=header)
+    yield "bias_redirect", ps(next_row,
+                              "return images[NonUniformResourceIndex(r.x)].SampleBias("
+                              "s,float2(-0.25,0.5),-0.5,int2(-8,7),32);",
+                              header=header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    yield "bias_dynamic", ps(row, "return images[r.y].SampleBias(samplers[NonUniformResourceIndex(r.z)],"
+                             "float2(asfloat(r.x),0.5),asfloat(r.x),int2(-1,2),asfloat(r.w));",
+                             header="\n".join((arena, images, samplers)))
+    yield "bias_pair", ps(row, "return images[r.y].SampleBias(a,float2(0,0),0,int2(0,0),0) +",
+                          "       other.SampleBias(s,float2(0,0),1) +",
+                          "       images[r.y].Sample(b,float2(0,0)) +",
+                          "       images[r.y].SampleLevel(a,float2(0,0),2) +",
+                          "       images[r.y].SampleBias(b,float2(1,0),3);",
+                          header=header + "\nTexture2D<float4> other : register(t16);\n"
+                          "SamplerState a : register(s2);\nSamplerState b : register(s2, space4);")
+    # DXC limits the source bias of 16 to 15.99 in the emitted instruction.
+    yield "bias_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                          f"return asfloat(x) + {fetch} + image.SampleBias(samplers[2],float2(0,0),16);",
+                          header=arena + "\n" + samplers)
+    yield "bias_shapes", ps(row, "return ramp[r.y].SampleBias(s,0.25,-16,4,0.5) +",
+                            "       lines[r.y].SampleBias(s,float2(0.5,2),1,-1) +",
+                            "       slices[r.y].SampleBias(s,float3(0,1,2),2,int2(2,3)) +",
+                            "       volumes[r.y].SampleBias(s,float3(1,2,3),3,int3(3,2,1),2) +",
+                            "       cubes[r.y].SampleBias(s,float3(0,1,0),-0.5);",
+                            header="\n".join((arena, sampler, "Texture1D<float4> ramp[4] : register(t1);",
+                                              "Texture1DArray<float4> lines[4] : register(t5);",
+                                              "Texture2DArray<float4> slices[4] : register(t9);",
+                                              "Texture3D<float4> volumes[4] : register(t13);",
+                                              "TextureCube<float4> cubes[4] : register(t17);")))
+    yield "bias_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
+                                  "return images[r.y].SampleBias(state,float2(0,0),-1);",
+                                  header=arena + "\n" + images)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

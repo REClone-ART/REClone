@@ -44,6 +44,8 @@ The [explicit mip study](SF6_DXIL.md#explicit-mip-sampling) uses the same DXC pi
 
 The [implicit mip study](SF6_DXIL.md#implicit-mip-sampling) compares the same DXC revision's instruction definitions, lowering, documentation and validator against ten more generated programs. The pinned MIT REasy reader identifies the sampling family. The exact distinction between an unused clamp and a literal zero comes from DXC and its output. Neither source establishes which mip a game uses.
 
+The [biased sampling study](SF6_DXIL.md#biased-sampling) checks opcode 61, the two trailing float operands and the immediate bias limits at the same DXC revision. Seven additional generated programs exercise the native reader. Compiler and validator probes distinguish the emitted bias from an HLSL literal outside the allowed interval. The study adds no upstream code or game assets.
+
 ## SF6 member declarations
 
 The [MMTR study](MMTR_MEMBER_INSPECTION.md) extends the same SF6 source group in [layout_sources.json](layout_sources.json). It records the program reader, writer, hash bytes, cache extents and descriptor comparison. The [REasy notice](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/LICENSE.txt) and [Workbench notice](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/LICENSE) are MIT. Workbench and the [REasy fork](https://github.com/kagenocookie/REasy/blob/d146091c39879384d37e688f0e0259252b31ae90/file_handlers/mmtr/material_family.py#L63-L85) share upstream work. Keep ancestry visible when counting independent evidence.

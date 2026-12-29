@@ -168,18 +168,51 @@ def shaders():
     yield "bias_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
                           f"return asfloat(x) + {fetch} + image.SampleBias(samplers[2],float2(0,0),16);",
                           header=arena + "\n" + samplers)
+    shapes = "\n".join((arena, sampler, "Texture1D<float4> ramp[4] : register(t1);",
+                        "Texture1DArray<float4> lines[4] : register(t5);",
+                        "Texture2DArray<float4> slices[4] : register(t9);",
+                        "Texture3D<float4> volumes[4] : register(t13);",
+                        "TextureCube<float4> cubes[4] : register(t17);"))
     yield "bias_shapes", ps(row, "return ramp[r.y].SampleBias(s,0.25,-16,4,0.5) +",
                             "       lines[r.y].SampleBias(s,float2(0.5,2),1,-1) +",
                             "       slices[r.y].SampleBias(s,float3(0,1,2),2,int2(2,3)) +",
                             "       volumes[r.y].SampleBias(s,float3(1,2,3),3,int3(3,2,1),2) +",
-                            "       cubes[r.y].SampleBias(s,float3(0,1,0),-0.5);",
-                            header="\n".join((arena, sampler, "Texture1D<float4> ramp[4] : register(t1);",
-                                              "Texture1DArray<float4> lines[4] : register(t5);",
-                                              "Texture2DArray<float4> slices[4] : register(t9);",
-                                              "Texture3D<float4> volumes[4] : register(t13);",
-                                              "TextureCube<float4> cubes[4] : register(t17);")))
+                            "       cubes[r.y].SampleBias(s,float3(0,1,0),-0.5);", header=shapes)
     yield "bias_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
                                   "return images[r.y].SampleBias(state,float2(0,0),-1);",
+                                  header=arena + "\n" + images)
+
+    # SampleGrad has separate X and Y gradient vectors. A slice contributes
+    # a coordinate only. A cube has three gradient components and no offsets.
+    gradients = "float2(0.25,-0.5),float2(0.75,1)"
+    yield "grad_direct", ps(row, f"return images[r.y].SampleGrad(s,float2(0,0),{gradients});", header=header)
+    yield "grad_redirect", ps(next_row, "return images[NonUniformResourceIndex(r.x)].SampleGrad("
+                              f"s,float2(-0.25,0.5),{gradients},int2(-8,7),1.5);",
+                              header=header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    yield "grad_dynamic", ps(row, "float x = asfloat(r.x), w = asfloat(r.w);",
+                             "return images[r.y].SampleGrad(samplers[NonUniformResourceIndex(r.z)],"
+                             "float2(x,0.5),float2(x,w),float2(w,x+1),int2(-1,2),x);",
+                             header="\n".join((arena, images, samplers)))
+    yield "grad_pair", ps(row, f"return images[r.y].SampleGrad(a,float2(0,0),{gradients},int2(0,0),0) +",
+                          f"       other.SampleGrad(s,float2(0,0),{gradients}) +",
+                          "       images[r.y].Sample(b,float2(0,0)) +",
+                          "       images[r.y].SampleBias(b,float2(0,0),-1) +",
+                          "       images[r.y].SampleLevel(a,float2(0,0),2) +",
+                          "       images[r.y].SampleGrad(b,float2(1,0),float2(0,0),float2(0,0));",
+                          header=header + "\nTexture2D<float4> other : register(t16);\n"
+                          "SamplerState a : register(s2);\nSamplerState b : register(s2, space4);")
+    yield "grad_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                          f"return asfloat(x) + {fetch} + image.SampleGrad(samplers[2],float2(0,0),{gradients});",
+                          header=arena + "\n" + samplers)
+    yield "grad_shapes", ps(row, "return ramp[r.y].SampleGrad(s,0.25,1,-2,4,0.5) +",
+                            "       lines[r.y].SampleGrad(s,float2(0.5,2),3,4,-1) +",
+                            f"       slices[r.y].SampleGrad(s,float3(0,1,2),{gradients},int2(2,3)) +",
+                            "       volumes[r.y].SampleGrad(s,float3(1,2,3),float3(1,2,3),float3(4,5,6),"
+                            "int3(3,2,1),2) +",
+                            "       cubes[r.y].SampleGrad(s,float3(0,1,0),float3(-1,0,1),float3(0,-2,3));",
+                            header=shapes)
+    yield "grad_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
+                                  f"return images[r.y].SampleGrad(state,float2(0,0),{gradients});",
                                   header=arena + "\n" + images)
 
 

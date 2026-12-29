@@ -32,9 +32,9 @@ struct Sf6SamplerBinding
 
 struct Sf6SampleInput
 {
-    enum class Operand { Coordinate, Lod, Bias, Clamp };
+    enum class Operand { Coordinate, Lod, Bias, Clamp, Ddx, Ddy };
     // A direct i32 -> f32 reinterpretation of a proven material word.
-    // Only coordinate inputs have a zero-based component index.
+    // Zero-based component of the coordinate, ddx or ddy vector, if applicable.
     std::optional<std::uint32_t> coordinate;
     std::uint32_t word_byte_offset;
     std::size_t extract_bit, bitcast_bit;
@@ -63,15 +63,18 @@ struct Sf6Sample
     std::vector<Sf6SampleInput> material_inputs{};
     // Only Kind::SampleBias has a bias. Empty for a dynamic bias.
     std::optional<std::uint32_t> bias_bits{};
+    // Only Kind::SampleGrad has gradients. Both vectors contain the active
+    // spatial components in order, with an empty optional for each dynamic value.
+    std::vector<std::optional<std::uint32_t>> ddx_bits{}, ddy_bits{};
 };
 
 struct Sf6Operation
 {
-    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias };
+    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias, SampleGrad };
     Kind kind;
     std::size_t bit_offset;
     std::optional<Sf6SampleLevel> sample_level{};
-    // Implicit sampling with or without a bias shares the same sampler and clamp.
+    // Sample, SampleBias and SampleGrad share the sampler and optional clamp.
     std::optional<Sf6Sample> sample{};
 };
 

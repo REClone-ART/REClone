@@ -252,17 +252,20 @@ using Index = std::map<std::size_t, std::size_t>;
 // Resolve the second operand by its own SSA identity. The sampler may have
 // been created before the material was loaded and can share tN's number.
 std::optional<Sf6SamplerBinding> sampler_binding(const PixelShader& shader, const Value& annotation,
-                                                 const Index& words, const Sf6DxilTrace& trace)
+                                                 SamplerMode mode, const Index& words, const Sf6DxilTrace& trace)
 {
     if (annotation.op != Op::Annotate) return {};
     const auto& create = shader.values[annotation.args[0]];
     const auto* sampler = bound_range(shader, create, 3, shader.samplers);
-    if (!sampler || !sampler->ordinary) return {};
+    if (!sampler || sampler->mode != mode) return {};
     const auto non_uniform = shader.integer(create.args[2]);
     const auto properties = annotation.args[1];
-    if (!non_uniform || shader.field(properties, 0) != 14 || shader.field(properties, 1) != 0) return {};
+    // DXIL sampler kind 14 uses bit 15 for comparison. Check both words
+    // independently of the declared sampler type and metadata mode.
+    const std::uint32_t expected = mode == SamplerMode::Comparison ? (14u | (1u << 15)) : 14u;
+    if (!non_uniform || shader.field(properties, 0) != expected || shader.field(properties, 1) != 0) return {};
     const auto base = trace.payload_offset * 8;
-    Sf6SamplerBinding result{base + create.bit_offset, base + annotation.bit_offset, {14, 0},
+    Sf6SamplerBinding result{base + create.bit_offset, base + annotation.bit_offset, {expected, 0},
                              sampler->space, sampler->lower, sampler->upper(), *non_uniform != 0};
     if (const auto reg = shader.integer(create.args[1]))
     {
@@ -291,22 +294,25 @@ std::optional<std::uint32_t> float_bits(const Value& value)
 
 bool is_sampling(Op op)
 {
-    return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel || op == Op::SampleGrad;
+    return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel ||
+           op == Op::SampleGrad || op == Op::SampleCmp;
 }
 
 std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
                                              const Value& call, const Index& words, const Sf6DxilTrace& trace)
 {
     // The checked signatures share texture, sampler, coordinates and offsets.
-    // SampleBias and SampleGrad insert their operands before the optional clamp.
     if ((texture.properties[1] & 0xff) != 9) return {};
+    const bool comparison = call.op == Op::SampleCmp;
+    if (comparison && texture.srv_type == 3) return {}; // No Texture3D comparison sampling.
     const auto shape = texture_shape(texture.srv_type);
     const auto& args = call.args;
     const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : shape.spatial_offsets;
     const auto& last = shader.values[args.back()];
     const bool present = last.op != Op::Undefined;
     if (call.op == Op::SampleLevel && !present) return {};
-    const auto sampler = sampler_binding(shader, shader.values[args[1]], words, trace);
+    const auto mode = comparison ? SamplerMode::Comparison : SamplerMode::Ordinary;
+    const auto sampler = sampler_binding(shader, shader.values[args[1]], mode, words, trace);
     if (!sampler) return {};
     using Components = std::vector<std::optional<std::uint32_t>>;
     Components coordinate_bits, ddx_bits, ddy_bits;
@@ -336,9 +342,22 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         return true;
     };
     if (!read_vector(Operand::Coordinate, 2, 4, shape.coordinates, coordinate_bits)) return {};
-    std::optional<std::uint32_t> bias_bits;
-    if (call.op == Op::SampleBias)
+    using Kind = Sf6Operation::Kind;
+    auto kind = Kind::Sample;
+    std::optional<std::uint32_t> bias_bits, compare_value_bits;
+    if (comparison)
     {
+        // SampleCmp and SampleBias have identical argument types. The
+        // comparison value has no bias interval and precedes the clamp.
+        const auto& value = shader.values[args[9]];
+        if (value.op == Op::Undefined) return {};
+        kind = Kind::SampleCmp;
+        compare_value_bits = float_bits(value);
+        record_input(value, Operand::CompareValue);
+    }
+    else if (call.op == Op::SampleBias)
+    {
+        kind = Kind::SampleBias;
         const auto& bias = shader.values[args[9]];
         if (bias.op == Op::Undefined) return {};
         bias_bits = float_bits(bias);
@@ -353,6 +372,7 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
     }
     else if (call.op == Op::SampleGrad)
     {
+        kind = Kind::SampleGrad;
         // The opcode is already removed. Each axis occupies three slots,
         // including undef padding, followed by the clamp in args[15].
         if (!read_vector(Operand::Ddx, 9, 3, shape.gradient_components, ddx_bits) ||
@@ -372,18 +392,15 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         texel_offsets.push_back(*offset);
     }
 
-    using Kind = Sf6Operation::Kind;
     const auto bit = trace.payload_offset * 8 + call.bit_offset;
     if (call.op == Op::SampleLevel)
         return Sf6Operation{Kind::SampleLevel, bit,
                             Sf6SampleLevel{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
                                            float_bits(last), std::move(inputs)}};
-    const auto kind = call.op == Op::SampleBias ? Kind::SampleBias :
-                      call.op == Op::SampleGrad ? Kind::SampleGrad : Kind::Sample;
     return Sf6Operation{kind, bit, {},
                         Sf6Sample{*sampler, std::move(coordinate_bits), std::move(texel_offsets),
                                   present, float_bits(last), std::move(inputs), bias_bits,
-                                  std::move(ddx_bits), std::move(ddy_bits)}};
+                                  std::move(ddx_bits), std::move(ddy_bits), compare_value_bits}};
 }
 
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)

@@ -126,6 +126,7 @@ const char* operand_name(render::Sf6SampleInput::Operand operand)
     case Operand::Clamp: return "clamp";
     case Operand::Ddx: return "ddx";
     case Operand::Ddy: return "ddy";
+    case Operand::CompareValue: return "compare_value";
     }
     throw std::logic_error("Invalid SF6 sampling operand.");
 }
@@ -187,6 +188,7 @@ Json operation(const render::Sf6Operation& op)
     case Kind::Sample:
     case Kind::SampleBias:
     case Kind::SampleGrad:
+    case Kind::SampleCmp:
     {
         const auto& sample = op.sample.value();
         sample_arguments(item, sample);
@@ -195,6 +197,12 @@ Json operation(const render::Sf6Operation& op)
             item["kind"] = "sampleGrad";
             float_vector(item, "ddx", "ddx_bits", sample.ddx_bits);
             float_vector(item, "ddy", "ddy_bits", sample.ddy_bits);
+        }
+        else if (op.kind == Kind::SampleCmp)
+        {
+            item["kind"] = "sampleCmp";
+            item["compare_value"] = float_value(sample.compare_value_bits);
+            item["compare_value_bits"] = sample.compare_value_bits ? Json(*sample.compare_value_bits) : Json(nullptr);
         }
         else if (op.kind == Kind::SampleBias)
         {

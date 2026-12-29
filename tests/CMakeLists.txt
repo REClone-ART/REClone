@@ -321,6 +321,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_sf6_sample_grad_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/sf6_sample_grad.py"
                 "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_sf6_sample_cmp_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/sf6_sample_cmp.py"
+                "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf_packed_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf_packed.py"
                 "$<TARGET_FILE:reclone_cli>")
@@ -362,7 +365,7 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         reclone_mdf31_reasy_cli_tests reclone_mmtrs_cli_tests reclone_sf6_mmtr_cli_tests
         reclone_sf6_direct_cli_tests reclone_sf6_dxil_cli_tests reclone_sf6_bound_arrays_cli_tests
         reclone_sf6_sample_level_cli_tests reclone_sf6_sample_cli_tests reclone_sf6_sample_bias_cli_tests
-        reclone_sf6_sample_grad_cli_tests reclone_mdf_packed_cli_tests
+        reclone_sf6_sample_grad_cli_tests reclone_sf6_sample_cmp_cli_tests reclone_mdf_packed_cli_tests
         PROPERTIES TIMEOUT 120)
 endif()
 

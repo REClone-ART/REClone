@@ -43,6 +43,7 @@ Tag structure(std::string_view name, const std::vector<Type>& types, const Type&
     if (name == "dx.types.ResRet.f32") return match(RetF, {F32, F32, F32, F32, I32});
     if (name == "dx.types.Dimensions") return match(Dimensions, {I32, I32, I32, I32});
     if (name == "struct.SamplerState") return match(SamplerState, {I32});
+    if (name == "struct.SamplerComparisonState") return match(SamplerComparisonState, {I32});
     return Struct;
 }
 

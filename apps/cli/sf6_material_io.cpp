@@ -115,7 +115,20 @@ Json float_value(std::optional<std::uint32_t> bits)
     return value;
 }
 
-void sample_arguments(Json& item, const auto& sample, const char* final_operand)
+const char* operand_name(render::Sf6SampleInput::Operand operand)
+{
+    using Operand = render::Sf6SampleInput::Operand;
+    switch (operand)
+    {
+    case Operand::Coordinate: return "coordinate";
+    case Operand::Lod: return "lod";
+    case Operand::Bias: return "bias";
+    case Operand::Clamp: return "clamp";
+    }
+    throw std::logic_error("Invalid SF6 sampling operand.");
+}
+
+void sample_arguments(Json& item, const auto& sample)
 {
     const auto& s = sample.sampler;
     Json sampler = {{"create_bit", s.create_bit}, {"annotation_bit", s.annotation_bit},
@@ -138,7 +151,7 @@ void sample_arguments(Json& item, const auto& sample, const char* final_operand)
     item["offsets"] = sample.offsets;
     for (const auto& input : sample.material_inputs)
     {
-        Json source = {{"operand", input.coordinate ? "coordinate" : final_operand},
+        Json source = {{"operand", operand_name(input.operand)},
                        {"word_byte_offset", input.word_byte_offset}, {"extract_bit", input.extract_bit},
                        {"bitcast_bit", input.bitcast_bit}};
         if (input.coordinate) source["component"] = *input.coordinate;
@@ -159,16 +172,22 @@ Json operation(const render::Sf6Operation& op)
     {
         const auto& sample = op.sample_level.value();
         item["kind"] = "sampleLevel";
-        sample_arguments(item, sample, "lod");
+        sample_arguments(item, sample);
         item["lod"] = float_value(sample.lod_bits);
         item["lod_bits"] = sample.lod_bits ? Json(*sample.lod_bits) : Json(nullptr);
         break;
     }
     case Kind::Sample:
+    case Kind::SampleBias:
     {
         const auto& sample = op.sample.value();
-        item["kind"] = "sample";
-        sample_arguments(item, sample, "clamp");
+        item["kind"] = op.kind == Kind::SampleBias ? "sampleBias" : "sample";
+        sample_arguments(item, sample);
+        if (op.kind == Kind::SampleBias)
+        {
+            item["bias"] = float_value(sample.bias_bits);
+            item["bias_bits"] = sample.bias_bits ? Json(*sample.bias_bits) : Json(nullptr);
+        }
         item["clamp_present"] = sample.clamp_present;
         item["clamp"] = float_value(sample.clamp_bits);
         item["clamp_bits"] = sample.clamp_bits ? Json(*sample.clamp_bits) : Json(nullptr);

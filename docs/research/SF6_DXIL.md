@@ -9,7 +9,7 @@
 3. For an aligned material base, follow the logical shift right by four and optional constant row displacement. Require the exact arena binding and a read-only structured annotation with first word 12, 524 or 780 and second word 16. Check the masked four-byte load and extracted lane. The material-relative byte offset is `16 * displacement + element_offset + 4 * lane`.
 4. Look up this offset in the selected comparison. At 20 parameter bytes, a texture followed by one GPBF word occupies 20 and 24 directly, or 32 and 36 in a level redirecting both. Redirecting just the GPBF moves its word to 32. The optional descriptor index addresses the comparison list, whose entries retain original MDF ordinals. Shared names and baked words do not imply a slot.
 5. Follow the extracted value unchanged into a resource heap handle or through the [bound array rule](#finite-srv-arrays). Preserve both annotation words. DXIL texture kinds 1, 2, 4, 5, 6 and 7 project to MMTR types 1 through 6 respectively for one to four 32-bit integer or float components. The raw read-only pair `(11, 0)` projects to 128. Compare slot class and any known declared type separately from the declaration's name match. A mismatch stays visible.
-6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions`, [`sample`](#implicit-mip-sampling) and [`sampleLevel`](#explicit-mip-sampling) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
+6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions`, [`sample`](#implicit-mip-sampling), [`sampleBias`](#biased-sampling) and [`sampleLevel`](#explicit-mip-sampling) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
 
 ## Finite SRV arrays
 
@@ -52,6 +52,26 @@ The [DXIL documentation][clampdefault] gives 0.0 as the default clamp. DXC's [Se
 
 In `implicit_redirect`, the word at byte 32 indexes a texture array in space 3. The call uses offsets `[-8, 7]`, sampler `s2` in space 4 and clamp 1.5. For the same program in three family levels, that byte corresponds to a texture, a GPBF word or no descriptor. Retain the operation in all three traces and report the slot match separately. In `implicit_pair` the same texture is sampled with and without a clamp and with an explicit LOD. Preserve instruction order and each call's sampler. Exclude the unrelated fixed texture. C++ consumers should rebuild for the appended `Sf6Operation::sample` field and handle `Kind::Sample` separately.
 
+## Biased sampling
+
+The [`dx.op.sampleBias.f32` signature][biassig] has twelve arguments. Check [opcode 61][samplecodes] and the exact function type before following the same annotated texture, independent sampler, coordinates and offsets as `sample`. The last two [argument positions][biasargs] have different roles.
+
+| Operation | Argument 10 | Argument 11 |
+|---|---|---|
+| `sample` (60) | Optional minimum LOD clamp | Absent |
+| `sampleBias` (61) | Required bias to the implicit mip | Optional minimum LOD clamp |
+| `sampleLevel` (62) | Required explicit LOD | Absent |
+
+DXC [emits the bias before the clamp][biaslower]. The opcode occupies position zero in this table. REClone removes it when checking the call, so the two floats occupy indices 9 and 10 internally. A literal zero bias still identifies a biased sample. An omitted clamp remains `undef`. No value here gives the actual derivative or selected mip.
+
+Use the [binary32 limits][biaslimits] −16.0 (`0xc1800000`) and 15.99 (`0x417fd70a`), inclusive. DXC [limits immediate HLSL biases][biasliteral] before emission. In `bias_heap`, the source specifies 16 and the trace preserves `0x417fd70a`. The reader never adjusts an encoded literal. It omits the operation for an undefined bias or a literal outside the finite interval, retaining the handle and other calls. A dynamic bias has unknown value and bits. The interval applies only to bias. In `bias_redirect`, bias −0.5 and clamp 32 survive all three descriptor comparisons at byte 32.
+
+This attribution rule is deliberately stricter than [DXC validation][biasvalid]. At the pinned revision, DXV accepted a NaN bias and an uninitialized local lowered to `undef`. The compiler rejected `asfloat` constants one binary32 step past either endpoint. These are compiler observations, independent of which calls REClone attributes to a texture.
+
+The [generated tests](../../tests/cli/sf6_sample_bias.py) exercise all six supported shapes, sampler selection, mixed call order and both suffixes. When one material bitcast supplies several arguments, `material_inputs` reports each role in argument order. In `bias_dynamic` the coordinate and bias share byte 16, while the clamp uses byte 28. Arithmetic does not establish a direct source. See the [JSON fields](../development/CLI.md#trace-sf6-indirect-material-reads).
+
+C++ callers should rebuild and update structured bindings of `Sf6Sample` and `Sf6SampleInput`. Both implicit operations use `Sf6Operation::sample`. Only `Kind::SampleBias` has a bias operand, whose `bias_bits` is empty for a dynamic value. `Sf6SampleInput::operand` distinguishes coordinates, LOD, bias and clamp.
+
 ## Evidence and disagreements
 
 The [SF6 profile][sf6] and [default prefix][prefix] inform the selected path. [REasy's allocation][allocation] distinguishes direct and redirected placement. Its [input recognition][input], [element addressing][element], [lane extraction][lane] and [property decoder][properties] cover more patterns than this reader. The [buffer search][buffer] can recognize an annotation without proving a load. [MMTR-Workbench][workbench] can count a word read and has incomplete redirected handling. The tools share ancestry. This review keeps their observations separate and leaves game behavior unverified.
@@ -66,6 +86,7 @@ The container and bitcode references are pinned to [DirectXShaderCompiler v1.10.
 | [Consumers](../../src/render/sf6_dxil.cpp) | [Texture loads][texture] and [raw buffer loads][raw] |
 | Bound arrays | [Binding fields][binding], [count sentinel][upper], [absolute index and flag][lowering], [range and sample checks][intervals] and [size queries][size] |
 | Implicit mip | [Opcode][samplecodes], [operands][implicitargs], [unused clamp][setclamp] and [derivative check][derivative] |
+| Biased sampling | [Typed operation][biastype], [argument order][biasargs], [lowering][biaslower] and [immediate limits][biaslimits] |
 | Explicit mip | [Signature][samplelevel], [sampler fields][samplerfields], [resource classes and component checks][sampleclasses] and [LOD lowering][lodlower] |
 
 [REasy's lookup][lookup] compares the class, space and lower register. Its [texture path][reasytex] handles zero additions. The [Workbench example][wbtex] uses an unbounded range and another material source. Neither establishes the nonzero-base rule above. That rule follows the pinned compiler and generated controls.
@@ -76,15 +97,15 @@ The 32 MiB MMTR limit still applies. Require a DXBC 1.0 directory with at most 6
 
 Local budgets include nesting depth 8, 1,024 blocks, 1,024 abbreviation definitions, 65,536 records, 1,048,576 operands and 4,096 types. Pixel inputs are bounded by 128 elements and 32 four-column registers. At most 1,024 SRVs and 1,024 sampler entries are inspected. Invalid framing and unsupported module forms fail the request. Missing evidence for a sample leaves the verified texture handle and its other operations intact.
 
-Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, heap and comparison samplers, cube arrays, half and normalized sampling, other sampling operations, active permutation choice, execution, editing and retail validation remain open.
+Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, heap and comparison samplers, cube arrays, half and normalized sampling, `SampleGrad`, comparison and gather operations, active permutation choice, execution, editing and retail validation remain open.
 
 ## Reproduce the generated controls
 
-The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 48 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
+The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 55 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
 
 ```sh
 python tests/fixtures/sf6_dxil/generate.py PATH_TO_DXC PATH_TO_DXV
-ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sample_level|sample)_'
+ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sample_level|sample|sample_bias)_'
 ```
 
 [sf6]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L320
@@ -141,3 +162,10 @@ ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bo
 [setclamp]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3313-L3321
 [derivative]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilValidation/DxilValidation.cpp#L2435-L2444
 [reasycalls]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/native/fastdxiltext.cpp#L1398-L1405
+[biassig]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/docs/DXIL.rst#L1430-L1450
+[biastype]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L5040-L5054
+[biasargs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L2570-L2623
+[biaslimits]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilConstants.h#L163-L164
+[biasliteral]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3293-L3304
+[biaslower]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3591-L3604
+[biasvalid]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilValidation/DxilValidation.cpp#L2475-L2496

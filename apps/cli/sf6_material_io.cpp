@@ -105,6 +105,21 @@ std::string_view evidence(render::Sf6Match match)
     throw std::logic_error("Invalid SF6 comparison result.");
 }
 
+Json resource_handle(const render::Sf6ResourceHandle& handle)
+{
+    Json item = {{"create_bit", handle.create_bit}, {"annotation_bit", handle.annotation_bit},
+                 {"properties", handle.properties}, {"srv_type", handle.srv_type},
+                 {"matches_slot", handle.matches_slot}, {"operations", Json::array()}};
+    for (const auto& op : handle.operations)
+    {
+        using Kind = render::Sf6Operation::Kind;
+        const auto kind = op.kind == Kind::GetDimensions ? "getDimensions" :
+                          op.kind == Kind::TextureLoad ? "textureLoad" : "rawBufferLoad";
+        item["operations"].push_back({{"kind", kind}, {"bit_offset", op.bit_offset}});
+    }
+    return item;
+}
+
 Json pixel_shader(const InspectedMaster& master, const render::Sf6Comparison& report, TraceSelection selection)
 {
     const auto& targets = master.document.targets;
@@ -123,19 +138,17 @@ Json pixel_shader(const InspectedMaster& master, const render::Sf6Comparison& re
         Json read = {{"byte_offset", word.byte_offset}, {"lane", word.lane}, {"load_bit", word.load_bit},
                      {"extract_bit", word.extract_bit}, {"handles", Json::array()}};
         if (word.descriptor) read["descriptor"] = *word.descriptor;
-        for (const auto& handle : word.handles)
+        for (const auto& handle : word.handles) read["handles"].push_back(resource_handle(handle));
+        for (const auto& array : word.bound_arrays)
         {
-            Json item = {{"create_bit", handle.create_bit}, {"annotation_bit", handle.annotation_bit},
-                         {"properties", handle.properties}, {"srv_type", handle.srv_type},
-                         {"matches_slot", handle.matches_slot}, {"operations", Json::array()}};
-            for (const auto& op : handle.operations)
-            {
-                using Kind = render::Sf6Operation::Kind;
-                const auto kind = op.kind == Kind::GetDimensions ? "getDimensions" :
-                                  op.kind == Kind::TextureLoad ? "textureLoad" : "rawBufferLoad";
-                item["operations"].push_back({{"kind", kind}, {"bit_offset", op.bit_offset}});
-            }
-            read["handles"].push_back(std::move(item));
+            auto item = resource_handle(array.handle);
+            item["space"] = array.space;
+            item["lower"] = array.lower;
+            item["upper"] = array.upper;
+            item["non_uniform"] = array.non_uniform;
+            item["element"] = nullptr;
+            if (array.index_add_bit) item["index_add_bit"] = *array.index_add_bit;
+            read["bound_arrays"].push_back(std::move(item));
         }
         data["word_reads"].push_back(std::move(read));
     }

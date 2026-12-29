@@ -1,5 +1,6 @@
 #include "dxil_reader.hpp"
 
+#include <algorithm>
 #include <array>
 #include <map>
 #include <set>
@@ -162,11 +163,81 @@ private:
         }
     }
 
+    // Only track layouts that fit a four-word material row. Zero means
+    // unknown. Type references point backwards, so even nested records
+    // with shared field types need just one pass and no recursive expansion.
+    std::vector<std::uint8_t> material_widths() const
+    {
+        std::vector<std::uint8_t> widths;
+        widths.reserve(type_table.size());
+        for (const auto& type : type_table)
+        {
+            std::uint64_t words = 0;
+            if (type.tag == Tag::I32 || type.tag == Tag::F32) words = 1;
+            else if (type.tag == Tag::Array || type.tag == Tag::Vector)
+            {
+                const auto element = type.parts.front();
+                const auto scalar = type_table[element].tag;
+                if (type.tag == Tag::Array || scalar == Tag::I32 || scalar == Tag::F32)
+                    words = type.count * widths[element];
+            }
+            else if (type.tag == Tag::Struct && type.parts.size() <= 4)
+            {
+                for (auto id : type.parts)
+                {
+                    if (!widths[id]) { words = 0; break; }
+                    words += widths[id];
+                }
+            }
+            widths.push_back(words <= 4 ? static_cast<std::uint8_t>(words) : 0);
+        }
+        return widths;
+    }
+
+    // Recover component width from the resource's LLVM element type. The
+    // metadata tag supplies signedness, which LLVM's i32 alone cannot encode.
+    std::optional<std::uint32_t> array_details(const Binding& srv, const Type& array,
+                                                std::uint32_t samples, Words properties) const
+    {
+        if (samples || srv.count < 2 || srv.count == UINT32_MAX ||
+            array.tag != Tag::Array || array.count != srv.count) return {};
+        const auto& resource = type_table[array.parts.front()];
+        if (resource.tag != Tag::Struct || resource.parts.empty()) return {};
+        const auto& field = type_table[resource.parts.front()];
+        if (srv.kind == 11)
+        {
+            if (!properties.empty() || resource.parts.size() != 1 || field.tag != Tag::I32) return {};
+            return 0;
+        }
+        // DXC's TextureCube wrapper contains only the return type. Other
+        // supported textures also carry a one-word mips wrapper.
+        if (srv.kind == 5)
+        {
+            if (resource.parts.size() != 1) return {};
+        }
+        else
+        {
+            if (resource.parts.size() != 2) return {};
+            const auto& mips = type_table[resource.parts[1]];
+            if (mips.tag != Tag::Struct || mips.parts.size() != 1 ||
+                type_table[mips.parts.front()].tag != Tag::I32) return {};
+        }
+        if (properties.size() != 2 || number(properties[0]) != 0) return {};
+        const auto component = number(properties[1]);
+        if (component != 4 && component != 5 && component != 9) return {};
+        const bool vector = field.tag == Tag::Vector;
+        const auto count = vector ? field.count : 1;
+        const auto scalar = vector ? type_table[field.parts.front()].tag : field.tag;
+        if (count > 4 || scalar != (component == 9 ? Tag::F32 : Tag::I32)) return {};
+        return component | (static_cast<std::uint32_t>(count) << 8);
+    }
+
     void srvs(std::uint64_t ref, PixelShader& shader) const
     {
         if (!ref) return;
         const auto entries = tuple(ref);
         check(entries.size() <= 1024, "Too many DXIL pixel SRVs.");
+        const auto widths = material_widths();
         for (const auto item : entries)
         {
             const auto f = tuple(item, 9);
@@ -174,23 +245,44 @@ private:
             check(number(f[0]) == shader.srvs.size() && type_table[variable.type].tag == Tag::Pointer &&
                   variable.op == Op::Undefined, "Invalid DXIL SRV identity.");
             Binding srv{number(f[3]), number(f[4]), number(f[5]), number(f[6]), 0, text(f[2])};
-            check(srv.count && srv.count - 1 <= UINT32_MAX - srv.lower, "Invalid DXIL SRV range.");
+            const auto& pointee = type_table[type_table[variable.type].parts.front()];
+            // UINT32_MAX is the unbounded count sentinel. It has no finite
+            // last slot and cannot supply array_details.
+            if (srv.count == UINT32_MAX)
+                check(pointee.tag == Tag::Array && !pointee.count, "Invalid unbounded DXIL SRV.");
+            else
+                check(srv.count && srv.count - 1 <= UINT32_MAX - srv.lower, "Invalid DXIL SRV range.");
             const auto samples = number(f[7]);
             check(srv.kind != 12 || !samples, "Invalid DXIL structured SRV sample count.");
-            if (f[8])
+            const auto properties = f[8] ? tuple(f[8]) : Words{};
+            if (!properties.empty())
             {
-                const auto properties = tuple(f[8]);
                 check(properties.size() <= 32 && properties.size() % 2 == 0, "Invalid DXIL SRV properties.");
                 std::set<std::uint32_t> tags;
                 for (std::size_t i = 0; i < properties.size(); i += 2)
                 {
                     const auto tag = number(properties[i]);
                     check(tags.insert(tag).second, "Duplicate DXIL SRV property.");
-                    if (tag == 1) srv.stride = number(properties[i + 1]);
+                    // A stride alongside a typed or unknown property does
+                    // not establish the structured material arena.
+                    if (tag == 1 && properties.size() == 2)
+                    {
+                        srv.stride = number(properties[i + 1]);
+                        srv.four_word_element = pointee.tag == Tag::Struct && pointee.parts.size() == 1 &&
+                                                widths[pointee.parts.front()] == 4;
+                    }
                 }
             }
+            srv.array_details = array_details(srv, pointee, samples, properties);
             shader.srvs.push_back(std::move(srv));
         }
+        // After checking the serialized IDs, index by register for op 217.
+        // Identical register numbers in different spaces are independent.
+        auto& ranges = shader.srvs;
+        std::sort(ranges.begin(), ranges.end(), [](const Binding& a, const Binding& b) { return a.key() < b.key(); });
+        for (std::size_t i = 1; i < ranges.size(); ++i)
+            check(ranges[i - 1].space != ranges[i].space || ranges[i - 1].upper() < ranges[i].lower,
+                  "Overlapping DXIL pixel SRV ranges.");
     }
 };
 } // namespace

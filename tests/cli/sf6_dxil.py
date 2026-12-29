@@ -40,7 +40,7 @@ def field(data, bit, width, before, after):
     return (word ^ ((before ^ after) << bit)).to_bytes(len(data), "little")
 
 
-class Trace(unittest.TestCase):
+class TraceCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -73,6 +73,8 @@ class Trace(unittest.TestCase):
         self.member.write_bytes(master(code, target=target, **kwargs))
         return self.run_cli("mmtr", *self.options, "--trace-ps", target, 0)["comparison"]["pixel_shader"]
 
+
+class Trace(TraceCase):
     def test_direct_and_bit_coordinates(self):
         for version in VERSIONS:
             self.member.unlink(missing_ok=True)

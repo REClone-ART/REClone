@@ -77,6 +77,42 @@ def shaders():
                            "return asfloat(x);",
                            header="\n".join((slots, record, arena.replace("uint4", "Record"), cube)))
 
+    images = "Texture2D<float4> images[9] : register(t7);"
+    sampler = "SamplerState s : register(s0);"
+    header = "\n".join((arena, images, sampler))
+    yield "sample_level", ps(row, "return images[r.y].SampleLevel(s,float2(0,0),0);", header=header)
+    yield "sample_redirect", ps(next_row,
+                                "return images[NonUniformResourceIndex(r.x)].SampleLevel("
+                                "s,float2(-0.25,0.5),1.5,int2(-8,7));",
+                                header=header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    # Two samplers have the same register in different spaces. A third
+    # sampler only participates in an unrelated, fixed texture access.
+    yield "sample_pair", ps(row, "return images[r.y].SampleLevel(a,float2(0,0),1) +",
+                            "       other.SampleLevel(s,float2(0,0),2) +",
+                            "       images[r.y].SampleLevel(b,float2(0,0),3);",
+                            header=header + "\nTexture2D<float4> other : register(t16);\n"
+                            "SamplerState a : register(s2);\nSamplerState b : register(s2, space4);")
+    samplers = "SamplerState samplers[4] : register(s4, space5);"
+    yield "sample_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                            f"return asfloat(x) + {fetch} + image.SampleLevel(samplers[2],float2(0,0),4);",
+                            header=arena + "\n" + samplers)
+    yield "sample_cube", ps(row, "return images[r.y].SampleLevel(s,float3(0,1,0),-0.5);",
+                            header=header.replace("Texture2D", "TextureCube"))
+    yield "sample_linear", ps(row, "return images[r.y].SampleLevel(s,0.25,2,4) +",
+                              "       slices[r.y].SampleLevel(s,float2(0.5,2),1,-1);",
+                              header=header.replace("Texture2D", "Texture1D") +
+                              "\nTexture1DArray<float4> slices[4] : register(t16);")
+    yield "sample_spatial", ps(row, "return images[r.y].SampleLevel(s,float3(0,1,2),0,int2(2,3)) +",
+                               "       volume[r.y].SampleLevel(s,float3(1,2,3),0,int3(3,2,1));",
+                               header=header.replace("Texture2D", "Texture2DArray") +
+                               "\nTexture3D<float4> volume[8] : register(t16);")
+    yield "sample_dynamic", ps(row, "return images[r.y].SampleLevel(samplers[NonUniformResourceIndex(r.z)],"
+                               "float2(asfloat(r.x),0.5),asfloat(r.w));",
+                               header="\n".join((arena, images, samplers)))
+    yield "sample_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
+                                    "return images[r.y].SampleLevel(state,float2(0,0),0);",
+                                    header=arena + "\n" + images)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

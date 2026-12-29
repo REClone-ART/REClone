@@ -42,6 +42,7 @@ Tag structure(std::string_view name, const std::vector<Type>& types, const Type&
     if (name == "dx.types.ResRet.i32") return match(RetI, {I32, I32, I32, I32, I32});
     if (name == "dx.types.ResRet.f32") return match(RetF, {F32, F32, F32, F32, I32});
     if (name == "dx.types.Dimensions") return match(Dimensions, {I32, I32, I32, I32});
+    if (name == "struct.SamplerState") return match(SamplerState, {I32});
     return Struct;
 }
 
@@ -186,6 +187,8 @@ void read_constants(const Block& block, std::span<const Type> types, PixelShader
         }
         case 6:
             check(a.size() == 1 && a[0] <= UINT32_MAX && type.tag == Tag::F32, "Invalid DXIL float.");
+            v.op = Op::Float;
+            v.number = a[0]; // Preserve the binary32 encoding, including signed zero.
             break;
         case 7:
             check((type.tag == Tag::Bind || type.tag == Tag::Properties) && a.size() == type.parts.size(),

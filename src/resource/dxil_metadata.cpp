@@ -72,7 +72,12 @@ public:
         check(value_id(point[0]) == entry && text(point[1]) == name, "Mismatched DXIL entry point.");
         check(point[3] == lookup("dx.resources"), "Inconsistent DXIL resource tables.");
         if (point[2]) inputs(tuple(point[2], 3)[0], shader);
-        if (point[3]) srvs(tuple(point[3], 4)[0], shader);
+        if (point[3])
+        {
+            const auto resources = tuple(point[3], 4);
+            srvs(resources[0], shader);
+            samplers(resources[3], shader);
+        }
     }
 
 private:
@@ -232,6 +237,49 @@ private:
         return component | (static_cast<std::uint32_t>(count) << 8);
     }
 
+    // SRV and sampler metadata share the six leading fields. Check each
+    // class in its own register space before matching a binding constant.
+    BindingRange binding_range(Words f, const Type& pointee) const
+    {
+        const BindingRange range{number(f[3]), number(f[4]), number(f[5])};
+        if (range.count == UINT32_MAX)
+            check(pointee.tag == Tag::Array && !pointee.count, "Invalid unbounded DXIL resource.");
+        else
+            check(range.count && range.count - 1 <= UINT32_MAX - range.lower, "Invalid DXIL binding range.");
+        return range;
+    }
+
+    static void sort_ranges(auto& ranges, const char* message)
+    {
+        std::sort(ranges.begin(), ranges.end(), [](const auto& a, const auto& b) { return a.key() < b.key(); });
+        for (std::size_t i = 1; i < ranges.size(); ++i)
+            check(ranges[i - 1].space != ranges[i].space || ranges[i - 1].upper() < ranges[i].lower, message);
+    }
+
+    void samplers(std::uint64_t ref, PixelShader& shader) const
+    {
+        if (!ref) return;
+        const auto entries = tuple(ref);
+        check(entries.size() <= 1024, "Too many DXIL pixel samplers.");
+        for (const auto item : entries)
+        {
+            const auto f = tuple(item, 8);
+            const auto& variable = values[value_id(f[1])];
+            check(number(f[0]) == shader.samplers.size() && type_table[variable.type].tag == Tag::Pointer &&
+                  variable.op == Op::Undefined, "Invalid DXIL sampler identity.");
+            (void)text(f[2]); // The compiler can strip the name.
+            const auto& type = type_table[type_table[variable.type].parts.front()];
+            const auto range = binding_range(f, type);
+            const bool compatible = type.tag == Tag::Array
+                ? type.count == range.count && type_table[type.parts.front()].tag == Tag::SamplerState
+                : range.count == 1 && type.tag == Tag::SamplerState;
+            const auto kind = number(f[6]);
+            if (f[7]) (void)tuple(f[7]);
+            shader.samplers.push_back({range, compatible && kind == 0 && !f[7]});
+        }
+        sort_ranges(shader.samplers, "Overlapping DXIL pixel sampler ranges.");
+    }
+
     void srvs(std::uint64_t ref, PixelShader& shader) const
     {
         if (!ref) return;
@@ -244,14 +292,8 @@ private:
             const auto& variable = values[value_id(f[1])];
             check(number(f[0]) == shader.srvs.size() && type_table[variable.type].tag == Tag::Pointer &&
                   variable.op == Op::Undefined, "Invalid DXIL SRV identity.");
-            Binding srv{number(f[3]), number(f[4]), number(f[5]), number(f[6]), 0, text(f[2])};
             const auto& pointee = type_table[type_table[variable.type].parts.front()];
-            // UINT32_MAX is the unbounded count sentinel. It has no finite
-            // last slot and cannot supply array_details.
-            if (srv.count == UINT32_MAX)
-                check(pointee.tag == Tag::Array && !pointee.count, "Invalid unbounded DXIL SRV.");
-            else
-                check(srv.count && srv.count - 1 <= UINT32_MAX - srv.lower, "Invalid DXIL SRV range.");
+            Binding srv{binding_range(f, pointee), number(f[6]), 0, text(f[2])};
             const auto samples = number(f[7]);
             check(srv.kind != 12 || !samples, "Invalid DXIL structured SRV sample count.");
             const auto properties = f[8] ? tuple(f[8]) : Words{};
@@ -276,13 +318,7 @@ private:
             srv.array_details = array_details(srv, pointee, samples, properties);
             shader.srvs.push_back(std::move(srv));
         }
-        // After checking the serialized IDs, index by register for op 217.
-        // Identical register numbers in different spaces are independent.
-        auto& ranges = shader.srvs;
-        std::sort(ranges.begin(), ranges.end(), [](const Binding& a, const Binding& b) { return a.key() < b.key(); });
-        for (std::size_t i = 1; i < ranges.size(); ++i)
-            check(ranges[i - 1].space != ranges[i].space || ranges[i - 1].upper() < ranges[i].lower,
-                  "Overlapping DXIL pixel SRV ranges.");
+        sort_ranges(shader.srvs, "Overlapping DXIL pixel SRV ranges.");
     }
 };
 } // namespace

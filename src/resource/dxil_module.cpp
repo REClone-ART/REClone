@@ -52,7 +52,8 @@ const Intrinsic& intrinsic(std::string_view name)
         {"dx.op.textureLoad.f32", 66, Op::TextureLoadF32, {RetF, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
         {"dx.op.textureLoad.i32", 66, Op::TextureLoadI32, {RetI, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
         {"dx.op.getDimensions", 72, Op::Dimensions, {Dimensions, I32, Handle, I32}},
-        {"dx.op.sampleLevel.f32", 62, Op::Other, {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
+        {"dx.op.sampleLevel.f32", 62, Op::SampleLevel,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
     };
     for (const auto& item : table)
         if (item.name == name) return item;
@@ -237,12 +238,13 @@ private:
             case 3:
             {
                 check(a.size() == 3 && a[2] == 11 && a[1] < types.size(), "Unsupported DXIL cast.");
-                const auto src = types[values[relative(a[0])].type].tag;
+                const auto id = relative(a[0]);
+                const auto src = types[values[id].type].tag;
                 const auto dest = static_cast<std::size_t>(a[1]);
                 const auto dst = types[dest].tag;
                 check((src == Tag::I32 && dst == Tag::F32) || (src == Tag::F32 && dst == Tag::I32),
                       "Unsupported DXIL bitcast types.");
-                values.push_back({Op::Other, dest, r.bit_offset});
+                values.push_back({Op::Bitcast, dest, r.bit_offset, 0, {id}});
                 break;
             }
             default: throw std::runtime_error("Unsupported DXIL instruction.");

@@ -189,6 +189,7 @@ Json operation(const render::Sf6Operation& op)
     case Kind::SampleBias:
     case Kind::SampleGrad:
     case Kind::SampleCmp:
+    case Kind::SampleCmpLevelZero:
     {
         const auto& sample = op.sample.value();
         sample_arguments(item, sample);
@@ -198,11 +199,12 @@ Json operation(const render::Sf6Operation& op)
             float_vector(item, "ddx", "ddx_bits", sample.ddx_bits);
             float_vector(item, "ddy", "ddy_bits", sample.ddy_bits);
         }
-        else if (op.kind == Kind::SampleCmp)
+        else if (op.kind == Kind::SampleCmp || op.kind == Kind::SampleCmpLevelZero)
         {
-            item["kind"] = "sampleCmp";
+            item["kind"] = op.kind == Kind::SampleCmp ? "sampleCmp" : "sampleCmpLevelZero";
             item["compare_value"] = float_value(sample.compare_value_bits);
             item["compare_value_bits"] = sample.compare_value_bits ? Json(*sample.compare_value_bits) : Json(nullptr);
+            if (op.kind == Kind::SampleCmpLevelZero) break;
         }
         else if (op.kind == Kind::SampleBias)
         {

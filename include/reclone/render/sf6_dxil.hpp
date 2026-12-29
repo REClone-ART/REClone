@@ -56,8 +56,8 @@ struct Sf6Sample
     Sf6SamplerBinding sampler;
     std::vector<std::optional<std::uint32_t>> coordinate_bits;
     std::vector<std::int32_t> offsets;
-    // An unused DXIL clamp is undef. A dynamic clamp is present without
-    // literal bits. Neither supplies the mip selected by the hardware.
+    // SampleCmpLevelZero has no clamp operand. For the other operations,
+    // undef omits the clamp and a dynamic clamp is present without literal bits.
     bool clamp_present;
     std::optional<std::uint32_t> clamp_bits;
     std::vector<Sf6SampleInput> material_inputs{};
@@ -66,17 +66,22 @@ struct Sf6Sample
     // Only Kind::SampleGrad has gradients. Both vectors contain the active
     // spatial components in order, with an empty optional for each dynamic value.
     std::vector<std::optional<std::uint32_t>> ddx_bits{}, ddy_bits{};
-    // SampleCmp requires a comparison value. Empty bits denote a dynamic input.
+    // Both comparison operations require a value. Empty bits denote a dynamic input.
     std::optional<std::uint32_t> compare_value_bits{};
 };
 
 struct Sf6Operation
 {
-    enum class Kind { TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias, SampleGrad, SampleCmp };
+    enum class Kind
+    {
+        TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias,
+        SampleGrad, SampleCmp, SampleCmpLevelZero
+    };
     Kind kind;
     std::size_t bit_offset;
     std::optional<Sf6SampleLevel> sample_level{};
-    // Sample, SampleBias, SampleGrad and SampleCmp share the sampler and optional clamp.
+    // Shared by all sampling operations except SampleLevel. The kind alone
+    // identifies the fixed level-zero request for SampleCmpLevelZero.
     std::optional<Sf6Sample> sample{};
 };
 

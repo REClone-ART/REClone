@@ -62,7 +62,9 @@ const Intrinsic& intrinsic(std::string_view name)
          {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32,
           F32, F32, F32, F32, F32, F32, F32}},
         {"dx.op.sampleCmp.f32", 64, Op::SampleCmp,
-         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32, F32}}
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32, F32}},
+        {"dx.op.sampleCmpLevelZero.f32", 65, Op::SampleCmpLevelZero,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
     };
     for (const auto& item : table)
         if (item.name == name) return item;

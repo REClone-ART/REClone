@@ -254,6 +254,41 @@ def shaders():
                                  "return depth[r.y].SampleCmp(state,float2(0,0),0.5);",
                                  header=arena + "\n" + depth)
 
+    # SampleCmpLevelZero ends at the comparison value. Its argument types
+    # match Sample and SampleLevel, which use an ordinary sampler instead.
+    yield "cmp_zero_direct", ps(row, "return depth[r.y].SampleCmpLevelZero(cmp,float2(0,0),0.375);",
+                                header=cmp_header)
+    yield "cmp_zero_redirect", ps(next_row, "return depth[NonUniformResourceIndex(r.x)].SampleCmpLevelZero("
+                                  "cmp,float2(-0.25,0.5),0.25,int2(-8,7));",
+                                  header=cmp_header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    yield "cmp_zero_dynamic", ps(row, "float x = asfloat(r.x), w = asfloat(r.w);",
+                                 "SamplerComparisonState state = tests[NonUniformResourceIndex(r.z)];",
+                                 "return depth[r.y].SampleCmpLevelZero(state,float2(x,0.5),w,int2(-1,2)) +",
+                                 "       depth[r.y].SampleCmpLevelZero(state,float2(w,x+1),w);",
+                                 header="\n".join((arena, depth, cmp_array)))
+    yield "cmp_zero_pair", ps(row, "return depth[r.y].SampleCmpLevelZero(cmp,float2(0,0),0) +",
+                              "       fixedDepth.SampleCmpLevelZero(cmp,float2(0,0),1) +",
+                              "       depth[r.y].SampleCmp(cmp,float2(0,0),0,int2(0,0),0) +",
+                              "       depth[r.y].Sample(s,float2(0,0)) +",
+                              "       depth[r.y].SampleLevel(s,float2(0,0),0) +",
+                              "       depth[r.y].SampleCmpLevelZero(cmp,float2(1,0),32);",
+                              header=cmp_header + "\nTexture2D<float> fixedDepth : register(t16);\n"
+                              "SamplerState s : register(s0, space4);")
+    yield "cmp_zero_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                              f"return asfloat(x) + {fetch} + image.SampleCmpLevelZero(tests[2],float2(0,0),-0.5);",
+                              header=arena + "\n" + cmp_array)
+    yield "cmp_zero_shapes", ps(row, "return ramp[r.y].SampleCmpLevelZero(cmp,0.25,0.5,4) +",
+                                "       lines[r.y].SampleCmpLevelZero(cmp,float2(0.5,2),1,-1) +",
+                                "       slices[r.y].SampleCmpLevelZero(cmp,float3(0,1,2),-1,int2(2,3)) +",
+                                "       cubes[r.y].SampleCmpLevelZero(cmp,float3(0,1,0),2);",
+                                header=shapes.replace(sampler, comparison))
+    yield "cmp_zero_cube_heap", ps(row, "TextureCube<float> cube = ResourceDescriptorHeap[r.y];",
+                                   "return cube.SampleCmpLevelZero(cmp,float3(0,1,0),0.25);",
+                                   header=arena + "\n" + comparison)
+    yield "cmp_zero_heap_sampler", ps(row, "SamplerComparisonState state = SamplerDescriptorHeap[r.z];",
+                                      "return depth[r.y].SampleCmpLevelZero(state,float2(0,0),0.5);",
+                                      header=arena + "\n" + depth)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

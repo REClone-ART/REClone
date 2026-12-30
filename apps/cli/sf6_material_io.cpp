@@ -176,6 +176,8 @@ Json operation(const render::Sf6Operation& op)
 {
     using Kind = render::Sf6Operation::Kind;
     Json item = {{"bit_offset", op.bit_offset}};
+    for (const auto& status : op.access_checks)
+        item["access_checks"].push_back({{"extract_bit", status.extract_bit}, {"check_bit", status.check_bit}});
     switch (op.kind)
     {
     case Kind::GetDimensions: item["kind"] = "getDimensions"; break;

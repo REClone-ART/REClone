@@ -161,6 +161,15 @@ For a gather, `channel` selects red (0), green (1), blue (2) or alpha (3). Of th
 
 A direct integer word used as an offset adds an `offset_inputs` entry with zero-based `component`, `word_byte_offset` and `extract_bit`. For example, the last call in `gather_multi` uses the word at byte 20 for Y. A computed offset remains `null` without a direct source. A word reinterpreted as a float for a coordinate or reference appears separately under `material_inputs`.
 
+A load, sample or gather with a verified [`CheckAccessFullyMapped`](../research/SF6_DXIL.md#resource-access-checks) consumer includes `access_checks`. Each entry gives the bit positions of the lane 4 extraction and the check instruction, measured from the beginning of the MMTR file. The operation's own `bit_offset` points to the resource call.
+
+| Key | What it identifies |
+|---|---|
+| `access_checks[].extract_bit` | The instruction that extracts the status of this result |
+| `access_checks[].check_bit` | The opcode 71 call consuming that extraction |
+
+The array follows check instruction order. Multiple checks can share an extraction. In the generated `status_multi` program, only the first of four gathers has an `access_checks` entry, even though its status is extracted after the fourth call. Operations without a verified check omit the key. Neither presence nor absence tells you whether a tile was resident.
+
 | Encoded clamp for `sample`, `sampleBias`, `sampleGrad` or `sampleCmp` | `clamp_present` | `clamp` | `clamp_bits` |
 |---|---|---|---|
 | Unused (`undef`) | `false` | `null` | `null` |

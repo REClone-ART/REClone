@@ -51,6 +51,7 @@ const Intrinsic& intrinsic(std::string_view name)
         {"dx.op.rawBufferLoad.i32", 139, Op::RawLoad, {RetI, I32, Handle, I32, I32, I8, I32}},
         {"dx.op.textureLoad.f32", 66, Op::TextureLoadF32, {RetF, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
         {"dx.op.textureLoad.i32", 66, Op::TextureLoadI32, {RetI, I32, Handle, I32, I32, I32, I32, I32, I32, I32}},
+        {"dx.op.checkAccessFullyMapped.i32", 71, Op::CheckAccessFullyMapped, {I1, I32, I32}},
         {"dx.op.getDimensions", 72, Op::Dimensions, {Dimensions, I32, Handle, I32}},
         {"dx.op.sample.f32", 60, Op::Sample,
          {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}},
@@ -195,6 +196,15 @@ private:
             else
                 result.args.push_back(arg);
         }
+        if (spec.op == Op::CheckAccessFullyMapped)
+        {
+            // Only scalar ResRet has lane 4 in this profile. Require a direct
+            // extraction from a call, even if its binding cannot be traced.
+            const auto& status = values[result.args[0]];
+            check(status.op == Op::Extract && status.number == 4, "Invalid DXIL access status.");
+            const auto source = values[status.args[0]].op;
+            check(source != Op::Zero && source != Op::Undefined, "Invalid DXIL access status.");
+        }
         if (types[result.type].tag != Tag::Void) values.push_back(std::move(result));
     }
 
@@ -244,6 +254,18 @@ private:
             {
             case 34: call(r); break;
             case 2: binary(r); break;
+            case 29: // VSELECT encodes true value, false value, then condition.
+            {
+                check(a.size() == 3, "Invalid DXIL select.");
+                const auto type = values[relative(a[0])].type;
+                check(type == values[relative(a[1])].type &&
+                      (types[type].tag == Tag::F32 || types[type].tag == Tag::I32) &&
+                      values[relative(a[2])].op == Op::CheckAccessFullyMapped,
+                      "Unsupported DXIL select.");
+                // Preserve the result ID without choosing a branch or inferring residency.
+                values.push_back({Op::Other, type, r.bit_offset});
+                break;
+            }
             case 26:
             {
                 check(a.size() == 2, "Unsupported DXIL extraction.");
@@ -261,6 +283,15 @@ private:
                 const auto src = types[values[id].type].tag;
                 const auto dest = static_cast<std::size_t>(a[1]);
                 const auto dst = types[dest].tag;
+                // DXC can widen the i1 access check for integer (ZExt) or
+                // floating-point (UIToFP) output. Its value remains unknown.
+                if (a[2] == 1 || a[2] == 5)
+                {
+                    check(values[id].op == Op::CheckAccessFullyMapped &&
+                          dst == (a[2] == 1 ? Tag::I32 : Tag::F32), "Unsupported DXIL status conversion.");
+                    values.push_back({Op::Other, dest, r.bit_offset});
+                    break;
+                }
                 // FPToUI and FPToSI can compute gather offsets. Numeric
                 // conversions do not retain the input word's bit pattern.
                 if (a[2] == 3 || a[2] == 4)

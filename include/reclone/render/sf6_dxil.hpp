@@ -90,6 +90,13 @@ struct Sf6Gather
     std::vector<Sf6GatherOffsetInput> offset_inputs{};
 };
 
+// A direct status extraction and its CheckAccessFullyMapped consumer.
+// Both positions are MMTR-relative bits. No runtime result is implied.
+struct Sf6AccessCheck
+{
+    std::size_t extract_bit, check_bit;
+};
+
 struct Sf6Operation
 {
     enum class Kind
@@ -104,6 +111,7 @@ struct Sf6Operation
     // The kind alone identifies the fixed level-zero request.
     std::optional<Sf6Sample> sample{};
     std::optional<Sf6Gather> gather{};
+    std::vector<Sf6AccessCheck> access_checks{};
 };
 
 struct Sf6HeapHandle

@@ -17,16 +17,18 @@ void check(bool valid)
 }
 
 // Inspect the public result before the JSON projection chooses which fields to emit.
-render::Sf6DxilTrace trace(const std::filesystem::path& path)
+render::Sf6DxilTrace trace(const std::filesystem::path& path, std::size_t prefix = 0)
 {
     const auto size = std::filesystem::file_size(path);
-    check(size > 0 && size <= resource::sf6_mmtr_limit);
+    check(size > 0 && size <= resource::sf6_mmtr_limit && prefix <= resource::sf6_mmtr_limit - size);
     std::vector<std::byte> bytes(static_cast<std::size_t>(size));
     std::ifstream input(path, std::ios::binary);
     check(input.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(size)).good());
 
     resource::Sf6Program program{};
     program.payloads[5].size = bytes.size();
+    program.payloads[5].offset = prefix;
+    bytes.insert(bytes.begin(), prefix, std::byte{});
     auto& srv = program.declarations.emplace_back();
     srv.kind = resource::Sf6ResourceKind::ShaderResource;
     srv.name = "BindlessBuffer";
@@ -98,6 +100,40 @@ void check_gathers()
     const auto& result = gather(op, Kind::TextureGather, 1);
     check(!result.offsets.at(0) && !result.offsets.at(1) && result.offset_inputs.empty());
 }
+
+void check_access_status()
+{
+    // Positions are relative to the whole MMTR, even for an unaligned payload.
+    constexpr std::size_t prefix = 37, base = 8 * prefix;
+    const auto mixed = trace("status_mixed.dxil", prefix);
+    const auto& loads = mixed.reads.at(0).bound_arrays.at(0).handle.operations;
+    check(loads.size() == 3);
+    const auto checked_load = [](const render::Sf6Operation& op, std::size_t extract, std::size_t call)
+    {
+        check(op.kind == Kind::TextureLoad && op.access_checks.size() == 1);
+        check(op.access_checks[0].extract_bit == extract && op.access_checks[0].check_bit == call);
+    };
+    checked_load(loads[0], base + 19851, base + 19879);
+    check(loads[1].kind == Kind::TextureLoad && loads[1].access_checks.empty());
+    checked_load(loads[2], base + 21017, base + 21045);
+
+    // DXC checks the first gather after all four calls have been emitted.
+    const auto multi = trace("status_multi.dxil");
+    const auto& four = multi.reads.at(0).bound_arrays.at(0).handle.operations;
+    check(four.size() == 4 && four[0].kind == Kind::TextureGather);
+    check(four[0].access_checks.size() == 1);
+    const auto& status = four[0].access_checks[0];
+    check(status.extract_bit == 20745 && status.check_bit == 20773);
+    check(four[3].bit_offset < status.extract_bit);
+    for (std::size_t i = 1; i < four.size(); ++i)
+        check(four[i].access_checks.empty());
+
+    // A check of the source buffer is neither another word nor a texture check.
+    const auto arena = trace("status_arena.dxil");
+    check(arena.reads.size() == 1 && arena.reads[0].byte_offset == 20);
+    const auto& texture = arena.reads[0].bound_arrays.at(0).handle.operations;
+    check(texture.size() == 1 && texture[0].kind == Kind::TextureLoad && texture[0].access_checks.empty());
+}
 } // namespace
 
 int main()
@@ -125,4 +161,5 @@ int main()
               ref.word_byte_offset == 28 && !ref.coordinate);
     }
     check_gathers();
+    check_access_status();
 }

@@ -340,6 +340,55 @@ def shaders():
                                      "       images[r.y].GatherCmp(cmp,float2(0,0),0.5);",
                                      header=arena + "\n" + images)
 
+    # Status is lane 4 of the resource result, even when no color lane survives.
+    sample_status = "float4 v = images[r.y].Sample(s,float2(0,0),int2(0,0),0,a);"
+    yield "status_direct", ps(row, "uint a;", sample_status, "return v + CheckAccessFullyMapped(a);", header=header)
+    yield "status_select", ps(row, "uint a;", sample_status, "return CheckAccessFullyMapped(a) ? v : 0;", header=header)
+    yield "status_zext", ps(row, "uint a;",
+                            "images[r.y].Load(int3(0,0,0),int2(0,0),a);",
+                            "return asfloat(uint(CheckAccessFullyMapped(a)));", header=arena + "\n" + images)
+    yield "status_arena", ps("uint a;", "uint4 r = BindlessBuffer.Load((materialHandle >> 4) + 1,a);",
+                             f"return {load} + CheckAccessFullyMapped(a);", header=arena + "\n" + images)
+    yield "status_redirect", ps(next_row, "uint a,b;",
+                                "float4 v = images[NonUniformResourceIndex(r.x)].GatherCmpGreen("
+                                "cmp,float2(0,1),0.25,int2(-1,2),a);",
+                                "uint w = bins[r.y].Load(0,b);",
+                                "return v + asfloat(w) + CheckAccessFullyMapped(b) + CheckAccessFullyMapped(a);",
+                                header=pair_header + "\n" + comparison)
+    yield "status_samples", ps(row, "uint a,b,c;",
+                               "float4 v = images[r.y].SampleLevel(s,float2(0,0),2,int2(0,0),a);",
+                               "v += images[r.y].SampleBias(s,float2(1,0),-1,int2(0,1),0,b);",
+                               f"v += images[r.y].SampleGrad(s,float2(0,1),{gradients},int2(0,0),1,c);",
+                               "return v + CheckAccessFullyMapped(c) + CheckAccessFullyMapped(a) + "
+                               "CheckAccessFullyMapped(b);", header=header)
+    yield "status_comparison", ps(row, "uint a,b;",
+                                  "float v = depth[r.y].SampleCmp(cmp,float2(0,0),0.5,int2(0,0),0,a);",
+                                  "v += depth[r.y].SampleCmpLevelZero(cmp,float2(1,0),0.5,int2(0,0),b);",
+                                  "return v + CheckAccessFullyMapped(a) + CheckAccessFullyMapped(b);",
+                                  header=cmp_header)
+    yield "status_multi", ps(row, "uint a;",
+                             "float4 v = images[r.y].GatherRed(s,float2(0,1),"
+                             "int2(-1,2),int2(3,4),int2(-5,6),int2(7,8),a);",
+                             "return v + CheckAccessFullyMapped(a);", header=header)
+    yield "status_heap", ps(row, image, data, "uint x,y,a,b;", "image.GetDimensions(x,y);",
+                            "float4 v = image.Load(int3(0,0,0),int2(0,0),a);",
+                            "uint w = data.Load(4,b);",
+                            "return v + asfloat(w) + asfloat(x) + CheckAccessFullyMapped(a) + "
+                            "CheckAccessFullyMapped(b);")
+    yield "status_integer", ps(row, "uint a,b;",
+                               "uint4 v = images[r.y].Load(int3(0,0,0),int2(0,0),a);",
+                               "uint4 w = images[r.y].GatherCmpBlue(cmp,float2(0,1),0.5,int2(1,2),b);",
+                               "return asfloat(v) + asfloat(w) + CheckAccessFullyMapped(b) + "
+                               "CheckAccessFullyMapped(a);", header=gather.replace("float4", "uint4"))
+    yield "status_mixed", ps(row, "uint a,b,c;",
+                             "float4 v = images[r.y].Load(int3(0,0,0),int2(0,0),a);",
+                             "v += fixedImage.Load(int3(1,0,0),int2(0,0),b);",
+                             "v += images[r.y].Load(int3(2,0,0));",
+                             "v += images[r.y].Load(int3(3,0,0),int2(0,0),c);",
+                             "return v + CheckAccessFullyMapped(a) + CheckAccessFullyMapped(b) + "
+                             "CheckAccessFullyMapped(c);",
+                             header=arena + "\n" + images + "\nTexture2D<float4> fixedImage : register(t16);")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

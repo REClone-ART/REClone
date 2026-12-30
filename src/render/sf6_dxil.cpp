@@ -464,6 +464,15 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
         require(slots.emplace(report.descriptors[i].byte_offset, i).second, "Duplicate SF6 descriptor offset.");
     std::map<std::size_t, HandleLocation> handles;
     const auto base = trace.payload_offset * 8;
+    // Checks can follow other calls on the very same handle. Group by
+    // producing SSA value, preserving consumer order even for a shared extract.
+    std::map<std::size_t, std::vector<Sf6AccessCheck>> checks;
+    for (const auto& value : shader.values)
+    {
+        if (value.op != Op::CheckAccessFullyMapped) continue;
+        const auto& status = shader.values[value.args[0]];
+        checks[status.args[0]].push_back({base + status.bit_offset, base + value.bit_offset});
+    }
     for (std::size_t id = 0; id < shader.values.size(); ++id)
     {
         const auto& value = shader.values[id];
@@ -522,14 +531,19 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             using Kind = Sf6Operation::Kind;
             if (is_sampling(value.op))
             {
-                if (auto op = sample_operation(shader, handle, value, words, trace))
-                    handle.operations.push_back(std::move(*op));
-                continue;
+                auto op = sample_operation(shader, handle, value, words, trace);
+                if (!op) continue;
+                handle.operations.push_back(std::move(*op));
             }
-            if (!consumes(shader, handle, value)) continue;
-            const auto kind = value.op == Op::Dimensions ? Kind::GetDimensions :
-                              value.op == Op::RawLoad ? Kind::RawBufferLoad : Kind::TextureLoad;
-            handle.operations.push_back({kind, base + value.bit_offset});
+            else
+            {
+                if (!consumes(shader, handle, value)) continue;
+                const auto kind = value.op == Op::Dimensions ? Kind::GetDimensions :
+                                  value.op == Op::RawLoad ? Kind::RawBufferLoad : Kind::TextureLoad;
+                handle.operations.push_back({kind, base + value.bit_offset});
+            }
+            if (const auto it = checks.find(id); it != checks.end())
+                handle.operations.back().access_checks = std::move(it->second);
         }
     }
 }

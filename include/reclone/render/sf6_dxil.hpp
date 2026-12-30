@@ -49,6 +49,8 @@ struct Sf6SampleLevel
     std::vector<std::int32_t> offsets;
     std::optional<std::uint32_t> lod_bits;
     std::vector<Sf6SampleInput> material_inputs{};
+    // Present only when an attributed CalculateLOD directly supplies the mip.
+    std::optional<std::size_t> lod_query_bit{};
 };
 
 struct Sf6Sample
@@ -97,12 +99,21 @@ struct Sf6AccessCheck
     std::size_t extract_bit, check_bit;
 };
 
+struct Sf6LodQuery
+{
+    Sf6SamplerBinding sampler;
+    // Active spatial coordinates only. An array slice is never part of a query.
+    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    bool clamped; // Requested mode. The scalar LOD result is unknown.
+    std::vector<Sf6SampleInput> material_inputs;
+};
+
 struct Sf6Operation
 {
     enum class Kind
     {
         TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias,
-        SampleGrad, SampleCmp, SampleCmpLevelZero, TextureGather, TextureGatherCmp
+        SampleGrad, SampleCmp, SampleCmpLevelZero, TextureGather, TextureGatherCmp, CalculateLOD
     };
     Kind kind;
     std::size_t bit_offset;
@@ -112,6 +123,7 @@ struct Sf6Operation
     std::optional<Sf6Sample> sample{};
     std::optional<Sf6Gather> gather{};
     std::vector<Sf6AccessCheck> access_checks{};
+    std::optional<Sf6LodQuery> lod_query{};
 };
 
 struct Sf6HeapHandle

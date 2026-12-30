@@ -56,6 +56,8 @@ The [texture gather study](SF6_DXIL.md#texture-gathers) uses the same pinned DXC
 
 The [resource access study](SF6_DXIL.md#resource-access-checks) checks opcode 71 against the same pinned DXC source and notices. Eleven new PS 6.6 fixtures exercise the scalar resource return layouts, direct status extraction, consumer order and integer, float and select uses. A separate compiler study reproduced 144 generated outcomes. It found 120 checks across 119 programs. The other 25 programs included a clamp-only sample with the tiled-resources feature flag and no check. The compiler and DXV belong to the same toolchain.
 
+The [LOD query study](SF6_DXIL.md#lod-queries) uses the same pinned Microsoft DXC revision and notices. Nine original PS 6.6 fixtures test opcode 81, spatial coordinates, sampler provenance and direct use of a query result as a mip. The compiler emits a constant mode. DXV also accepts some nonconstant modes, so the reader requires a known flag for attribution. No compiler sources or SDK binaries are bundled.
+
 ## SF6 member declarations
 
 The [MMTR study](MMTR_MEMBER_INSPECTION.md) extends the same SF6 source group in [layout_sources.json](layout_sources.json). It records the program reader, writer, hash bytes, cache extents and descriptor comparison. The [REasy notice](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/LICENSE.txt) and [Workbench notice](https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/LICENSE) are MIT. Workbench and the [REasy fork](https://github.com/kagenocookie/REasy/blob/d146091c39879384d37e688f0e0259252b31ae90/file_handlers/mmtr/material_family.py#L63-L85) share upstream work. Keep ancestry visible when counting independent evidence.

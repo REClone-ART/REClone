@@ -143,11 +143,11 @@ std::optional<std::int32_t> texel_offset(const PixelShader& shader, std::size_t 
 
 struct TextureShape
 {
-    unsigned coordinates, spatial_offsets, gradient_components;
+    unsigned coordinates, spatial_offsets, spatial_components;
 };
 
-// An array slice contributes only a coordinate. Cube directions have
-// three components per gradient even though cube samples take no offsets.
+// The array slice is absent from both gradients and LOD queries.
+// Cube directions have three components even though cubes take no offsets.
 TextureShape texture_shape(std::uint8_t type)
 {
     if (type == 4) return {3, 0, 3};
@@ -299,11 +299,11 @@ bool is_gather(Op op)
            op == Op::GatherCmpF32 || op == Op::GatherCmpI32;
 }
 
-bool is_sampling(Op op)
+bool uses_sampler(Op op)
 {
     return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel ||
            op == Op::SampleGrad || op == Op::SampleCmp || op == Op::SampleCmpLevelZero ||
-           is_gather(op);
+           is_gather(op) || op == Op::CalculateLOD;
 }
 
 bool gather_offsets(const PixelShader& shader, const Value& call, unsigned active,
@@ -326,15 +326,17 @@ bool gather_offsets(const PixelShader& shader, const Value& call, unsigned activ
     return true;
 }
 
-std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
-                                             const Value& call, const Index& words, const Sf6DxilTrace& trace)
+std::optional<Sf6Operation> sampler_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
+                                              const Value& call, const Index& words, const Sf6DxilTrace& trace)
 {
-    // Both families share the handles and four coordinate slots. Only
-    // gather permits the integer overload for signed and unsigned SRVs.
+    // CalculateLOD returns a float even for signed and unsigned textures.
+    // Other operations must match the SRV component type to their overload.
+    if (texture.srv_type == 0x80) return {};
+    const bool query = call.op == Op::CalculateLOD;
     const bool gather = is_gather(call.op);
     const bool integer = call.op == Op::GatherI32 || call.op == Op::GatherCmpI32;
     const auto component_type = texture.properties[1] & 0xff;
-    if (integer ? (component_type != 4 && component_type != 5) : component_type != 9) return {};
+    if (!query && (integer ? (component_type != 4 && component_type != 5) : component_type != 9)) return {};
     // Projected MMTR types for 2D, cube and 2D array respectively.
     if (gather && texture.srv_type != 2 && texture.srv_type != 4 && texture.srv_type != 6) return {};
     const bool level_zero = call.op == Op::SampleCmpLevelZero;
@@ -343,7 +345,6 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
     if (comparison && texture.srv_type == 3) return {}; // No Texture3D comparison sampling.
     const auto shape = texture_shape(texture.srv_type);
     const auto& args = call.args;
-    const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : shape.spatial_offsets;
     const auto& last = shader.values[args.back()];
     if (call.op == Op::SampleLevel && last.op == Op::Undefined) return {};
     const auto mode = comparison ? SamplerMode::Comparison : SamplerMode::Ordinary;
@@ -375,9 +376,22 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         }
         return true;
     };
-    if (!read_vector(Operand::Coordinate, 2, 4, shape.coordinates, coordinate_bits)) return {};
     using Kind = Sf6Operation::Kind;
     const auto bit = trace.payload_offset * 8 + call.bit_offset;
+    if (query)
+    {
+        // Three spatial slots and an i1 mode. Never read a fourth coordinate
+        // or the offset operands of a sample or gather from this shorter call.
+        const auto clamped = shader.integer(args[5]);
+        if (!clamped || !read_vector(Operand::Coordinate, 2, 3, shape.spatial_components, coordinate_bits))
+            return {};
+        Sf6Operation result{Kind::CalculateLOD, bit};
+        result.lod_query = Sf6LodQuery{*sampler, std::move(coordinate_bits), *clamped != 0, std::move(inputs)};
+        return result;
+    }
+
+    if (!read_vector(Operand::Coordinate, 2, 4, shape.coordinates, coordinate_bits)) return {};
+    const auto offsets = shader.values[args[6]].op == Op::Undefined ? 0u : shape.spatial_offsets;
     std::optional<std::uint32_t> compare_value_bits;
     if (comparison)
     {
@@ -424,8 +438,8 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         kind = Kind::SampleGrad;
         // The opcode is already removed. Each axis occupies three slots,
         // including undef padding, followed by the clamp in args[15].
-        if (!read_vector(Operand::Ddx, 9, 3, shape.gradient_components, ddx_bits) ||
-            !read_vector(Operand::Ddy, 12, 3, shape.gradient_components, ddy_bits)) return {};
+        if (!read_vector(Operand::Ddx, 9, 3, shape.spatial_components, ddx_bits) ||
+            !read_vector(Operand::Ddy, 12, 3, shape.spatial_components, ddy_bits)) return {};
     }
     std::vector<std::int32_t> texel_offsets;
     for (unsigned i = 0; i < 3; ++i)
@@ -459,7 +473,7 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
 
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)
 {
-    Index slots, words;
+    Index slots, words, lod_queries;
     for (std::size_t i = 0; i < report.descriptors.size(); ++i)
         require(slots.emplace(report.descriptors[i].byte_offset, i).second, "Duplicate SF6 descriptor offset.");
     std::map<std::size_t, HandleLocation> handles;
@@ -521,7 +535,7 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
         }
         else if (value.op == Op::TextureLoadF32 || value.op == Op::TextureLoadI32 ||
                  value.op == Op::RawLoad || value.op == Op::Dimensions ||
-                 is_sampling(value.op))
+                 uses_sampler(value.op))
         {
             const auto found = handles.find(value.args[0]);
             if (found == handles.end()) continue;
@@ -529,10 +543,19 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             auto& read = trace.reads[word];
             auto& handle = bound ? read.bound_arrays[index].handle : read.handles[index];
             using Kind = Sf6Operation::Kind;
-            if (is_sampling(value.op))
+            if (uses_sampler(value.op))
             {
-                auto op = sample_operation(shader, handle, value, words, trace);
+                auto op = sampler_operation(shader, handle, value, words, trace);
                 if (!op) continue;
+                // Link only a direct use of an already attributed query. A
+                // different query on the same handle can be closer in the stream.
+                if (op->lod_query)
+                    lod_queries.emplace(id, op->bit_offset);
+                else if (op->sample_level)
+                {
+                    if (const auto source = lod_queries.find(value.args.back()); source != lod_queries.end())
+                        op->sample_level->lod_query_bit = source->second;
+                }
                 handle.operations.push_back(std::move(*op));
             }
             else

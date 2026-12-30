@@ -134,6 +134,43 @@ void check_access_status()
     const auto& texture = arena.reads[0].bound_arrays.at(0).handle.operations;
     check(texture.size() == 1 && texture[0].kind == Kind::TextureLoad && texture[0].access_checks.empty());
 }
+
+void check_lod_queries()
+{
+    constexpr std::size_t prefix = 19, base = 8 * prefix;
+    const auto mixed = trace("lod_mixed.dxil", prefix);
+    const auto& ops = mixed.reads.at(0).bound_arrays.at(0).handle.operations;
+    // A query on a fixed texture between these calls is unrelated.
+    check(ops.size() == 3);
+    for (const auto i : {0, 2})
+    {
+        const auto& op = ops[i];
+        check(op.kind == Kind::CalculateLOD && op.bit_offset == base + (i == 0 ? 21457 : 22269));
+        check(!op.sample_level && !op.sample && !op.gather && op.access_checks.empty());
+        const auto& q = op.lod_query.value();
+        check(q.clamped == (i == 0) && q.sampler.space == (i == 0 ? 0u : 4u));
+        check(q.coordinate_bits.size() == 2 && q.coordinate_bits[0] == 0u &&
+              q.coordinate_bits[1] == std::bit_cast<std::uint32_t>(1.0f));
+    }
+    // The sample consumes the first query, whose runtime value is unknown.
+    check(ops[1].kind == Kind::SampleLevel && !ops[1].lod_query && !ops[1].sample_level.value().lod_bits);
+    check(ops[1].sample_level->lod_query_bit == ops[0].bit_offset);
+    check(ops[1].access_checks.size() == 1 && ops[1].access_checks[0].check_bit == base + 22087);
+
+    const auto dynamic = trace("lod_dynamic.dxil", prefix);
+    const auto& arrays = dynamic.reads.at(1).bound_arrays;
+    check(arrays.size() == 2);
+    const auto& first = arrays[0].handle.operations.at(0).lod_query.value();
+    const auto& second = arrays[1].handle.operations.at(0).lod_query.value();
+    check(first.clamped && !second.clamped && first.sampler.material_index.value().word_byte_offset == 24);
+    check(first.material_inputs.size() == 2 && second.material_inputs.size() == 1);
+    const auto& source = second.material_inputs.front();
+    check(source.operand == render::Sf6SampleInput::Operand::Coordinate && source.coordinate == 0u);
+    check(source.word_byte_offset == 28 && source.extract_bit == base + 19287 &&
+          source.bitcast_bit == base + 19335 && source.bitcast_bit == first.material_inputs[1].bitcast_bit);
+    // The other component is arithmetic, so it has no direct word attribution.
+    check(!second.coordinate_bits.at(0) && !second.coordinate_bits.at(1));
+}
 } // namespace
 
 int main()
@@ -162,4 +199,5 @@ int main()
     }
     check_gathers();
     check_access_status();
+    check_lod_queries();
 }

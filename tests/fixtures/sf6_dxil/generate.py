@@ -389,6 +389,44 @@ def shaders():
                              "CheckAccessFullyMapped(c);",
                              header=arena + "\n" + images + "\nTexture2D<float4> fixedImage : register(t16);")
 
+    # CalculateLOD takes spatial coordinates only, even for array textures.
+    # Both HLSL forms use the same opcode with a different final i1.
+    yield "lod_direct", ps(row, "return images[r.y].CalculateLevelOfDetail(s,float2(0,0));", header=header)
+    yield "lod_redirect", ps(next_row, "return images[NonUniformResourceIndex(r.x)]."
+                             "CalculateLevelOfDetailUnclamped(s,float2(-0.25,0.5));",
+                             header=header.replace("t7", "t7, space3").replace("s0", "s2, space4"))
+    yield "lod_shapes", ps(row, "return ramp[r.y].CalculateLevelOfDetail(s,0.25) +",
+                           "       lines[r.y].CalculateLevelOfDetailUnclamped(s,0.5) +",
+                           "       slices[r.y].CalculateLevelOfDetail(s,float2(0,1)) +",
+                           "       volumes[r.y].CalculateLevelOfDetailUnclamped(s,float3(1,2,3)) +",
+                           "       cubes[r.y].CalculateLevelOfDetail(s,float3(0,1,-1));", header=shapes)
+    yield "lod_integer", ps(row, "return a[r.y].CalculateLevelOfDetail(s,float2(1,0)) +",
+                            "       b[r.y].CalculateLevelOfDetailUnclamped(s,float2(0,1));",
+                            header=arena + "\n" + sampler + "\nTexture2D<int> a[4] : register(t1);\n"
+                            "Texture2D<uint2> b[4] : register(t5);")
+    yield "lod_dynamic", ps(row, "float x = asfloat(r.x), w = asfloat(r.w);",
+                            "SamplerState state = samplers[NonUniformResourceIndex(r.z)];",
+                            "return images[r.y].CalculateLevelOfDetail(state,float2(x,w)) +",
+                            "       images[r.y].CalculateLevelOfDetailUnclamped(state,float2(w,x+1));",
+                            header="\n".join((arena, images, samplers)))
+    yield "lod_mixed", ps(row, "uint a;",
+                          "float u = images[r.y].CalculateLevelOfDetail(s,float2(0,1));",
+                          "float v = fixedImage.CalculateLevelOfDetail(s,float2(2,3));",
+                          "float4 c = images[r.y].SampleLevel(s,float2(0,1),u,int2(0,0),a);",
+                          "float w = images[r.y].CalculateLevelOfDetailUnclamped(other,float2(0,1));",
+                          "return c + v + w + CheckAccessFullyMapped(a);",
+                          header=header + "\nTexture2D<float4> fixedImage : register(t16);\n"
+                          "SamplerState other : register(s0, space4);")
+    yield "lod_heap", ps(row, image, data.replace("r.z", "r.y"), "uint x,y;", "image.GetDimensions(x,y);",
+                         "return asfloat(x) + asfloat(data.Load(0)) + "
+                         "image.CalculateLevelOfDetail(samplers[2],float2(0,1));",
+                         header=arena + "\n" + samplers)
+    yield "lod_cube_array", ps(row, "return images[r.y].CalculateLevelOfDetail(s,float3(1,0,0));",
+                               header=header.replace("Texture2D", "TextureCubeArray"))
+    yield "lod_heap_sampler", ps(row, "SamplerState state = SamplerDescriptorHeap[r.z];",
+                                 "return images[r.y].CalculateLevelOfDetail(state,float2(0,1));",
+                                 header=arena + "\n" + images)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

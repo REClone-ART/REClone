@@ -27,7 +27,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [SF6 REasy MDF2.31, generated inspection of packed GPBF and shader LOD indices](MDF2_LAYOUT_REGISTRY.md#sf6-reasy-inspection) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | – |
 | [SF6 MMTRS.221102761 and .250109895, generated family and MDF2.31 row comparison](MDF2_LAYOUT_REGISTRY.md#sf6-mmtrs-families) | Y | P | Y | Y | P | – | – | – | – | – | – | – | – |
 | [SF6 MMTR.221102761 and .250109895, generated declarations and direct or per-level MDF2.31 comparisons](MMTR_MEMBER_INSPECTION.md) | Y | P | Y | Y | P | – | – | – | – | – | – | – | – |
-| [SF6 MMTR PS 6.6, generated heap and finite SRV array reads including Sample, SampleBias, SampleLevel, SampleGrad, SampleCmp, SampleCmpLevelZero, TextureGather, TextureGatherCmp and CheckAccessFullyMapped](SF6_DXIL.md) | Y | P | Y | P | P | – | – | – | – | – | – | – | – |
+| [SF6 MMTR PS 6.6, generated heap and finite SRV array reads including Sample, SampleBias, SampleLevel, SampleGrad, SampleCmp, SampleCmpLevelZero, TextureGather, TextureGatherCmp, CheckAccessFullyMapped and CalculateLOD](SF6_DXIL.md) | Y | P | Y | P | P | – | – | – | – | – | – | – | – |
 | [28 explicit packed MDF2 profiles, generated layout inspection and dependency candidates](MDF2_PACKED_PROFILES.md#profile-matrix) | Y | P | Y | Y | P | – | – | – | – | – | – | – | – |
 | [DMC5 static MESH.1808282334, same-size index edits](MESH_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
 | [DMC5 MDF2.10, static bindings and existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |

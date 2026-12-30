@@ -183,6 +183,14 @@ Json operation(const render::Sf6Operation& op)
     case Kind::GetDimensions: item["kind"] = "getDimensions"; break;
     case Kind::TextureLoad: item["kind"] = "textureLoad"; break;
     case Kind::RawBufferLoad: item["kind"] = "rawBufferLoad"; break;
+    case Kind::CalculateLOD:
+    {
+        const auto& query = op.lod_query.value();
+        item["kind"] = "calculateLOD";
+        sample_arguments(item, query);
+        item["clamped"] = query.clamped;
+        break;
+    }
     case Kind::TextureGather:
     case Kind::TextureGatherCmp:
     {
@@ -210,6 +218,7 @@ Json operation(const render::Sf6Operation& op)
         item["offsets"] = sample.offsets;
         item["lod"] = float_value(sample.lod_bits);
         item["lod_bits"] = sample.lod_bits ? Json(*sample.lod_bits) : Json(nullptr);
+        if (sample.lod_query_bit) item["lod_query_bit"] = *sample.lod_query_bit;
         break;
     }
     case Kind::Sample:

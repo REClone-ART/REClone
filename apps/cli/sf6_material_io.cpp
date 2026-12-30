@@ -156,7 +156,6 @@ void sample_arguments(Json& item, const auto& sample)
     }
     item["sampler"] = std::move(sampler);
     float_vector(item, "coordinates", "coordinate_bits", sample.coordinate_bits);
-    item["offsets"] = sample.offsets;
     for (const auto& input : sample.material_inputs)
     {
         Json source = {{"operand", operand_name(input.operand)},
@@ -165,6 +164,12 @@ void sample_arguments(Json& item, const auto& sample)
         if (input.coordinate) source["component"] = *input.coordinate;
         item["material_inputs"].push_back(std::move(source));
     }
+}
+
+void comparison_value(Json& item, std::optional<std::uint32_t> bits)
+{
+    item["compare_value"] = float_value(bits);
+    item["compare_value_bits"] = bits ? Json(*bits) : Json(nullptr);
 }
 
 Json operation(const render::Sf6Operation& op)
@@ -176,11 +181,31 @@ Json operation(const render::Sf6Operation& op)
     case Kind::GetDimensions: item["kind"] = "getDimensions"; break;
     case Kind::TextureLoad: item["kind"] = "textureLoad"; break;
     case Kind::RawBufferLoad: item["kind"] = "rawBufferLoad"; break;
+    case Kind::TextureGather:
+    case Kind::TextureGatherCmp:
+    {
+        const auto& gather = op.gather.value();
+        const bool comparison = op.kind == Kind::TextureGatherCmp;
+        item["kind"] = comparison ? "textureGatherCmp" : "textureGather";
+        sample_arguments(item, gather);
+        item["channel"] = gather.channel;
+        Json offsets = Json::array();
+        for (const auto offset : gather.offsets)
+            offsets.push_back(offset ? Json(*offset) : Json(nullptr));
+        item["offsets"] = std::move(offsets);
+        for (const auto& source : gather.offset_inputs)
+            item["offset_inputs"].push_back({{"component", source.component},
+                                             {"word_byte_offset", source.word_byte_offset},
+                                             {"extract_bit", source.extract_bit}});
+        if (comparison) comparison_value(item, gather.compare_value_bits);
+        break;
+    }
     case Kind::SampleLevel:
     {
         const auto& sample = op.sample_level.value();
         item["kind"] = "sampleLevel";
         sample_arguments(item, sample);
+        item["offsets"] = sample.offsets;
         item["lod"] = float_value(sample.lod_bits);
         item["lod_bits"] = sample.lod_bits ? Json(*sample.lod_bits) : Json(nullptr);
         break;
@@ -193,6 +218,7 @@ Json operation(const render::Sf6Operation& op)
     {
         const auto& sample = op.sample.value();
         sample_arguments(item, sample);
+        item["offsets"] = sample.offsets;
         if (op.kind == Kind::SampleGrad)
         {
             item["kind"] = "sampleGrad";
@@ -202,8 +228,7 @@ Json operation(const render::Sf6Operation& op)
         else if (op.kind == Kind::SampleCmp || op.kind == Kind::SampleCmpLevelZero)
         {
             item["kind"] = op.kind == Kind::SampleCmp ? "sampleCmp" : "sampleCmpLevelZero";
-            item["compare_value"] = float_value(sample.compare_value_bits);
-            item["compare_value_bits"] = sample.compare_value_bits ? Json(*sample.compare_value_bits) : Json(nullptr);
+            comparison_value(item, sample.compare_value_bits);
             if (op.kind == Kind::SampleCmpLevelZero) break;
         }
         else if (op.kind == Kind::SampleBias)

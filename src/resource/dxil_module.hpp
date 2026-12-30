@@ -16,7 +16,8 @@ enum class Op
 {
     Other, Function, Undefined, Zero, Integer, Float, Aggregate, LogicalShiftRight, Add, Bitcast,
     Extract, LoadInput, Binding, Annotate, Heap, RawLoad, TextureLoadF32, TextureLoadI32, Dimensions,
-    SampleLevel, Sample, SampleBias, SampleGrad, SampleCmp, SampleCmpLevelZero
+    SampleLevel, Sample, SampleBias, SampleGrad, SampleCmp, SampleCmpLevelZero,
+    GatherF32, GatherI32, GatherCmpF32, GatherCmpI32
 };
 
 struct Value

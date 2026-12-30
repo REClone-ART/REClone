@@ -64,7 +64,15 @@ const Intrinsic& intrinsic(std::string_view name)
         {"dx.op.sampleCmp.f32", 64, Op::SampleCmp,
          {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32, F32}},
         {"dx.op.sampleCmpLevelZero.f32", 65, Op::SampleCmpLevelZero,
-         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}},
+        {"dx.op.textureGather.f32", 73, Op::GatherF32,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32}},
+        {"dx.op.textureGather.i32", 73, Op::GatherI32,
+         {RetI, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32}},
+        {"dx.op.textureGatherCmp.f32", 74, Op::GatherCmpF32,
+         {RetF, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}},
+        {"dx.op.textureGatherCmp.i32", 74, Op::GatherCmpI32,
+         {RetI, I32, Handle, Handle, F32, F32, F32, F32, I32, I32, I32, F32}}
     };
     for (const auto& item : table)
         if (item.name == name) return item;
@@ -248,11 +256,20 @@ private:
             }
             case 3:
             {
-                check(a.size() == 3 && a[2] == 11 && a[1] < types.size(), "Unsupported DXIL cast.");
+                check(a.size() == 3 && a[1] < types.size(), "Unsupported DXIL cast.");
                 const auto id = relative(a[0]);
                 const auto src = types[values[id].type].tag;
                 const auto dest = static_cast<std::size_t>(a[1]);
                 const auto dst = types[dest].tag;
+                // FPToUI and FPToSI can compute gather offsets. Numeric
+                // conversions do not retain the input word's bit pattern.
+                if (a[2] == 3 || a[2] == 4)
+                {
+                    check(src == Tag::F32 && dst == Tag::I32, "Unsupported DXIL float conversion.");
+                    values.push_back({Op::Other, dest, r.bit_offset});
+                    break;
+                }
+                check(a[2] == 11, "Unsupported DXIL cast.");
                 check((src == Tag::I32 && dst == Tag::F32) || (src == Tag::F32 && dst == Tag::I32),
                       "Unsupported DXIL bitcast types.");
                 values.push_back({Op::Bitcast, dest, r.bit_offset, 0, {id}});

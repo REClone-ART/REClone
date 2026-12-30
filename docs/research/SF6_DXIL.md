@@ -9,7 +9,7 @@
 3. For an aligned material base, follow the logical shift right by four and optional constant row displacement. Require the exact arena binding and a read-only structured annotation with first word 12, 524 or 780 and second word 16. Check the masked four-byte load and extracted lane. The material-relative byte offset is `16 * displacement + element_offset + 4 * lane`.
 4. Look up this offset in the selected comparison. At 20 parameter bytes, a texture followed by one GPBF word occupies 20 and 24 directly, or 32 and 36 in a level redirecting both. Redirecting just the GPBF moves its word to 32. The optional descriptor index addresses the comparison list, whose entries retain original MDF ordinals. Shared names and baked words do not imply a slot.
 5. Follow the extracted value unchanged into a resource heap handle or through the [bound array rule](#finite-srv-arrays). Preserve both annotation words. DXIL texture kinds 1, 2, 4, 5, 6 and 7 project to MMTR types 1 through 6 respectively for one to four 32-bit integer or float components. The raw read-only pair `(11, 0)` projects to 128. Compare slot class and any known declared type separately from the declaration's name match. A mismatch stays visible.
-6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions`, [`sample`](#implicit-mip-sampling), [`sampleBias`](#biased-sampling), [`sampleLevel`](#explicit-mip-sampling), [`sampleGrad`](#explicit-gradients), [`sampleCmp`](#comparison-sampling) and [`sampleCmpLevelZero`](#level-zero-comparisons) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
+6. Attribute `textureLoad`, `rawBufferLoad`, `getDimensions`, [`sample`](#implicit-mip-sampling), [`sampleBias`](#biased-sampling), [`sampleLevel`](#explicit-mip-sampling), [`sampleGrad`](#explicit-gradients), [`sampleCmp`](#comparison-sampling), [`sampleCmpLevelZero`](#level-zero-comparisons), [`textureGather` and `textureGatherCmp`](#texture-gathers) only through that annotated handle. Check the instruction and shape, including mip, coordinate and offset operands or raw mask and alignment. A query establishes no data load. A handle can have no recognized consumer. A material word can have no handle.
 
 ## Finite SRV arrays
 
@@ -96,8 +96,8 @@ Verify the sampler independently of the texture. Check the [finite binding](#exp
 
 | Operation | Element type | [Sampler mode][cmpkind] | [Properties][cmpflag] |
 |---|---|---:|---|
-| `sample`, `sampleBias`, `sampleLevel`, `sampleGrad` | `struct.SamplerState` | 0 | `(14, 0)` |
-| `sampleCmp`, `sampleCmpLevelZero` | `struct.SamplerComparisonState` | 1 | `(32782, 0)` |
+| `sample`, `sampleBias`, `sampleLevel`, `sampleGrad`, `textureGather` | `struct.SamplerState` | 0 | `(14, 0)` |
+| `sampleCmp`, `sampleCmpLevelZero`, `textureGatherCmp` | `struct.SamplerComparisonState` | 1 | `(32782, 0)` |
 
 Bit 15 in the first word marks comparison mode for kind 14. The [mixed fixture](../../tests/cli/sf6_sample_cmp.py) uses register `s0` for both kinds in separate spaces. Swapping the annotated sampler can invalidate one operation while preserving the other calls on the same texture. An undefined comparison value also leaves that call unattributed. An inconsistent opcode or operand type fails the requested trace.
 
@@ -115,7 +115,7 @@ Check [opcode 65][samplecodes], the exact `dx.op.sampleCmpLevelZero.f32` symbol 
 |---|---|
 | `sample` (60) and `sampleLevel` (62) | [Identical argument types][samplecalls], ordinary sampler, final clamp or LOD |
 | `sampleCmp` (64) | [Twelve arguments][cmptype], with a clamp slot after the reference even when unused |
-| `textureGatherCmp` (74) | [Identical argument types][gatherCmpType], but position 9 selects a [channel][gatherCmpArgs]. Unsupported here. |
+| `textureGatherCmp` (74) | [Identical argument types][gatherCmpType], but position 9 selects a [channel][gatherCmpArgs]. See [texture gathers](#texture-gathers). |
 | `sampleCmpLevel` (224) | [Shader model 6.7][cmpLevelVersion] adds a [separate LOD][cmpLevelArgs]. Even literal zero in this slot leaves opcode 224 outside the PS 6.6 reader. |
 
 In [`cmp_zero_pair`](../../tests/fixtures/sf6_dxil/generate.py), the same texture receives a level-zero comparison with reference zero, an implicit comparison with both reference and clamp zero, an ordinary sample, an explicit LOD zero and another level-zero comparison with reference 32. The [native test](../../tests/render/sf6_sampling.cpp) checks these values before JSON conversion. C++ consumers should handle `Kind::SampleCmpLevelZero` in exhaustive switches. The operation uses `Sf6Operation::sample`, with `clamp_present` false and `clamp_bits` empty. The [CLI](../development/CLI.md#trace-sf6-indirect-material-reads) omits all LOD and clamp fields.
@@ -123,6 +123,34 @@ In [`cmp_zero_pair`](../../tests/fixtures/sf6_dxil/generate.py), the same textur
 The [generated CLI tests](../../tests/cli/sf6_sample_cmp_level_zero.py) cover shared reference inputs, offsets, sampler mismatches and invalid calls. In `cmp_zero_dynamic` the same material word at byte 28 provides the reference for two calls and coordinate X for the second. Preserve each direct bitcast use exactly once. Arithmetic alone establishes no direct source.
 
 In separate compiler probes, DXV accepted a reference lowered to `undef` and a 2D offset with an undefined first component and a defined second component. REClone requires a defined reference and either a complete offset vector or none. It leaves an incomplete call unattributed while preserving its texture and neighboring operations. A mismatched opcode or signature fails the trace.
+
+## Texture gathers
+
+The reader follows [`textureGather`][gatherArgs] (73) and [`textureGatherCmp`][gatherCmpArgs] (74) on annotated heap textures and finite bound arrays. Both operations select a channel. Check the [declaration and return type][gatherTypes], exact intrinsic name and opcode together. A `.f32` call requires component kind 9 and a `.i32` call requires signed kind 4 or unsigned kind 5. Both overloads of opcode 74 take a float reference. The [sampler checks](#comparison-sampling) apply independently to each operation.
+
+| Argument including opcode at zero | `textureGather` | `textureGatherCmp` |
+|---|---|---|
+| 1, 2 | Texture, ordinary sampler | Texture, comparison sampler |
+| 3–6 | Active coordinates, then `undef` | Same |
+| 7, 8 | Spatial offset pair or both `undef` | Same |
+| 9 | Constant channel 0–3 | Same |
+| 10 | Absent | Required comparison reference |
+
+The [channel mapping][gatherChannels] is red, green, blue and alpha in order. Plain `Gather` and `GatherCmp` select red. The selector is independent of the texture's component count. For example, the [integer fixture](../../tests/cli/sf6_gather.py) selects alpha on a signed scalar texture. The trace preserves that selection without predicting the result. A dynamic, undefined or out-of-range channel leaves the call unattributed.
+
+The pinned [index constant][gatherConflict] gives 11 for the reference. The [instruction accessors][gatherCmpArgs], [lowering][gatherLower], eleven-argument declaration and generated calls all put it at 10. After removing the opcode the reader uses index 9. In `gather_pair`, opcode 65 has the same argument types as the float comparison gather. Its third integer after the coordinates is a spatial offset. Only the gather reports a channel. Neither operation carries a clamp or an explicit LOD.
+
+| [Texture shape][gatherShapes] | DXIL kind | MMTR type | Coordinates | Offsets |
+|---|---:|---:|---|---|
+| 2D | 2 | 2 | X, Y | None or X, Y |
+| 2D array | 7 | 6 | X, Y, slice | None or X, Y |
+| Cube | 5 | 4 | X, Y, Z | None |
+
+DXC also supports cube arrays, which have no projection in this profile. Require every active coordinate and reject extra components. The [validator][gatherValidation] checks for a missing second offset when the first is present. Generated controls also passed DXV with only the second offset defined. REClone requires a complete pair or none. Incomplete operands or a sampler mismatch leave the verified handle and neighboring operations intact. An inconsistent signature or opcode fails the requested trace.
+
+Gather offsets can be dynamic. Record signed 32-bit literals including the extremes without applying the sample offset bound. Preserve omitted offsets separately from explicit zeros. A direct integer extraction supplies an `offset_inputs` entry. Arithmetic and [numeric conversions][gatherCast] from `f32` to `i32` ([`FPToUI` and `FPToSI`][gatherCastIds]) give dynamic values without a direct source. A direct bitcast to a float coordinate or comparison reference still uses `material_inputs`. In `gather_dynamic`, the word at byte 28 serves both as the Y offset and as the comparison reference of the first call.
+
+A [four-offset expression][gatherMulti] can produce four DXIL calls. Preserve their instruction order and each offset pair. The [native API](../../include/reclone/render/sf6_dxil.hpp) stores these operations in `Sf6Operation::gather`. Rebuild consumers and update exhaustive switches and structured bindings for the two added kinds and trailing member. See the [CLI fields](../development/CLI.md#trace-sf6-indirect-material-reads) and [native tests](../../tests/render/sf6_sampling.cpp).
 
 ## Evidence and disagreements
 
@@ -143,6 +171,7 @@ The container and bitcode references are pinned to [DirectXShaderCompiler v1.10.
 | Explicit gradients | [Vector widths][gradshape], [argument order][gradargs], [unused lanes][gradpad] and [validator dispatch][gradcheck] |
 | Comparison sampling | [Sampler mode][cmpkind], [annotation bit][cmpflag], [argument order][cmpargs] and [derivative check][cmpcheck] |
 | Level-zero comparisons | [Shapes][zeroShape], [argument order][zeroArgs], [lowering][zeroLower] and [comparison checks][zeroCheck] |
+| Texture gathers | [Argument types][gatherTypes], [comparison reference][gatherCmpArgs], [four offsets][gatherMulti] and [validator checks][gatherValidation] |
 
 [REasy's lookup][lookup] compares the class, space and lower register. Its [texture path][reasytex] handles zero additions. The [Workbench example][wbtex] uses an unbounded range and another material source. Neither establishes the nonzero-base rule above. That rule follows the pinned compiler and generated controls.
 
@@ -150,17 +179,17 @@ The container and bitcode references are pinned to [DirectXShaderCompiler v1.10.
 
 The 32 MiB MMTR limit still applies. Require a DXBC 1.0 directory with at most 64 contiguous parts in order and one PS 6.6 DXIL 1.6 program. Read bitcode only from that program. Ignore reflection in `STAT`. The container digest and MMTR cache keys remain opaque. The reader accepts a restricted version-one module with a single straight-line entry. It checks record boundaries, operand types, relative value references and relevant metadata. Full DXIL validation is outside this scope.
 
-Local budgets include nesting depth 8, 1,024 blocks, 1,024 abbreviation definitions, 65,536 records, 1,048,576 operands and 4,096 types. Pixel inputs are bounded by 128 elements and 32 four-column registers. At most 1,024 SRVs and 1,024 sampler entries are inspected. Invalid framing and unsupported module forms fail the request. Missing evidence for a sample leaves the verified texture handle and its other operations intact.
+Local budgets include nesting depth 8, 1,024 blocks, 1,024 abbreviation definitions, 65,536 records, 1,048,576 operands and 4,096 types. Pixel inputs are bounded by 128 elements and 32 four-column registers. At most 1,024 SRVs and 1,024 sampler entries are inspected. Invalid framing and unsupported module forms fail the request. Missing evidence for a sample or gather leaves the verified texture handle and its other operations intact.
 
-Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, heap samplers, cube arrays, half and normalized sampling, comparison variants beyond opcodes 64 and 65, gather operations, active permutation choice, execution, editing and retail validation remain open.
+Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, heap samplers, cube arrays, half and normalized sampling, comparison variants beyond opcodes 64, 65 and 74, raw gathers (223), access status checks, active permutation choice, execution, editing and retail validation remain open.
 
 ## Reproduce the generated controls
 
-The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 78 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
+The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 89 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
 
 ```sh
 python tests/fixtures/sf6_dxil/generate.py PATH_TO_DXC PATH_TO_DXV
-ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*)_'
+ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*|gather)_'
 ```
 
 [sf6]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L320
@@ -246,6 +275,16 @@ ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bo
 [zeroArgs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L2809-L2838
 [zeroLower]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3667-L3680
 [gatherCmpType]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L5196-L5209
-[gatherCmpArgs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L3186-L3215
+[gatherCmpArgs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L3186-L3237
+[gatherArgs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L3134-L3182
+[gatherTypes]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L5183-L5209
+[gatherChannels]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3788-L3809
+[gatherConflict]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilConstants.h#L1796-L1807
+[gatherLower]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3970-L4018
+[gatherShapes]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/docs/DXIL.rst#L1658-L1704
+[gatherValidation]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilValidation/DxilValidation.cpp#L486-L538
+[gatherMulti]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/HLOperationLower.cpp#L3884-L3927
+[gatherCast]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/Bitcode/Reader/BitcodeReader.cpp#L613-L630
+[gatherCastIds]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/llvm/Bitcode/LLVMBitCodes.h#L208-L220
 [cmpLevelVersion]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L4135-L4141
 [cmpLevelArgs]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L7974-L8004

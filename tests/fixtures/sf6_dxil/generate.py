@@ -289,6 +289,57 @@ def shaders():
                                       "return depth[r.y].SampleCmpLevelZero(state,float2(0,0),0.5);",
                                       header=arena + "\n" + depth)
 
+    # Gather takes two i32 offsets and a channel. GatherCmp adds a reference.
+    # Its operand types coincide with SampleCmpLevelZero, but the third i32
+    # after the coordinates is a channel instead of another offset.
+    gather_states = "\n".join((arena, sampler, comparison.replace("s0", "s0, space4")))
+    gather = gather_states + "\n" + images
+    yield "gather_direct", ps(row, "return images[r.y].Gather(s,float2(0,0));", header=header)
+    yield "gather_redirect", ps(next_row, "return images[NonUniformResourceIndex(r.x)].GatherCmpGreen("
+                                 "cmp,float2(-0.25,0.5),0.25,int2(-20,63));",
+                                 header="\n".join((arena, images.replace("t7", "t7, space3"),
+                                                   comparison.replace("s0", "s2, space4"))))
+    yield "gather_dynamic", ps(row, "float x = asfloat(r.x), w = asfloat(r.w);",
+                                "SamplerComparisonState state = tests[NonUniformResourceIndex(r.z)];",
+                                "return images[r.y].GatherCmpBlue(state,float2(x,0.5),w,int2(r.x,r.w)) +",
+                                "       images[r.y].GatherCmpAlpha(state,float2(w,x+1),w,int2(r.x+1,-9));",
+                                header="\n".join((arena, images, cmp_array)))
+    yield "gather_converted", ps(row, "int2 offset = int2(int(asfloat(r.x)),uint(asfloat(r.w)));",
+                                  "return images[r.y].GatherGreen(s,float2(0,1),offset);", header=header)
+    yield "gather_pair", ps(row, "return images[r.y].GatherBlue(s,float2(0,0),int2(-1,2)) +",
+                             "       fixedImage.GatherRed(s,float2(0,0)) +",
+                             "       images[r.y].GatherCmpGreen(cmp,float2(0,0),0) +",
+                             "       images[r.y].SampleCmpLevelZero(cmp,float2(0,0),0) +",
+                             "       images[r.y].GatherAlpha(s,float2(1,0)) +",
+                             "       images[r.y].GatherCmp(cmp,float2(1,0),32);",
+                             header=gather + "\nTexture2D<float4> fixedImage : register(t16);")
+    yield "gather_heap", ps(row, image, "uint x,y;", "image.GetDimensions(x,y);",
+                             f"return asfloat(x) + {fetch} + image.GatherCmpAlpha(tests[2],float2(0,0),-0.5);",
+                             header=arena + "\n" + cmp_array)
+    yield "gather_shapes", ps(row, "return slices[r.y].GatherGreen(s,float3(0,1,2),int2(3,4)) +",
+                               "       slices[r.y].GatherCmpBlue(cmp,float3(1,0,2),1,int2(5,-6)) +",
+                               "       cubes[r.y].GatherAlpha(s,float3(0,1,0)) +",
+                               "       cubes[r.y].GatherCmp(cmp,float3(1,0,0),-1);",
+                               header=gather_states + "\nTexture2DArray<float4> slices[4] : register(t1);\n"
+                               "TextureCube<float4> cubes[4] : register(t5);")
+    yield "gather_integer", ps(row, "return asfloat(a[r.y].GatherAlpha(s,float2(1,0))) +",
+                                "       asfloat(a[r.y].GatherCmpBlue(cmp,float2(0,1),0.5)) +",
+                                "       asfloat(b[r.y].GatherGreen(s,float2(1,0))) +",
+                                "       asfloat(b[r.y].GatherCmp(cmp,float2(0,1),-0.25));",
+                                header=gather_states + "\nTexture2D<int> a[4] : register(t1);\n"
+                                "Texture2D<uint2> b[4] : register(t5);")
+    # A single four-offset HLSL call becomes four separate DXIL calls.
+    yield "gather_multi", ps(row, "return images[r.y].GatherRed(s,float2(0.5,0.25),"
+                              "int2(-1,2),int2(-2147483648,2147483647),int2(-5,6),int2(7,r.y));", header=header)
+    yield "gather_cube_array", ps(row, "return images[r.y].GatherBlue(s,float4(1,0,0,2)) +",
+                                   "       images[r.y].GatherCmp(cmp,float4(0,1,0,2),1);",
+                                   header=gather.replace("Texture2D", "TextureCubeArray"))
+    yield "gather_heap_sampler", ps(row, "SamplerState s = SamplerDescriptorHeap[r.z];",
+                                     "SamplerComparisonState cmp = SamplerDescriptorHeap[r.w];",
+                                     "return images[r.y].Gather(s,float2(0,0)) +",
+                                     "       images[r.y].GatherCmp(cmp,float2(0,0),0.5);",
+                                     header=arena + "\n" + images)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

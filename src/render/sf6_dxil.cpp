@@ -130,7 +130,8 @@ std::optional<std::uint8_t> srv_type(std::uint32_t kind, std::uint32_t details)
     }
 }
 
-// The PS 6.6 subset uses signed four-bit texel offsets.
+// The supported sample and load instructions use signed four-bit offsets.
+// Gathers have a separate two-operand layout and accept dynamic values.
 std::optional<std::int32_t> texel_offset(const PixelShader& shader, std::size_t id)
 {
     const auto value = shader.integer(id);
@@ -292,19 +293,53 @@ std::optional<std::uint32_t> float_bits(const Value& value)
     return {};
 }
 
+bool is_gather(Op op)
+{
+    return op == Op::GatherF32 || op == Op::GatherI32 ||
+           op == Op::GatherCmpF32 || op == Op::GatherCmpI32;
+}
+
 bool is_sampling(Op op)
 {
     return op == Op::Sample || op == Op::SampleBias || op == Op::SampleLevel ||
-           op == Op::SampleGrad || op == Op::SampleCmp || op == Op::SampleCmpLevelZero;
+           op == Op::SampleGrad || op == Op::SampleCmp || op == Op::SampleCmpLevelZero ||
+           is_gather(op);
+}
+
+bool gather_offsets(const PixelShader& shader, const Value& call, unsigned active,
+                    const Index& words, const Sf6DxilTrace& trace, Sf6Gather& gather)
+{
+    for (unsigned i = 0; i < 2; ++i)
+    {
+        const auto id = call.args[6 + i];
+        if ((shader.values[id].op != Op::Undefined) != (i < active)) return false;
+        if (i >= active) continue;
+        const auto bits = shader.integer(id);
+        auto& offset = gather.offsets.emplace_back();
+        if (bits) offset = static_cast<std::int32_t>(*bits);
+        else if (const auto word = words.find(id); word != words.end())
+        {
+            const auto& read = trace.reads[word->second];
+            gather.offset_inputs.push_back({i, read.byte_offset, read.extract_bit});
+        }
+    }
+    return true;
 }
 
 std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
                                              const Value& call, const Index& words, const Sf6DxilTrace& trace)
 {
-    // The checked signatures share texture, sampler, coordinates and offsets.
-    if ((texture.properties[1] & 0xff) != 9) return {};
+    // Both families share the handles and four coordinate slots. Only
+    // gather permits the integer overload for signed and unsigned SRVs.
+    const bool gather = is_gather(call.op);
+    const bool integer = call.op == Op::GatherI32 || call.op == Op::GatherCmpI32;
+    const auto component_type = texture.properties[1] & 0xff;
+    if (integer ? (component_type != 4 && component_type != 5) : component_type != 9) return {};
+    // Projected MMTR types for 2D, cube and 2D array respectively.
+    if (gather && texture.srv_type != 2 && texture.srv_type != 4 && texture.srv_type != 6) return {};
     const bool level_zero = call.op == Op::SampleCmpLevelZero;
-    const bool comparison = call.op == Op::SampleCmp || level_zero;
+    const bool comparison = call.op == Op::SampleCmp || level_zero ||
+                            call.op == Op::GatherCmpF32 || call.op == Op::GatherCmpI32;
     if (comparison && texture.srv_type == 3) return {}; // No Texture3D comparison sampling.
     const auto shape = texture_shape(texture.srv_type);
     const auto& args = call.args;
@@ -316,7 +351,6 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
     if (!sampler) return {};
     using Components = std::vector<std::optional<std::uint32_t>>;
     Components coordinate_bits, ddx_bits, ddy_bits;
-    std::vector<std::int32_t> texel_offsets;
     std::vector<Sf6SampleInput> inputs;
     using Operand = Sf6SampleInput::Operand;
     const auto record_input = [&](const Value& value, Operand operand, std::optional<std::uint32_t> component = {})
@@ -343,18 +377,33 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
     };
     if (!read_vector(Operand::Coordinate, 2, 4, shape.coordinates, coordinate_bits)) return {};
     using Kind = Sf6Operation::Kind;
-    auto kind = Kind::Sample;
-    std::optional<std::uint32_t> bias_bits, compare_value_bits;
+    const auto bit = trace.payload_offset * 8 + call.bit_offset;
+    std::optional<std::uint32_t> compare_value_bits;
     if (comparison)
     {
-        // Both comparison calls require a reference at argument 10 (index 9
+        // All comparison calls require a reference at argument 10 (index 9
         // after removing the opcode). Only SampleCmp has a following clamp.
         const auto& value = shader.values[args[9]];
         if (value.op == Op::Undefined) return {};
-        kind = level_zero ? Kind::SampleCmpLevelZero : Kind::SampleCmp;
         compare_value_bits = float_bits(value);
         record_input(value, Operand::CompareValue);
     }
+    if (gather)
+    {
+        // GatherCmp and SampleCmpLevelZero have identical f32 argument
+        // types. The third i32 after the coordinates is a channel here.
+        const auto channel = shader.integer(args[8]);
+        if (!channel || *channel > 3) return {};
+        Sf6Gather result{*sampler, std::move(coordinate_bits), *channel, compare_value_bits,
+                         std::move(inputs)};
+        if (!gather_offsets(shader, call, offsets, words, trace, result)) return {};
+        const auto kind = comparison ? Kind::TextureGatherCmp : Kind::TextureGather;
+        return Sf6Operation{kind, bit, {}, {}, std::move(result)};
+    }
+
+    auto kind = Kind::Sample;
+    std::optional<std::uint32_t> bias_bits;
+    if (comparison) kind = level_zero ? Kind::SampleCmpLevelZero : Kind::SampleCmp;
     else if (call.op == Op::SampleBias)
     {
         kind = Kind::SampleBias;
@@ -378,6 +427,7 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         if (!read_vector(Operand::Ddx, 9, 3, shape.gradient_components, ddx_bits) ||
             !read_vector(Operand::Ddy, 12, 3, shape.gradient_components, ddy_bits)) return {};
     }
+    std::vector<std::int32_t> texel_offsets;
     for (unsigned i = 0; i < 3; ++i)
     {
         const auto id = args[6 + i];
@@ -391,7 +441,6 @@ std::optional<Sf6Operation> sample_operation(const PixelShader& shader, const Sf
         texel_offsets.push_back(*offset);
     }
 
-    const auto bit = trace.payload_offset * 8 + call.bit_offset;
     if (call.op == Op::SampleLevel)
     {
         record_input(last, Operand::Lod);

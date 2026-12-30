@@ -70,19 +70,40 @@ struct Sf6Sample
     std::optional<std::uint32_t> compare_value_bits{};
 };
 
+// A gather offset can consume an extracted integer directly, without a bitcast.
+struct Sf6GatherOffsetInput
+{
+    std::uint32_t component, word_byte_offset;
+    std::size_t extract_bit;
+};
+
+struct Sf6Gather
+{
+    Sf6SamplerBinding sampler;
+    std::vector<std::optional<std::uint32_t>> coordinate_bits;
+    std::uint32_t channel; // Encoded selector 0..3, independent of the SRV component count.
+    // Only TextureGatherCmp has a reference. Empty bits denote a dynamic reference.
+    std::optional<std::uint32_t> compare_value_bits;
+    std::vector<Sf6SampleInput> material_inputs;
+    // Absent, or two signed operands. Each dynamic component has no literal.
+    std::vector<std::optional<std::int32_t>> offsets{};
+    std::vector<Sf6GatherOffsetInput> offset_inputs{};
+};
+
 struct Sf6Operation
 {
     enum class Kind
     {
         TextureLoad, RawBufferLoad, GetDimensions, SampleLevel, Sample, SampleBias,
-        SampleGrad, SampleCmp, SampleCmpLevelZero
+        SampleGrad, SampleCmp, SampleCmpLevelZero, TextureGather, TextureGatherCmp
     };
     Kind kind;
     std::size_t bit_offset;
     std::optional<Sf6SampleLevel> sample_level{};
-    // Shared by all sampling operations except SampleLevel. The kind alone
-    // identifies the fixed level-zero request for SampleCmpLevelZero.
+    // Sample, SampleBias, SampleGrad and the two SampleCmp variants.
+    // The kind alone identifies the fixed level-zero request.
     std::optional<Sf6Sample> sample{};
+    std::optional<Sf6Gather> gather{};
 };
 
 struct Sf6HeapHandle

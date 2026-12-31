@@ -82,6 +82,24 @@ template<class Write> void invalid(Write write)
     write(s);
     reject(s.finish(module));
 }
+
+// Put SFI0 after the executable. The inner bitcode also moves because
+// the directory needs another offset.
+File with_features(const File& original, std::uint64_t flags)
+{
+    auto data = original;
+    data.insert(data.begin() + 40, 4, std::byte{});
+    const auto at = static_cast<std::uint32_t>(data.size());
+    data.resize(at + 16);
+    BinaryWriter w(data);
+    w.seek(24);
+    for (auto v : {at + 16, 3u, 44u, 56u, at}) w.write_u32(v);
+    w.seek(at);
+    w.write_string("SFI0");
+    w.write_u32(8);
+    w.write_u64(flags);
+    return data;
+}
 } // namespace
 
 int main()
@@ -113,6 +131,16 @@ int main()
     const auto bytes = s.finish(module);
     const auto result = read_bitcode(bytes);
     check(result.bitcode_offset == bc && result.module.id == 8);
+    check(result.feature_info == 0);
+    constexpr std::uint64_t flags = 0x8000000006000000ull;
+    auto features = with_features(bytes, flags);
+    const auto tagged = read_bitcode(features);
+    check(tagged.feature_info == flags && tagged.bitcode_offset == bc + 4);
+    // A second part with the SFI0 label but only four bytes disqualifies both.
+    BinaryWriter writer(features);
+    writer.seek(44);
+    writer.write_string("SFI0");
+    check(read_bitcode(features).feature_info == 0);
     check(result.module.records.at(0).operands.at(0) == UINT64_MAX);
     const auto& records = result.module.children.at(1).records;
     check(records.size() == 2 && records[0].code == 7 && records[0].bit_offset == bit);

@@ -108,7 +108,6 @@ void inspect_members(Json& result, resource::Catalog& catalog, const render::Mmt
 int handle_mmtrs(int argc, char* argv[])
 {
     const auto trace = sf6::trace_selection(argc, argv);
-    if (trace) argc -= 3;
     if ((trace && argc != 16) || (argc != 6 && argc != 8 && argc != 12 && argc != 13 && argc != 16) ||
         std::string_view(argv[4]) != "--profile" ||
         std::string_view(argv[5]) != "sf6-reasy" || (argc >= 8 && std::string_view(argv[6]) != "--stm") ||
@@ -118,7 +117,7 @@ int handle_mmtrs(int argc, char* argv[])
     {
         std::cerr << "Usage: reclone asset mmtrs FAMILY --profile sf6-reasy "
                      "[--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE "
-                     "[--trace-ps TARGET PROGRAM]]]]\n";
+                     "[--trace-ps TARGET PROGRAM [--trace-sampler-heap]]]]]\n";
         return 2;
     }
     const fs::path path(argv[3]);

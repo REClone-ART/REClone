@@ -28,9 +28,9 @@ When metadata and the binding disagree, a verified arena word can remain visible
 
 The [generated direct example](../../tests/fixtures/sf6_dxil/generate.py) reads lane 1 at byte 20. The word indexes nine textures at `t7..t15` in space zero. A separate `s0` handle is created before the word is read. In both `221102761` and `250109895`, the trace reports one `sampleLevel` on that texture, two zero coordinates, two zero offsets and LOD zero. The [redirected example](../../tests/cli/sf6_sample_level.py) reads byte 32 and uses texture space 3, sampler `s2` in space 4, offsets `[-8, 7]` and LOD 1.5. Only the selected level supplies the descriptor comparison. A different level can place a buffer at the same byte or leave the read unmatched.
 
-The reader checks the [operation and types][sampletypes] of `dx.op.sampleLevel.f32` before following [the operands][sampleargs]. Argument 0 is opcode 62, 1 and 2 are the texture and sampler handles, 3–6 are float coordinates, 7–9 are integer offsets and 10 is the float LOD. The internal argument list starts at the texture. Resolve both annotated values from the actual call. Other calls may share a sampler, share a texture or use neither. Only a proven heap or bound texture with float component kind 9 and a separately bound ordinary sampler qualifies.
+The reader checks the [operation and types][sampletypes] of `dx.op.sampleLevel.f32` before following [the operands][sampleargs]. Argument 0 is opcode 62, 1 and 2 are the texture and sampler handles, 3–6 are float coordinates, 7–9 are integer offsets and 10 is the float LOD. The internal argument list starts at the texture. Resolve both annotated values from the actual call. Other calls may share a sampler, share a texture or use neither. Only a proven heap or bound texture with float component kind 9 and a separately verified ordinary sampler qualifies.
 
-Check sampler [metadata][samplermd] in resource list slot 3. Require ordered IDs, a typed variable, a name that may be stripped, a space, a lower register and a count. Keep the sampler and SRV intervals separate and reject overlaps within each class and space. For opcodes 60–63 require a scalar `SamplerState` or a matching finite one-dimensional array, mode zero, an empty property tail, class 3, exact bounds and annotation words [`(14, 0)`][samplerprops]. A fixed absolute register must lie in the declared interval. For a material index apply the [base-addition rule](#finite-srv-arrays) to the sampler independently and preserve its own nonuniform flag. Neither a shared register number nor matching names establish a link.
+For finite samplers, check [metadata][samplermd] in resource list slot 3. Require ordered IDs, a typed variable, a name that may be stripped, a space, a lower register and a count. Keep the sampler and SRV intervals separate and reject overlaps within each class and space. For opcodes 60–63 require a scalar `SamplerState` or a matching finite one-dimensional array, mode zero, an empty property tail, class 3, exact bounds and annotation words [`(14, 0)`][samplerprops]. A fixed absolute register must lie in the declared interval. For a material index apply the [base-addition rule](#finite-srv-arrays) to the sampler independently and preserve its own nonuniform flag. Neither a shared register number nor matching names establish a link.
 
 | Supported shape | DXIL kind | Active coordinates | Spatial offsets when present | Components per `sampleGrad` vector |
 |---|---:|---:|---:|---:|
@@ -93,7 +93,7 @@ C++ callers should rebuild and update structured bindings of `Sf6Sample` for the
 
 `dx.op.sampleCmp.f32` has the [same twelve argument types][cmptype] as `sampleBias`. Resolve the exact function name and [opcode 64][samplecodes] together. The [instruction][cmpargs] and [lowering][cmplower] put the required comparison value at position 10 and the optional minimum LOD clamp at 11, counting the opcode at zero. [DXC selects][cmpselect] the clamp separately and [emits `undef`][setclamp] when absent. A comparison value of zero is valid. The bias interval does not apply.
 
-Verify the sampler independently of the texture. Check the [finite binding](#explicit-mip-sampling), [metadata][samplermd] and both [annotation words][samplerprops] against the call. The generated structures each contain one `i32`. Arrays must also match the declared count.
+Verify the sampler independently of the texture. For [heap samplers](#sampler-descriptor-heaps) the annotation and selector identify the role. For finite samplers check the [binding](#explicit-mip-sampling), [metadata][samplermd] and both [annotation words][samplerprops] against the call. The generated structures each contain one `i32`. Arrays must also match the declared count.
 
 | Operation | Element type | [Sampler mode][cmpkind] | [Properties][cmpflag] |
 |---|---|---:|---|
@@ -180,9 +180,41 @@ The [opcode][queryId], [signature][queryType] and [operand indices][queryArgs] i
 
 The [coordinate count][queryShape] excludes the array slice. The [validator][queryLanes] requires exactly those active slots. Cube arrays (kind 9) also use three coordinates in DXC, but lack a supported MMTR projection here. The [DXIL description][queryDoc] gives a normalized interval. Generated calls with negative coordinates also validate. Preserve finite literals as binary32 bits without normalizing them.
 
-The reader follows the annotated texture to a material word through the resource heap or a finite SRV array. It accepts component tags 4, 5 and 9 and independently verifies an ordinary finite sampler (mode 0, properties `(14, 0)`). The [sampler rules][queryValidation] permit comparison samplers in newer shader models. PS 6.6 excludes them. Raw buffers, heap samplers and missing binding evidence yield no attributed query. DXV accepted both `undef` and a dynamic `i1` in textual controls. REClone omits the query unless the flag is constant. Malformed declarations, call types and opcode mismatches fail the requested trace.
+The reader follows the annotated texture to a material word through the resource heap or a finite SRV array. It accepts component tags 4, 5 and 9 and independently verifies an ordinary sampler (properties `(14, 0)`). The [sampler rules][queryValidation] permit comparison samplers in newer shader models. PS 6.6 excludes them. Raw buffers and missing binding evidence yield no attributed query. DXV accepted both `undef` and a dynamic `i1` in textual controls. REClone omits the query unless the flag is constant. Malformed declarations, call types and opcode mismatches fail the requested trace.
 
 In [`lod_mixed`](../../tests/cli/sf6_calculate_lod.py), the first of two queries feeds `sampleLevel`. Match the exact result ID to the earlier query's MMTR bit position, even across intervening calls. An untraced query or a computed mip gets no link. [Native checks](../../tests/render/sf6_sampling.cpp) also cover a nonzero payload offset. Rebuild consumers of `Sf6Operation` and `Sf6SampleLevel` and update structured bindings for their new trailing members.
+
+## Sampler descriptor heaps
+
+The default trace still requires a finite sampler. With `--trace-sampler-heap`, the same sample, gather and LOD checks can also use a verified sampler heap binding. The texture must still come from a tracked material word. The sampler can be independent of that word.
+
+1. Follow the sampler argument back through its own annotation. Check [the signature][heapSig81] and [operand order][heapArgs81] of `dx.op.createHandleFromHeap(i32 218, i32 index, i1 samplerHeap, i1 nonUniformIndex)`. Require a literal true selector for a sampler and false for a resource. Preserve the [emitted nonuniform operand][heapLower81] as a boolean. Unknown flags do not establish a binding.
+2. Require [kind 14 and the comparison bit][heapProps81] to agree with the consumer. The annotation must be `(32782, 0)` for `sampleCmp`, `sampleCmpLevelZero` and `textureGatherCmp`, or `(14, 0)` for the other supported consumers. A single creation can feed multiple annotations. Check the actual one on each call.
+3. Accept the unsigned bits of a literal `i32` or the exact result of a tracked material extraction. A computed index, even an explicit addition of zero, supplies no direct link. A heap has no register base. The [finite array rule](#finite-srv-arrays) still applies independently when the texture uses a bound array.
+
+Check two independent [flag encodings][heapFlags81]. In the selected entry's fifth field, read [property tag 0][heapTag81] once as an `i32` paired with [an `i64` flags value][heapValue81]. In the DXBC directory, accept one [`SFI0` part][heapPart81] with an eight-byte little-endian [feature mask][heapMask81]. Test the relevant bits without requiring unrelated flags to be zero.
+
+| Handle involved in the new operation | Entry bit | SFI0 bit |
+|---|---:|---:|
+| Sampler heap | 31 | 26 |
+| Resource heap texture | 30 | 25 |
+
+A finite texture needs only the sampler pair. With both heaps, require both pairs. Missing or ambiguous feature evidence leaves the operation out. A malformed container or an invalid module reference still fails the trace. In [`heap_samp_dual`](../../tests/cli/sf6_sampler_heap.py), removing the resource flag drops the query and explicit sample on the heap texture while preserving a sample on the bound array. With both pairs present, the query feeds `sampleLevel` and that sample has an access check. In `heap_samp_redirect`, the texture and sampler use byte 32. Only the finite texture has a base addition.
+
+The [HLSL rules][heapSpec81] restrict which heap can supply each type. In separate generated controls, the pinned DXC and DXV accepted three assignments using the wrong heap. DXV accepted textual variants with dynamic or undefined nonuniform flags but rejected all 12 substitutions between the four combinations of feature bits. The trace requires positive evidence for each role even when a tool accepts the input. It cannot verify the root signature, descriptor contents or runtime index range.
+
+C++ callers can pass `Sf6TraceOptions{.sampler_heap = true}` as the fourth argument to [`trace_sf6_dxil`](../../include/reclone/render/sf6_dxil.hpp). The three-argument overload retains finite sampler behavior. Rebuild consumers for the new trailing `Sf6SamplerBinding::heap` member. When present, use its `comparison` and `index` fields, or `material_index` for a dynamic index. Ignore the finite register range in that case.
+
+[heapSig81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilOperations.cpp#L6164-L6170
+[heapArgs81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilInstructions.h#L7746-L7794
+[heapLower81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/HLSL/DxilCondenseResources.cpp#L2809-L2828
+[heapProps81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilResourceProperties.cpp#L210-L217
+[heapFlags81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/docs/DXIL.rst#L554-L555
+[heapTag81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilMetadataHelper.h#L299-L299
+[heapValue81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilMetadataHelper.cpp#L1586-L1589
+[heapPart81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DxilContainer/DxilContainerAssembler.cpp#L2649-L2653
+[heapMask81]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilConstants.h#L2311-L2312
+[heapSpec81]: https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_DynamicResources.html#resourcedescriptorheap-and-samplerdescriptorheap
 
 ## Evidence and disagreements
 
@@ -215,15 +247,15 @@ The 32 MiB MMTR limit still applies. Require a DXBC 1.0 directory with at most 6
 
 Local budgets include nesting depth 8, 1,024 blocks, 1,024 abbreviation definitions, 65,536 records, 1,048,576 operands and 4,096 types. Pixel inputs are bounded by 128 elements and 32 four-column registers. At most 1,024 SRVs and 1,024 sampler entries are inspected. Invalid framing and unsupported module forms fail the request. Missing evidence for a sample, gather or LOD query leaves the verified texture handle and its other operations intact.
 
-Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, heap samplers, cube arrays, half and normalized sampling, comparison variants beyond opcodes 64, 65 and 74, raw gathers (223), actual tile residency, active permutation choice, execution, editing and retail validation remain open.
+Unbounded and multidimensional descriptor arrays, modified heap indices, arbitrary control flow, cube arrays, half and normalized sampling, comparison variants beyond opcodes 64, 65 and 74, raw gathers (223), actual tile residency, active permutation choice, execution, editing and retail validation remain open.
 
 ## Reproduce the generated controls
 
-The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 109 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
+The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 113 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
 
 ```sh
 python tests/fixtures/sf6_dxil/generate.py PATH_TO_DXC PATH_TO_DXV
-ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*|gather|access_status|calculate_lod)_'
+ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*|gather|access_status|calculate_lod|sampler_heap)_'
 ```
 
 [sf6]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L320

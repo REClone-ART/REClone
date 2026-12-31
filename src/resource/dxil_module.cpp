@@ -314,11 +314,23 @@ private:
 };
 } // namespace
 
+// SFI0 uses bits 25/26, whereas dx.entryPoints uses bits 30/31.
+bool PixelShader::declares_sampler_heap() const
+{
+    return (feature_info & (1ull << 26)) && (entry_flags & (1ull << 31));
+}
+
+bool PixelShader::declares_resource_heap() const
+{
+    return (feature_info & (1ull << 25)) && (entry_flags & (1ull << 30));
+}
+
 PixelShader read_pixel_shader(std::span<const std::byte> payload)
 {
     const auto bitcode = read_bitcode(payload);
     PixelShader shader;
     shader.bitcode_offset = bitcode.bitcode_offset;
+    shader.feature_info = bitcode.feature_info;
     Reader{bitcode.module, shader};
     return shader;
 }

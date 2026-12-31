@@ -108,7 +108,6 @@ void compare_direct(Json& result, const fs::path& root, const fs::path& material
 int handle_mmtr(int argc, char* argv[])
 {
     const auto trace = sf6::trace_selection(argc, argv);
-    if (trace) argc -= 3;
     const bool standalone = argc == 6;
     const int flag = argc == 11 ? 3 : 4;
     if ((!standalone && argc != 11 && argc != 12) ||
@@ -119,7 +118,7 @@ int handle_mmtr(int argc, char* argv[])
     {
         std::cerr << "Usage: reclone asset mmtr MEMBER --profile sf6-reasy\n"
                      "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N "
-                     "[--trace-ps TARGET PROGRAM]\n";
+                     "[--trace-ps TARGET PROGRAM [--trace-sampler-heap]]\n";
         return 2;
     }
     Json result = {{"profile", "sf6-reasy"}};

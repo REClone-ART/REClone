@@ -17,7 +17,8 @@ void check(bool valid)
 }
 
 // Inspect the public result before the JSON projection chooses which fields to emit.
-render::Sf6DxilTrace trace(const std::filesystem::path& path, std::size_t prefix = 0)
+render::Sf6DxilTrace trace(const std::filesystem::path& path, std::size_t prefix = 0,
+                           render::Sf6TraceOptions options = {})
 {
     const auto size = std::filesystem::file_size(path);
     check(size > 0 && size <= resource::sf6_mmtr_limit && prefix <= resource::sf6_mmtr_limit - size);
@@ -35,6 +36,7 @@ render::Sf6DxilTrace trace(const std::filesystem::path& path, std::size_t prefix
     srv.type = 0x80;
     srv.stage_mask = 0x10;
     srv.slots[4] = 0;
+    if (options.sampler_heap) return render::trace_sf6_dxil(bytes, program, {}, options);
     return render::trace_sf6_dxil(bytes, program, {});
 }
 
@@ -171,6 +173,48 @@ void check_lod_queries()
     // The other component is arithmetic, so it has no direct word attribution.
     check(!second.coordinate_bits.at(0) && !second.coordinate_bits.at(1));
 }
+
+void check_sampler_heap()
+{
+    // s0, heap[0] and heap[UINT32_MAX] are three distinct sources.
+    const auto plain = trace("heap_samp_mixed.dxil");
+    const auto& finite = plain.reads.at(0).bound_arrays.at(0).handle.operations;
+    check(finite.size() == 1 && finite[0].sample.value().sampler.register_index == 0u);
+    constexpr render::Sf6TraceOptions options{.sampler_heap = true};
+    const auto mixed = trace("heap_samp_mixed.dxil", 0, options);
+    const auto& ops = mixed.reads.at(0).bound_arrays.at(0).handle.operations;
+    check(ops.size() == 3 && ops[0].bit_offset == finite[0].bit_offset);
+    const auto& reg = ops[0].sample.value().sampler;
+    check(!reg.heap && reg.register_index == 0u);
+    const auto& ordinary = ops[1].sample.value().sampler;
+    check(ordinary.heap.value().index == 0u && !ordinary.heap->comparison);
+    check(!ordinary.register_index && !ordinary.material_index);
+    const auto& cmp = gather(ops[2], Kind::TextureGatherCmp, 1).sampler;
+    check(cmp.heap.value().index == UINT32_MAX && cmp.heap->comparison);
+    check(!cmp.register_index && !cmp.material_index && cmp.properties[0] == 32782);
+
+    // The same sampler feeds two texture handles and three consumers.
+    constexpr std::size_t prefix = 21, base = prefix * 8;
+    const auto dual = trace("heap_samp_dual.dxil", prefix, options);
+    const auto& texture = dual.reads.at(0);
+    const auto& word = dual.reads.at(1);
+    check(texture.byte_offset == 20 && word.byte_offset == 24 && word.handles.empty());
+    const auto& calls = texture.handles.at(0).operations;
+    check(calls.size() == 2 && calls[0].bit_offset == base + 20589);
+    const auto& query = calls[0].lod_query.value();
+    const auto& level = calls[1].sample_level.value();
+    const auto& sample = texture.bound_arrays.at(0).handle.operations.at(0).sample.value();
+    check(!query.clamped && level.lod_query_bit == calls[0].bit_offset && !level.lod_bits);
+    check(calls[1].access_checks.at(0).check_bit == base + 20989);
+    for (const auto* s : {&query.sampler, &level.sampler, &sample.sampler})
+    {
+        check(s->create_bit == base + 20395 && s->annotation_bit == base + 20495);
+        check(s->non_uniform && !s->register_index && !s->heap.value().index && !s->heap->comparison);
+        const auto& input = s->material_index.value();
+        check(input.word_byte_offset == word.byte_offset && input.extract_bit == word.extract_bit);
+        check(!input.index_add_bit);
+    }
+}
 } // namespace
 
 int main()
@@ -200,4 +244,5 @@ int main()
     check_gathers();
     check_access_status();
     check_lod_queries();
+    check_sampler_heap();
 }

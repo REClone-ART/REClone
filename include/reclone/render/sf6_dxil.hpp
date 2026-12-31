@@ -21,13 +21,22 @@ struct Sf6SamplerIndex
 
 struct Sf6SamplerBinding
 {
+    struct Heap
+    {
+        bool comparison;
+        // A literal unsigned index, or null when material_index supplies the index.
+        std::optional<std::uint32_t> index;
+    };
+
     std::size_t create_bit, annotation_bit;
     std::array<std::uint32_t, 2> properties;
+    // The register range is meaningful only for a finite binding (heap absent).
     std::uint32_t space, lower, upper;
     bool non_uniform;
-    // Either an absolute s register or the material word indexing the array.
     std::optional<std::uint32_t> register_index{};
+    // A verified word can index either a finite array or the sampler heap.
     std::optional<Sf6SamplerIndex> material_index{};
+    std::optional<Heap> heap{};
 };
 
 struct Sf6SampleInput
@@ -166,9 +175,17 @@ struct Sf6DxilTrace
     std::vector<Sf6WordRead> reads;
 };
 
+struct Sf6TraceOptions
+{
+    bool sampler_heap{}; // Also follow verified SamplerDescriptorHeap operands.
+};
+
 // Supply the same inspected MMTR bytes, one of its programs and the direct
 // or single-level comparison for that member. Static PS 6.6 evidence only.
 [[nodiscard]] Sf6DxilTrace trace_sf6_dxil(std::span<const std::byte> file,
                                           const resource::Sf6Program& program,
                                           const Sf6Comparison& comparison);
+[[nodiscard]] Sf6DxilTrace trace_sf6_dxil(std::span<const std::byte> file,
+                                          const resource::Sf6Program& program,
+                                          const Sf6Comparison& comparison, Sf6TraceOptions options);
 } // namespace reclone::render

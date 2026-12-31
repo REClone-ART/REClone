@@ -25,6 +25,7 @@ struct Bitcode
 {
     std::size_t bitcode_offset; // BC magic, in bytes from the start of DXBC.
     Block module;
+    std::uint64_t feature_info{}; // No evidence without one well-sized SFI0 part.
 };
 
 // Read the program part of a PS 6.6 container. Reflection and other parts

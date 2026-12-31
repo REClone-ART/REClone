@@ -24,6 +24,7 @@ render::Mdf2Inspection read_material(const std::filesystem::path& path);
 struct TraceSelection
 {
     std::size_t target, program;
+    bool sampler_heap{};
 };
 
 struct InspectedMaster
@@ -32,7 +33,8 @@ struct InspectedMaster
     std::shared_ptr<const resource::Bytes> bytes;
 };
 
-std::optional<TraceSelection> trace_selection(int argc, char* argv[]);
+// Consume the optional trace suffix, leaving the material arguments intact.
+std::optional<TraceSelection> trace_selection(int& argc, char* argv[]);
 nlohmann::json comparison(const render::Sf6Comparison& report, const InspectedMaster& master,
                           std::optional<TraceSelection> trace);
 

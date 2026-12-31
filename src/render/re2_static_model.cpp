@@ -124,9 +124,13 @@ struct MaterialStrings
     bool cache;
     std::map<std::uint64_t, std::string> labels;
 
-    std::string read(Bytes before_values, std::uint64_t offset)
+    std::string read(Bytes before_values, std::uint64_t offset, bool allow_empty = false)
     {
         first = std::min(first, offset);
+        // Never cache an empty name. A slot or property aliasing these bytes
+        // still needs to pass the ordinary nonempty label check.
+        if (allow_empty && offset != 0 && offset % 2 == 0 && section(before_values, offset, 2).read_u16() == 0)
+            return {};
         if (!cache) return label(before_values, offset, true);
         auto [it, added] = labels.try_emplace(offset);
         if (added) it->second = label(before_values, offset, true);
@@ -309,7 +313,12 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         require(first_value <= bytes.size(), "Invalid MDF parameter storage.");
         const auto before_values = bytes.first(static_cast<std::size_t>(first_value));
         const auto master_path = strings.read(before_values, master);
-        StaticMaterial material{i, strings.read(before_values, name),
+        // Single-row Resistance files can start the packed pool with a
+        // UTF-16 terminator. The master immediately follows that code unit.
+        constexpr auto empty_name_hash = 0x81f16f39u; // Murmur3 of zero bytes, seed 0xffffffff.
+        const bool allow_empty_name = route && route->profile == resource::Mdf2Profile::Resistance &&
+            slots == 1 && name_hash == empty_name_hash && name == property_cursor.next && master == name + 2;
+        StaticMaterial material{i, strings.read(before_values, name, allow_empty_name),
                                 resource_key(master_path, ".mmtr", game, inspection), {}, {},
                                 name_hash, shader_type, flags};
         if (empty)

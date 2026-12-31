@@ -1156,7 +1156,7 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 legacy supports one existing float component edit. Resistance has generated inspection of packed 64-byte records and raw locks only.",
+      "scope": "RE3 legacy supports one existing float component edit. Resistance inspection covers packed 64-byte records, raw locks and explicitly empty names in single-material files.",
       "api": "read_legacy_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter / inspect_mdf2",
       "flags": {
         "inspection": true,
@@ -1172,7 +1172,7 @@
         "editing": true,
         "creation": false
       },
-      "exception": "Private comparison and edits cover RE3 legacy only. Resistance has generated inspection evidence only.",
+      "exception": "L7 edits apply only to RE3 legacy. Resistance has L5 read-only layout evidence from the supplied subset. Exact builds and runtime behavior remain unverified.",
       "cli": [
         "asset materials",
         "asset set-parameter"

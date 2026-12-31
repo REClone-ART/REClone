@@ -110,6 +110,16 @@ An independent little-endian walk checked material order, names, normalized mast
 
 The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
 
+## Resistance MDF2.13 inspection
+
+The private comparison used 2,790 distinct MDF2.13 paths from the supplied Resistance Steam extraction, representing 2,380 distinct byte sequences. These paths matched 2,790 of the 4,085 MDF2.13 entries in the [pinned Resistance list](MDF2_PACKED_PROFILES.md#profile-matrix). The comparison excluded 65 unlisted Resistance materials and all converted assets. Exact game builds remain unverified.
+
+An independent little-endian decoder checked `asset materials FILE --profile resistance --layout` against each file. All 8,978 rows matched, including name hashes, shader types, flags, table and string offsets, master paths, 50,553 texture bindings, 192,106 properties and 274,768 binary32 component patterns. It also checked both descriptor hashes, raw locks, original path spelling, normalized keys and 31,555 version candidates summed across reports. Dependency availability and rendering remain untested.
+
+[PR 82](https://github.com/REClone-ART/REClone/commit/f8e23feb0cdf6e3f1d7e6bd46c631b5451769046) rejected 14 files with [explicit empty names](MDF2_LAYOUT_REGISTRY.md#resistance-material-names), covering 13 distinct byte sequences. Each had one material. Together these files contained 39 textures, 261 properties and 363 components. One had no texture bindings. All 14 now inspect successfully. The other 2,776 reports stayed byte-identical.
+
+A separate native comparison checked row indices, names, texture slot names and component bits for the same 2,790 files plus 2,915 RE2 legacy, 27 RE3 legacy and 2,639 RE3 RT files. All 8,371 matched and retained their original hashes. The 27 RE3 legacy files exclude the three previously identified propertyless inputs. This run covered reading only. Resistance editing, creation, mesh binding and game execution remain open.
+
 ## DMC5 generated tests
 
 Use generated static MESH.1808282334, MDF2.10 and TEX.11 inputs and the explicit DMC5 profile. The optional Ekey dictionary at d22c15314e84eecd31480acfe692092c48043ac0 contains 70,771 x64 paths. Of those, 5,065 end in .mesh.1808282334, 6,031 in .mdf2.10, 19,786 in .tex.11 and 800 in .mmtr.1808168797. This includes 8,440 streaming texture paths. The verified dictionary recognized TEX and MMTR references in a generated material. This establishes path membership only.

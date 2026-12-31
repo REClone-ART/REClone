@@ -1,6 +1,6 @@
 # Packed MDF2 profiles and dependency versions
 
-The [28 explicit profiles](../../include/reclone/resource/mdf2_profile.hpp) below cover 17 suffixes for generated layout inspection. Use `reclone asset materials --profiles` to see the profile names and `--profile NAME --layout` to inspect a file. Choose the game and build first. A path match cannot establish the writer, row width, installed resources or runtime compatibility.
+The [28 explicit profiles](../../include/reclone/resource/mdf2_profile.hpp) below cover 17 suffixes for read-only layout inspection. Use `reclone asset materials --profiles` to see the profile names and `--profile NAME --layout` to inspect a file. Choose the game and build first. A path match cannot establish the writer, row width, installed resources or runtime compatibility.
 
 ## Profile matrix
 
@@ -92,4 +92,4 @@ In E93, all three older MMTRS stems recur in the newer set. The same holds for t
 
 Number the `.list` files from one in case-sensitive path order per tree. Historical snapshots use separate links. The 119 lists at these pins plus 11 historical snapshots represent 128 distinct Git blobs. The review checked recursive tree completeness, Git blob IDs, byte sizes and SHA-256 digests. Count matching lines case-insensitively, including streaming paths, only when the numeric extension ends the line. For stem comparisons within a family, lowercase ASCII, replace backslashes with slashes and remove the final numeric suffix. A separate field-splitting pass reproduced the counts and first and last matches.
 
-[Shared credits](../../resources/format_profiles/README.md#credits) limit independence. Repository licenses do not establish redistribution rights for third-party dictionaries. See [source licenses](UPSTREAM_SOURCE_MANIFEST.md) for REE-Lib and RE Mesh Editor. The [native](../../tests/render/mdf_packed.cpp) and [CLI](../../tests/cli/mdf_packed.py) fixtures are generated. Original-file validation, editing, document creation and game execution remain open for these profiles.
+[Shared credits](../../resources/format_profiles/README.md#credits) limit independence. Repository licenses do not establish redistribution rights for third-party dictionaries. See [source licenses](UPSTREAM_SOURCE_MANIFEST.md) for REE-Lib and RE Mesh Editor. The [native](../../tests/render/mdf_packed.cpp) and [CLI](../../tests/cli/mdf_packed.py) fixtures are generated. The [private Resistance comparison](ORIGINAL_BINARY_VALIDATION.md#resistance-mdf213-inspection) additionally covers MDF2.13 inspection, including [explicit empty names](MDF2_LAYOUT_REGISTRY.md#resistance-material-names). The other 27 profiles have generated evidence only. Editing, document creation and game execution remain open for all 28 profiles.

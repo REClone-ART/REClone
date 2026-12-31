@@ -74,6 +74,52 @@ void reject(Bytes data, U32 suffix = 13, std::string_view material = "Steel",
     check(failed, "Invalid MDF2.13 edit accepted");
 }
 
+void propertyless()
+{
+    File data(80);
+    const auto append = [&](std::string_view text) {
+        for (char c : text) data.insert(data.end(), {static_cast<std::byte>(c), std::byte{}});
+        data.insert(data.end(), 2, std::byte{});
+    };
+    append("Stone");
+    const auto master = static_cast<U32>(data.size());
+    append("Library/Surface.mmtr");
+    const auto end = static_cast<U32>(data.size());
+    words(data, 0, {0x0046444d, 0x00010001});
+    words(data, 16, {80,0,0xdeadbeef,0,0,0,3,0x80000001,80,0,80,0,end,0,master,0});
+    const auto rows = read_legacy_materials(data, StaticProfile::Re3Legacy);
+    check(rows.size() == 1, "Expected a single material");
+    const auto& row = rows.front();
+    check(row.mdf_index == 0 && row.name == "Stone" && row.name_hash == 0xdeadbeef &&
+          row.shader_type == 3 && row.flags == 0x80000001, "Propertyless row changed");
+    check(row.master == "natives/stm/library/surface.mmtr.1905100741" &&
+          row.textures.empty() && row.parameters.empty(), "Unexpected propertyless bindings");
+    reject(data, 13, "Stone", "Scale", 0);
+
+    const auto invalid = [](Bytes bytes) {
+        try { (void)read_legacy_materials(bytes, StaticProfile::Re3Legacy); }
+        catch (const std::runtime_error&) { return; }
+        catch (const std::invalid_argument&) { return; }
+        throw std::logic_error("Invalid propertyless row accepted");
+    };
+    for (U32 n = 0; n < end; ++n)
+    {
+        auto truncated = data;
+        // Keep the zero-length value block at EOF to exercise string bounds.
+        words(truncated, 64, {n});
+        invalid(Bytes(truncated).first(n));
+    }
+    // Both directory cursors, both strings and the value endpoint are exact.
+    // Moving the master into its own suffix can still yield a valid MMTR key.
+    for (auto offset : {16u,48u,56u,64u,72u})
+        for (unsigned bit = 0; bit < 64; ++bit)
+        {
+            auto bad = data;
+            bad[offset + bit / 8] ^= static_cast<std::byte>(1u << (bit % 8));
+            invalid(bad);
+        }
+}
+
 void edits(const File& original)
 {
     const auto test = [&](U32 row, std::string_view property, U32 offset, U32 count) {
@@ -158,6 +204,7 @@ void mutations(const File& original)
 
 int main()
 {
+    propertyless();
     const auto original = fixture();
     edits(original);
     malformed(original);

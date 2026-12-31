@@ -176,10 +176,17 @@ void inspect_gpbf(Bytes before_values, std::span<Mdf2MaterialRecord> rows,
                 "Unexpected SF6 MDF2 string pool extent.");
 }
 
-std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
-                                           std::string_view game, ParameterTarget* target = nullptr,
-                                           Mdf2Inspection* inspection = nullptr)
+struct MaterialReadOptions
 {
+    ParameterTarget* target{};
+    Mdf2Inspection* inspection{};
+    bool allow_propertyless_re3{};
+};
+
+std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
+                                           std::string_view game, MaterialReadOptions options = {})
+{
+    const auto [target, inspection, allow_propertyless_re3] = options;
     const auto* route = inspection ? &material_route(version, inspection->profile) : nullptr;
     const auto material_stride = route ? route->row_size : resource::mdf2_row_size(version);
     const bool viewer = route && route->profile == resource::Mdf2Profile::Sf6Viewer;
@@ -276,11 +283,13 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                         "Unsupported SF6 Viewer bake or shader LOD data.");
             require(extra.shader_lods <= descriptor_limit, "MDF2 shader LOD count exceeds budget.");
         }
-        // The empty RT documents have one row and a two-string pool. All
-        // three directory cursors coincide and the zero-byte block is at EOF.
-        const bool empty = version == 21 && slots == 1 && !properties && !textures && !size &&
+        // The standalone RE3 legacy and RT cases have one named row and
+        // two adjacent strings. Only the RT row has a GPBF directory.
+        const bool empty_rt = version == 21 && !gpbf_counts[0] && gpbf_offset == table_end;
+        const bool empty_legacy = version == 13 && allow_propertyless_re3;
+        const bool empty = (empty_legacy || empty_rt) && slots == 1 && !properties && !textures && !size &&
                            name == table_end && texture_table == table_end && property_table == table_end &&
-                           !gpbf_counts[0] && gpbf_offset == table_end && values == bytes.size();
+                           values == bytes.size();
         const bool packed_empty = reasy && route->profile != resource::Mdf2Profile::Sf6Reasy;
         require((properties || empty || packed_empty) && properties <= 1024 && textures <= 256 && size % 4 == 0,
                 "Unsupported material descriptor counts or size.");
@@ -324,7 +333,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         if (empty)
             require(master == name + 2 * (material.name.size() + 1) &&
                     values == master + 2 * (master_path.size() + 1),
-                    "Inconsistent empty MDF2.21 string pool.");
+                    empty_legacy ? "Inconsistent empty MDF2.13 string pool." : "Inconsistent empty MDF2.21 string pool.");
         Mdf2MaterialRecord* record = nullptr;
         if (inspection)
         {
@@ -473,7 +482,8 @@ StaticProfile static_profile(std::uint32_t mesh_suffix, std::uint32_t mdf_suffix
 std::vector<StaticMaterial> read_legacy_materials(Bytes bytes, StaticProfile profile)
 {
     const auto& entry = static_layout(profile);
-    return read_materials(bytes, entry.mdf, entry.game);
+    return read_materials(bytes, entry.mdf, entry.game,
+                          {.allow_propertyless_re3 = profile == StaticProfile::Re3Legacy});
 }
 
 namespace
@@ -487,7 +497,7 @@ std::vector<std::byte> write_parameter(Bytes mdf, std::uint32_t version,
         ParameterTarget target{material, property, component};
         // Read to completion before using the offset. A later descriptor may
         // invalidate the selected span or repeat its material name.
-        (void)read_materials(file, version, game, &target);
+        (void)read_materials(file, version, game, {.target = &target});
         require(target.offset.has_value(), "MDF material or property not found.");
         return target;
     };
@@ -541,7 +551,7 @@ Mdf2Inspection inspect_mdf2(Bytes bytes, std::uint32_t suffix, resource::Mdf2Pro
     Mdf2Inspection result;
     result.profile = profile;
     const auto& route = material_route(suffix, profile);
-    result.materials = read_materials(bytes, suffix, route.game, nullptr, &result);
+    result.materials = read_materials(bytes, suffix, route.game, {.inspection = &result});
     if (route.packed()) mdf2_detail::inspect_reasy(bytes, result);
     return result;
 }
@@ -562,7 +572,7 @@ namespace
 {
 void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t count,
                     std::uint64_t remap, std::uint64_t names, std::uint64_t buffer,
-                    StaticProfile profile)
+                    const StaticLayout& layout)
 {
     auto table = section(mesh, remap, count * 2);
     auto offsets = section(mesh, names, count * 8);
@@ -582,7 +592,7 @@ void bind_materials(Re2StaticModel& model, Bytes mesh, Bytes mdf, std::uint8_t c
         require(index < count, "Invalid mesh material name index.");
         slots.push_back(labels[index]);
     }
-    model.materials = in_mesh_order(read_legacy_materials(mdf, profile), slots);
+    model.materials = in_mesh_order(read_materials(mdf, layout.mdf, layout.game), slots);
 }
 
 void read_vertices(Re2StaticModel& model, Bytes mesh, const Geometry& g,
@@ -668,7 +678,7 @@ Re2StaticModel read_legacy_static_model(Bytes mesh, Bytes mdf, StaticProfile pro
 
     Re2StaticModel model{};
     model.has_uv1 = uv_sets == 2;
-    bind_materials(model, mesh, mdf, slots, remap, strings, buffer, profile);
+    bind_materials(model, mesh, mdf, slots, remap, strings, buffer, entry);
     const auto geometry = buffers(mesh, buffer, 2u + uv_sets);
     DrawReader reader{section(mesh, geometry.indices, geometry.index_bytes), 0,
                       geometry.vertex_bytes / (20u + 4u * uv_sets), slots};

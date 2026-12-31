@@ -231,8 +231,9 @@ std::optional<HandleSource> handle_source(const PixelShader& shader, const Value
 {
     if (create.op == Op::Heap)
     {
-        if (shader.integer(create.args[1]) != 0 || !shader.integer(create.args[2])) return {};
-        return HandleSource{{create.args[0]}};
+        const auto non_uniform = shader.integer(create.args[2]);
+        if (shader.integer(create.args[1]) != 0 || !non_uniform) return {};
+        return HandleSource{{create.args[0]}, nullptr, *non_uniform != 0};
     }
     const auto* srv = bound_range(shader, create, 0, shader.srvs);
     if (!srv || !srv->array_details) return {};
@@ -491,6 +492,7 @@ std::optional<Sf6Operation> sampler_operation(const PixelShader& shader, const S
 void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace, Sf6TraceOptions options)
 {
     const bool sampler_heap = options.sampler_heap && shader.declares_sampler_heap();
+    const bool resource_heap = options.resource_heap && shader.declares_resource_heap();
     Index slots, words, lod_queries;
     for (std::size_t i = 0; i < report.descriptors.size(); ++i)
         require(slots.emplace(report.descriptors[i].byte_offset, i).second, "Duplicate SF6 descriptor offset.");
@@ -547,6 +549,8 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             }
             else
             {
+                // Missing declarations suppress only the optional evidence.
+                if (resource_heap) handle.non_uniform = source->non_uniform;
                 handles.emplace(id, HandleLocation{word->second, read.handles.size(), false});
                 read.handles.push_back(std::move(handle));
             }

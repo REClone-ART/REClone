@@ -1,6 +1,5 @@
 #include "sf6_material_io.hpp"
 #include "asset_io.hpp"
-#include "reclone/render/sf6_dxil.hpp"
 
 #include <nlohmann/json.hpp>
 #include <bit>
@@ -62,10 +61,18 @@ render::Mdf2Inspection read_material(const fs::path& path)
 
 std::optional<TraceSelection> trace_selection(int& argc, char* argv[])
 {
-    const bool heap = argc > 0 && std::string_view(argv[argc - 1]) == "--trace-sampler-heap";
-    const int end = argc - (heap ? 1 : 0);
+    render::Sf6TraceOptions options;
+    int end = argc;
+    while (end > 0)
+    {
+        const std::string_view flag(argv[end - 1]);
+        if (flag == "--trace-sampler-heap" && !options.sampler_heap) options.sampler_heap = true;
+        else if (flag == "--trace-resource-heap" && !options.resource_heap) options.resource_heap = true;
+        else break;
+        --end;
+    }
     if (end < 14 || std::string_view(argv[end - 3]) != "--trace-ps") return {};
-    const TraceSelection selection{asset_index(argv[end - 2]), asset_index(argv[end - 1]), heap};
+    const TraceSelection selection{asset_index(argv[end - 2]), asset_index(argv[end - 1]), options};
     argc = end - 3;
     return selection;
 }
@@ -278,6 +285,7 @@ Json resource_handle(const render::Sf6ResourceHandle& handle)
     Json item = {{"create_bit", handle.create_bit}, {"annotation_bit", handle.annotation_bit},
                  {"properties", handle.properties}, {"srv_type", handle.srv_type},
                  {"matches_slot", handle.matches_slot}, {"operations", Json::array()}};
+    if (handle.non_uniform.has_value()) item["non_uniform"] = *handle.non_uniform;
     for (const auto& op : handle.operations) item["operations"].push_back(operation(op));
     return item;
 }
@@ -289,7 +297,7 @@ Json pixel_shader(const InspectedMaster& master, const render::Sf6Comparison& re
         throw std::runtime_error("Expected an existing SF6 target and program for --trace-ps.");
     const auto& program = targets[selection.target][selection.program];
     const auto trace = render::trace_sf6_dxil(std::as_bytes(std::span(*master.bytes)), program, report,
-                                              {.sampler_heap = selection.sampler_heap});
+                                              selection.options);
     Json data = {{"target", selection.target}, {"program", selection.program}, {"program_offset", program.offset},
                  {"shader_model", "ps_6_6"}, {"payload_offset", trace.payload_offset},
                  {"bitcode_offset", trace.bitcode_offset}, {"word_reads", Json::array()}};

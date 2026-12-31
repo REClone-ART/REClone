@@ -36,7 +36,7 @@ render::Sf6DxilTrace trace(const std::filesystem::path& path, std::size_t prefix
     srv.type = 0x80;
     srv.stage_mask = 0x10;
     srv.slots[4] = 0;
-    if (options.sampler_heap) return render::trace_sf6_dxil(bytes, program, {}, options);
+    if (options.sampler_heap || options.resource_heap) return render::trace_sf6_dxil(bytes, program, {}, options);
     return render::trace_sf6_dxil(bytes, program, {});
 }
 
@@ -215,6 +215,46 @@ void check_sampler_heap()
         check(!input.index_add_bit);
     }
 }
+
+void check_resource_heap()
+{
+    using Options = render::Sf6TraceOptions;
+    constexpr Options resource{.resource_heap = true};
+    constexpr Options both{.sampler_heap = true, .resource_heap = true};
+    constexpr std::size_t prefix = 19, base = prefix * 8;
+    const auto plain = trace("resource_pair.dxil");
+    const auto pair = trace("resource_pair.dxil", prefix, resource);
+    const auto& image = pair.reads.at(0).handles.at(0);
+    const auto& raw = pair.reads.at(1).handles.at(0);
+    check(!plain.reads.at(0).handles.at(0).non_uniform.has_value());
+    check(!plain.reads.at(1).handles.at(0).non_uniform.has_value());
+    check(image.non_uniform.value() && !raw.non_uniform.value());
+    check(image.create_bit == base + 17481 && image.operations.at(0).kind == Kind::TextureLoad);
+    check(raw.create_bit == base + 17663 && raw.operations.at(0).kind == Kind::RawBufferLoad);
+
+    // DXC coalesced the shared index. Both annotations use the emitted flag.
+    const auto shared = trace("resource_shared.dxil", prefix, resource);
+    const auto& handles = shared.reads.at(0).handles;
+    check(handles.size() == 2 && handles[0].create_bit == handles[1].create_bit);
+    check(handles[0].annotation_bit != handles[1].annotation_bit);
+    check(handles[0].non_uniform.value() && handles[1].non_uniform.value());
+
+    const auto dual = trace("resource_dual.dxil", prefix, resource);
+    check(dual.reads.at(0).handles.at(0).non_uniform.value());
+    check(dual.reads.at(0).handles.at(0).operations.empty());
+    const auto combined = trace("resource_dual.dxil", prefix, both);
+    const auto& texture = combined.reads.at(0).handles.at(0);
+    check(texture.non_uniform.value() && texture.operations.size() == 2);
+    check(!texture.operations[0].lod_query.value().sampler.non_uniform);
+    check(texture.operations[1].sample_level.value().lod_query_bit == base + 18663);
+    check(texture.operations[1].access_checks.at(0).check_bit == base + 19069);
+
+    const auto mixed = trace("heap_samp_dual.dxil", 0, both);
+    const auto& word = mixed.reads.at(0);
+    check(!word.handles.at(0).non_uniform.value());
+    check(word.handles.at(0).operations.at(0).lod_query.value().sampler.non_uniform);
+    check(!word.bound_arrays.at(0).handle.non_uniform.has_value());
+}
 } // namespace
 
 int main()
@@ -245,4 +285,5 @@ int main()
     check_access_status();
     check_lod_queries();
     check_sampler_heap();
+    check_resource_heap();
 }

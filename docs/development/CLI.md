@@ -140,11 +140,14 @@ For example, a declaration at `t7` in space 3 with four raw buffers yields `spac
 
 For [`sample`](../research/SF6_DXIL.md#implicit-mip-sampling), [`sampleBias`](../research/SF6_DXIL.md#biased-sampling), [`sampleLevel`](../research/SF6_DXIL.md#explicit-mip-sampling), [`sampleGrad`](../research/SF6_DXIL.md#explicit-gradients), [`sampleCmp`](../research/SF6_DXIL.md#comparison-sampling), [`sampleCmpLevelZero`](../research/SF6_DXIL.md#level-zero-comparisons), both gather kinds and `calculateLOD`, the containing handle identifies the texture. Read the operation's `sampler` separately. A finite binding has its own `space`, inclusive `lower` and `upper`, `non_uniform` flag, annotation `properties`, `create_bit` and `annotation_bit`. A constant `register` is absolute. For an array indexed by a material word, `register` is `null` and `word_byte_offset`, `extract_bit` and an optional `index_add_bit` identify the source.
 
-To include [sampler descriptor heaps](../research/SF6_DXIL.md#sampler-descriptor-heaps), put `--trace-sampler-heap` last, immediately after the two `--trace-ps` indices. The same suffix works for one selected family level. Without it, the trace only attributes operations that use finite sampler bindings.
+After the two `--trace-ps` indices, use either option once or combine both in either order. The same options work for one selected family level.
+
+- `--trace-resource-heap` adds [resource index flags](../research/SF6_DXIL.md#resource-heap-index-flags) to verified texture and raw buffer handles. In `word_reads[].handles[]`, `non_uniform` is the emitted boolean. Both `true` and `false` carry information. The field is absent by default and when either resource heap declaration is missing. Slot matching, finite array flags and the list of operations stay unchanged.
+- `--trace-sampler-heap` follows [sampler descriptor heaps](../research/SF6_DXIL.md#sampler-descriptor-heaps). Without it, the trace attributes sampling, gathers and LOD queries only to finite sampler bindings.
 
 ```sh
-reclone asset mmtr --profile sf6-reasy --stm stm --material direct.mdf2.31 --row 2 --trace-ps 0 0 --trace-sampler-heap
-reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --level 2 --member stm/mat/high.mmtr.250109895 --trace-ps 0 0 --trace-sampler-heap
+reclone asset mmtr --profile sf6-reasy --stm stm --material direct.mdf2.31 --row 2 --trace-ps 0 0 --trace-resource-heap
+reclone asset mmtrs stm/library/main.mmtrs.221102761 --profile sf6-reasy --stm stm --material sample.mdf2.31 --row 0 --level 2 --member stm/mat/high.mmtr.250109895 --trace-ps 0 0 --trace-sampler-heap --trace-resource-heap
 ```
 
 When `sampler.source` is `"sampler_heap"`, `heap_index` holds an unsigned 32-bit literal or `null`. For `null`, `word_byte_offset` and `extract_bit` identify the material word that supplied the index. The sampler also reports `comparison`, the encoded `non_uniform` flag, `properties`, `create_bit` and `annotation_bit`. Heap samplers have no `register`, `space`, `lower`, `upper` or `index_add_bit`. In the generated `heap_samp_mixed` example, finite `s0`, ordinary heap index 0 and comparison heap index 4294967295 are three distinct bindings. The trace cannot determine which descriptors are installed.

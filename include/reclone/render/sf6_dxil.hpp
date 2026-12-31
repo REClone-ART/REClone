@@ -142,6 +142,9 @@ struct Sf6HeapHandle
     std::uint8_t srv_type; // Projected MMTR type. The original DXIL kind is in properties[0].
     bool matches_slot;
     std::vector<Sf6Operation> operations;
+    // Literal createHandleFromHeap operand when requested and declared.
+    // Finite arrays keep their own flag on Sf6BoundArray.
+    std::optional<bool> non_uniform{};
 };
 
 // Keep the original public struct tag available to forward declarations.
@@ -178,6 +181,7 @@ struct Sf6DxilTrace
 struct Sf6TraceOptions
 {
     bool sampler_heap{}; // Also follow verified SamplerDescriptorHeap operands.
+    bool resource_heap{}; // Report the nonuniform operand on verified resource heap handles.
 };
 
 // Supply the same inspected MMTR bytes, one of its programs and the direct

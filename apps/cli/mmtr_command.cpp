@@ -118,7 +118,7 @@ int handle_mmtr(int argc, char* argv[])
     {
         std::cerr << "Usage: reclone asset mmtr MEMBER --profile sf6-reasy\n"
                      "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N "
-                     "[--trace-ps TARGET PROGRAM [--trace-sampler-heap]]\n";
+                     "[--trace-ps TARGET PROGRAM [--trace-sampler-heap] [--trace-resource-heap]]\n";
         return 2;
     }
     Json result = {{"profile", "sf6-reasy"}};

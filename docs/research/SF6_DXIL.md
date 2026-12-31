@@ -184,6 +184,24 @@ The reader follows the annotated texture to a material word through the resource
 
 In [`lod_mixed`](../../tests/cli/sf6_calculate_lod.py), the first of two queries feeds `sampleLevel`. Match the exact result ID to the earlier query's MMTR bit position, even across intervening calls. An untraced query or a computed mip gets no link. [Native checks](../../tests/render/sf6_sampling.cpp) also cover a nonzero payload offset. Rebuild consumers of `Sf6Operation` and `Sf6SampleLevel` and update structured bindings for their new trailing members.
 
+## Resource heap index flags
+
+`--trace-resource-heap` reports the last `i1` operand of [opcode 218][heapArgs81] on each recognized resource heap handle. Require a direct material word as the index, a literal false heap selector, a literal nonuniform operand and a suitable texture or raw buffer annotation. Check [entry flag 30][heapFlags81] and [SFI0 bit 25][resourceMask82] for the selected program. The [compiler records the heap kind][resourceFlags82] separately from the [nonuniform marking][heapLower81].
+
+| Evidence | Result in `word_reads[].handles[]` |
+|---|---|
+| Both resource bits present and the option selected | `non_uniform` is exactly `true` or `false` |
+| Option off, or a required declaration missing or ambiguous | Preserve the existing handle and omit the field |
+| Unknown selector or flag, modified index or unsupported annotation | No handle for that path |
+| Malformed call signature or invalid reference | Reject the selected trace |
+
+The [CLI controls](../../tests/cli/sf6_resource_heap.py) distinguish a shared index from a shared creation. In `resource_shared`, DXC emits a single creation at bit 17453 of the pixel payload, then separate texture and buffer annotations at bits 17547 and 17635. Both report `true` even though only one HLSL expression marks the index. Two distinct creations can instead consume the same word with opposite flags. Neither the material slot nor the sampler supplies this value. The [HLSL rule][heapSpec81] concerns indexing across lanes. Static inspection cannot observe runtime divergence.
+
+C++ callers can pass `Sf6TraceOptions{.resource_heap = true}` to [`trace_sf6_dxil`](../../include/reclone/render/sf6_dxil.hpp). Test `Sf6HeapHandle::non_uniform.has_value()` before reading the flag. `Sf6BoundArray::non_uniform` retains the finite binding operand, and its nested handle leaves the optional field empty. Rebuild consumers for the new trailing members. Combine with `.sampler_heap = true` to trace both roles independently.
+
+[resourceFlags82]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/lib/DXIL/DxilShaderFlags.cpp#L699-L714
+[resourceMask82]: https://github.com/microsoft/DirectXShaderCompiler/blob/b6a4228f970e6900a4caaf54e8ba95bf0d22f939/include/dxc/DXIL/DxilConstants.h#L2311-L2312
+
 ## Sampler descriptor heaps
 
 The default trace still requires a finite sampler. With `--trace-sampler-heap`, the same sample, gather and LOD checks can also use a verified sampler heap binding. The texture must still come from a tracked material word. The sampler can be independent of that word.
@@ -218,7 +236,7 @@ C++ callers can pass `Sf6TraceOptions{.sampler_heap = true}` as the fourth argum
 
 ## Evidence and disagreements
 
-The [SF6 profile][sf6] and [default prefix][prefix] inform the selected path. [REasy's allocation][allocation] distinguishes direct and redirected placement. Its [input recognition][input], [element addressing][element], [lane extraction][lane] and [property decoder][properties] cover more patterns than this reader. The [buffer search][buffer] can recognize an annotation without proving a load. [MMTR-Workbench][workbench] can count a word read and has incomplete redirected handling. The tools share ancestry. This review keeps their observations separate and leaves game behavior unverified.
+The [SF6 profile][sf6] and [default prefix][prefix] inform the selected path. [REasy's allocation][allocation] distinguishes direct and redirected placement. Its [input recognition][input], [element addressing][element], [lane extraction][lane] and [property decoder][properties] cover more patterns than this reader. The [buffer search][buffer] can recognize an annotation without proving a load. Both the [REasy heap search][heapSearch82] and the [Workbench texture check][heapWorkbench82] accept either literal nonuniform operand for resource handles. [MMTR-Workbench][workbench] can count a word read and has incomplete redirected handling. The tools share ancestry. This review keeps their observations separate and leaves game behavior unverified.
 
 The container and bitcode references are pinned to [DirectXShaderCompiler v1.10.2611][pin]. See the [license and source scope](UPSTREAM_SOURCE_MANIFEST.md#sf6-indirect-material-reads).
 
@@ -251,13 +269,15 @@ Unbounded and multidimensional descriptor arrays, modified heap indices, arbitra
 
 ## Reproduce the generated controls
 
-The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 113 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
+The [fixture generator](../../tests/fixtures/sf6_dxil/generate.py) compiles 117 original HLSL programs with `-T ps_6_6 -E main -HV 2021 -O3 -Qstrip_reflect`. The [Windows release][release] archive `dxc_2026_11_26.zip` has SHA-256 `c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113`. The [Linux archive][linuxdxc] `linux_dxc_2026_11_25.x86_x64.tar.gz` has SHA-256 `71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005`. The first command validates each result and compares bytes. Routine [bitstream](../../tests/resource/dxil_bitstream.cpp) and [CLI](../../tests/cli/sf6_dxil.py) tests use the checked-in fixtures without DXC, game data or a GPU.
 
 ```sh
 python tests/fixtures/sf6_dxil/generate.py PATH_TO_DXC PATH_TO_DXV
-ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*|gather|access_status|calculate_lod|sampler_heap)_'
+ctest --test-dir build -C Release --output-on-failure -R 'sf6_(bitstream|dxil|bound_arrays|sampling|sample.*|gather|access_status|calculate_lod|sampler_heap|resource_heap)_'
 ```
 
+[heapSearch82]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/native/fastdxiltext.cpp#L2201-L2208
+[heapWorkbench82]: https://github.com/Monkeysama/MMTR-Workbench/blob/516a7822e715bfe607ae0b663642ea105afce3fd/mmtr_editor/material_textures.py#L72-L82
 [sf6]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L311-L320
 [prefix]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mmtr/profiles/re_engine_profiles.py#L212-L249
 [allocation]: https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mdf/material_layout.py#L49-L72

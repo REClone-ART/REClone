@@ -2,6 +2,7 @@
 
 #include "reclone/render/mdf2.hpp"
 #include "reclone/render/mmtrs.hpp"
+#include "reclone/render/sf6_dxil.hpp"
 #include "reclone/resource/catalog.hpp"
 
 #include <nlohmann/json_fwd.hpp>
@@ -24,7 +25,7 @@ render::Mdf2Inspection read_material(const std::filesystem::path& path);
 struct TraceSelection
 {
     std::size_t target, program;
-    bool sampler_heap{};
+    render::Sf6TraceOptions options{};
 };
 
 struct InspectedMaster

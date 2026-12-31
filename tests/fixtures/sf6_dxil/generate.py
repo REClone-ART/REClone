@@ -448,6 +448,18 @@ def shaders():
                                   "return images[r.y].Sample(a,float2(0,1)) + images[r.y].Sample(b,float2(1,0));",
                                   header=arena + "\n" + images, inputs=f"{handle}, {other}")
 
+    # DXC can merge creations for a shared word despite different HLSL markings.
+    varying_image = image.replace("r.y", "NonUniformResourceIndex(r.y)")
+    yield "resource_pair", ps(row, varying_image, data, result)
+    yield "resource_shared", ps(row, varying_image, data.replace("r.z", "r.y"), result)
+    yield "resource_redirect", ps(next_row, image.replace("r.y", "r.x"),
+                                  data.replace("r.z", "NonUniformResourceIndex(r.y)"), result)
+    yield "resource_dual", ps(row, varying_image, "uint status;",
+                              "SamplerState state = SamplerDescriptorHeap[r.z];",
+                              "float lod = image.CalculateLevelOfDetail(state,float2(0,1));",
+                              "float4 v = image.SampleLevel(state,float2(0,1),lod,int2(0,0),status);",
+                              "return v + CheckAccessFullyMapped(status);")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

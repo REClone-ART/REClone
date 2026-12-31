@@ -71,6 +71,7 @@ public:
         const auto point = tuple(lookup("dx.entryPoints"), 5);
         check(value_id(point[0]) == entry && text(point[1]) == name, "Mismatched DXIL entry point.");
         check(point[3] == lookup("dx.resources"), "Inconsistent DXIL resource tables.");
+        shader.entry_flags = entry_flags(point[4]);
         if (point[2]) inputs(tuple(point[2], 3)[0], shader);
         if (point[3])
         {
@@ -121,12 +122,39 @@ private:
     std::string text(std::uint64_t ref) const { return ascii(node(ref, 1)); }
     std::size_t value_id(std::uint64_t ref) const { return static_cast<std::size_t>(node(ref, 2)[1]); }
 
+    bool is_integer(const Value& value, Tag tag) const
+    {
+        return type_table[value.type].tag == tag && (value.op == Op::Zero || value.op == Op::Integer);
+    }
+
     std::uint32_t number(std::uint64_t ref, Tag tag = Tag::I32) const
     {
         const auto& v = values[value_id(ref)];
-        check(type_table[v.type].tag == tag && (v.op == Op::Zero || v.op == Op::Integer),
-              "Expected a typed DXIL metadata integer.");
+        check(is_integer(v, tag), "Expected a typed DXIL metadata integer.");
         return static_cast<std::uint32_t>(v.number);
+    }
+
+    // Optional entry properties are tag/value pairs. Do not treat a flag
+    // constant elsewhere in the module as evidence for this entry point.
+    std::uint64_t entry_flags(std::uint64_t ref) const
+    {
+        if (!ref || nodes.at(ref - 1)->code != 3) return 0;
+        const auto fields = tuple(ref);
+        if (fields.size() % 2) return 0;
+        std::optional<std::uint64_t> flags;
+        for (std::size_t i = 0; i < fields.size(); i += 2)
+        {
+            const auto key = fields[i], data = fields[i + 1];
+            if (!key || !data || nodes.at(key - 1)->code != 2) return 0;
+            const auto& tag = values[value_id(key)];
+            if (!is_integer(tag, Tag::I32)) return 0;
+            if (tag.number != 0) continue;
+            if (flags || nodes.at(data - 1)->code != 2) return 0;
+            const auto& value = values[value_id(data)];
+            if (!is_integer(value, Tag::I64)) return 0;
+            flags = value.number;
+        }
+        return flags.value_or(0);
     }
 
     void inputs(std::uint64_t ref, PixelShader& shader) const

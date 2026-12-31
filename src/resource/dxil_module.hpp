@@ -70,7 +70,11 @@ struct PixelShader
     std::vector<Binding> srvs;
     std::vector<SamplerBinding> samplers;
     std::vector<Input> inputs;
+    // These are independent encodings. Zero also covers absent or ambiguous evidence.
+    std::uint64_t feature_info{}, entry_flags{};
 
+    [[nodiscard]] bool declares_sampler_heap() const;
+    [[nodiscard]] bool declares_resource_heap() const;
     [[nodiscard]] std::optional<std::uint32_t> integer(std::size_t id) const;
     [[nodiscard]] std::uint32_t field(std::size_t id, std::size_t index) const;
 };

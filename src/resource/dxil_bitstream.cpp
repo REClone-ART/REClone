@@ -14,6 +14,7 @@ namespace
 {
 using Bytes = std::span<const std::byte>;
 constexpr std::uint32_t dxil = 0x4c495844;
+constexpr std::uint32_t sfi0 = 0x30494653;
 
 void require(bool ok, const char* message)
 {
@@ -22,7 +23,7 @@ void require(bool ok, const char* message)
 
 // Account for every part in directory order. STAT may itself contain a
 // bitcode header, so searching the payload for a magic byte pattern is unsafe.
-Bytes program(Bytes payload)
+Bytes program(Bytes payload, std::uint64_t& feature_info)
 {
     require(payload.size() >= 32 && payload.size() <= sf6_mmtr_limit, "Invalid DXBC size.");
     core::BinaryReader header(payload);
@@ -33,6 +34,7 @@ Bytes program(Bytes payload)
     require(count <= 64 && count <= header.remaining() / 4, "Invalid DXBC part count.");
     std::size_t next = 32 + 4 * count;
     Bytes code;
+    bool saw_features = false;
     for (std::uint32_t i = 0; i < count; ++i)
     {
         require(header.read_u32() == next && payload.size() - next >= 8, "Invalid DXBC part offset.");
@@ -41,6 +43,13 @@ Bytes program(Bytes payload)
         const auto size = part.read_u32();
         require(size % 4 == 0 && size <= part.remaining(), "Invalid DXBC part size.");
         next += 8 + size;
+        if (kind == sfi0)
+        {
+            // Ambiguous or unfamiliar feature records cannot affirm a flag.
+            // Leave unrelated inspection of the executable part available.
+            feature_info = !saw_features && size == 8 ? part.read_u64() : 0;
+            saw_features = true;
+        }
         if (kind != dxil) continue;
 
         require(code.empty() && size >= 28, "Duplicate or truncated DXIL part.");
@@ -266,8 +275,9 @@ public:
 
 Bitcode read_bitcode(Bytes payload)
 {
-    const auto code = program(payload);
+    std::uint64_t feature_info{};
+    const auto code = program(payload, feature_info);
     const auto offset = static_cast<std::size_t>(code.data() - payload.data());
-    return {offset, Reader(code, offset).module()};
+    return {offset, Reader(code, offset).module(), feature_info};
 }
 } // namespace reclone::resource::dxil

@@ -60,10 +60,14 @@ render::Mdf2Inspection read_material(const fs::path& path)
     return render::inspect_mdf2(std::as_bytes(std::span(bytes)), 31, resource::Mdf2Profile::Sf6Reasy);
 }
 
-std::optional<TraceSelection> trace_selection(int argc, char* argv[])
+std::optional<TraceSelection> trace_selection(int& argc, char* argv[])
 {
-    if (argc < 14 || std::string_view(argv[argc - 3]) != "--trace-ps") return {};
-    return TraceSelection{asset_index(argv[argc - 2]), asset_index(argv[argc - 1])};
+    const bool heap = argc > 0 && std::string_view(argv[argc - 1]) == "--trace-sampler-heap";
+    const int end = argc - (heap ? 1 : 0);
+    if (end < 14 || std::string_view(argv[end - 3]) != "--trace-ps") return {};
+    const TraceSelection selection{asset_index(argv[end - 2]), asset_index(argv[end - 1]), heap};
+    argc = end - 3;
+    return selection;
 }
 
 InspectedMaster InspectionBudget::read(resource::Catalog& catalog, const std::string& key,
@@ -144,9 +148,20 @@ void sample_arguments(Json& item, const auto& sample)
 {
     const auto& s = sample.sampler;
     Json sampler = {{"create_bit", s.create_bit}, {"annotation_bit", s.annotation_bit},
-                    {"properties", s.properties}, {"space", s.space}, {"lower", s.lower},
-                    {"upper", s.upper}, {"non_uniform", s.non_uniform},
-                    {"register", s.register_index ? Json(*s.register_index) : Json(nullptr)}};
+                    {"properties", s.properties}, {"non_uniform", s.non_uniform}};
+    if (s.heap)
+    {
+        sampler["source"] = "sampler_heap";
+        sampler["comparison"] = s.heap->comparison;
+        sampler["heap_index"] = s.heap->index ? Json(*s.heap->index) : Json(nullptr);
+    }
+    else
+    {
+        sampler["space"] = s.space;
+        sampler["lower"] = s.lower;
+        sampler["upper"] = s.upper;
+        sampler["register"] = s.register_index ? Json(*s.register_index) : Json(nullptr);
+    }
     if (s.material_index)
     {
         const auto& index = *s.material_index;
@@ -273,7 +288,8 @@ Json pixel_shader(const InspectedMaster& master, const render::Sf6Comparison& re
     if (selection.target >= targets.size() || selection.program >= targets[selection.target].size())
         throw std::runtime_error("Expected an existing SF6 target and program for --trace-ps.");
     const auto& program = targets[selection.target][selection.program];
-    const auto trace = render::trace_sf6_dxil(std::as_bytes(std::span(*master.bytes)), program, report);
+    const auto trace = render::trace_sf6_dxil(std::as_bytes(std::span(*master.bytes)), program, report,
+                                              {.sampler_heap = selection.sampler_heap});
     Json data = {{"target", selection.target}, {"program", selection.program}, {"program_offset", program.offset},
                  {"shader_model", "ps_6_6"}, {"payload_offset", trace.payload_offset},
                  {"bitcode_offset", trace.bitcode_offset}, {"word_reads", Json::array()}};

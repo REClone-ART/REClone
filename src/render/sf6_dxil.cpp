@@ -250,39 +250,55 @@ struct HandleLocation
 
 using Index = std::map<std::size_t, std::size_t>;
 
-// Resolve the second operand by its own SSA identity. The sampler may have
-// been created before the material was loaded and can share tN's number.
+// Resolve the second operand by its own SSA identity. A single heap creation
+// can feed different ordinary and comparison annotations.
 std::optional<Sf6SamplerBinding> sampler_binding(const PixelShader& shader, const Value& annotation,
-                                                 SamplerMode mode, const Index& words, const Sf6DxilTrace& trace)
+                                                 SamplerMode mode, const Index& words, const Sf6DxilTrace& trace,
+                                                 bool allow_heap)
 {
     if (annotation.op != Op::Annotate) return {};
     const auto& create = shader.values[annotation.args[0]];
     const auto* sampler = bound_range(shader, create, 3, shader.samplers);
-    if (!sampler || sampler->mode != mode) return {};
+    if (sampler)
+    {
+        if (sampler->mode != mode) return {};
+    }
+    else if (!allow_heap || create.op != Op::Heap || shader.integer(create.args[1]) != 1) return {};
     const auto non_uniform = shader.integer(create.args[2]);
     const auto properties = annotation.args[1];
-    // DXIL sampler kind 14 uses bit 15 for comparison. Check both words
-    // independently of the declared sampler type and metadata mode.
+    // DXIL sampler kind 14 uses bit 15 for comparison. Check both words.
     const std::uint32_t expected = mode == SamplerMode::Comparison ? (14u | (1u << 15)) : 14u;
     if (!non_uniform || shader.field(properties, 0) != expected || shader.field(properties, 1) != 0) return {};
     const auto base = trace.payload_offset * 8;
     Sf6SamplerBinding result{base + create.bit_offset, base + annotation.bit_offset, {expected, 0},
-                             sampler->space, sampler->lower, sampler->upper(), *non_uniform != 0};
-    if (const auto reg = shader.integer(create.args[1]))
+                             0, 0, 0, *non_uniform != 0};
+    std::optional<IndexedWord> index;
+    if (sampler)
     {
-        if (*reg < result.lower || *reg > result.upper) return {};
-        result.register_index = *reg;
+        result.space = sampler->space;
+        result.lower = sampler->lower;
+        result.upper = sampler->upper();
+        if (const auto reg = shader.integer(create.args[1]))
+        {
+            if (*reg < result.lower || *reg > result.upper) return {};
+            result.register_index = *reg;
+            return result;
+        }
+        if (sampler->count == 1) return {};
+        index = indexed_word(shader, create.args[1], sampler->lower, base);
+        if (!index) return {};
     }
     else
     {
-        if (sampler->count == 1) return {};
-        const auto index = indexed_word(shader, create.args[1], sampler->lower, base);
-        if (!index) return {};
-        const auto word = words.find(index->word);
-        if (word == words.end()) return {};
-        const auto& read = trace.reads[word->second];
-        result.material_index = Sf6SamplerIndex{read.byte_offset, read.extract_bit, index->add_bit};
+        // No register base. Only a literal or the unchanged extraction qualifies.
+        result.heap = Sf6SamplerBinding::Heap{mode == SamplerMode::Comparison, shader.integer(create.args[0])};
+        if (result.heap->index) return result;
+        index = IndexedWord{create.args[0]};
     }
+    const auto word = words.find(index->word);
+    if (word == words.end()) return {};
+    const auto& read = trace.reads[word->second];
+    result.material_index = Sf6SamplerIndex{read.byte_offset, read.extract_bit, index->add_bit};
     return result;
 }
 
@@ -327,7 +343,8 @@ bool gather_offsets(const PixelShader& shader, const Value& call, unsigned activ
 }
 
 std::optional<Sf6Operation> sampler_operation(const PixelShader& shader, const Sf6ResourceHandle& texture,
-                                              const Value& call, const Index& words, const Sf6DxilTrace& trace)
+                                              const Value& call, const Index& words, const Sf6DxilTrace& trace,
+                                              bool allow_heap)
 {
     // CalculateLOD returns a float even for signed and unsigned textures.
     // Other operations must match the SRV component type to their overload.
@@ -348,7 +365,7 @@ std::optional<Sf6Operation> sampler_operation(const PixelShader& shader, const S
     const auto& last = shader.values[args.back()];
     if (call.op == Op::SampleLevel && last.op == Op::Undefined) return {};
     const auto mode = comparison ? SamplerMode::Comparison : SamplerMode::Ordinary;
-    const auto sampler = sampler_binding(shader, shader.values[args[1]], mode, words, trace);
+    const auto sampler = sampler_binding(shader, shader.values[args[1]], mode, words, trace, allow_heap);
     if (!sampler) return {};
     using Components = std::vector<std::optional<std::uint32_t>>;
     Components coordinate_bits, ddx_bits, ddy_bits;
@@ -471,8 +488,9 @@ std::optional<Sf6Operation> sampler_operation(const PixelShader& shader, const S
                                   std::move(ddx_bits), std::move(ddy_bits), compare_value_bits}};
 }
 
-void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace)
+void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace& trace, Sf6TraceOptions options)
 {
+    const bool sampler_heap = options.sampler_heap && shader.declares_sampler_heap();
     Index slots, words, lod_queries;
     for (std::size_t i = 0; i < report.descriptors.size(); ++i)
         require(slots.emplace(report.descriptors[i].byte_offset, i).second, "Duplicate SF6 descriptor offset.");
@@ -545,7 +563,10 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
             using Kind = Sf6Operation::Kind;
             if (uses_sampler(value.op))
             {
-                auto op = sampler_operation(shader, handle, value, words, trace);
+                // A heap sampler paired with a heap texture needs evidence for
+                // both heaps. A bound texture needs only the sampler flag.
+                const bool allow_heap = sampler_heap && (bound || shader.declares_resource_heap());
+                auto op = sampler_operation(shader, handle, value, words, trace, allow_heap);
                 if (!op) continue;
                 // Link only a direct use of an already attributed query. A
                 // different query on the same handle can be closer in the stream.
@@ -575,6 +596,12 @@ void follow(const PixelShader& shader, const Sf6Comparison& report, Sf6DxilTrace
 Sf6DxilTrace trace_sf6_dxil(std::span<const std::byte> file, const resource::Sf6Program& program,
                             const Sf6Comparison& comparison)
 {
+    return trace_sf6_dxil(file, program, comparison, {});
+}
+
+Sf6DxilTrace trace_sf6_dxil(std::span<const std::byte> file, const resource::Sf6Program& program,
+                            const Sf6Comparison& comparison, Sf6TraceOptions options)
+{
     const auto& ps = program.payloads[5]; // Input signature, VS, HS, DS, GS, PS, CS.
     require(file.size() <= resource::sf6_mmtr_limit && ps.size && ps.offset <= file.size() &&
             ps.size <= file.size() - ps.offset, "Missing or invalid SF6 pixel shader payload.");
@@ -587,7 +614,7 @@ Sf6DxilTrace trace_sf6_dxil(std::span<const std::byte> file, const resource::Sf6
             trace.input_id = input.id;
             trace.input_row = input.row;
         }
-    if (trace.arena_register && trace.input_id) follow(shader, comparison, trace);
+    if (trace.arena_register && trace.input_id) follow(shader, comparison, trace, options);
     return trace;
 }
 } // namespace reclone::render

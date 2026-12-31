@@ -427,6 +427,27 @@ def shaders():
                                  "return images[r.y].CalculateLevelOfDetail(state,float2(0,1));",
                                  header=arena + "\n" + images)
 
+    # Heap positions are independent of sampler registers, including s0.
+    yield "heap_samp_mixed", ps(row, "SamplerState a = SamplerDescriptorHeap[0];",
+                                "SamplerComparisonState b = SamplerDescriptorHeap[0xffffffffu];",
+                                "return images[r.y].Sample(s,float2(0,1)) +",
+                                "       images[r.y].Sample(a,float2(1,0)) +",
+                                "       images[r.y].GatherCmpGreen(b,float2(0,1),0.25);", header=header)
+    yield "heap_samp_dual", ps(row, image, "uint status;",
+                               "SamplerState state = SamplerDescriptorHeap[NonUniformResourceIndex(r.z)];",
+                               "float lod = image.CalculateLevelOfDetailUnclamped(state,float2(1,0));",
+                               "float4 v = image.SampleLevel(state,float2(1,0),lod,int2(-1,2),status);",
+                               "return v + CheckAccessFullyMapped(status) + images[r.y].Sample(state,float2(0,1));",
+                               header=arena + "\n" + images)
+    yield "heap_samp_redirect", ps(next_row,
+                                   "SamplerComparisonState state = SamplerDescriptorHeap[NonUniformResourceIndex(r.x)];",
+                                   "return images[r.x].SampleCmpLevelZero(state,float2(1,0),0.5);",
+                                   header=arena + "\n" + images)
+    yield "heap_samp_changed", ps(row, "SamplerState a = SamplerDescriptorHeap[r.z+1];",
+                                  "SamplerState b = SamplerDescriptorHeap[x];",
+                                  "return images[r.y].Sample(a,float2(0,1)) + images[r.y].Sample(b,float2(1,0));",
+                                  header=arena + "\n" + images, inputs=f"{handle}, {other}")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

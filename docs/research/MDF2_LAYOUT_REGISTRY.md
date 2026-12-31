@@ -1,13 +1,13 @@
 # MDF2 material records
 
-The signed header revision is independent of the suffix. The 16-byte header precedes the material table. The selected game and writer determine the [row layout](layout_sources.json), including the two different widths at .51. Only layout inspection accepts a nonempty GPBF directory. The [packed profiles](MDF2_PACKED_PROFILES.md#profile-matrix) have generated evidence only. Existing readers and editors retain their own acceptance rules.
+The signed header revision is independent of the suffix. The 16-byte header precedes the material table. The selected game and writer determine the [row layout](layout_sources.json), including the two different widths at .51. Only layout inspection accepts a nonempty GPBF directory. The [packed profiles](MDF2_PACKED_PROFILES.md#profile-matrix) have generated controls and a [private Resistance comparison](ORIGINAL_BINARY_VALIDATION.md#resistance-mdf213-inspection). Existing readers and editors retain their own acceptance rules.
 
 | Suffix | Association | Layout evidence | Native API subset |
 |---|---|---|---|
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
 | 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
-| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L4 for `resistance` (generated). |
+| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
 | 20 | RE:Verse PC | Selected | L4 for `reverse` (generated). |
@@ -53,6 +53,14 @@ The [writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_fi
 The [descriptors](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L384-L480) keep both stored hashes. RE7 textures occupy 24 bytes. Its 24-byte property record stores a 32-bit component count at +16 and a full 32-bit relative byte offset at +20. The high half of an offset such as 65,536 carries no lock information. From .13, textures occupy 32 bytes including a signed lock at +24 and a zero word at +28. Properties store the relative offset at +16, count at +20 and raw lock bits at +22. Retain the high 16 bits without assigning semantics.
 
 In 80-byte rows accept at most [one packed GPBF pair](#gpbf-inspection) per material. The explicit .31+ profiles use alternating name and path descriptors. The [packed string, value](#packed-tables-and-values) and [redirect](#shader-lod-redirects) checks apply, including physical duplicate strings, zero-filled gaps, finite components, ordered disjoint spans, exact endpoints and file-wide budgets. The final value block ends the file in layouts without redirects. A non-SF6 profile accepts only a direct `.mmtr` master. The [native](../../tests/render/mdf_packed.cpp) and [CLI](../../tests/cli/mdf_packed.py) regressions use generated records throughout.
+
+### Resistance material names
+
+Only `inspect_mdf2` with the explicit `Resistance` profile and suffix 13 accepts the [observed empty name](ORIGINAL_BINARY_VALIDATION.md#resistance-mdf213-inspection). In a one-row file the nonzero u64 at row +0 must point to the first string, at file byte `80 + 32 * textures + 24 * properties`. That address holds one zero UTF-16LE code unit before the value block. The u64 at row +56 must point to the master path two bytes after the name. The raw u32 at +8 must equal `0x81f16f39`, the MurmurHash3 x86-32 result for zero bytes with seed `0xffffffff`.
+
+The [REasy writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L295-L327) queues the name before the master and [hashes the UTF-16LE text](../../third_party/references/asset_formats/utils/hash_util.py#L7-L20) without its terminator. The [string writer](../../third_party/references/asset_formats/utils/binary_handler.py#L163-L169) appends a terminator even for an empty string. The [pool flush](../../third_party/references/asset_formats/utils/binary_handler.py#L243-L257) keeps a physical copy per use. The [source comparison](UPSTREAM_SOURCE_MANIFEST.md#resistance-mdf213) supports the fields. The one-row restriction follows the available samples.
+
+The [reader](../../src/render/re2_static_model.cpp) preserves the empty text and original offsets. It excludes this value from the shared label cache so an alias cannot supply an empty texture slot or property name. Named materials keep their existing raw hash behavior. Null, odd, out-of-pool and duplicate names remain invalid. Paths must be nonempty. The [native](../../tests/render/mdf_packed.cpp) and [CLI](../../tests/cli/mdf13_resistance.py) controls also cover textureless rows, truncation and the separate RE3 legacy read and edit restrictions.
 
 ## Material inspection
 

@@ -34,6 +34,18 @@
     {
       "repository": "kagenocookie/RE-Engine-Lib",
       "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/Common/MurMur3HashUtils.cs",
+      "blob": "a6ab22fb200a7e1a7760b53959f16aae49dc4a50"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
+      "path": "REE-Lib/FileHandler.cs",
+      "blob": "526b1a34b9a6894b2b99cde883d099411b6ec5f0"
+    },
+    {
+      "repository": "kagenocookie/RE-Engine-Lib",
+      "revision": "b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9",
       "path": "REE-Lib/OtherFiles/ChainFile.cs",
       "blob": "9d2c01bf56588e188084381a1703d47f6a5a3da5"
     },
@@ -1312,7 +1324,7 @@
     "packed_reasy": {
       "profile_evidence": "MDF2_PACKED_PROFILES.md",
       "source_group": "sf6-reasy",
-      "scope": "Additional generated layout inspections with explicit profiles. The keys below refer to representative material rows only. Texture and property formats depend on the suffix.",
+      "scope": "Read-only layout inspection with explicit profiles. All have generated controls. Resistance MDF2.13 also has a private comparison. The keys below refer to representative material rows only. Texture and property formats depend on the suffix.",
       "material_rows": {
         "6": [6],
         "10": [13, 16],

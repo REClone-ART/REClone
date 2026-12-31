@@ -205,6 +205,7 @@ The [static reader](../research/SF6_DXIL.md) accepts a subset of PS 6.6. An empt
 ```sh
 reclone asset materials --profiles
 reclone asset materials example.mdf2.6 --profile re7 --layout
+reclone asset materials example.mdf2.13 --profile resistance --layout
 reclone asset materials example.mdf2.40 --profile dd2-old --layout
 reclone asset materials example.mdf2.51 --profile onimushawots --layout
 reclone asset materials example.mdf2.51 --profile re9 --layout
@@ -214,7 +215,9 @@ reclone asset materials example.mdf2.51 --profile re9 --layout
 
 The 28 additional profiles require `--layout`. They report the [packed records](../research/MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games), original strings, hashes, binary32 component bits and physical offsets. RE7 keeps `re7_unknown` and a full 32-bit property offset. From .13 the report includes the raw lock fields. Onimusha .51 exposes `parameter_value_count`. Standard .51 exposes `flags2`.
 
-Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These generated profiles have no semantic load, mount or edit command.
+For [Resistance MDF2.13](../research/MDF2_LAYOUT_REGISTRY.md#resistance-material-names), a single material can store an explicit empty name. The report keeps `"name": ""`, the raw `name_hash` and the original `name_offset`. Identify this row by `mdf_index`. A missing pointer is invalid. The separate `re3-legacy` reader still requires a name.
+
+Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These profiles have no semantic load, mount or edit command.
 
 ### Edit a legacy material parameter
 

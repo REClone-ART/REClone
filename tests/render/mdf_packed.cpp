@@ -121,6 +121,57 @@ File fixture(U32 stride, U32 pairs, U32 gap = 4)
     return data;
 }
 
+void resistance_empty_name()
+{
+    using reclone::resource::Mdf2Profile;
+    // One 64-byte row, no textures, one property and three UTF-16 strings.
+    File data(128);
+    reclone::core::BinaryWriter w(data);
+    w.write_u32(0x0046444d);
+    w.write_u16(1);
+    w.write_u16(1);
+    w.write_u64(0);
+    w.write_u64(104);
+    w.write_u32(0x81f16f39u);
+    w.write_u32(4);
+    w.write_u32(1);
+    w.write_u32(0);
+    w.write_u32(7);
+    w.write_u32(9);
+    w.write_u64(80);
+    w.write_u64(80);
+    w.write_u64(124);
+    w.write_u64(106);
+    w.write_u64(120);
+    w.write_u32(3);
+    w.write_u32(4);
+    w.write_u32(0);
+    w.write_u32(1);
+    w.write_u16(0);
+    w.write_utf16(u"M.mmtr");
+    w.write_u16(0);
+    w.write_utf16(u"X");
+    w.write_u16(0);
+    w.write_f32(3.5f);
+    check(w.eof(), "textureless Resistance fixture size");
+
+    const auto inspect = [](std::span<const std::byte> bytes) {
+        return inspect_mdf2(bytes, 13, Mdf2Profile::Resistance);
+    };
+    const auto doc = inspect(data);
+    const auto& row = doc.rows.at(0);
+    const auto& material = doc.materials.at(0);
+    check(material.name.empty() && material.name_hash == 0x81f16f39u && material.mdf_index == 0 &&
+          row.name_offset == 104 && row.master_offset == 106 && row.master_path == "M.mmtr" &&
+          row.textures.empty() && material.parameters.at("X").at(0) == 3.5f, "empty material name");
+    for (std::size_t end = 0; end < data.size(); ++end)
+        reject([&] { return inspect(std::span(data).first(end)); }, "truncated unnamed material");
+    reject([&] { return read_mdf2_materials(data, 13, Mdf2Profile::Resistance); }, "semantic read");
+    reject([&] { return inspect_mdf2(data, 16, Mdf2Profile::Ggr); }, "same-width GGR layout");
+    reject([&] { return read_legacy_materials(data, StaticProfile::Re3Legacy); }, "RE3 legacy read");
+    reject([&] { return write_re3_mdf2_parameter(data, 13, "", "X", 0, 1.0f); }, "RE3 legacy edit");
+}
+
 void exercise(const Mdf2Route& route)
 {
     const auto version = route.suffix;
@@ -189,6 +240,7 @@ void exercise(const Mdf2Route& route)
 
 int main()
 {
+    resistance_empty_name();
     const auto& routes = reclone::resource::packed_mdf2_routes;
     check(std::size(routes) == 28, "packed profile count");
     for (const auto& route : routes)

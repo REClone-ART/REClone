@@ -73,6 +73,23 @@ The [legacy header](../../third_party/references/serialization/REE-Lib/OtherFile
 
 Validate both complete tight directories through EOF. Check every BC7 block for a nonzero mode prefix, including all three companion-only levels. For each resident mip `m`, compare dimensions and every encoded byte with companion mip `m + 3`. Preserve the two absolute offsets in the report. An exact match does not require any pixel conversion. A mismatch fails inspection even if both files decode independently. This operation neither merges mips nor selects a preview. The legacy loader and `verify_tex34_pair` keep their one- or two-level limit.
 
+## RE3 chain comparison
+
+[`compare_re3_tex_pair`](../../include/reclone/render/tex_document.hpp) and [`tex compare`](../development/CLI.md#compare-re3-texture-chains) reuse the single-image 2D layout checks above. The caller selects RE3 legacy or RT. Both files must have the corresponding version, matching DXGI 71, 98 or 99 and identical type bits. Bit 0 must be set only on the resident file. Other flag bits remain unsupported. Accept a directory count difference of one, two or three. Require the dimensions, pitch and size of every corresponding mip to match. Reject bad offsets, truncated data, trailing bytes and invalid BC7 modes in either complete input before producing a report.
+
+The [flag reader](../../third_party/references/asset_formats/file_handlers/tex/flags.py#L68-L87) extracts bits 7–11 of the little-endian word at byte 28. REasy's [profiles](../../third_party/references/asset_formats/file_handlers/tex/profiles.py#L32-L59) and [conversion](../../third_party/references/asset_formats/file_handlers/tex/profiles.py#L151-L166) explain why the same enum can have different stored indices.
+
+| Selected profile | Stored index to enum | Normal | NormalRoughness | First excluded enum |
+|---|---|---:|---:|---:|
+| [RE3 legacy](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/enums/re3_enums.json#L80259-L80340) | Add 1 | 2 → 3 | 11 → 12 | 19 |
+| [RE3 RT](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/enums/re3rt_enums.json#L96685-L96770) | Unchanged | 3 → 3 | 12 → 12 | 20 |
+
+Preserve unmapped indices without assigning a name. The [legacy catalog](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/texture_kinds/re3.1905100741.json#L700-L701) and [RT catalog](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/resources/data/texture_kinds/re3rt.2109101635.json#L690-L691) associate RGB with a normal in both cases. Alpha is a mask for `Normal` and roughness for `NormalRoughness`. These are profile hints. The diagnostic reports raw channels without inferring material bindings from filenames.
+
+The [Rust reference](https://github.com/eigeen/re-tex/blob/3c5e694b51493ead39176600e130f20ad5715eb3/src/tex.rs#L45-L47) describes a wider type and a count in bits 13–15. The [original RE3 pairs](ORIGINAL_BINARY_VALIDATION.md#re3-chain-comparison) have clear count bits despite differing directory lengths. REClone derives the gap from the two validated directories. [REasy's high-quality lookup](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/mesh/material_resolver.py#L619-L647) and [RE2UE's preview selection](https://github.com/AtomAntzzz/RE2UE/blob/ab3d5c3d4dc9c896113f1ed3198e19bbec0a0be3/Source/RE2UEEditor/Private/Operations/REValidation.cpp#L779-L801) illustrate tool behavior. In-game precedence is unknown.
+
+Compare every shared encoded block. Equal byte sequences imply equal decoded pixels for the same format and dimensions. For a differing level, decode both sides with the existing decoder and compare only logical pixels, excluding texels outside partial [edge blocks](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression). Count each changed pixel once and each changed component independently. Distinct blocks can decode identically. No comparison selects a chain or changes the existing equality requirements.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

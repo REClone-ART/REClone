@@ -42,6 +42,52 @@ nlohmann::json pair_summary(const render::TexPairLayout& pair, bool show_layout)
     }
     return result;
 }
+
+nlohmann::json chain_layout(const render::Re3TexComparison::Chain& chain)
+{
+    auto levels = nlohmann::json::array();
+    for (const auto& row : chain.levels)
+        levels.push_back({{"width", row.width}, {"height", row.height}, {"pitch", row.pitch},
+                          {"offset", row.offset}, {"size", row.size}});
+    return {{"flags", chain.flags}, {"levels", std::move(levels)}};
+}
+
+nlohmann::json differences(const render::TexDifferences& d)
+{
+    return {{"blocks", d.blocks}, {"changed_blocks", d.changed_blocks}, {"pixels", d.pixels},
+            {"changed_pixels", d.changed_pixels}, {"changed_channels", d.changed_channels},
+            {"max_delta", d.max_delta}};
+}
+
+nlohmann::json compare_chains(std::string_view profile, const char* low, const char* high)
+{
+    using Profile = render::Re3TexProfile;
+    if (profile != "re3-legacy" && profile != "re3-rt")
+        throw std::runtime_error("Expected re3-legacy or re3-rt.");
+    const auto selected = profile == "re3-legacy" ? Profile::Legacy : Profile::Rt;
+    const auto suffix = static_cast<std::uint32_t>(selected);
+    if (version(low) != suffix || version(high) != suffix)
+        throw std::runtime_error("Both TEX suffixes must match the selected RE3 profile.");
+    const auto a = user_io::read_file(low, 128u << 20);
+    const auto b = user_io::read_file(high, 128u << 20);
+    const auto x = render::compare_re3_tex_pair(std::as_bytes(std::span(a)), std::as_bytes(std::span(b)), selected);
+    auto levels = nlohmann::json::array();
+    for (std::size_t i = 0; i < x.levels.size(); ++i)
+    {
+        auto level = differences(x.levels[i]);
+        level["mip"] = i;
+        level["companion_mip"] = i + x.leading_mips;
+        levels.push_back(std::move(level));
+    }
+    return {{"profile", profile}, {"version", x.version}, {"format", x.format},
+            {"stored_type", x.stored_type},
+            {"type_value", x.type_value ? nlohmann::json(*x.type_value) : nullptr},
+            {"type_name", x.type_value ? nlohmann::json(x.type_name) : nullptr},
+            {"resident", chain_layout(x.resident)}, {"companion", chain_layout(x.companion)},
+            {"leading_mips", x.leading_mips}, {"levels", std::move(levels)},
+            {"encoded_equal", x.totals.changed_blocks == 0}, {"decoded_equal", x.totals.changed_pixels == 0},
+            {"totals", differences(x.totals)}};
+}
 }
 
 nlohmann::json tex_summary(const render::TexDocument& doc)
@@ -66,6 +112,13 @@ void add_slice_digest(nlohmann::json& result, const render::TexPixels& image)
 int handle_tex(int argc, char* argv[])
 {
     const std::string_view action = argc > 2 ? argv[2] : "";
+    if (action == "compare")
+    {
+        if (argc != 7 || std::string_view(argv[5]) != "--profile")
+            throw std::runtime_error("Use tex compare LOW HIGH --profile <re3-legacy|re3-rt>.");
+        std::cout << compare_chains(argv[6], argv[3], argv[4]).dump(2) << '\n';
+        return 0;
+    }
     auto storage = render::TexStorage::Automatic;
     if (argc >= 6 && std::string_view(argv[argc - 2]) == "--storage")
     {
@@ -82,7 +135,8 @@ int handle_tex(int argc, char* argv[])
     const bool pair = action == "pair" && (argc == 5 || show_layout);
     const bool replace = action == "replace" && argc == 7;
     if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
-        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH [--layout], copy FILE OUT, "
+        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH [--layout], "
+                                 "compare LOW HIGH --profile <re3-legacy|re3-rt>, copy FILE OUT, "
                                  "replace FILE INDEX RAW OUT, create-rgba8 RAW WIDTH HEIGHT OUT or "
                                  "create-level RAW WIDTH HEIGHT DXGI OUT.");
     const auto suffix = version(create ? argv[argc - 1] : argv[3]);

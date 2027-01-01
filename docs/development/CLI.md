@@ -306,6 +306,31 @@ For a single 2D image with **three** additional streaming mips, use matching TEX
 
 The summary gives both sets of dimensions, mip counts and flags, plus the shared level and byte counts. With `--layout`, row `m` identifies resident mip `m` and companion mip `m + 3` in image zero. Each row gives the two absolute offsets, dimensions, pitch and size. For one or two extra TEX.34 mips, use the [ordinary verifier](RE2_TEXTURES.md#tex34-arrays-and-companions) without `--layout`.
 
+### Compare RE3 texture chains
+
+Use `tex compare` to investigate differences after a strict pair check fails. Select the profile from the source extraction. The suffix alone cannot identify the game.
+
+```sh
+reclone tex compare base.tex.190820018 streaming/base.tex.190820018 --profile re3-legacy
+reclone tex compare base.tex.34 streaming/base.tex.34 --profile re3-rt
+```
+
+Both inputs must be valid single-image 2D textures with the same format (DXGI 71, 98 or 99). Supply the resident file first. The companion must have one to three extra leading mips. The command checks both [complete chains](../research/TEX_LAYOUT_REGISTRY.md#re3-chain-comparison), including all extra levels. Invalid, incompatible or unsupported inputs return an error with no JSON.
+
+Exit code zero means the comparison completed. Check `encoded_equal` and `decoded_equal` for the shared levels. Different encodings can produce identical pixels. To require exact encoded equality, keep using `tex pair` within its existing scope.
+
+| Report field | Meaning |
+|---|---|
+| `resident`, `companion` | Raw flags and separate level directories. Each row has logical width and height, byte pitch, absolute file offset and encoded size. |
+| `stored_type`, `type_value`, `type_name` | Stored five-bit index and profile interpretation. Unknown or sentinel values keep the raw index and give two null fields. |
+| `leading_mips`, `levels` | Extra companion count and one comparison for each resident `mip`. Use `companion_mip` to find the corresponding row in the other directory. |
+| `blocks`, `changed_blocks` | Total and differing encoded 4×4 blocks, including partial edge blocks. |
+| `pixels`, `changed_pixels` | Logical pixels and pixels differing in at least one channel. |
+| `changed_channels`, `max_delta` | Four component counts and four largest absolute byte changes in R, G, B, A order. Each pixel can contribute to multiple component counts. |
+| `totals` | Sums over shared levels, except `max_delta`, which takes the largest change per channel. |
+
+Pixels are raw decoded RGBA8. The comparison applies no gamma conversion, normal reconstruction or shader. It leaves both inputs untouched and never selects or combines chains.
+
 ### Inspect legacy texture array pairs
 
 Supply the resident file first and the full higher-resolution companion second. Both files need the same suffix.

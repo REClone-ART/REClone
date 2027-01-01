@@ -4,6 +4,8 @@
 #include "reclone/resource/tex_profile.hpp"
 
 #include <algorithm>
+#include <cstdlib>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -465,5 +467,124 @@ TexPixels decode_tex_slice(const TexDocument& doc, unsigned image, unsigned mip,
     auto bytes = std::span(doc.levels[index]).subspan(slice * slice_bytes, slice_bytes);
     validate_blocks(bytes, doc.format);
     return decode_tex_pixels(bytes, row.width, row.height, doc.format);
+}
+
+namespace
+{
+// Both RE3 enums start with Default. Only the legacy on-disk index skips it.
+// The sentinel is 19 in legacy and 20 in RT. Leave unrecognized indices raw.
+void describe_type(Re3TexComparison& result, Re3TexProfile profile)
+{
+    static constexpr std::string_view names[] = {
+        "Default", "Base", "BaseAlpha", "Normal", "Roughness", "Metallic", "Mask1ch", "Mask2ch",
+        "Mask3ch", "Mask4ch", "BaseDielectric", "BaseMetallic", "NormalRoughness",
+        "Normal2chRoughness", "HDR", "Light", "Image", "ImageAlpha", "AlphaGamma", "BlackWhite"};
+    const bool legacy = profile == Re3TexProfile::Legacy;
+    result.stored_type = (result.resident.flags >> 7) & 31u;
+    const auto value = result.stored_type + (legacy ? 1u : 0u);
+    if (value >= (legacy ? 19u : std::size(names))) return;
+    result.type_value = value;
+    result.type_name = names[value];
+}
+
+Re3TexComparison::Chain describe_chain(const Directory& dir, std::span<const std::byte> file)
+{
+    Re3TexComparison::Chain chain{dir.header.flags, {}};
+    chain.levels.reserve(dir.rows.size());
+    for (const auto& row : dir.rows)
+    {
+        validate_blocks(file.subspan(row.offset, row.size), dir.header.format);
+        chain.levels.push_back({row.width, row.height, row.pitch, row.offset, row.size});
+    }
+    return chain;
+}
+
+TexDifferences compare_mip(std::span<const std::byte> a, std::span<const std::byte> b,
+                           const Layout& row, unsigned format)
+{
+    TexDifferences result;
+    const unsigned stride = format == 71 ? 8u : 16u;
+    result.blocks = static_cast<std::uint32_t>(row.size / stride);
+    result.pixels = row.width * row.height;
+    for (std::size_t i = 0; i < row.size; i += stride)
+        if (!std::ranges::equal(a.subspan(i, stride), b.subspan(i, stride))) ++result.changed_blocks;
+    if (!result.changed_blocks) return result;
+
+    // Different encodings can decode identically. The decoder clips edge blocks
+    // to the logical image and returns raw RGBA8 even for sRGB resources.
+    const auto left = decode_tex_pixels(a, row.width, row.height, format);
+    const auto right = decode_tex_pixels(b, row.width, row.height, format);
+    for (std::size_t i = 0; i < left.rgba8.size(); i += 4)
+    {
+        bool changed = false;
+        for (unsigned c = 0; c < 4; ++c)
+        {
+            const auto delta = static_cast<std::uint32_t>(std::abs(left.rgba8[i + c] - right.rgba8[i + c]));
+            if (!delta) continue;
+            changed = true;
+            ++result.changed_channels[c];
+            result.max_delta[c] = std::max(result.max_delta[c], delta);
+        }
+        if (changed) ++result.changed_pixels;
+    }
+    return result;
+}
+
+// Each pair has at most 13 levels of at most 4096 x 4096 logical pixels.
+void accumulate(TexDifferences& total, const TexDifferences& level)
+{
+    total.blocks += level.blocks;
+    total.changed_blocks += level.changed_blocks;
+    total.pixels += level.pixels;
+    total.changed_pixels += level.changed_pixels;
+    for (unsigned c = 0; c < 4; ++c)
+    {
+        total.changed_channels[c] += level.changed_channels[c];
+        total.max_delta[c] = std::max(total.max_delta[c], level.max_delta[c]);
+    }
+}
+} // namespace
+
+Re3TexComparison compare_re3_tex_pair(std::span<const std::byte> resident,
+                                      std::span<const std::byte> companion, Re3TexProfile profile)
+{
+    if (profile != Re3TexProfile::Legacy && profile != Re3TexProfile::Rt)
+        throw std::runtime_error("Unsupported RE3 texture profile.");
+    const auto version = static_cast<std::uint32_t>(profile);
+    // Pair layout restricts single images to tight 2D DXGI 71, 98 and 99.
+    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::Pair);
+    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::Pair);
+    const auto& low = a.header;
+    const auto& high = b.header;
+    if (low.images != 1 || high.images != 1 || low.format != high.format ||
+        !(low.flags & 1u) || high.flags != (low.flags & ~1u) ||
+        high.mips <= low.mips || high.mips > low.mips + 3)
+        throw std::runtime_error("Incompatible single-image RE3 texture chains.");
+
+    Re3TexComparison result{};
+    result.version = version;
+    result.format = low.format;
+    result.leading_mips = high.mips - low.mips;
+    for (unsigned i = 0; i < low.mips; ++i)
+    {
+        const auto& x = a.rows[i];
+        const auto& y = b.rows[i + result.leading_mips];
+        if (x.width != y.width || x.height != y.height || x.pitch != y.pitch || x.size != y.size)
+            throw std::runtime_error("Incompatible shared RE3 mip dimensions.");
+    }
+    result.resident = describe_chain(a, resident);
+    result.companion = describe_chain(b, companion);
+    describe_type(result, profile);
+
+    result.levels.reserve(low.mips);
+    for (unsigned i = 0; i < low.mips; ++i)
+    {
+        const auto& x = a.rows[i];
+        const auto& y = b.rows[i + result.leading_mips];
+        result.levels.push_back(compare_mip(resident.subspan(x.offset, x.size),
+                                            companion.subspan(y.offset, y.size), x, low.format));
+        accumulate(result.totals, result.levels.back());
+    }
+    return result;
 }
 } // namespace reclone::render

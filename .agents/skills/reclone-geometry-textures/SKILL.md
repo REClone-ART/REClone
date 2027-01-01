@@ -21,4 +21,6 @@ Prioritize the 37 MESH, 20 MDF2 and 27 TEX candidates across games. Check exact 
 
 For MDF2, resolve the exact material, property and component before editing. Reject aliased values. Check read, no-op copy, bounded edit and new-file creation independently. Apply the original input policy in AGENTS.md. For ambiguous TEX storage require an explicit choice and test the wrong choice. Verify encoded rows and preserved pitch padding separately.
 
+For overlapping TEX chains, validate both directories and all leading levels before comparing shared mips. Derive the gap from the directories. Check encoded blocks and decoded pixels independently, including partial edge blocks and different encodings of identical pixels. Keep diagnostic results separate from strict verification and runtime selection. Resolve type bits against the selected game profile.
+
 Start with the [format registry](../../../docs/research/MASTER_FORMAT_REGISTRY.md) and [native coverage](../../../docs/research/NATIVE_IMPLEMENTATION_COVERAGE.md).

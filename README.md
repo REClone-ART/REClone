@@ -56,6 +56,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Read, edit and create TEX | Inspect 19 versioned subsets, preserve row padding, replace an encoded level or build a single-mip texture | [Commands](docs/development/CLI.md#texture-documents) · [Limits](docs/research/TEX_LAYOUT_REGISTRY.md) |
 | Decode legacy RE2 and RE3 2D textures | BC1, BC4, BC7 and RE3 RGBA8 mip levels, streaming pair verification and RGBA digests | [Texture loading](docs/development/RE2_TEXTURES.md) |
 | Inspect RE3 streaming pairs | Compare single-image BC1 and BC7 textures with three extra streaming mips in legacy and RT files | [Pair layouts](docs/development/CLI.md#inspect-single-image-re3-pairs) |
+| Diagnose RE3 texture differences | Compare resident and companion directories, encoded blocks and RGBA8 pixels for one to three extra mips | [Read-only comparison](docs/development/CLI.md#compare-re3-texture-chains) |
 | Identify game candidates and inspect game data | Behavior and timeline headers, 21 enum profiles, 20 render input profiles and authoring rules | [Game resources](docs/development/GAME_RESOURCES.md) |
 | Edit collision filters | CFIL.3 byte indices and CFIL.7 GUID tables with staged, verified writes | [CFIL](docs/development/CFIL.md) |
 | Inspect RE2 physics chains | Read CHAIN.21 groups, nodes and model collisions and compare joint hashes with a mesh | [Physics chains](docs/development/LEGACY_DIRECTORIES.md#re2-chain21-layout-comparison) |

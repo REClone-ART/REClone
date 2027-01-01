@@ -295,6 +295,17 @@ reclone tex inspect stored.tex.251111100 0 0 0 --storage stored
 
 `inspect FILE [IMAGE MIP SLICE]` reports decoded pixel digests. `copy FILE OUT` requires identical bytes. `replace FILE INDEX RAW OUT` uses a zero-based, image-major mip index and exactly the tight data for all slices of that level. Replacement preserves physical padding. Outputs must be new paths with the same suffix. Each write reopens the staged file. For companion checks see [TEX.34](RE2_TEXTURES.md#tex34-arrays-and-companions). Header identification alone does not validate the payload.
 
+### Inspect single-image RE3 pairs
+
+```sh
+reclone tex pair base.tex.190820018 streaming/base.tex.190820018 --layout
+reclone tex pair base.tex.34 streaming/base.tex.34
+```
+
+For a single 2D image with **three** additional streaming mips, use matching TEX.190820018 or TEX.34 suffixes and DXGI 71, 98 or 99. Supply the resident file first. The tool checks all descriptors, validates BC7 blocks and compares every shared encoded byte. It rejects a mismatch without printing a partial report. It never writes a file or chooses a texture for rendering.
+
+The summary gives both sets of dimensions, mip counts and flags, plus the shared level and byte counts. With `--layout`, row `m` identifies resident mip `m` and companion mip `m + 3` in image zero. Each row gives the two absolute offsets, dimensions, pitch and size. For one or two extra TEX.34 mips, use the [ordinary verifier](RE2_TEXTURES.md#tex34-arrays-and-companions) without `--layout`.
+
 ### Inspect legacy texture array pairs
 
 Supply the resident file first and the full higher-resolution companion second. Both files need the same suffix.

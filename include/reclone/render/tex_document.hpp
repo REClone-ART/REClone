@@ -52,6 +52,15 @@ struct TexArrayPair
     std::vector<Level> levels; // Shared levels in image-major order.
 };
 
+// A single image uses the same layout with image index zero.
+using TexPairLayout = TexArrayPair;
+
+// Read-only single-image BC1 UNORM or BC7 UNORM/sRGB pairs in TEX.190820018
+// and TEX.34 with three leading mips, plus the array profiles below.
+// Shared levels must match exactly. Neither chain is selected or merged.
+[[nodiscard]] TexPairLayout inspect_tex_pair_layout(
+    std::span<const std::byte> resident, std::span<const std::byte> companion, std::uint32_t version);
+
 // Nine-image BC4 UNORM with three leading mips in TEX.10, .190820018 or .34.
 // Legacy versions also support 32/64-image BC7 UNORM with two leading mips.
 [[nodiscard]] TexArrayPair inspect_tex_array_pair(

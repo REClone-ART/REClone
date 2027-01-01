@@ -4,6 +4,7 @@
 #include "sha256.hpp"
 #include <nlohmann/json.hpp>
 #include <iostream>
+#include <optional>
 #include <utility>
 
 namespace reclone::cli
@@ -43,13 +44,21 @@ nlohmann::json pair_summary(const render::TexPairLayout& pair, bool show_layout)
     return result;
 }
 
-nlohmann::json chain_layout(const render::Re3TexComparison::Chain& chain)
+void append_levels(nlohmann::json& levels, const render::Re3TexComparison::Chain& chain,
+                   std::optional<std::size_t> image = std::nullopt)
 {
-    auto levels = nlohmann::json::array();
-    for (const auto& row : chain.levels)
-        levels.push_back({{"width", row.width}, {"height", row.height}, {"pitch", row.pitch},
-                          {"offset", row.offset}, {"size", row.size}});
-    return {{"flags", chain.flags}, {"levels", std::move(levels)}};
+    for (std::size_t mip = 0; mip < chain.levels.size(); ++mip)
+    {
+        const auto& row = chain.levels[mip];
+        nlohmann::json level{{"width", row.width}, {"height", row.height}, {"pitch", row.pitch},
+                             {"offset", row.offset}, {"size", row.size}};
+        if (image)
+        {
+            level["image"] = *image;
+            level["mip"] = mip;
+        }
+        levels.push_back(std::move(level));
+    }
 }
 
 nlohmann::json differences(const render::TexDifferences& d)
@@ -59,18 +68,14 @@ nlohmann::json differences(const render::TexDifferences& d)
             {"max_delta", d.max_delta}};
 }
 
-nlohmann::json compare_chains(std::string_view profile, const char* low, const char* high)
+nlohmann::json comparison_totals(const render::TexDifferences& totals)
 {
-    using Profile = render::Re3TexProfile;
-    if (profile != "re3-legacy" && profile != "re3-rt")
-        throw std::runtime_error("Expected re3-legacy or re3-rt.");
-    const auto selected = profile == "re3-legacy" ? Profile::Legacy : Profile::Rt;
-    const auto suffix = static_cast<std::uint32_t>(selected);
-    if (version(low) != suffix || version(high) != suffix)
-        throw std::runtime_error("Both TEX suffixes must match the selected RE3 profile.");
-    const auto a = user_io::read_file(low, 128u << 20);
-    const auto b = user_io::read_file(high, 128u << 20);
-    const auto x = render::compare_re3_tex_pair(std::as_bytes(std::span(a)), std::as_bytes(std::span(b)), selected);
+    return {{"encoded_equal", totals.changed_blocks == 0}, {"decoded_equal", totals.changed_pixels == 0},
+            {"totals", differences(totals)}};
+}
+
+nlohmann::json image_result(const render::Re3TexComparison& x)
+{
     auto levels = nlohmann::json::array();
     for (std::size_t i = 0; i < x.levels.size(); ++i)
     {
@@ -79,14 +84,66 @@ nlohmann::json compare_chains(std::string_view profile, const char* low, const c
         level["companion_mip"] = i + x.leading_mips;
         levels.push_back(std::move(level));
     }
-    return {{"profile", profile}, {"version", x.version}, {"format", x.format},
-            {"stored_type", x.stored_type},
-            {"type_value", x.type_value ? nlohmann::json(*x.type_value) : nullptr},
-            {"type_name", x.type_value ? nlohmann::json(x.type_name) : nullptr},
-            {"resident", chain_layout(x.resident)}, {"companion", chain_layout(x.companion)},
-            {"leading_mips", x.leading_mips}, {"levels", std::move(levels)},
-            {"encoded_equal", x.totals.changed_blocks == 0}, {"decoded_equal", x.totals.changed_pixels == 0},
-            {"totals", differences(x.totals)}};
+    auto result = comparison_totals(x.totals);
+    result["levels"] = std::move(levels);
+    return result;
+}
+
+void add_metadata(nlohmann::json& result, std::string_view profile, const render::Re3TexComparison& x)
+{
+    result["profile"] = profile;
+    result["version"] = x.version;
+    result["format"] = x.format;
+    result["stored_type"] = x.stored_type;
+    result["type_value"] = x.type_value ? nlohmann::json(*x.type_value) : nullptr;
+    result["type_name"] = x.type_value ? nlohmann::json(x.type_name) : nullptr;
+    result["leading_mips"] = x.leading_mips;
+    result["resident"] = {{"flags", x.resident.flags}, {"levels", nlohmann::json::array()}};
+    result["companion"] = {{"flags", x.companion.flags}, {"levels", nlohmann::json::array()}};
+}
+
+nlohmann::json compare_chains(std::string_view profile, const char* low, const char* high, bool arrays)
+{
+    using Profile = render::Re3TexProfile;
+    if (arrays && profile != "re3-rt") throw std::runtime_error("Expected re3-rt for array comparison.");
+    if (profile != "re3-legacy" && profile != "re3-rt")
+        throw std::runtime_error("Expected re3-legacy or re3-rt.");
+    const auto selected = profile == "re3-legacy" ? Profile::Legacy : Profile::Rt;
+    const auto suffix = static_cast<std::uint32_t>(selected);
+    if (version(low) != suffix || version(high) != suffix)
+        throw std::runtime_error("Both TEX suffixes must match the selected RE3 profile.");
+    const auto a = user_io::read_file(low, 128u << 20);
+    const auto b = user_io::read_file(high, 128u << 20);
+    const auto resident = std::as_bytes(std::span(a));
+    const auto companion = std::as_bytes(std::span(b));
+    if (!arrays)
+    {
+        const auto x = render::compare_re3_tex_pair(resident, companion, selected);
+        auto result = image_result(x);
+        add_metadata(result, profile, x);
+        append_levels(result["resident"]["levels"], x.resident);
+        append_levels(result["companion"]["levels"], x.companion);
+        return result;
+    }
+    const auto array = render::compare_re3_rt_tex_array_pair(resident, companion);
+    auto result = comparison_totals(array.totals);
+    const auto& first = array.images.front();
+    add_metadata(result, profile, first);
+    result["images"] = array.images.size();
+    result["resident"]["mips"] = first.resident.levels.size();
+    result["companion"]["mips"] = first.companion.levels.size();
+    auto images = nlohmann::json::array();
+    for (std::size_t i = 0; i < array.images.size(); ++i)
+    {
+        const auto& x = array.images[i];
+        append_levels(result["resident"]["levels"], x.resident, i);
+        append_levels(result["companion"]["levels"], x.companion, i);
+        auto image = image_result(x);
+        image["image"] = i;
+        images.push_back(std::move(image));
+    }
+    result["image_results"] = std::move(images);
+    return result;
 }
 }
 
@@ -112,11 +169,13 @@ void add_slice_digest(nlohmann::json& result, const render::TexPixels& image)
 int handle_tex(int argc, char* argv[])
 {
     const std::string_view action = argc > 2 ? argv[2] : "";
-    if (action == "compare")
+    if (action == "compare" || action == "compare-array")
     {
+        const bool arrays = action == "compare-array";
         if (argc != 7 || std::string_view(argv[5]) != "--profile")
-            throw std::runtime_error("Use tex compare LOW HIGH --profile <re3-legacy|re3-rt>.");
-        std::cout << compare_chains(argv[6], argv[3], argv[4]).dump(2) << '\n';
+            throw std::runtime_error(arrays ? "Use tex compare-array LOW HIGH --profile re3-rt."
+                                            : "Use tex compare LOW HIGH --profile <re3-legacy|re3-rt>.");
+        std::cout << compare_chains(argv[6], argv[3], argv[4], arrays).dump(2) << '\n';
         return 0;
     }
     auto storage = render::TexStorage::Automatic;
@@ -136,7 +195,8 @@ int handle_tex(int argc, char* argv[])
     const bool replace = action == "replace" && argc == 7;
     if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
         throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH [--layout], "
-                                 "compare LOW HIGH --profile <re3-legacy|re3-rt>, copy FILE OUT, "
+                                 "compare LOW HIGH --profile <re3-legacy|re3-rt>, "
+                                 "compare-array LOW HIGH --profile re3-rt, copy FILE OUT, "
                                  "replace FILE INDEX RAW OUT, create-rgba8 RAW WIDTH HEIGHT OUT or "
                                  "create-level RAW WIDTH HEIGHT DXGI OUT.");
     const auto suffix = version(create ? argv[argc - 1] : argv[3]);

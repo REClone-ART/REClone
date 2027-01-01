@@ -331,6 +331,20 @@ Exit code zero means the comparison completed. Check `encoded_equal` and `decode
 
 Pixels are raw decoded RGBA8. The comparison applies no gamma conversion, normal reconstruction or shader. It leaves both inputs untouched and never selects or combines chains.
 
+### Compare RE3 RT BC7 arrays
+
+```sh
+reclone tex compare-array base.tex.34 streaming/base.tex.34 --profile re3-rt
+```
+
+Supply the resident file first. The command accepts RE3 RT TEX.34 arrays of 32 or 64 2D images in BC7 UNORM (DXGI 98). The streaming file must have two extra leading mips **per image**. Both files need the same image count and texture type. Each input is limited to 128 MiB.
+
+- `resident.levels` and `companion.levels` list each file's complete directory in image-major order. Both include zero-based `image` and `mip` indices and absolute file offsets. Each directory has its own `mips` count per image.
+- `image_results[i].levels[m]` compares mip `m` in resident image `i` with mip `m + 2` in companion image `i`. The two leading mips are validated but excluded from the differences.
+- Use `encoded_equal`, `decoded_equal` and `totals` for each image or for the whole array. Counts add across shared levels. `max_delta` takes the maximum for each raw RGBA8 channel. The [single-image metrics](#compare-re3-texture-chains) use the same units.
+
+Valid differences return exit code zero. Invalid inputs return an error without a partial JSON report. `tex pair` still requires all shared payloads to match. `tex pair --layout` and `tex compare` still exclude these RT arrays. The comparison never edits, joins or selects either file.
+
 ### Inspect legacy texture array pairs
 
 Supply the resident file first and the full higher-resolution companion second. Both files need the same suffix.

@@ -2004,8 +2004,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RT tight subset and read-only pairing with three leading mips for nine-image BC4 UNORM arrays or single-image DXGI 71, 98 and 99. Separate RE3 RT comparison of single-image DXGI 71, 98 and 99 with one to three leading mips.",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / verify_tex34_pair / inspect_tex_array_pair / inspect_tex_pair_layout / compare_re3_tex_pair",
+      "scope": "RT tight subset and read-only pairing with three leading mips for nine-image BC4 UNORM arrays or single-image DXGI 71, 98 and 99. Separate RE3 RT comparison of single-image DXGI 71, 98 and 99 with one to three leading mips. Read-only RE3 RT BC7 UNORM comparison for 32 or 64 images and two leading mips per image.",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / verify_tex34_pair / inspect_tex_array_pair / inspect_tex_pair_layout / compare_re3_tex_pair / compare_re3_rt_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2020,7 +2020,7 @@
         "editing": true,
         "creation": true
       },
-      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations. Separate RE3 RT BC4 array pair inspection matched 36 shared levels. Four single-image pairs matched 25 levels. One DXGI 98 pair differed at all six levels and was rejected. Positive single-image three-leading-mip DXGI 98 coverage is generated only. The RE3 RT diagnostic compared 6,731 pairs across 44,145 shared levels. Of these pairs, 2,701 had unequal data.",
+      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations. Separate RE3 RT BC4 array pair inspection matched 36 shared levels. Four single-image pairs matched 25 levels. One DXGI 98 pair differed at all six levels and was rejected. Positive single-image three-leading-mip DXGI 98 coverage is generated only. The RE3 RT diagnostic compared 6,731 pairs across 44,145 shared levels. Of these pairs, 2,701 had unequal data. Two RE3 RT BC7 UNORM arrays with 96 images differed at all 352 shared levels. The diagnostic matched the independent comparison.",
       "reasy_storage": "inline",
       "native_storage": [
         "inline"
@@ -2033,7 +2033,8 @@
         "tex create-level",
         "tex create-rgba8",
         "tex pair",
-        "tex compare"
+        "tex compare",
+        "tex compare-array"
       ]
     },
     {

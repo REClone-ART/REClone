@@ -124,6 +124,19 @@ A separate cross-build check required a unique native path per side, matching BC
 
 The CLI agreed with the independent walk on 26 single-image controls, including all ten three-extra-mip pairs. Both strict command forms retained their earlier results for these and 11 array pairs. Original digests were checked again. The diagnostic performs no edits or rendering.
 
+## RE3 RT BC7 array comparison
+
+The [array diagnostic](TEX_LAYOUT_REGISTRY.md#re3-rt-bc7-array-comparison) was checked against two RE3 RT Steam TEX.34 pairs from the earlier survey. Both used DXGI 98, resident flags `0x601` and companion flags `0x600`. Stored type 12 maps to `NormalRoughness`. Each companion image has two leading mips. Counts below cover only the shared levels.
+
+| Images | Resident to companion | Mips per image | Different levels | Changed BC7 blocks | Changed logical pixels |
+|---:|---|---|---:|---:|---:|
+| 32 | 8 x 8 to 32 x 32 | 1 to 3 | 32/32 | 128/128 | 2,039/2,048 |
+| 64 | 128 x 128 to 512 x 512 | 5 to 7 | 320/320 | 74,750/87,296 | 957,341/1,396,736 |
+
+A separate little-endian directory walk and Pillow 13.0.0 / NumPy 2.3.5 comparison agreed with all 896 descriptors, 352 shared-level comparisons and 96 image summaries. The 192 leading levels occupied 21,012,480 bytes. Each side contributed 1,398,784 shared bytes. Across both pairs, 74,878 of 87,424 blocks and 959,380 of 1,398,784 logical pixels differed. R, G, B and A changed at 498,153, 494,873, 404,347 and 804,220 pixels respectively. The largest absolute changes were 46, 51, 25 and 117.
+
+All four input digests matched before and after the checks. The two strict pair forms and single-image comparison retained their previous rejections. Equal arrays and differently encoded blocks that produce identical pixels are covered by generated tests. These measurements do not identify the exact game build, cause of the differences or runtime chain preference.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

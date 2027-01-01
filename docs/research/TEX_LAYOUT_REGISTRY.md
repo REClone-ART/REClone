@@ -90,6 +90,16 @@ The [Rust reference](https://github.com/eigeen/re-tex/blob/3c5e694b51493ead39176
 
 Compare every shared encoded block. Equal byte sequences imply equal decoded pixels for the same format and dimensions. For a differing level, decode both sides with the existing decoder and compare only logical pixels, excluding texels outside partial [edge blocks](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression). Count each changed pixel once and each changed component independently. Distinct blocks can decode identically. No comparison selects a chain or changes the existing equality requirements.
 
+## RE3 RT BC7 array comparison
+
+[`compare_re3_rt_tex_array_pair`](../../include/reclone/render/tex_document.hpp) and [`tex compare-array`](../development/CLI.md#compare-re3-rt-bc7-arrays) are read-only. The caller identifies RE3 RT. Both inputs must be inline TEX.34, DXGI 98, non-cube, depth 1, with the same 32 or 64 images. Require the 40-byte header, swizzle `0xffffffff`, eight zero extension bytes and contiguous, tight data through EOF. Bit 0 at offset 28 is set only on the resident side. Bits 7 through 11 must match. See the [RT type mapping](#re3-chain-comparison).
+
+The [REasy directory reader](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py#L252-L310) and [REE-Lib header](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs#L57-L96) agree for these counts. Byte 14 holds the image count. Byte 15 holds 16 times the mip count, with the low nibble clear. Each 16-byte row gives the absolute offset, row pitch and slice size. The [REE-Lib indexing](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs#L300-L313) and [image-major reference loop](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/tex/file_re_tex.py#L319-L334) use the mip count of the corresponding file.
+
+For resident count `L` and companion count `H`, require `H = L + 2` for this subset. This gap comes from the [two observed array pairs](ORIGINAL_BINARY_VALIDATION.md#re3-rt-bc7-array-comparison). At image `i`, compare `i * L + m` with `i * H + 2 + m`. Require matching logical dimensions, pitch and size even when multiple dimensions would occupy the same number of blocks. Validate all block prefixes, including both leading levels per image, before decoding any differences.
+
+Each [BC7 block](https://learn.microsoft.com/en-us/windows/win32/direct3d11/bc7-format) uses 16 bytes for at most 16 logical pixels. The 128 MiB resident limit therefore bounds every 32-bit block, pixel and individual channel count. Decode only differing shared levels and exclude pixels outside the logical bounds of edge blocks. Totals exclude leading levels. Exact equality remains mandatory for strict pairing.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

@@ -100,6 +100,19 @@ struct Re3TexComparison
 [[nodiscard]] Re3TexComparison compare_re3_tex_pair(
     std::span<const std::byte> resident, std::span<const std::byte> companion, Re3TexProfile profile);
 
+struct Re3TexArrayComparison
+{
+    // Both mip directories for each image, in file order. Each level keeps
+    // its absolute offset in the original resident or companion file.
+    std::vector<Re3TexComparison> images;
+    TexDifferences totals;
+};
+
+// Explicit RE3 RT TEX.34 diagnostic for 32/64-image BC7 UNORM arrays.
+// Each companion image has two leading mips. No merging or runtime selection.
+[[nodiscard]] Re3TexArrayComparison compare_re3_rt_tex_array_pair(
+    std::span<const std::byte> resident, std::span<const std::byte> companion);
+
 // Nine-image BC4 UNORM with three leading mips in TEX.10, .190820018 or .34.
 // Legacy versions also support 32/64-image BC7 UNORM with two leading mips.
 [[nodiscard]] TexArrayPair inspect_tex_array_pair(

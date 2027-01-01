@@ -36,7 +36,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |
 | tex | 28 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 30 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
-| tex | 34 | partial_reader | RT tight subset and read-only [nine-image BC4](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) and [single-image BC1/BC7](TEX_LAYOUT_REGISTRY.md#single-image-re3-pairs) pairing. [RE3 RT chain comparison](TEX_LAYOUT_REGISTRY.md#re3-chain-comparison). | E1, E2, E3, E4 | L7 |
+| tex | 34 | partial_reader | RT tight subset and read-only [nine-image BC4](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) and [single-image BC1/BC7](TEX_LAYOUT_REGISTRY.md#single-image-re3-pairs) pairing. [RE3 RT single-image](TEX_LAYOUT_REGISTRY.md#re3-chain-comparison) and [BC7 array](TEX_LAYOUT_REGISTRY.md#re3-rt-bc7-array-comparison) comparisons. | E1, E2, E3, E4 | L7 |
 | tex | 35 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 143221013 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 143230113 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |

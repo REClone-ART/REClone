@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iterator>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -487,20 +488,27 @@ void describe_type(Re3TexComparison& result, Re3TexProfile profile)
     result.type_name = names[value];
 }
 
-Re3TexComparison::Chain describe_chain(const Directory& dir, std::span<const std::byte> file)
+std::span<const Layout> image_rows(const Directory& dir, unsigned image)
 {
-    Re3TexComparison::Chain chain{dir.header.flags, {}};
-    chain.levels.reserve(dir.rows.size());
-    for (const auto& row : dir.rows)
+    const auto mips = dir.header.mips;
+    return std::span(dir.rows).subspan(image * mips, mips);
+}
+
+Re3TexComparison::Chain describe_chain(const TexDocument& header, std::span<const Layout> rows,
+                                      std::span<const std::byte> file)
+{
+    Re3TexComparison::Chain chain{header.flags, {}};
+    chain.levels.reserve(rows.size());
+    for (const auto& row : rows)
     {
-        validate_blocks(file.subspan(row.offset, row.size), dir.header.format);
+        validate_blocks(file.subspan(row.offset, row.size), header.format);
         chain.levels.push_back({row.width, row.height, row.pitch, row.offset, row.size});
     }
     return chain;
 }
 
 TexDifferences compare_mip(std::span<const std::byte> a, std::span<const std::byte> b,
-                           const Layout& row, unsigned format)
+                           const Re3TexComparison::Chain::Level& row, unsigned format)
 {
     TexDifferences result;
     const unsigned stride = format == 71 ? 8u : 16u;
@@ -530,7 +538,10 @@ TexDifferences compare_mip(std::span<const std::byte> a, std::span<const std::by
     return result;
 }
 
-// Each pair has at most 13 levels of at most 4096 x 4096 logical pixels.
+// One image has at most 13 levels of at most 4096 x 4096 pixels. Across a BC7
+// array, each 16-byte block covers at most 16 logical pixels. The resident file
+// limit therefore bounds every block, pixel and individual component sum.
+static_assert(limit <= std::numeric_limits<std::uint32_t>::max());
 void accumulate(TexDifferences& total, const TexDifferences& level)
 {
     total.blocks += level.blocks;
@@ -541,6 +552,43 @@ void accumulate(TexDifferences& total, const TexDifferences& level)
     {
         total.changed_channels[c] += level.changed_channels[c];
         total.max_delta[c] = std::max(total.max_delta[c], level.max_delta[c]);
+    }
+}
+
+Re3TexComparison describe_image(const Directory& a, std::span<const std::byte> resident,
+                                const Directory& b, std::span<const std::byte> companion,
+                                Re3TexProfile profile, unsigned image)
+{
+    Re3TexComparison result{};
+    result.version = a.header.version;
+    result.format = a.header.format;
+    result.leading_mips = b.header.mips - a.header.mips;
+    const auto low = image_rows(a, image);
+    const auto high = image_rows(b, image);
+    for (std::size_t i = 0; i < low.size(); ++i)
+    {
+        const auto& x = low[i];
+        const auto& y = high[i + result.leading_mips];
+        if (x.width != y.width || x.height != y.height || x.pitch != y.pitch || x.size != y.size)
+            throw std::runtime_error("Incompatible shared RE3 mip dimensions.");
+    }
+    result.resident = describe_chain(a.header, low, resident);
+    result.companion = describe_chain(b.header, high, companion);
+    describe_type(result, profile);
+    return result;
+}
+
+void compare_image(Re3TexComparison& result, std::span<const std::byte> resident,
+                   std::span<const std::byte> companion)
+{
+    result.levels.reserve(result.resident.levels.size());
+    for (std::size_t i = 0; i < result.resident.levels.size(); ++i)
+    {
+        const auto& x = result.resident.levels[i];
+        const auto& y = result.companion.levels[i + result.leading_mips];
+        result.levels.push_back(compare_mip(resident.subspan(x.offset, x.size),
+                                            companion.subspan(y.offset, y.size), x, result.format));
+        accumulate(result.totals, result.levels.back());
     }
 }
 } // namespace
@@ -560,30 +608,34 @@ Re3TexComparison compare_re3_tex_pair(std::span<const std::byte> resident,
         !(low.flags & 1u) || high.flags != (low.flags & ~1u) ||
         high.mips <= low.mips || high.mips > low.mips + 3)
         throw std::runtime_error("Incompatible single-image RE3 texture chains.");
+    auto result = describe_image(a, resident, b, companion, profile, 0);
+    compare_image(result, resident, companion);
+    return result;
+}
 
-    Re3TexComparison result{};
-    result.version = version;
-    result.format = low.format;
-    result.leading_mips = high.mips - low.mips;
-    for (unsigned i = 0; i < low.mips; ++i)
-    {
-        const auto& x = a.rows[i];
-        const auto& y = b.rows[i + result.leading_mips];
-        if (x.width != y.width || x.height != y.height || x.pitch != y.pitch || x.size != y.size)
-            throw std::runtime_error("Incompatible shared RE3 mip dimensions.");
-    }
-    result.resident = describe_chain(a, resident);
-    result.companion = describe_chain(b, companion);
-    describe_type(result, profile);
+Re3TexArrayComparison compare_re3_rt_tex_array_pair(std::span<const std::byte> resident,
+                                                    std::span<const std::byte> companion)
+{
+    // Read the two inline directories without extending the strict pair inspector.
+    const auto a = read_directory(resident, 34, TexStorage::Inline, LayoutUse::Document);
+    const auto b = read_directory(companion, 34, TexStorage::Inline, LayoutUse::Document);
+    const auto& low = a.header;
+    const auto& high = b.header;
+    if ((low.images != 32 && low.images != 64) || high.images != low.images ||
+        low.format != 98 || high.format != 98 || low.depth != 1 || high.depth != 1 ||
+        low.cube || high.cube || !(low.flags & 1u) || high.flags != (low.flags & ~1u) ||
+        high.mips != low.mips + 2)
+        throw std::runtime_error("Expected RE3 RT BC7 UNORM arrays with two extra mips per image.");
 
-    result.levels.reserve(low.mips);
-    for (unsigned i = 0; i < low.mips; ++i)
+    // Finish both chains, even leading blocks of the last image, before decoding.
+    Re3TexArrayComparison result{};
+    result.images.reserve(low.images);
+    for (unsigned i = 0; i < low.images; ++i)
+        result.images.push_back(describe_image(a, resident, b, companion, Re3TexProfile::Rt, i));
+    for (auto& image : result.images)
     {
-        const auto& x = a.rows[i];
-        const auto& y = b.rows[i + result.leading_mips];
-        result.levels.push_back(compare_mip(resident.subspan(x.offset, x.size),
-                                            companion.subspan(y.offset, y.size), x, low.format));
-        accumulate(result.totals, result.levels.back());
+        compare_image(image, resident, companion);
+        accumulate(result.totals, image.totals);
     }
     return result;
 }

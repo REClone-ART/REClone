@@ -65,6 +65,7 @@ void print_help()
         << "  reclone --version\n"
         << "  reclone cfil inspect|copy|create|edit ...\n"
         << "  reclone tex inspect|pair|copy|replace|create-rgba8|create-level ... [--storage inline|stored]\n"
+        << "  reclone tex pair LOW HIGH [--layout]  (--layout requires legacy BC7 arrays)\n"
         << "  reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
         << "  reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
         << "  reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"

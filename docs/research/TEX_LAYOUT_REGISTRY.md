@@ -49,6 +49,14 @@ Legacy headers are 32 bytes with mip count then image count. Modern headers are 
 
 For stored profiles the first virtual offset still equals 40 + 16 times the record count. An additional directory of 8 bytes per record holds the raw stored size and offset relative to the physical payload. Require exact raw lengths and contiguous offsets starting at zero. Reject a physical chunk beginning with the GDeflate marker `04 FB`, even at equal size. This conservative rule may exclude a raw chunk that happens to begin with the marker.
 
+## Legacy array pairs
+
+The [read-only API](../../include/reclone/render/tex_document.hpp) and [pair command](../development/CLI.md#inspect-legacy-texture-array-pairs) inspect TEX.10 and TEX.190820018 with 32 or 64 2D images, DXGI 98 and exactly two additional leading mips per image. The low file sets flag bit 0 and the high file clears it. TEX.190820018 also permits matching type bits 7–11. Both inputs require depth 1, no cube marker, swizzle `0xffffffff`, tight BC7 rows, valid block modes and a contiguous directory and payload through EOF.
+
+The [reference reader](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/tex/file_re_tex.py#L319-L334) walks images before mip levels. For image `i` and resident mip `m`, compare records `i * low_mips + m` and `i * high_mips + 2 + m`. Dimensions and all encoded bytes must agree. The two leading levels of each image are also validated. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#legacy-texture-array-pairs).
+
+Inspection returns offsets and sizes without joining payloads. TEX.10 array editing and material rendering remain unsupported. Existing TEX.190820018 document operations are unchanged.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

@@ -1787,8 +1787,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE2 tight BC1/4/7",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "scope": "RE2 tight BC1/4/7 and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1812,7 +1812,8 @@
         "tex inspect",
         "tex copy",
         "tex replace",
-        "tex create-level"
+        "tex create-level",
+        "tex pair"
       ]
     },
     {
@@ -2247,8 +2248,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 documented tight subset",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "scope": "RE3 documented tight subset and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2274,7 +2275,8 @@
         "tex copy",
         "tex replace",
         "tex create-level",
-        "tex create-rgba8"
+        "tex create-rgba8",
+        "tex pair"
       ]
     },
     {

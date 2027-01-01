@@ -4,6 +4,7 @@
 #include "sha256.hpp"
 #include <nlohmann/json.hpp>
 #include <iostream>
+#include <utility>
 
 namespace reclone::cli
 {
@@ -16,6 +17,30 @@ unsigned version(std::string_view name)
     const auto suffix = name.substr(pos + 5);
     if (suffix.empty() || suffix.front() == '0') throw std::runtime_error("Invalid TEX suffix.");
     return resource::tex_profile(asset_index(suffix)).version;
+}
+
+nlohmann::json array_summary(const render::LegacyTexArrayPair& pair, bool show_layout)
+{
+    std::size_t shared_bytes = 0;
+    for (const auto& level : pair.levels) shared_bytes += level.size;
+    nlohmann::json result{
+        {"version", pair.version}, {"format", pair.format}, {"images", pair.images},
+        {"width", pair.width}, {"height", pair.height}, {"mips", pair.mips}, {"flags", pair.flags},
+        {"companion_width", pair.companion_width}, {"companion_height", pair.companion_height},
+        {"companion_mips", pair.companion_mips}, {"companion_flags", pair.companion_flags},
+        {"leading_mips", pair.companion_mips - pair.mips}, {"shared_levels", pair.levels.size()},
+        {"shared_bytes", shared_bytes}};
+    if (show_layout)
+    {
+        auto levels = nlohmann::json::array();
+        for (const auto& row : pair.levels)
+            levels.push_back({{"image", row.image}, {"mip", row.mip}, {"companion_mip", row.companion_mip},
+                              {"width", row.width}, {"height", row.height}, {"pitch", row.pitch},
+                              {"offset", row.offset}, {"companion_offset", row.companion_offset},
+                              {"size", row.size}});
+        result["levels"] = std::move(levels);
+    }
+    return result;
 }
 }
 
@@ -53,18 +78,31 @@ int handle_tex(int argc, char* argv[])
     const bool rgba = action == "create-rgba8" && argc == 7;
     const bool create = rgba || (action == "create-level" && argc == 8);
     const bool copy = action == "copy" && argc == 5;
-    const bool pair = action == "pair" && argc == 5;
+    const bool show_layout = action == "pair" && argc == 6 && std::string_view(argv[5]) == "--layout";
+    const bool pair = action == "pair" && (argc == 5 || show_layout);
     const bool replace = action == "replace" && argc == 7;
     if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
-        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH, copy FILE OUT, "
+        throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH [--layout], copy FILE OUT, "
                                  "replace FILE INDEX RAW OUT, create-rgba8 RAW WIDTH HEIGHT OUT or "
                                  "create-level RAW WIDTH HEIGHT DXGI OUT.");
     const auto suffix = version(create ? argv[argc - 1] : argv[3]);
     const bool shared = resource::tex_profile(suffix).layout == resource::TexLayout::Shared;
     if (shared != (storage != render::TexStorage::Automatic))
         throw std::runtime_error("Append --storage inline or --storage stored for TEX.251111100 only.");
+    if (pair && version(argv[4]) != suffix)
+        throw std::runtime_error("Mismatched TEX pair versions.");
+    const bool legacy_pair = pair && (suffix == 10 || suffix == 190820018);
+    if (pair && !legacy_pair && (suffix != 34 || show_layout))
+        throw std::runtime_error("Expected a legacy BC7 array pair [--layout] or two TEX.34 inputs.");
     const auto source = user_io::read_file(argv[3], 128u << 20);
     const auto bytes = std::as_bytes(std::span(source));
+    if (legacy_pair)
+    {
+        const auto other = user_io::read_file(argv[4], 128u << 20);
+        const auto info = render::inspect_legacy_tex_array_pair(bytes, std::as_bytes(std::span(other)), suffix);
+        std::cout << array_summary(info, show_layout).dump(2) << '\n';
+        return 0;
+    }
     auto doc = create ? render::create_tex_level(suffix, asset_index(argv[4]), asset_index(argv[5]),
                                                   rgba ? 28u : asset_index(argv[6]), bytes, storage)
                       : render::read_tex(bytes, suffix, storage);
@@ -82,8 +120,6 @@ int handle_tex(int argc, char* argv[])
     result["padded_rows"] = !doc.row_padding.empty();
     if (pair)
     {
-        if (doc.version != 34 || version(argv[4]) != 34)
-            throw std::runtime_error("Expected two TEX.34 inputs.");
         const auto other = user_io::read_file(argv[4], 128u << 20);
         const auto high = render::read_tex(std::as_bytes(std::span(other)), 34);
         render::verify_tex34_pair(doc, high);

@@ -36,6 +36,26 @@ struct TexPixels
 [[nodiscard]] TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version,
                                   TexStorage storage = TexStorage::Automatic);
 [[nodiscard]] std::vector<std::byte> write_tex(const TexDocument& doc);
+
+// Inspect complete 32- or 64-image BC7 UNORM pairs in TEX.10 / TEX.190820018.
+// The result owns metadata only. Offsets are absolute in the respective files.
+struct LegacyTexArrayPair
+{
+    struct Level
+    {
+        std::uint32_t image, mip, companion_mip, width, height, pitch;
+        std::size_t offset, companion_offset, size;
+    };
+
+    std::uint32_t version, format, images;
+    std::uint32_t width, height, mips, flags;
+    std::uint32_t companion_width, companion_height, companion_mips, companion_flags;
+    std::vector<Level> levels; // Shared levels in image-major order.
+};
+
+[[nodiscard]] LegacyTexArrayPair inspect_legacy_tex_array_pair(
+    std::span<const std::byte> resident, std::span<const std::byte> companion, std::uint32_t version);
+
 // Throws unless the larger document supplies one or two extra top mips per
 // image and every shared encoded level matches. Does not merge the inputs.
 void verify_tex34_pair(const TexDocument& resident, const TexDocument& companion);

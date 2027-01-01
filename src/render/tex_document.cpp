@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace reclone::render
 {
@@ -36,10 +37,12 @@ struct Layout
     std::size_t tight_size() const { return (size / pitch) * tight_pitch; }
 };
 
+enum class LayoutUse { Document, Create, LegacyArrayPair };
+
 // Bind input pitches to a checked layout. For writes, derive the pitches from
 // preserved padding. Newly created levels use the profile's default alignment.
 std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory = nullptr,
-                           bool creating = false)
+                           LayoutUse use = LayoutUse::Document)
 {
     const auto& profile = resource::tex_profile(d.version);
     const bool stored = resolve_storage(profile, d.storage) == TexStorage::Stored;
@@ -51,7 +54,13 @@ std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory =
             d.depth && d.depth <= 256 && d.images && d.mips && d.mips <= 13 && !(d.flags & ~flags));
     require(!d.cube || (d.images == 6 && d.depth == 1 && d.width == d.height));
     require(d.depth == 1 || d.images == 1);
-    if (!rt && !re3) require(d.images == 1 && d.depth == 1);
+    if (use == LayoutUse::LegacyArrayPair)
+    {
+        // Keep TEX.10 arrays outside the editable document and 2D material paths.
+        if ((d.images != 32 && d.images != 64) || d.format != 98 || d.cube || d.depth != 1)
+            throw std::runtime_error("Expected a 32- or 64-image 2D BC7 UNORM array.");
+    }
+    else if (!rt && !re3) require(d.images == 1 && d.depth == 1);
     if (rt)
     {
         if (d.cube) require(d.format == 10 || d.format == 95);
@@ -89,7 +98,7 @@ std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory =
             const auto tight = ((w + edge - 1) / edge) * unit;
             const auto aligned = profile.aligned_rows ? ((tight + 255u) & ~255u) : tight;
             const auto padding = d.row_padding.empty() ? 0 : d.row_padding[result.size()].size();
-            auto pitch = creating || padding ? aligned : tight;
+            auto pitch = use == LayoutUse::Create || padding ? aligned : tight;
             if (directory)
             {
                 require(directory->read_u64() == offset);
@@ -101,7 +110,7 @@ std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory =
             require(slice <= (budget - offset) / z);
             const auto size = std::size_t{slice} * z;
             const Layout row{w, h, z, tight, pitch, slice, offset, size};
-            if (!directory && !creating) require(padding == row.size - row.tight_size());
+            if (!directory && use != LayoutUse::Create) require(padding == row.size - row.tight_size());
             result.push_back(row);
             offset += size;
             require(m + 1 == d.mips || w > 1 || h > 1 || z > 1);
@@ -194,9 +203,16 @@ void write_level(core::BinaryWriter& w, const Layout& row, const TexDocument& do
         padding = padding.subspan(gap);
     }
 }
-} // namespace
 
-TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version, TexStorage storage)
+struct Directory
+{
+    TexDocument header;
+    std::vector<Layout> rows;
+    std::size_t extra;
+};
+
+Directory read_directory(std::span<const std::byte> file, std::uint32_t version, TexStorage storage,
+                         LayoutUse use)
 {
     require(file.size() <= limit);
     (void)resource::read_legacy_render_header("tex", version, file, file.size());
@@ -226,7 +242,7 @@ TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version, Tex
     doc.cube = marker == 4;
     doc.flags = r.read_u32();
     if (profile.layout != resource::TexLayout::Legacy) require(r.read_u64() == 0);
-    const auto rows = layout(doc, &r);
+    auto rows = layout(doc, &r, use);
     const bool stored = doc.storage == TexStorage::Stored;
     const auto extra = stored ? 8 * rows.size() : 0;
     require(rows.back().offset + rows.back().size + extra == file.size());
@@ -240,12 +256,20 @@ TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version, Tex
             check_stored_prefix(file.subspan(row.offset + extra, row.size));
         }
     }
-    for (const auto& row : rows)
+    return {std::move(doc), std::move(rows), extra};
+}
+} // namespace
+
+TexDocument read_tex(std::span<const std::byte> file, std::uint32_t version, TexStorage storage)
+{
+    auto directory = read_directory(file, version, storage, LayoutUse::Document);
+    auto& doc = directory.header;
+    for (const auto& row : directory.rows)
     {
-        read_level(doc, row, file.subspan(row.offset + extra, row.size));
+        read_level(doc, row, file.subspan(row.offset + directory.extra, row.size));
         validate_blocks(doc.levels.back(), doc.format);
     }
-    return doc;
+    return std::move(doc);
 }
 
 std::vector<std::byte> write_tex(const TexDocument& doc)
@@ -305,6 +329,45 @@ std::vector<std::byte> write_tex(const TexDocument& doc)
     return bytes;
 }
 
+LegacyTexArrayPair inspect_legacy_tex_array_pair(std::span<const std::byte> resident,
+                                                std::span<const std::byte> companion,
+                                                std::uint32_t version)
+{
+    if (version != 10 && version != 190820018)
+        throw std::runtime_error("Expected a TEX.10 or TEX.190820018 array pair.");
+    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::LegacyArrayPair);
+    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::LegacyArrayPair);
+    const auto& low = a.header;
+    const auto& high = b.header;
+    constexpr unsigned leading = 2;
+    if (low.images != high.images || high.mips != low.mips + leading ||
+        !(low.flags & 1u) || high.flags != (low.flags & ~1u))
+        throw std::runtime_error("Incompatible legacy texture array pair.");
+
+    LegacyTexArrayPair result{version, low.format, low.images, low.width, low.height, low.mips, low.flags,
+                              high.width, high.height, high.mips, high.flags, {}};
+    result.levels.reserve(a.rows.size());
+    for (unsigned image = 0; image < low.images; ++image)
+    {
+        // Each image has its own leading levels, so the two table strides differ.
+        for (unsigned mip = 0; mip < high.mips; ++mip)
+        {
+            const auto& y = b.rows[image * high.mips + mip];
+            const auto blocks = companion.subspan(y.offset, y.size);
+            validate_blocks(blocks, high.format);
+            if (mip < leading) continue;
+            const auto resident_mip = mip - leading;
+            const auto& x = a.rows[image * low.mips + resident_mip];
+            if (x.width != y.width || x.height != y.height ||
+                !std::ranges::equal(resident.subspan(x.offset, x.size), blocks))
+                throw std::runtime_error("Streaming array mip differs from resident texture.");
+            result.levels.push_back({image, resident_mip, mip, x.width, x.height, x.pitch,
+                                     x.offset, y.offset, x.size});
+        }
+    }
+    return result;
+}
+
 void verify_tex34_pair(const TexDocument& low, const TexDocument& high)
 {
     require(low.version == 34 && high.version == 34 && low.images == high.images &&
@@ -341,7 +404,7 @@ TexDocument create_tex_level(std::uint32_t version, std::uint32_t width, std::ui
     TexDocument doc{version, format, 0, static_cast<std::uint16_t>(width),
                     static_cast<std::uint16_t>(height), 1, 1, 1, false, {}};
     doc.storage = resolve_storage(resource::tex_profile(version), storage);
-    const auto row = layout(doc, nullptr, true).front();
+    const auto row = layout(doc, nullptr, LayoutUse::Create).front();
     require(payload.size() == row.tight_size());
     if (row.pitch != row.tight_pitch) doc.row_padding.emplace_back(row.size - row.tight_size());
     validate_edit(doc, row, 0, payload);

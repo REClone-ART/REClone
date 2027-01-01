@@ -13,7 +13,7 @@ enum class Mdf2Profile
     Re7, Resistance, Ggr, Cas, MhRiseDemo, ReverseBeta, Reverse, MhRiseSunbreakDemo, Cas2,
     ExoprimalBeta, Exoprimal, GhostTrick, Re4, AjAat, Dd2Ccs, Dd2Old, Kunitsugami, Drdr,
     MhwsBeta, Mhws, O2, Mhst3, OnimushaWots50, OnimushaWots, Dd2, PragmataDemo, Pragmata,
-    Re9, Re3Legacy,
+    Re9, Re3Legacy, Re2Legacy, Dmc5Legacy,
 };
 
 struct Mdf2DependencyVersions
@@ -32,6 +32,14 @@ struct Mdf2Route
     std::uint32_t row_size = 80;
     std::string_view dictionary = name;
     Mdf2DependencyVersions dependencies{}; // Explicit packed profiles only.
+
+    // The static material readers predate layout inspection. In particular,
+    // Resistance also uses .13, but follows the packed profile conventions.
+    [[nodiscard]] constexpr bool legacy_static() const noexcept
+    {
+        return profile == Mdf2Profile::Re2Legacy || profile == Mdf2Profile::Dmc5Legacy ||
+               profile == Mdf2Profile::Re3Legacy;
+    }
 
     [[nodiscard]] constexpr bool packed() const noexcept
     {
@@ -53,6 +61,8 @@ inline constexpr Mdf2Route mdf2_routes[] = {
     {Mdf2Profile::Sf6Viewer, 31, "sf6-viewer", "sf6", "SF6", 100, "sf6"},
     {Mdf2Profile::Sf6Reasy, 31, "sf6-reasy", "sf6", "SF6", 100, "sf6"},
     {Mdf2Profile::Re3Legacy, 13, "re3-legacy", "re3", "RE3", 64},
+    {Mdf2Profile::Re2Legacy, 10, "re2-legacy", "re2", "RE2", 64},
+    {Mdf2Profile::Dmc5Legacy, 10, "dmc5", "dmc5", "DMC5", 64},
 };
 
 // Explicit REasy layout controls, separate from suffix-only header
@@ -139,7 +149,6 @@ inline constexpr Mdf2Route packed_mdf2_routes[] = {
 // route's row_size for packed material inspection.
 [[nodiscard]] constexpr std::uint32_t mdf2_row_size(std::uint32_t suffix) noexcept
 {
-    if (suffix == 10) return 64;
     for (const auto& route : mdf2_routes)
         if (route.suffix == suffix) return route.row_size;
     return 0;

@@ -1116,8 +1116,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE2 and generated DMC5, one existing float component",
-      "api": "read_legacy_materials / write_legacy_mdf2_parameter",
+      "scope": "RE2 legacy and generated DMC5 support ordered 24-byte texture and property descriptors, count-first properties, full 32-bit relative offsets, stored hashes, component bits and one existing float component edit.",
+      "api": "read_legacy_materials / read_mdf2_materials / write_legacy_mdf2_parameter / inspect_mdf2",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1132,14 +1132,16 @@
         "editing": true,
         "creation": false
       },
-      "exception": "E3 applies only to RE2. DMC5 material mapping and edits have E2 and E4 synthetic evidence.",
+      "exception": "E3 applies only to RE2. DMC5 layout inspection, material mapping and edits have source and generated evidence only.",
       "dmc5_cli": [
         "asset materials --profile dmc5",
+        "asset materials --profile dmc5 --layout",
         "asset inspect --profile dmc5",
         "asset set-parameter --profile dmc5"
       ],
       "cli": [
         "asset materials --profile re2-legacy",
+        "asset materials --profile re2-legacy --layout",
         "asset set-parameter --profile re2-legacy"
       ]
     },

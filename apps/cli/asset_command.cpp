@@ -100,7 +100,7 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
                              {"master", material.master}, {"textures", material.textures},
                              {"properties", material.parameters}});
         // The legacy summary and mesh reports predate the raw layout fields.
-        if (route && (inspection || route->profile != resource::Mdf2Profile::Re3Legacy))
+        if (route && (inspection || !route->legacy_static()))
         {
             auto& row = materials.back();
             row["name_hash"] = material.name_hash;
@@ -751,31 +751,22 @@ const render::StaticLayout* legacy_layout(std::string_view profile)
     return nullptr;
 }
 
-std::vector<render::StaticMaterial> material_rows(std::span<const std::byte> bytes, std::string_view profile)
-{
-    if (const auto* route = resource::find_mdf2_route(profile))
-        return render::read_mdf2_materials(bytes, route->suffix, route->profile);
-    if (const auto* layout = legacy_layout(profile))
-        return render::read_legacy_materials(bytes, layout->profile);
-    throw std::runtime_error("Unsupported material profile.");
-}
-
-void set_parameter(std::span<const std::byte> source, std::string_view profile, std::uint32_t version,
+void set_parameter(std::span<const std::byte> source, const resource::Mdf2Route& route,
                    const std::string& material, const std::string& property, unsigned component, float value,
                    const std::filesystem::path& destination)
 {
-    const auto suffix = ".mdf2." + std::to_string(version);
+    const auto suffix = ".mdf2." + std::to_string(route.suffix);
     if (!destination.filename().string().ends_with(suffix))
         throw std::runtime_error("Expected a new output file ending in " + suffix);
     std::vector<std::byte> encoded;
-    if (profile == "re3-rt")
-        encoded = render::write_re3_rt_mdf2_parameter(source, version, material, property, component, value);
-    else if (const auto* layout = legacy_layout(profile))
+    if (route.profile == resource::Mdf2Profile::Re3Rt)
+        encoded = render::write_re3_rt_mdf2_parameter(source, route.suffix, material, property, component, value);
+    else if (const auto* layout = legacy_layout(route.name))
         encoded = render::write_legacy_mdf2_parameter(
-            source, version, layout->profile, material, property, component, value);
+            source, route.suffix, layout->profile, material, property, component, value);
     else throw std::runtime_error("Unsupported material edit profile.");
     publish_asset(destination, encoded, [&](auto file) {
-        const auto rows = material_rows(file, profile);
+        const auto rows = render::read_mdf2_materials(file, route.suffix, route.profile);
         const auto row = std::ranges::find(rows, material, &render::StaticMaterial::name);
         if (row == rows.end() ||
             std::bit_cast<std::uint32_t>(row->parameters.at(property).at(component)) !=
@@ -802,8 +793,8 @@ int usage()
                  "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n"
                  "       reclone asset mmtrs FAMILY --profile sf6-reasy [--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
-                 "       reclone asset materials MDF --profile re3-legacy [--layout]\n"
+                 "       reclone asset materials MDF --profile re2-legacy [--layout | --x64 DIR]\n"
+                 "       reclone asset materials MDF --profile <re3-legacy|dmc5> [--layout]\n"
                  "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"
                  "       reclone asset materials --profiles\n"
                  "       reclone asset materials MDF --profile PROFILE --layout\n";
@@ -1126,14 +1117,12 @@ int handle_asset_command(int argc, char* argv[])
     if (materials || parameter)
     {
         const auto* route = resource::find_mdf2_route(profile);
-        if (!layout && !route) return usage();
-        if (route && route->inspection_only() && argc != 7) return usage();
+        if (!route || (route->inspection_only() && argc != 7)) return usage();
         if (parameter && !layout && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
-        if (argc == 7 && !route) return usage();
         if (argc == 8 && !(profile == "re2-legacy" && std::string_view(argv[6]) == "--x64") &&
             !(profile == "re3-rt" && std::string_view(argv[6]) == "--stm"))
             return usage();
-        const auto version = layout ? layout->mdf : route->suffix;
+        const auto version = route->suffix;
         const auto suffix = ".mdf2." + std::to_string(version);
         const auto mdf = input(argv[3], suffix, 16u << 20);
         const auto bytes = std::as_bytes(std::span(mdf));
@@ -1141,7 +1130,7 @@ int handle_asset_command(int argc, char* argv[])
         {
             const auto component = asset_index(argv[11]);
             const auto value = real_value(argv[13]);
-            set_parameter(bytes, profile, version, argv[7], argv[9], component, value, argv[15]);
+            set_parameter(bytes, *route, argv[7], argv[9], component, value, argv[15]);
             std::cout << Json{{"profile", profile}, {"material", argv[7]}, {"property", argv[9]},
                                {"component", component}, {"value", value}, {"reopened", true}}.dump(2) << '\n';
             return 0;
@@ -1155,11 +1144,11 @@ int handle_asset_command(int argc, char* argv[])
         }
         else
         {
-            const auto rows = material_rows(bytes, profile);
+            const auto rows = render::read_mdf2_materials(bytes, version, route->profile);
             report_materials(result, rows);
             if (argc == 8)
             {
-                if (route) bind_rt_textures(result, rows, argv[7]);
+                if (route->profile == resource::Mdf2Profile::Re3Rt) bind_rt_textures(result, rows, argv[7]);
                 else bind_textures(result, rows, argv[7]);
             }
         }

@@ -31,6 +31,8 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [28 explicit packed MDF2 profiles, generated layout inspection and dependency candidates](MDF2_PACKED_PROFILES.md#profile-matrix) | Y | P | Y | Y | P | – | – | – | – | – | – | – | – |
 | [Resistance MDF2.13, packed inspection including explicit empty material names](ORIGINAL_BINARY_VALIDATION.md#resistance-mdf213-inspection) | Y | P | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [DMC5 static MESH.1808282334, same-size index edits](MESH_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
+| [DMC5 MDF2.10, generated layout inspection and x64 dependency keys](MDF2_LAYOUT_REGISTRY.md#mdf210-layout-inspection) | Y | P | Y | Y | P | – | – | – | – | – | – | – | – |
+| [RE2 legacy MDF2.10, ordered layouts and component bits](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-layout-reports) | Y | P | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [DMC5 MDF2.10, static bindings and existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
 | [RE2 legacy MDF2.10, existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
 | [TEX.8 and 14 additional modern suffixes, generated single-image 2D subsets](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |

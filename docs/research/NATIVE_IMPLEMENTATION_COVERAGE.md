@@ -13,7 +13,7 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mesh | 1902042334 | partial_reader | RE3 legacy only, internal 386270720 | E1, E2, E3, E4 | L5 |
 | mesh | 2109108288 | partial_reader | RT single-LOD skinned subset, mixed files | E1, E2, E3, E4 | L5 |
 | mdf2 | 6 | unsupported | Generated inspection. RE7, opaque 64-bit field, 24-byte textures and 32-bit property offsets | E1, E2, E4 | L4 |
-| mdf2 | 10 | partial_reader | RE2 and generated DMC5, one existing float component | E1, E2, E3, E4 | L7 |
+| mdf2 | 10 | partial_reader | RE2 legacy and generated DMC5, [physical layouts](MDF2_LAYOUT_REGISTRY.md#mdf210-layout-inspection) and one existing float component edit. E3 applies only to RE2. | E1, E2, E3, E4 | L7 |
 | mdf2 | 13 | partial_reader | RE3 legacy, one existing float component. [RE3 legacy layout reports](ORIGINAL_BINARY_VALIDATION.md#re3-legacy-mdf213-layout-reports), including propertyless materials, and [Resistance inspection](ORIGINAL_BINARY_VALIDATION.md#resistance-mdf213-inspection) reach L5 separately. | E1, E2, E3, E4 | L7 |
 | mdf2 | 16 | unsupported | Generated inspection. Ghosts 'n Goblins Resurrection, 64-byte records and raw locks | E1, E2, E4 | L4 |
 | mdf2 | 19 | unsupported | RE8, generated [layout inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) with up to one packed GPBF pair per row. Generated inspection for `cas`, `mhrise-demo`, `reverse-beta`. | E1, E2, E4 | L4 |

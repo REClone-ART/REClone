@@ -6,7 +6,7 @@ The signed header revision is independent of the suffix. The 16-byte header prec
 |---|---|---|---|
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
-| 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
+| 10 | RE2 / DMC5 | Selected | L7 for existing component edits. [Layout inspection](#mdf210-layout-inspection) has L5 for RE2 and L4 for generated DMC5. |
 | 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [RE3 legacy layouts](#re3-legacy-layout-inspection), including empty tables, and [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
@@ -205,6 +205,20 @@ A single propertyless row can be inspected when texture and value sizes are zero
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
 Only RE3 RT supports component edits among the five 80-byte inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
+
+## MDF2.10 layout inspection
+
+Pass suffix 10 and either `Mdf2Profile::Re2Legacy` or `Mdf2Profile::Dmc5Legacy` to [`inspect_mdf2`](../../include/reclone/render/mdf2.hpp). The [CLI](../development/CLI.md#inspect-an-mdf210-layout) requires the same explicit choice. The header alone identifies both games. Their x64 dependency versions differ as shown in the [legacy tables](#legacy-property-edits). Both use RTEX.4.
+
+The supported little-endian subset has a 16-byte header with revision 1, 1–255 materials and zero options. Each 64-byte row retains the unsigned name hash at +8, shader type at +24 and flags at +28. Texture descriptors occupy 24 bytes each. The 24-byte property record stores the component count at +16 and a full 32-bit byte offset at +20 relative to that material's value block. Neither descriptor carries a lock field.
+
+The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) and [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L435-L480) read a four-byte count. [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L232-L295) reads two bytes at +16, skips two and writes zeros in the gap. REClone accepts a full count word of 1–4. The [texture reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L384-L415) adds eight bytes only from .13.
+
+Layout inspection requires consecutive material, texture and property directories. A row with no textures points at the current texture cursor. Each row needs at least one property. The gap before the first referenced string must be shorter than a property descriptor. UTF-16LE labels must start at the pool boundary or after a zero code unit and terminate before the first value block. Shared pointers and unreferenced string copies may coexist.
+
+The first value block starts on an even byte. Blocks follow consecutively to EOF. Each property starts at a multiple of four relative to its block and contains finite binary32 components. Unused value bytes remain opaque. Aliases are readable, including partial overlaps. The existing editor requires disjoint spans throughout the document.
+
+The [native tests](../../tests/render/mdf10_layout.cpp) and [CLI controls](../../tests/cli/mdf10_layout.py) exercise offsets above 65,535, both even alignments, shared values, malformed records and game-specific keys. The [original comparison](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-layout-reports) covers RE2 legacy only. DMC5 uses pinned references and generated controls.
 
 ## RE3 legacy layout inspection
 

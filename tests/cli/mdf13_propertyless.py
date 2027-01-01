@@ -79,6 +79,7 @@ class Propertyless(unittest.TestCase):
         other.write_bytes(self.src.read_bytes())
         for profile in ("re2-legacy", "dmc5"):
             self.run_asset("materials", other, "--profile", profile, status=1)
+            self.run_asset("materials", other, "--profile", profile, "--layout", status=1)
         # One named slot, shared by both draws. Prove the mesh and name match
         # with an ordinary scalar material before removing its descriptor.
         mesh = mesh_fixture()

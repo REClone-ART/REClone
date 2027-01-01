@@ -37,7 +37,7 @@ struct Layout
     std::size_t tight_size() const { return (size / pitch) * tight_pitch; }
 };
 
-enum class LayoutUse { Document, Create, LegacyArrayPair };
+enum class LayoutUse { Document, Create, ArrayPair };
 
 // Bind input pitches to a checked layout. For writes, derive the pitches from
 // preserved padding. Newly created levels use the profile's default alignment.
@@ -54,11 +54,13 @@ std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory =
             d.depth && d.depth <= 256 && d.images && d.mips && d.mips <= 13 && !(d.flags & ~flags));
     require(!d.cube || (d.images == 6 && d.depth == 1 && d.width == d.height));
     require(d.depth == 1 || d.images == 1);
-    if (use == LayoutUse::LegacyArrayPair)
+    if (use == LayoutUse::ArrayPair)
     {
         // Keep TEX.10 arrays outside the editable document and 2D material paths.
-        if ((d.images != 32 && d.images != 64) || d.format != 98 || d.cube || d.depth != 1)
-            throw std::runtime_error("Expected a 32- or 64-image 2D BC7 UNORM array.");
+        const bool bc4 = d.format == 80 && d.images == 9;
+        const bool bc7 = !rt && d.format == 98 && (d.images == 32 || d.images == 64);
+        if ((!bc4 && !bc7) || d.cube || d.depth != 1)
+            throw std::runtime_error("Expected a nine-image BC4 or 32/64-image legacy BC7 UNORM array.");
     }
     else if (!rt && !re3) require(d.images == 1 && d.depth == 1);
     if (rt)
@@ -335,17 +337,26 @@ LegacyTexArrayPair inspect_legacy_tex_array_pair(std::span<const std::byte> resi
 {
     if (version != 10 && version != 190820018)
         throw std::runtime_error("Expected a TEX.10 or TEX.190820018 array pair.");
-    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::LegacyArrayPair);
-    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::LegacyArrayPair);
+    return inspect_tex_array_pair(resident, companion, version);
+}
+
+TexArrayPair inspect_tex_array_pair(std::span<const std::byte> resident,
+                                    std::span<const std::byte> companion,
+                                    std::uint32_t version)
+{
+    if (version != 10 && version != 190820018 && version != 34)
+        throw std::runtime_error("Unsupported TEX array pair version.");
+    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::ArrayPair);
+    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::ArrayPair);
     const auto& low = a.header;
     const auto& high = b.header;
-    constexpr unsigned leading = 2;
-    if (low.images != high.images || high.mips != low.mips + leading ||
+    const unsigned leading = low.format == 80 ? 3u : 2u;
+    if (low.format != high.format || low.images != high.images || high.mips != low.mips + leading ||
         !(low.flags & 1u) || high.flags != (low.flags & ~1u))
-        throw std::runtime_error("Incompatible legacy texture array pair.");
+        throw std::runtime_error("Incompatible texture array pair.");
 
-    LegacyTexArrayPair result{version, low.format, low.images, low.width, low.height, low.mips, low.flags,
-                              high.width, high.height, high.mips, high.flags, {}};
+    TexArrayPair result{version, low.format, low.images, low.width, low.height, low.mips, low.flags,
+                        high.width, high.height, high.mips, high.flags, {}};
     result.levels.reserve(a.rows.size());
     for (unsigned image = 0; image < low.images; ++image)
     {

@@ -19,7 +19,7 @@ unsigned version(std::string_view name)
     return resource::tex_profile(asset_index(suffix)).version;
 }
 
-nlohmann::json array_summary(const render::LegacyTexArrayPair& pair, bool show_layout)
+nlohmann::json array_summary(const render::TexArrayPair& pair, bool show_layout)
 {
     std::size_t shared_bytes = 0;
     for (const auto& level : pair.levels) shared_bytes += level.size;
@@ -92,14 +92,14 @@ int handle_tex(int argc, char* argv[])
     if (pair && version(argv[4]) != suffix)
         throw std::runtime_error("Mismatched TEX pair versions.");
     const bool legacy_pair = pair && (suffix == 10 || suffix == 190820018);
-    if (pair && !legacy_pair && (suffix != 34 || show_layout))
-        throw std::runtime_error("Expected a legacy BC7 array pair [--layout] or two TEX.34 inputs.");
+    if (pair && !legacy_pair && suffix != 34)
+        throw std::runtime_error("Expected two TEX.10, TEX.190820018 or TEX.34 inputs.");
     const auto source = user_io::read_file(argv[3], 128u << 20);
     const auto bytes = std::as_bytes(std::span(source));
-    if (legacy_pair)
+    if (legacy_pair || show_layout)
     {
         const auto other = user_io::read_file(argv[4], 128u << 20);
-        const auto info = render::inspect_legacy_tex_array_pair(bytes, std::as_bytes(std::span(other)), suffix);
+        const auto info = render::inspect_tex_array_pair(bytes, std::as_bytes(std::span(other)), suffix);
         std::cout << array_summary(info, show_layout).dump(2) << '\n';
         return 0;
     }
@@ -121,7 +121,14 @@ int handle_tex(int argc, char* argv[])
     if (pair)
     {
         const auto other = user_io::read_file(argv[4], 128u << 20);
-        const auto high = render::read_tex(std::as_bytes(std::span(other)), 34);
+        const auto companion = std::as_bytes(std::span(other));
+        const auto high = render::read_tex(companion, 34);
+        // The general TEX.34 verifier still accepts only one or two leading mips.
+        if (high.mips == doc.mips + 3)
+        {
+            std::cout << array_summary(render::inspect_tex_array_pair(bytes, companion, 34), false).dump(2) << '\n';
+            return 0;
+        }
         render::verify_tex34_pair(doc, high);
         result["shared_levels"] = doc.levels.size();
         result["companion_width"] = high.width;

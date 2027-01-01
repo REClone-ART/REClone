@@ -57,6 +57,14 @@ The [reference reader](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b
 
 Inspection returns offsets and sizes without joining payloads. TEX.10 array editing and material rendering remain unsupported. Existing TEX.190820018 document operations are unchanged.
 
+## Nine-image BC4 pairs
+
+`inspect_tex_array_pair` accepts nine non-cube 2D images in BC4 UNORM (DXGI 80) with exactly three additional leading mips per image. TEX.10 and TEX.190820018 use the 32-byte legacy header. TEX.34 uses the 40-byte inline header with the image count first, 16 times the mip count second and eight zero extension bytes. The [legacy entry point](../../include/reclone/render/tex_document.hpp) continues to reject modern headers.
+
+The [REasy directory reader](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py#L281-L299) and [REE-Lib header](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs#L57-L86) support the descriptor and count encodings. Each [BC4](../../third_party/references/asset_formats/file_handlers/tex/dxgi.py#L43-L56) block occupies eight bytes. The pitch is `8 * ceil(width / 4)` and the slice holds `ceil(height / 4)` rows. All levels, including the three companion-only levels of every image, require exact offsets, pitches, extents and EOF. There is no BC7 mode test for BC4.
+
+The [original pairs](ORIGINAL_BINARY_VALIDATION.md#nine-image-bc4-array-pairs) establish the three-level difference for this subset. Compute it from the two mip counts. Require bit 0 only on the resident file and all other allowed flag bits to agree. TEX.10 permits only bit 0. TEX.190820018 and TEX.34 also allow matching bits 7–11. For image `i` and mip `m`, compare `i * low_mips + m` with `i * high_mips + 3 + m` using exact dimensions and complete encoded bytes. This check grants no new editing, rendering or single-image support. The separate `verify_tex34_pair` API retains its one- or two-level limit.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

@@ -103,6 +103,27 @@ Across the nine accepted pairs, all 56 shared rows agreed on both offsets, dimen
 
 The files were read only. The comparison excluded converted inputs and rechecked source digests afterward. Exact builds and independent RE2 RT coverage remain open.
 
+## RE3 chain comparison
+
+The [read-only diagnostic](TEX_LAYOUT_REGISTRY.md#re3-chain-comparison) was checked on 13,417 same-extraction resident and companion pairs. Each was a listed RE3 Steam resource with one 2D image, DXGI 71, 98 or 99, a valid directory and one to three additional companion mips. The test excluded converted exports, arrays, volumes, other formats and zero-gap pairs. Counts are observations across archive layers. Exact game builds remain unverified.
+
+| Profile | Extra mips | Pairs | All shared levels equal | Some differ | All differ | Shared levels |
+|---|---:|---:|---:|---:|---:|---:|
+| Legacy | 1 | 2,166 | 2,166 | 0 | 0 | 14,998 |
+| Legacy | 2 | 4,515 | 4,515 | 0 | 0 | 28,964 |
+| Legacy | 3 | 5 | 5 | 0 | 0 | 31 |
+| RT | 1 | 2,159 | 1,323 | 21 | 815 | 14,830 |
+| RT | 2 | 4,567 | 2,703 | 1 | 1,863 | 29,284 |
+| RT | 3 | 5 | 4 | 0 | 1 | 31 |
+
+The native results agreed with a separate little-endian directory walk for 22,519 leading and 88,138 shared levels, covering 5,234,231,104 shared bytes per side. Of 350,526,248 blocks, 73,625,940 differed. All 17,872 differing levels used RT BC7 UNORM. Independent Pillow 13.0.0 decoding and NumPy comparison of those levels agreed on changed pixels, component counts and maximum absolute deltas. There were 1,029,729,680 changed pixels over 5,608,419,968 shared pixels. Equal encoded levels needed no second decode.
+
+Of the 2,687 RT BC7 UNORM pairs labeled `NormalRoughness`, 13 matched, three differed in some levels and 2,671 differed in all levels. The other 27 divergent pairs were labeled `Normal`. For the six-level control above, 5,454 of 5,460 blocks differed. R, G, B and A changed at 49,786, 49,826, 44,039 and 80,771 pixels respectively. The maximum absolute changes were 89, 101, 125 and 215.
+
+A separate cross-build check required a unique native path per side, matching BC7 UNORM type and matching directory shapes after removing the version suffix. Of 2,545 comparable `NormalRoughness` paths, 1,872 had all streaming levels equal between builds and no equal resident levels. Other paths included differing streaming levels. These observations establish neither a cause nor a preferred chain.
+
+The CLI agreed with the independent walk on 26 single-image controls, including all ten three-extra-mip pairs. Both strict command forms retained their earlier results for these and 11 array pairs. Original digests were checked again. The diagnostic performs no edits or rendering.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

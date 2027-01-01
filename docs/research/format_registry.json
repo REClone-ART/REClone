@@ -2004,8 +2004,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RT tight subset and read-only pairing with three leading mips for nine-image BC4 UNORM arrays or single-image DXGI 71, 98 and 99",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / verify_tex34_pair / inspect_tex_array_pair / inspect_tex_pair_layout",
+      "scope": "RT tight subset and read-only pairing with three leading mips for nine-image BC4 UNORM arrays or single-image DXGI 71, 98 and 99. Separate RE3 RT comparison of single-image DXGI 71, 98 and 99 with one to three leading mips.",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / verify_tex34_pair / inspect_tex_array_pair / inspect_tex_pair_layout / compare_re3_tex_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2020,7 +2020,7 @@
         "editing": true,
         "creation": true
       },
-      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations. Separate RE3 RT BC4 array pair inspection matched 36 shared levels. Four single-image pairs matched 25 levels. One DXGI 98 pair differed at all six levels and was rejected. Positive single-image three-leading-mip DXGI 98 coverage is generated only.",
+      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations. Separate RE3 RT BC4 array pair inspection matched 36 shared levels. Four single-image pairs matched 25 levels. One DXGI 98 pair differed at all six levels and was rejected. Positive single-image three-leading-mip DXGI 98 coverage is generated only. The RE3 RT diagnostic compared 6,731 pairs across 44,145 shared levels. Of these pairs, 2,701 had unequal data.",
       "reasy_storage": "inline",
       "native_storage": [
         "inline"
@@ -2032,7 +2032,8 @@
         "tex replace",
         "tex create-level",
         "tex create-rgba8",
-        "tex pair"
+        "tex pair",
+        "tex compare"
       ]
     },
     {
@@ -2249,8 +2250,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 documented tight subset and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips or nine-image BC4 UNORM arrays and single-image DXGI 71, 98 and 99 with three",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair / inspect_tex_array_pair / inspect_tex_pair_layout",
+      "scope": "RE3 documented tight subset and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips or nine-image BC4 UNORM arrays and single-image DXGI 71, 98 and 99 with three. Separate RE3 legacy comparison of single-image DXGI 71, 98 and 99 with one to three leading mips.",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair / inspect_tex_array_pair / inspect_tex_pair_layout / compare_re3_tex_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2266,7 +2267,7 @@
         "creation": true
       },
       "reasy_storage": "legacy",
-      "current_original_check": "20 RE3 legacy files, 133 mips, exact copies, single-block edits and single-mip creations. Separate BC4 inspection matched 36 shared levels in each of two byte-identical RE3 legacy and Resistance pairs. Five RE3 legacy single-image pairs matched 31 shared levels.",
+      "current_original_check": "20 RE3 legacy files, 133 mips, exact copies, single-block edits and single-mip creations. Separate BC4 inspection matched 36 shared levels in each of two byte-identical RE3 legacy and Resistance pairs. Five RE3 legacy single-image pairs matched 31 shared levels. The RE3 legacy diagnostic compared 6,686 pairs with 43,993 matching shared levels.",
       "native_storage": [
         "legacy"
       ],
@@ -2277,7 +2278,8 @@
         "tex replace",
         "tex create-level",
         "tex create-rgba8",
-        "tex pair"
+        "tex pair",
+        "tex compare"
       ]
     },
     {

@@ -1,8 +1,11 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace reclone::render
@@ -60,6 +63,42 @@ using TexPairLayout = TexArrayPair;
 // Shared levels must match exactly. Neither chain is selected or merged.
 [[nodiscard]] TexPairLayout inspect_tex_pair_layout(
     std::span<const std::byte> resident, std::span<const std::byte> companion, std::uint32_t version);
+
+// Neither suffix identifies the game. The caller selects the RE3 interpretation.
+enum class Re3TexProfile : std::uint32_t { Legacy = 190820018, Rt = 34 };
+
+struct TexDifferences
+{
+    std::uint32_t blocks{}, changed_blocks{}, pixels{}, changed_pixels{};
+    std::array<std::uint32_t, 4> changed_channels{}, max_delta{}; // Raw R, G, B, A.
+};
+
+struct Re3TexComparison
+{
+    struct Chain
+    {
+        struct Level
+        {
+            std::uint32_t width, height, pitch;
+            std::size_t offset, size; // Absolute byte range in this file.
+        };
+        std::uint32_t flags;
+        std::vector<Level> levels;
+    };
+
+    std::uint32_t version, format, stored_type;
+    std::optional<std::uint32_t> type_value; // Empty for unknown or sentinel values.
+    std::string_view type_name; // Static profile label, empty if unknown.
+    Chain resident, companion;
+    std::uint32_t leading_mips;
+    std::vector<TexDifferences> levels; // Resident mip i against companion mip i + leading_mips.
+    TexDifferences totals;
+};
+
+// Compare complete single-image BC1 UNORM or BC7 UNORM/sRGB chains with one
+// to three extra mips. Differences are data. Invalid inputs throw. No selection.
+[[nodiscard]] Re3TexComparison compare_re3_tex_pair(
+    std::span<const std::byte> resident, std::span<const std::byte> companion, Re3TexProfile profile);
 
 // Nine-image BC4 UNORM with three leading mips in TEX.10, .190820018 or .34.
 // Legacy versions also support 32/64-image BC7 UNORM with two leading mips.

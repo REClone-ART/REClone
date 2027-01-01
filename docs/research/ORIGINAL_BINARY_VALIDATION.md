@@ -71,7 +71,20 @@ The [legacy pair inspector](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) was compa
 
 All 832 shared levels matched in dimensions, pitch, extent, offsets and encoded bytes. The CLI summary and detailed rows matched the independent calculation. Input hashes were unchanged. Folder attribution does not establish an exact build or an independent RE3 legacy original result.
 
-The controls retained rejection of three nine-image BC4 pairs with three extra levels and two TEX.34 BC7 array pairs with unequal shared payloads. This check covers inspection only.
+At the BC7 milestone, three nine-image BC4 pairs with three extra levels and two TEX.34 BC7 array pairs with unequal shared payloads were rejected. A later check of the newly supplied RE3 legacy main extraction also matched one 64-image BC7 pair across 320 shared levels and 1,396,736 bytes. Its file contents matched the Resistance pair. Both differing RT BC7 pairs remain rejected.
+
+## Nine-image BC4 array pairs
+
+The [read-only inspector](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) was compared with an independent little-endian table walk. Each resident file had nine 64×64 images with four mips. The corresponding 512×512 images had seven mips, three before the shared chain. All files used DXGI 80, depth 1, marker 0 and swizzle `0xffffffff`.
+
+| Steam extraction | TEX suffix | Resident / companion flags | Leading levels | Matching shared levels | Shared bytes |
+|---|---:|---|---:|---:|---:|
+| RE2 legacy | 10 | `0x001` / `0x000` | 27 | 36 | 24,480 |
+| RE3 legacy | 190820018 | `0x181` / `0x180` | 27 | 36 | 24,480 |
+| Resistance | 190820018 | `0x181` / `0x180` | 27 | 36 | 24,480 |
+| RE3 RT | 34 | `0x201` / `0x200` | 27 | 36 | 24,480 |
+
+The RE3 legacy and Resistance files are byte-identical. The four folder observations represent three distinct pairs. For each image the three leading levels occupied 131,072, 32,768 and 8,192 bytes. All 108 leading descriptors matched the calculated extents. Both CLI reports agreed with the independent walk, including all 144 shared rows, both offsets, pitch, size and 97,920 shared bytes. The same four pairs failed on the preceding BC7-only implementation. Converted files were excluded and input hashes remained unchanged. This validates inspection only. Exact builds and independent RE2 RT evidence remain open.
 
 ## Texture operations
 

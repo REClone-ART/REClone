@@ -297,14 +297,20 @@ reclone tex inspect stored.tex.251111100 0 0 0 --storage stored
 
 ### Inspect legacy texture array pairs
 
-Supply the resident file first and the full higher-resolution companion second. Both files need the same suffix, either `.tex.10` or `.tex.190820018`.
+Supply the resident file first and the full higher-resolution companion second. Both files need the same suffix.
 
 ```sh
 reclone tex pair base.tex.10 streaming/base.tex.10
 reclone tex pair base.tex.190820018 streaming/base.tex.190820018 --layout
+reclone tex pair base.tex.34 streaming/base.tex.34 --layout
 ```
 
-The [legacy array check](../research/TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) accepts 32 or 64 images in BC7 UNORM, with two extra mips **per image**. The summary gives the dimensions, mip counts, flags, shared level count and total shared bytes. `--layout` adds a row per shared level with zero-based image and mip indices, width, height, pitch, byte size and absolute offsets in both inputs. The command writes no texture and prints a report only after the entire pair passes. The separate [TEX.34 pair command](RE2_TEXTURES.md#tex34-arrays-and-companions) takes no `--layout` option.
+| Array format | Images | Extra companion mips per image | Supported suffixes |
+|---|---:|---:|---|
+| [BC7 UNORM](../research/TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) | 32 or 64 | 2 | 10, 190820018 |
+| [BC4 UNORM](../research/TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) | 9 | 3 | 10, 190820018, 34 |
+
+The summary gives the dimensions, mip counts, flags, shared level count and total shared bytes. `--layout` adds a row per shared level with zero-based image and mip indices, width, height, pitch, byte size and absolute offsets in both inputs. The command writes no texture and prints a report only after the entire pair passes. For [ordinary TEX.34 pairs](RE2_TEXTURES.md#tex34-arrays-and-companions) with one or two extra mips, omit `--layout`.
 
 ### DMC5 static models
 

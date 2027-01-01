@@ -1787,8 +1787,9 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE2 tight BC1/4/7 and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair",
+      "scope": "RE2 tight BC1/4/7 and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips or nine-image BC4 UNORM arrays with three",
+      "current_original_check": "RE2 legacy BC4 array pair inspection matched 36 shared levels. Two legacy BC7 pairs matched 416 shared levels.",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair / inspect_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2003,8 +2004,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RT tight subset",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level",
+      "scope": "RT tight subset and read-only pairing for nine-image BC4 UNORM arrays with three leading mips",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / verify_tex34_pair / inspect_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2019,7 +2020,7 @@
         "editing": true,
         "creation": true
       },
-      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations",
+      "current_original_check": "16 mixed RT files, 114 mips, exact copies, single-block edits and single-mip creations. Separate RE3 RT BC4 array pair inspection matched 36 shared levels.",
       "reasy_storage": "inline",
       "native_storage": [
         "inline"
@@ -2248,8 +2249,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 documented tight subset and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips",
-      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair",
+      "scope": "RE3 documented tight subset and read-only pairing for 32- or 64-image BC7 UNORM arrays with two leading mips or nine-image BC4 UNORM arrays with three",
+      "api": "read_tex / write_tex / decode_tex_slice / replace_tex_level / create_tex_level / inspect_legacy_tex_array_pair / inspect_tex_array_pair",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -2265,7 +2266,7 @@
         "creation": true
       },
       "reasy_storage": "legacy",
-      "current_original_check": "20 RE3 legacy files, 133 mips, exact copies, single-block edits and single-mip creations",
+      "current_original_check": "20 RE3 legacy files, 133 mips, exact copies, single-block edits and single-mip creations. Separate BC4 inspection matched 36 shared levels in each of two byte-identical RE3 legacy and Resistance pairs.",
       "native_storage": [
         "legacy"
       ],

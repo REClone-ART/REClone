@@ -32,15 +32,15 @@ L0 is a registry entry, L1 a layout study, L2 header inspection, L3 structural r
 | mdf2 | 50 | unsupported | Generated inspection. Onimusha WotS, 100-byte rows with two historical MMTR candidates | E1, E2, E4 | L4 |
 | mdf2 | 51 | unsupported | Generated inspection. Onimusha WotS, 104 bytes with reserved float slots. DD2 update, Pragmata demo and release, and RE9 use 108 bytes with extra flags | E1, E2, E4 | L4 |
 | tex | 8 | unsupported | Tight 2D BC1/4/7, flags 0 | E1, E2, E4 | L7 |
-| tex | 10 | partial_reader | RE2 tight BC1/4/7. [BC7 array pairing](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) is read-only. | E1, E2, E3, E4 | L7 |
+| tex | 10 | partial_reader | RE2 tight BC1/4/7. Read-only [BC7](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) and [BC4](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) array pairing. | E1, E2, E3, E4 | L7 |
 | tex | 11 | header_only | DMC5 tight 2D BC1/4/7 | E1, E2, E4 | L7 |
 | tex | 28 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 30 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
-| tex | 34 | partial_reader | RT tight subset | E1, E2, E3, E4 | L7 |
+| tex | 34 | partial_reader | RT tight subset and read-only [nine-image BC4 pairing](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs). | E1, E2, E3, E4 | L7 |
 | tex | 35 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 143221013 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 143230113 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
-| tex | 190820018 | partial_reader | RE3 documented tight subset. [BC7 array pairing](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) is read-only. | E1, E2, E3, E4 | L7 |
+| tex | 190820018 | partial_reader | RE3 documented tight subset. Read-only [BC7](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) and [BC4](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) array pairing. | E1, E2, E3, E4 | L7 |
 | tex | 231106777 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 240606151 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |
 | tex | 240701001 | unsupported | Single-image inline 2D, flags 0 | E1, E2, E4 | L7 |

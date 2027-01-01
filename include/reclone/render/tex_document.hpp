@@ -37,9 +37,8 @@ struct TexPixels
                                   TexStorage storage = TexStorage::Automatic);
 [[nodiscard]] std::vector<std::byte> write_tex(const TexDocument& doc);
 
-// Inspect complete 32- or 64-image BC7 UNORM pairs in TEX.10 / TEX.190820018.
 // The result owns metadata only. Offsets are absolute in the respective files.
-struct LegacyTexArrayPair
+struct TexArrayPair
 {
     struct Level
     {
@@ -53,6 +52,13 @@ struct LegacyTexArrayPair
     std::vector<Level> levels; // Shared levels in image-major order.
 };
 
+// Nine-image BC4 UNORM with three leading mips in TEX.10, .190820018 or .34.
+// Legacy versions also support 32/64-image BC7 UNORM with two leading mips.
+[[nodiscard]] TexArrayPair inspect_tex_array_pair(
+    std::span<const std::byte> resident, std::span<const std::byte> companion, std::uint32_t version);
+
+// Keep the legacy entry point restricted to the two 32-byte header versions.
+using LegacyTexArrayPair = TexArrayPair;
 [[nodiscard]] LegacyTexArrayPair inspect_legacy_tex_array_pair(
     std::span<const std::byte> resident, std::span<const std::byte> companion, std::uint32_t version);
 

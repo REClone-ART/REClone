@@ -1,3 +1,4 @@
+#include "reclone/render/mdf2.hpp"
 #include "reclone/render/re2_static_model.hpp"
 
 #include <algorithm>
@@ -20,6 +21,7 @@ using Bytes = std::span<const std::byte>;
 using U32 = std::uint32_t;
 constexpr U32 values = 448;
 constexpr U32 one = 0x3f800000;
+constexpr auto legacy = reclone::resource::Mdf2Profile::Re3Legacy;
 
 void check(bool valid, const char* message)
 {
@@ -74,6 +76,49 @@ void reject(Bytes data, U32 suffix = 13, std::string_view material = "Steel",
     check(failed, "Invalid MDF2.13 edit accepted");
 }
 
+void reject_layout(Bytes bytes, U32 suffix = 13)
+{
+    try { (void)inspect_mdf2(bytes, suffix, legacy); }
+    catch (const std::runtime_error&) { return; }
+    catch (const std::invalid_argument&) { return; }
+    throw std::logic_error("Invalid RE3 legacy layout accepted");
+}
+
+void inspection(const File& original)
+{
+    auto data = original;
+    words(data, 248, {16, 3}); // Exact alias under two distinct names.
+    words(data, values + 16, {0x80000000u});
+    reject(data);
+    const auto doc = inspect_mdf2(data, 13, legacy);
+    std::ranges::fill(data, std::byte{}); // The report owns all labels and values.
+    check(doc.profile == legacy && doc.suffix == 13 && doc.revision == 1 &&
+          doc.size == original.size() && doc.rows.size() == 2 && doc.key_candidates.empty(),
+          "Unexpected layout identity");
+    const auto& row = doc.rows.at(0);
+    const auto& other = doc.rows.at(1);
+    check(row.offset == 16 && other.offset == 80 && row.name_offset == 304 &&
+          row.master_offset == other.master_offset && row.master_path == "Library/Surface.mmtr",
+          "Invalid material offsets");
+    const auto& slot = row.textures.at(0);
+    check(row.texture_table == 144 && slot.offset == 144 && slot.hashes[0] == 101 &&
+          slot.hashes[1] == 102 && slot.path_offset == other.textures.at(0).path_offset &&
+          slot.path == "Paint/Color.tex", "Invalid texture record");
+    check(row.property_table == 208 && row.value_offset == values && row.value_size == 32 &&
+          row.properties.at(0).name == "ZTint" && row.properties.at(1).name == "Alpha" &&
+          row.properties.at(1).offset == 232 && row.properties.at(1).hashes[1] == 204,
+          "Invalid physical property order");
+    const auto& semantic = doc.materials.at(0);
+    check(semantic.name_hash == 17 && semantic.shader_type == 3 && semantic.flags == 0xdeadbeef,
+          "Missing material words");
+    for (const auto& field : row.properties)
+        check(field.relative_offset == 16 &&
+              std::bit_cast<U32>(semantic.parameters.at(field.name).at(0)) == 0x80000000u,
+              "Shared component bits lost");
+    for (const auto suffix : {10u, 19u, 21u, 31u}) reject_layout(original, suffix);
+    for (std::size_t n = 0; n < original.size(); ++n) reject_layout(Bytes(original).first(n));
+}
+
 void propertyless()
 {
     File data(80);
@@ -94,9 +139,15 @@ void propertyless()
           row.shader_type == 3 && row.flags == 0x80000001, "Propertyless row changed");
     check(row.master == "natives/stm/library/surface.mmtr.1905100741" &&
           row.textures.empty() && row.parameters.empty(), "Unexpected propertyless bindings");
+    const auto doc = inspect_mdf2(data, 13, legacy);
+    check(doc.rows.at(0).value_offset == end && doc.rows.at(0).value_size == 0 &&
+          doc.rows.at(0).textures.empty() && doc.rows.at(0).properties.empty() &&
+          read_mdf2_materials(data, 13, legacy).at(0).master == row.master,
+          "Propertyless inspection disagrees with standalone read");
     reject(data, 13, "Stone", "Scale", 0);
 
     const auto invalid = [](Bytes bytes) {
+        reject_layout(bytes);
         try { (void)read_legacy_materials(bytes, StaticProfile::Re3Legacy); }
         catch (const std::runtime_error&) { return; }
         catch (const std::invalid_argument&) { return; }
@@ -206,6 +257,7 @@ int main()
 {
     propertyless();
     const auto original = fixture();
+    inspection(original);
     edits(original);
     malformed(original);
     mutations(original);

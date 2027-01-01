@@ -136,6 +136,15 @@ struct MaterialStrings
         if (added) it->second = label(before_values, offset, true);
         return it->second;
     }
+
+    // The caller has bounded the pool after the descriptor tables. Reused
+    // pointers and unreferenced string copies may occur between labels.
+    void check_starts(Bytes before_values, std::uint64_t pool) const
+    {
+        for (const auto& entry : labels)
+            require(entry.first == pool || section(before_values, entry.first - 2, 2).read_u16() == 0,
+                    "MDF2 string starts inside another label.");
+    }
 };
 
 // Only inspect after validating the complete directory and value boundaries.
@@ -160,20 +169,16 @@ void inspect_gpbf(Bytes before_values, std::span<Mdf2MaterialRecord> rows,
         }
     }
     require(strings.first == pool, "Unexpected gap after the MDF2 GPBF records.");
+    if (!viewer) return strings.check_starts(before_values, pool);
+    // The viewer emits a contiguous pool of referenced strings.
     auto cursor = pool;
     for (const auto& [offset, text] : strings.labels)
     {
-        if (viewer)
-            // The viewer emits a contiguous pool of referenced strings.
-            require(offset == cursor, "Gap in the SF6 MDF2 string pool.");
-        else
-            require(offset == pool || section(before_values, offset - 2, 2).read_u16() == 0,
-                    "MDF2 string starts inside another label.");
+        require(offset == cursor, "Gap in the SF6 MDF2 string pool.");
         cursor = offset + 2 * (text.size() + 1);
     }
-    if (viewer)
-        require(aligned_end(before_values, cursor) == before_values.size(),
-                "Unexpected SF6 MDF2 string pool extent.");
+    require(aligned_end(before_values, cursor) == before_values.size(),
+            "Unexpected SF6 MDF2 string pool extent.");
 }
 
 struct MaterialReadOptions
@@ -189,6 +194,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     const auto [target, inspection, allow_propertyless_re3] = options;
     const auto* route = inspection ? &material_route(version, inspection->profile) : nullptr;
     const auto material_stride = route ? route->row_size : resource::mdf2_row_size(version);
+    const bool legacy_layout = route && route->profile == resource::Mdf2Profile::Re3Legacy;
     const bool viewer = route && route->profile == resource::Mdf2Profile::Sf6Viewer;
     const bool reasy = route && route->packed();
     const bool wots = route && route->profile == resource::Mdf2Profile::OnimushaWots;
@@ -196,6 +202,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     const bool has_lods = version >= 31;
     const bool offset_first = version >= 13;
     const bool consecutive = has_gpbf || reasy;
+    const bool exact_tables = consecutive || legacy_layout || target;
     const bool share_empty = reasy && version >= 40;
     constexpr auto property_stride = 24u;
     const auto texture_stride = offset_first ? 32u : 24u;
@@ -286,7 +293,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
         // The standalone RE3 legacy and RT cases have one named row and
         // two adjacent strings. Only the RT row has a GPBF directory.
         const bool empty_rt = version == 21 && !gpbf_counts[0] && gpbf_offset == table_end;
-        const bool empty_legacy = version == 13 && allow_propertyless_re3;
+        const bool empty_legacy = version == 13 && (allow_propertyless_re3 || legacy_layout);
         const bool empty = (empty_legacy || empty_rt) && slots == 1 && !properties && !textures && !size &&
                            name == table_end && texture_table == table_end && property_table == table_end &&
                            values == bytes.size();
@@ -303,9 +310,9 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             property_cursor.next = first_property = property_table;
             first_value = values;
         }
-        texture_cursor.consume(texture_table, textures * texture_stride, consecutive || target || !textures, share_empty);
-        property_cursor.consume(property_table, properties * property_stride, consecutive || target, share_empty);
-        if (consecutive)
+        texture_cursor.consume(texture_table, textures * texture_stride, exact_tables || !textures, share_empty);
+        property_cursor.consume(property_table, properties * property_stride, exact_tables, share_empty);
+        if (consecutive || legacy_layout)
             require(values % (viewer ? 16 : 2) == 0 && (!i || values == next_value), "Invalid MDF2 value block.");
         if (!textures && !consecutive)
         {
@@ -433,9 +440,14 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
             "MDF descriptor regions overlap.");
     // Short padding before the string pool is allowed. A whole unclaimed
     // descriptor could conceal an alias of the word about to be written.
-    if (target && !consecutive)
+    if (exact_tables && !consecutive)
         require(next_texture == first_property && strings.first - next_property < property_stride,
                 "MDF descriptor count leaves an unclaimed record.");
+    if (legacy_layout)
+    {
+        require(next_value == bytes.size(), "Unexpected RE3 legacy MDF2 value endpoint.");
+        strings.check_starts(bytes.first(static_cast<std::size_t>(first_value)), next_property);
+    }
     return result;
 }
 
@@ -543,6 +555,8 @@ std::vector<StaticMaterial> read_mdf2_materials(Bytes bytes, std::uint32_t suffi
 {
     const auto& route = material_route(suffix, profile);
     require(!route.inspection_only(), "This MDF2 profile requires layout inspection.");
+    if (profile == resource::Mdf2Profile::Re3Legacy)
+        return read_legacy_materials(bytes, StaticProfile::Re3Legacy);
     return read_materials(bytes, suffix, route.game);
 }
 

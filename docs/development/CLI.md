@@ -211,7 +211,7 @@ reclone asset materials example.mdf2.51 --profile onimushawots --layout
 reclone asset materials example.mdf2.51 --profile re9 --layout
 ```
 
-`layout_profiles` lists the 35 choices for `--layout` with game, suffix, row size, dictionary and inspection-only status. The three legacy editing profiles have separate commands below. Choose the [profile](../research/MDF2_PACKED_PROFILES.md#profile-matrix) using independent source information. The last two examples require different files. Onimusha uses 104 bytes per row and RE9 uses 108, despite sharing the suffix.
+`layout_profiles` lists the 36 choices for `--layout` with game, suffix, row size, dictionary and inspection-only status. Of the three legacy editors, only [RE3](#inspect-an-re3-legacy-material-layout) offers a layout report. Choose the [profile](../research/MDF2_PACKED_PROFILES.md#profile-matrix) using independent source information. The last two examples require different files. Onimusha uses 104 bytes per row and RE9 uses 108, despite sharing the suffix.
 
 The 28 additional profiles require `--layout`. They report the [packed records](../research/MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games), original strings, hashes, binary32 component bits and physical offsets. RE7 keeps `re7_unknown` and a full 32-bit property offset. From .13 the report includes the raw lock fields. Onimusha .51 exposes `parameter_value_count`. Standard .51 exposes `flags2`.
 
@@ -219,13 +219,23 @@ For [Resistance MDF2.13](../research/MDF2_LAYOUT_REGISTRY.md#resistance-material
 
 Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These profiles have no semantic load, mount or edit command.
 
+### Inspect an RE3 legacy material layout
+
+```sh
+reclone asset materials sample.mdf2.13 --profile re3-legacy --layout
+```
+
+Match `materials` to `layout.rows` by `mdf_index`. This option adds the stored `name_hash`, `shader_type` and `flags` to each material. The [layout](../research/MDF2_LAYOUT_REGISTRY.md#re3-legacy-layout-inspection) preserves file order even when the summary maps sort the names differently. Compare the original `master_path` and texture `path` with the normalized, versioned `master` and texture `key`. RE3 legacy resolves MMTR.1905100741, TEX.190820018 and RTEX.4.
+
+Each descriptor carries both stored hashes and its string offsets. For a property, add `relative_offset` to the row's `value_offset` to obtain the property's absolute `value_offset`. Its `component_bits` array holds one unsigned binary32 word per component. Two properties may address the same bytes. The [editor](#edit-a-legacy-material-parameter) rejects overlapping spans. Omit `--layout` for the unchanged summary.
+
 ### Inspect a propertyless RE3 legacy material
 
 ```sh
 reclone asset materials sample.mdf2.13 --profile re3-legacy
 ```
 
-For the [single named row](../research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials) with empty tables, the report shows the name, `mdf_index` 0, the versioned `.mmtr.1905100741` master and empty objects for `textures` and `properties`. The usual `listed` field checks the master against the dictionary. This case supports standalone inspection only. Mesh binding and `set-parameter` reject it. The separate Resistance profile still requires `--layout`.
+For the [single named row](../research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials) with empty tables, the report shows the name, `mdf_index` 0, the versioned `.mmtr.1905100741` master and empty objects for `textures` and `properties`. The usual `listed` field checks the master against the dictionary. Add `--layout` to see both table pointers at byte 80, empty descriptor arrays and zero bytes of values at EOF. This case supports standalone inspection only. Mesh binding and `set-parameter` reject it. The separate Resistance profile still requires `--layout`.
 
 ### Edit a legacy material parameter
 

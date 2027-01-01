@@ -110,6 +110,25 @@ An independent little-endian walk checked material order, names, normalized mast
 
 The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
 
+## RE3 legacy MDF2.13 layout reports
+
+The [layout inspector](MDF2_LAYOUT_REGISTRY.md#re3-legacy-layout-inspection) matched an independent little-endian decoder on the same 2,590 listed paths (2,351 distinct byte sequences) used for the [propertyless comparison](#propertyless-re3-legacy-materials). The supplied Steam extraction contained 2,590 of the [pinned RE3 list](../../resources/metadata/ekey.json)'s 2,651 MDF2.13 paths. The other 61 remain unverified. Converted files were excluded.
+
+The decoder followed the raw offsets and compared each ordered descriptor, string, stored hash, shader word, flag word, value range and component bit pattern. The ordinary reports stayed byte-identical to [merged PR 84](https://github.com/REClone-ART/REClone/commit/4d45953f395c7f7eddb76933db91b444622361e6). Original hashes stayed unchanged.
+
+| Observation | Result |
+|---|---:|
+| Material rows, including three without properties | 9,278 |
+| Texture descriptors | 56,179 TEX and 257 RTEX |
+| Properties | 105,805 scalars and 19,146 four-component vectors |
+| Component bit patterns | 182,389 |
+| Dictionary results | 31,624 |
+| First value block at 0 / 2 modulo 4 | 1,294 / 1,296 files |
+
+An independent in-memory check reproduced all **19,839,260 bytes** from the reports and the packing rules observed in this collection. The pool contained 13,629,396 bytes. It stored name and master pairs for all materials, then slot and path pairs for all textures, then property names, each group in file order. Pointers selected the first copy. There were 100,791 referenced positions and 155,588 additional copies. The [REasy pool writer](../../third_party/references/asset_formats/utils/binary_handler.py#L243-L257) also retains duplicate copies. Each value block contained the property words in order followed by enough zero bytes to round its length to 16. The 729,556 component bytes had 40,300 padding bytes in total.
+
+These are observations about the supplied files. The check used no native document writer and saved no reconstructed material. Generated tests also cover unsorted value offsets, aliases, two- and three-component properties and nonzero padding. Exact builds, new document creation and in-game behavior remain unverified.
+
 ## Propertyless RE3 legacy materials
 
 [Merged PR 83](https://github.com/REClone-ART/REClone/commit/fc2b34aad573c8755eca89ff1718ef8778da808c) rejected three RE3 legacy MDF2.13 files with zero properties, textures and value bytes. These three paths represent two distinct byte sequences. Each has one nonempty name and a valid master path. Both empty directory pointers and the name point to byte 80. The two terminated strings fill the remainder of the file, with the value pointer at EOF. All three now pass [standalone inspection](MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials). Attempts to edit them still leave no output.

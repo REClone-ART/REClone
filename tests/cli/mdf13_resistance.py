@@ -92,7 +92,7 @@ class Resistance(Mdf21Case):
         src.write_bytes(fixture())
         self.invoke("materials", src, "--profile", "resistance", status=2)
         self.invoke("materials", src, "--profile", "re3-legacy", status=1)
-        self.invoke("materials", src, "--profile", "re3-legacy", "--layout", status=2)
+        self.invoke("materials", src, "--profile", "re3-legacy", "--layout", status=1)
         self.invoke("set-parameter", src, "--profile", "resistance", "--material", "",
                     "--property", "Gain", "--component", 1, "--value", "3",
                     "--output", self.root / "edited.mdf2.13", status=2)

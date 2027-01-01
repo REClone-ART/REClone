@@ -7,7 +7,7 @@ The signed header revision is independent of the suffix. The 16-byte header prec
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
 | 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
-| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [propertyless RE3 legacy materials](#propertyless-re3-legacy-materials) and [Resistance inspection](#resistance-material-names). |
+| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [RE3 legacy layouts](#re3-legacy-layout-inspection), including empty tables, and [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
 | 20 | RE:Verse PC | Selected | L4 for `reverse` (generated). |
@@ -205,6 +205,16 @@ A single propertyless row can be inspected when texture and value sizes are zero
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
 Only RE3 RT supports component edits among the five 80-byte inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
+
+## RE3 legacy layout inspection
+
+Pass suffix 13 and `Mdf2Profile::Re3Legacy` to [`inspect_mdf2`](../../include/reclone/render/mdf2.hpp). The [CLI](../development/CLI.md#inspect-an-re3-legacy-material-layout) selects this route with `--profile re3-legacy --layout`. The [legacy records](#legacy-property-edits) use a 16-byte revision 1 header with zero options and 1–255 rows of 64 bytes. The material name hash at +8, shader type at +24 and flags at +28 are unsigned raw words. Match each row to its material by index. The vectors preserve file order, including both descriptor hashes. Look up a property's binary32 values by its exact name within the same material.
+
+The layout reader checks consecutive texture and property directories. A textureless row points to the current texture cursor. The gap before the first referenced string must be shorter than one 24-byte property record. A referenced label starts at the end of the property directory or just after a zero UTF-16LE code unit. Shared pointers and unreferenced string copies may coexist. Referenced strings must terminate before the first value block. The [propertyless case](#propertyless-re3-legacy-materials) has stricter boundaries.
+
+The first value block starts at an even byte. Blocks follow consecutively to EOF. A property's offset is a multiple of four relative to its block. One to four finite components must fit. Property spans may be shared or overlap on this read path. Edits still require disjoint spans. The reader leaves unused value bytes opaque. The [original comparison](ORIGINAL_BINARY_VALIDATION.md#re3-legacy-mdf213-layout-reports) and [generated controls](../../tests/cli/mdf13_layout.py) exercise different packing patterns.
+
+The [REasy row](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L250-L293) and [REE-Lib row](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L59-L102) agree on the material fields. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) reads a full count word. The [REasy descriptors](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L384-L472) and [REE-Lib descriptors](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L269) split it at +22. This profile requires the upper half to be zero and the eight texture bytes at +24 to be zero. Keep the separate [Resistance](#resistance-material-names) lock fields, empty-name rule and dependency candidates out of the RE3 report.
 
 ## Propertyless RE3 legacy materials
 

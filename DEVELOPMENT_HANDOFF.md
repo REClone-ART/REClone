@@ -2,11 +2,13 @@
 
 ## Current task
 
-**31 December 2026 · Multi-game rendering resources.** Every RE Engine title is a compatibility target. Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
+**1 January 2027 · Multi-game rendering resources.** Every RE Engine title is a compatibility target. Work through MESH, MDF2 and TEX one family at a time. Use original inputs only from supplied Steam extracts of RE2, RE3 and Resident Evil Resistance. All other games, including DMC5, use pinned references and generated tests. Missing retail data never blocks work on those profiles. Track reading, editing, creation and game execution separately.
 
 ### Check the checkout first
 
-Check main, open PRs and CI before resuming. PR 84 starts from [PR 83](https://github.com/REClone-ART/REClone/pull/83), merged as [fc2b34a](https://github.com/REClone-ART/REClone/commit/fc2b34aad573c8755eca89ff1718ef8778da808c). Its post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52989278789/job/164067479271) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52989278789/job/164067479316) jobs passed 79 CTest targets each.
+Check main, open PRs and CI before resuming. PR 85 starts from [PR 84](https://github.com/REClone-ART/REClone/pull/84), merged as [4d45953](https://github.com/REClone-ART/REClone/commit/4d45953f395c7f7eddb76933db91b444622361e6). Its post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/53062416271/job/164310358139) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/53062416271/job/164310357824) jobs passed 80 CTest targets each.
+
+PR 84 started from [PR 83](https://github.com/REClone-ART/REClone/pull/83), merged as [fc2b34a](https://github.com/REClone-ART/REClone/commit/fc2b34aad573c8755eca89ff1718ef8778da808c). Its post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52989278789/job/164067479271) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52989278789/job/164067479316) jobs passed 79 CTest targets each.
 
 PR 83 started from [PR 82](https://github.com/REClone-ART/REClone/pull/82), merged as [f8e23fe](https://github.com/REClone-ART/REClone/commit/f8e23feb0cdf6e3f1d7e6bd46c631b5451769046). Its post-merge [Windows](https://github.com/REClone-ART/REClone/actions/runs/52974108371/job/164016984363) and [Ubuntu](https://github.com/REClone-ART/REClone/actions/runs/52974108371/job/164016983922) jobs passed 78 CTest targets each.
 
@@ -101,9 +103,11 @@ On `codex/resistance-mdf13-empty-name`, the [Resistance layout inspector](docs/r
 
 On `codex/re3-legacy-mdf13-propertyless`, standalone RE3 legacy inspection accepts the [single named row with no descriptors or values](docs/research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials). All 2,590 [RE3 reports](docs/research/ORIGINAL_BINARY_VALIDATION.md#propertyless-re3-legacy-materials) matched the independent walk. Three previously rejected files passed and 2,587 reports stayed byte-identical. The [CLI](tests/cli/mdf13_propertyless.py) and [native tests](tests/render/mdf13_edit.cpp) cover exact string boundaries, unchanged fields and rejection of edits and mesh binding.
 
+On `codex/re3-legacy-mdf13-layout`, [RE3 legacy layout inspection](docs/research/MDF2_LAYOUT_REGISTRY.md#re3-legacy-layout-inspection) preserves ordered descriptors, string pointers, raw words and component bits. All 2,590 [original layout reports](docs/research/ORIGINAL_BINARY_VALIDATION.md#re3-legacy-mdf213-layout-reports) matched the independent decoder and all ordinary reports stayed byte-identical to PR 84. The [CLI](tests/cli/mdf13_layout.py) and [native tests](tests/render/mdf13_edit.cpp) cover aliases, malformed offsets, both even value alignments and the propertyless case. Existing write and mesh restrictions remain in effect.
+
 ### Next implementation
 
-Check for `reclone_mdf13_propertyless_cli_tests` before considering recovery. The next candidate is an opt-in physical layout report for RE3 legacy MDF2.13. The existing `asset materials FILE --profile re3-legacy` command returns semantic rows. It rejects `--layout`. Compare raw offsets, hashes, stored value bits and descriptor order against the independent walk, including both even value alignments and the propertyless case. Preserve ordinary reports, edit and mesh restrictions, and the separate read-only Resistance route.
+Check for `reclone_mdf13_layout_cli_tests` before considering recovery. The next candidate is [MDF2.10](docs/research/MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) layout inspection for the explicit `re2-legacy` and `dmc5` profiles. Both use 24-byte texture descriptors and put the component count before the full 32-bit property offset. Compare physical order, offsets, hashes, aliases and value bits. Use supplied originals for RE2 and generated fixtures only for DMC5. Preserve distinct x64 dependency versions, ordinary reports, RE2 texture mounting and the existing edit restrictions.
 
 Preserve direct file order, per-level redirects, both SF6 layout profiles, both .51 layouts, packed material tests and candidate-only dependency versions. Keep .220720447 and PS4 MDF2.5 unsupported.
 

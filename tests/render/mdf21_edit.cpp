@@ -126,7 +126,7 @@ void check_gpbf()
     const auto original = data;
     for (const auto& route : reclone::resource::mdf2_routes)
     {
-        if (route.suffix == 31)
+        if (route.row_size != 80)
         {
             reject([&] { return inspect_mdf2(data, route.suffix, route.profile); });
             continue;

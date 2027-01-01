@@ -13,7 +13,7 @@ enum class Mdf2Profile
     Re7, Resistance, Ggr, Cas, MhRiseDemo, ReverseBeta, Reverse, MhRiseSunbreakDemo, Cas2,
     ExoprimalBeta, Exoprimal, GhostTrick, Re4, AjAat, Dd2Ccs, Dd2Old, Kunitsugami, Drdr,
     MhwsBeta, Mhws, O2, Mhst3, OnimushaWots50, OnimushaWots, Dd2, PragmataDemo, Pragmata,
-    Re9,
+    Re9, Re3Legacy,
 };
 
 struct Mdf2DependencyVersions
@@ -52,6 +52,7 @@ inline constexpr Mdf2Route mdf2_routes[] = {
     {Mdf2Profile::MhRiseSunbreak, 23, "mhrise", "mhrise", "MHRise"},
     {Mdf2Profile::Sf6Viewer, 31, "sf6-viewer", "sf6", "SF6", 100, "sf6"},
     {Mdf2Profile::Sf6Reasy, 31, "sf6-reasy", "sf6", "SF6", 100, "sf6"},
+    {Mdf2Profile::Re3Legacy, 13, "re3-legacy", "re3", "RE3", 64},
 };
 
 // Explicit REasy layout controls, separate from suffix-only header
@@ -138,7 +139,7 @@ inline constexpr Mdf2Route packed_mdf2_routes[] = {
 // route's row_size for packed material inspection.
 [[nodiscard]] constexpr std::uint32_t mdf2_row_size(std::uint32_t suffix) noexcept
 {
-    if (suffix == 10 || suffix == 13) return 64;
+    if (suffix == 10) return 64;
     for (const auto& route : mdf2_routes)
         if (route.suffix == suffix) return route.row_size;
     return 0;

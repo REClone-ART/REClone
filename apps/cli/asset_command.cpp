@@ -99,7 +99,8 @@ void report_materials(Json& result, std::span<const render::StaticMaterial> rows
         materials.push_back({{"mdf_index", material.mdf_index}, {"name", material.name},
                              {"master", material.master}, {"textures", material.textures},
                              {"properties", material.parameters}});
-        if (route)
+        // The legacy summary and mesh reports predate the raw layout fields.
+        if (route && (inspection || route->profile != resource::Mdf2Profile::Re3Legacy))
         {
             auto& row = materials.back();
             row["name_hash"] = material.name_hash;
@@ -801,7 +802,8 @@ int usage()
                  "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n"
                  "       reclone asset mmtrs FAMILY --profile sf6-reasy [--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
-                 "       reclone asset materials MDF --profile <re2-legacy|re3-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
+                 "       reclone asset materials MDF --profile <re2-legacy|dmc5> [--x64 DIR (RE2 legacy)]\n"
+                 "       reclone asset materials MDF --profile re3-legacy [--layout]\n"
                  "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"
                  "       reclone asset materials --profiles\n"
                  "       reclone asset materials MDF --profile PROFILE --layout\n";
@@ -1126,7 +1128,7 @@ int handle_asset_command(int argc, char* argv[])
         const auto* route = resource::find_mdf2_route(profile);
         if (!layout && !route) return usage();
         if (route && route->inspection_only() && argc != 7) return usage();
-        if (parameter && route && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
+        if (parameter && !layout && route->profile != resource::Mdf2Profile::Re3Rt) return usage();
         if (argc == 7 && !route) return usage();
         if (argc == 8 && !(profile == "re2-legacy" && std::string_view(argv[6]) == "--x64") &&
             !(profile == "re3-rt" && std::string_view(argv[6]) == "--stm"))

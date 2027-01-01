@@ -73,7 +73,8 @@ class Propertyless(unittest.TestCase):
 
     def test_standalone_only(self):
         self.src.write_bytes(material())
-        self.run_asset("materials", self.src, "--profile", "re3-legacy", "--layout", status=2)
+        layout = self.run_asset("materials", self.src, "--profile", "re3-legacy", "--layout")["layout"]
+        self.assertEqual(layout["rows"][0]["value_offset"], self.src.stat().st_size)
         other = self.root / "other.mdf2.10"
         other.write_bytes(self.src.read_bytes())
         for profile in ("re2-legacy", "dmc5"):
@@ -95,6 +96,7 @@ class Propertyless(unittest.TestCase):
         def reject(data):
             self.src.write_bytes(data)
             self.run_asset("materials", self.src, "--profile", "re3-legacy", status=1)
+            self.run_asset("materials", self.src, "--profile", "re3-legacy", "--layout", status=1)
 
         for field in ("before", "gap", "tail"):
             for count in (1, 2, 24, 32):

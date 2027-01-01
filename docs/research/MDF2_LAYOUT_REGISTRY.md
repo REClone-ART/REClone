@@ -7,7 +7,7 @@ The signed header revision is independent of the suffix. The 16-byte header prec
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
 | 10 | RE2 / DMC5 | Selected | L7 for RE2 and generated DMC5 property edits |
-| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [Resistance inspection](#resistance-material-names). |
+| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [propertyless RE3 legacy materials](#propertyless-re3-legacy-materials) and [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
 | 20 | RE:Verse PC | Selected | L4 for `reverse` (generated). |
@@ -205,6 +205,21 @@ A single propertyless row can be inspected when texture and value sizes are zero
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
 Only RE3 RT supports component edits among the five 80-byte inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
+
+## Propertyless RE3 legacy materials
+
+The [standalone reader](../../include/reclone/render/re2_static_model.hpp) accepts one named material with zero properties only for this observed legacy shape. Use `StaticProfile::Re3Legacy` and MDF2.13. The [legacy row](#legacy-property-edits) follows a revision 1 header with zero options.
+
+| Absolute byte offset | Required value |
+|---|---|
+| 16, 48, 56 | The name and both empty directory pointers equal 80, immediately after the 64-byte row. |
+| 28, 32, 36 | Value byte length, property count and texture count are all zero. |
+| 72 | The master path begins immediately after the name terminator. |
+| 64 | The zero-length value block begins immediately after the master terminator, exactly at EOF. |
+
+Both strings use the existing printable ASCII subset of UTF-16LE and must be nonempty. The master must normalize to a valid `.mmtr` reference. The file may end at either even alignment modulo four. No descriptor, gap, alias or trailing padding is allowed. The name hash, shader type and flags remain raw values.
+
+The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L588-L621) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L446-L483) traverse descriptor counts independently. Their [REasy](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L685-L725) and [REE-Lib](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L543-L576) writers record both table positions before the strings, then the value position. The [three original files](ORIGINAL_BINARY_VALIDATION.md#propertyless-re3-legacy-materials) establish the exact boundaries used here. The [native](../../tests/render/mdf13_edit.cpp) and [CLI](../../tests/cli/mdf13_propertyless.py) tests keep this exception out of edits and mesh binding. The [empty name in Resistance](#resistance-material-names) is a separate case.
 
 ## Legacy property edits
 

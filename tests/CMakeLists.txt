@@ -361,6 +361,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_mdf13_edit_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf13_edit.py"
                 "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_mdf13_propertyless_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf13_propertyless.py"
+                "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf13_resistance_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf13_resistance.py"
                 "$<TARGET_FILE:reclone_cli>")
@@ -386,7 +389,7 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf21_edit.py"
                 "$<TARGET_FILE:reclone_cli>")
     set_tests_properties(reclone_mdf10_edit_cli_tests reclone_mdf13_edit_cli_tests
-        reclone_mdf13_resistance_cli_tests
+        reclone_mdf13_propertyless_cli_tests reclone_mdf13_resistance_cli_tests
         reclone_mdf21_read_cli_tests reclone_mdf21_edit_cli_tests reclone_mdf21_layout_cli_tests
         reclone_mdf_modern_cli_tests reclone_mdf_gpbf_cli_tests reclone_mdf31_inspect_cli_tests
         reclone_mdf31_reasy_cli_tests reclone_mmtrs_cli_tests reclone_sf6_mmtr_cli_tests

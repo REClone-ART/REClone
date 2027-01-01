@@ -87,9 +87,8 @@ struct StaticLayout
     std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
     std::span<const std::uint16_t> indices);
 
-// One static LOD with one or two UV planes. The caller selects the suffix pair.
-// DMC5 uses MESH.1808282334 and MDF2.10.
-// RE2 uses MESH.1808312334 and MDF2.10, RE3 uses MESH.1902042334 and MDF2.13.
+// File-order inspection. RE3 legacy MDF2.13 also admits a single named row
+// with no descriptors or values. It cannot be edited or bound to a mesh.
 [[nodiscard]] std::vector<StaticMaterial> read_legacy_materials(
     std::span<const std::byte> mdf, StaticProfile profile);
 
@@ -106,6 +105,9 @@ struct StaticLayout
     std::span<const std::byte> mdf, std::uint32_t mdf_suffix,
     std::string_view material, std::string_view property, std::uint32_t component, float value);
 
+// One static LOD with one or two UV planes. The caller selects the suffix pair.
+// DMC5 uses MESH.1808282334 and MDF2.10.
+// RE2 uses MESH.1808312334 and MDF2.10, RE3 uses MESH.1902042334 and MDF2.13.
 [[nodiscard]] Re2StaticModel read_legacy_static_model(
     std::span<const std::byte> mesh, std::span<const std::byte> mdf, StaticProfile profile);
 

@@ -110,6 +110,21 @@ An independent little-endian walk checked material order, names, normalized mast
 
 The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
 
+## Propertyless RE3 legacy materials
+
+[Merged PR 83](https://github.com/REClone-ART/REClone/commit/fc2b34aad573c8755eca89ff1718ef8778da808c) rejected three RE3 legacy MDF2.13 files with zero properties, textures and value bytes. These three paths represent two distinct byte sequences. Each has one nonempty name and a valid master path. Both empty directory pointers and the name point to byte 80. The two terminated strings fill the remainder of the file, with the value pointer at EOF. All three now pass [standalone inspection](MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials). Attempts to edit them still leave no output.
+
+The comparison used 2,590 RE3 legacy paths from the supplied Steam extraction, representing 2,351 distinct byte sequences. All matched the [pinned path list](../../resources/metadata/ekey.json). An independent little-endian walk matched all CLI reports, including 9,278 rows, 56,436 texture bindings, 124,951 properties and 182,389 binary32 component patterns. It also checked 31,624 dictionary results across reports. All 2,587 reports already available on PR 83 stayed byte-identical.
+
+The native regression included the same RE3 legacy set and 2,726 RE2 legacy files. It compared file order, raw name hashes, shader types, flags, normalized references and component bits. It verified a byte-identical no-op per editable file and one selected component edit, reopen and exact restoration per editable row.
+
+| Profile | Files read | No-op copies | Edits restored | Components checked |
+|---|---:|---:|---:|---:|
+| RE2 legacy .10 | 2,726 | 2,726 | 9,264 | 328,820 |
+| RE3 legacy .13 | 2,590 | 2,587 | 9,275 | 182,389 |
+
+All 5,316 source hashes stayed unchanged. The separate [8,371-file read comparison](#resistance-mdf213-inspection) also passed again, including 2,790 Resistance reports identical to PR 83. The collections overlap. These checks exclude converted assets and leave exact builds, mesh binding for the propertyless row, document creation and runtime behavior unverified.
+
 ## Resistance MDF2.13 inspection
 
 The private comparison used 2,790 distinct MDF2.13 paths from the supplied Resistance Steam extraction, representing 2,380 distinct byte sequences. These paths matched 2,790 of the 4,085 MDF2.13 entries in the [pinned Resistance list](MDF2_PACKED_PROFILES.md#profile-matrix). The comparison excluded 65 unlisted Resistance materials and all converted assets. Exact game builds remain unverified.

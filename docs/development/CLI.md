@@ -219,6 +219,14 @@ For [Resistance MDF2.13](../research/MDF2_LAYOUT_REGISTRY.md#resistance-material
 
 Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These profiles have no semantic load, mount or edit command.
 
+### Inspect a propertyless RE3 legacy material
+
+```sh
+reclone asset materials sample.mdf2.13 --profile re3-legacy
+```
+
+For the [single named row](../research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials) with empty tables, the report shows the name, `mdf_index` 0, the versioned `.mmtr.1905100741` master and empty objects for `textures` and `properties`. The usual `listed` field checks the master against the dictionary. This case supports standalone inspection only. Mesh binding and `set-parameter` reject it. The separate Resistance profile still requires `--layout`.
+
 ### Edit a legacy material parameter
 
 Choose the game explicitly. RE2 and DMC5 share a suffix but use different texture and master material versions. The filename alone cannot identify the game. List the material and property names first. These examples change the third component of `Tint` on a generated material named `Steel`.

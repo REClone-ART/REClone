@@ -11,7 +11,7 @@ import tempfile
 import unittest
 import zlib
 
-from texture_tests import BLUE, RED, texture
+from texture_tests import BLUE, RED, prepend_mip, texture
 
 
 def mesh_fixture():
@@ -175,6 +175,20 @@ class StaticModelTests(unittest.TestCase):
         self.assertEqual(color["mips"][1:], bump["mips"])
         self.assertEqual(color["mips"][0]["rgba_sha256"],
                          hashlib.sha256((RED * 4 + BLUE * 2) * 4).hexdigest())
+
+    def test_two_extra_mips_through_x64_mount(self):
+        root = self.root / "x64"
+        (root / "streaming/Paint").mkdir(parents=True)
+        (root / "Paint").mkdir()
+        (root / "Paint/Color.tex.10").write_bytes(texture())
+        high = root / "streaming/Paint/Color.tex.10"
+        high.write_bytes(prepend_mip(texture(True)))
+        mdf = material_fixture(maps=[("BaseMetalMap", "Paint/Color.tex")] * 2)
+        result = self.inspect(mesh_fixture(), mdf, extra=("--x64", root))
+        color, = result["decoded_textures"]
+        self.assertTrue(color["paired"])
+        self.assertEqual([m["width"] for m in color["mips"]], [12, 6, 3, 1])
+        self.assertEqual(color["mips"][0]["rgba_sha256"], hashlib.sha256(RED * 96).hexdigest())
 
     def test_static_render(self):
         x64 = self.root / "x64"

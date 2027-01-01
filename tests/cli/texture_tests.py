@@ -42,6 +42,27 @@ def texture(high=False, fmt=99):
     return data + b"".join(row[2] for row in levels)
 
 
+def prepend_mip(chain):
+    """Prepend one uniform 2D level to a generated legacy companion."""
+    w, h = struct.unpack_from("<HH", chain, 8)
+    w, h = 2 * w, 2 * h
+    fmt, = struct.unpack_from("<I", chain, 16)
+    count = chain[14]
+    start = 32 + 16 * count
+    stride = 4 if fmt == 28 else (16 if fmt in (98, 99) else 8)
+    edge = 1 if fmt == 28 else 4
+    pitch = ((w + edge - 1) // edge) * stride
+    size = pitch * ((h + edge - 1) // edge)
+    data = chain[:32]
+    struct.pack_into("<HH", data, 8, w, h)
+    data[14] += 1
+    data += struct.pack("<QII", start + 16, pitch, size)
+    for i in range(count):
+        offset, row, length = struct.unpack_from("<QII", chain, 32 + 16 * i)
+        data += struct.pack("<QII", offset + 16 + size, row, length)
+    return data + chain[start:start + stride] * (size // stride) + chain[start:]
+
+
 class LegacyTexture(unittest.TestCase):
     def run_texture(self, base, high=None, error=False, version=10):
         with tempfile.TemporaryDirectory() as work:
@@ -138,6 +159,53 @@ class LegacyTexture(unittest.TestCase):
         self.run_texture(base, base, error=True)
         high[-16:] = block(RED)
         self.run_texture(base, high, error=True)
+
+    def test_two_extra_levels(self):
+        for version, flags in ((10, 0), (190820018, 1408)):
+            for fmt in (71, 72, 80, 98, 99):
+                with self.subTest(version=version, fmt=fmt):
+                    low, high = texture(False, fmt), prepend_mip(texture(True, fmt))
+                    for data, bits in ((low, flags | 1), (high, flags)):
+                        struct.pack_into("<I", data, 4, version)
+                        struct.pack_into("<I", data, 28, bits)
+                    result = self.run_texture(low, high, version=version)
+                    self.assertTrue(result["paired"])
+                    self.assertEqual(result["mips"], self.run_texture(high, version=version)["mips"])
+                    self.assertEqual(result["mips"][2:], self.run_texture(low, version=version)["mips"])
+                    self.assertEqual([(m["width"], m["height"]) for m in result["mips"]],
+                                     [(12, 8), (6, 4), (3, 2), (1, 1)])
+
+    def test_two_extra_levels_validate_every_shared_mip(self):
+        base, high = texture(), prepend_mip(texture(True))
+        for i in (2, 3):
+            bad = high.copy()
+            offset, = struct.unpack_from("<Q", bad, 32 + i * 16)
+            bad[offset:offset + 16] = block(BLUE if i == 2 else RED)
+            self.run_texture(base, bad, error=True)
+        wide = base.copy()
+        struct.pack_into("<H", wide, 8, 4)  # Same BC7 block size, different width.
+        self.run_texture(wide, high, error=True)
+        self.run_texture(base, prepend_mip(high), error=True)
+        same = base.copy()
+        struct.pack_into("<I", same, 28, 0)
+        self.run_texture(base, same, error=True)
+        self.run_texture(same, high, error=True)
+        self.run_texture(base, prepend_mip(texture(True, 98)), error=True)
+        struct.pack_into("<I", high, 28, 1)
+        self.run_texture(base, high, error=True)
+
+    def test_two_extra_rgba_levels_keep_type(self):
+        version = 190820018
+        low = bytearray(struct.pack("<4sI3H2BIiIIQII", b"TEX\0", version, 3, 2, 1, 1, 1,
+                                    28, -1, 0, 641, 48, 12, 24) + bytes(range(24)))
+        high = prepend_mip(prepend_mip(low))
+        struct.pack_into("<I", high, 28, 640)
+        result = self.run_texture(low, high, version=version)
+        self.assertEqual([m["rgba_sha256"] for m in result["mips"]], [
+            hashlib.sha256(pixels).hexdigest() for pixels in
+            (bytes(range(4)) * 96, bytes(range(4)) * 24, bytes(range(24)))])
+        struct.pack_into("<I", high, 28, 768)
+        self.run_texture(low, high, version=version, error=True)
 
     def test_bad_layout(self):
         for offset, fmt, value in ((0, "I", 1), (4, "I", 34), (8, "H", 4097), (10, "H", 0),

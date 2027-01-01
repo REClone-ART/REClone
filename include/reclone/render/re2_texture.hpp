@@ -23,7 +23,8 @@ struct LegacyTexture
 };
 using Re2Texture = LegacyTexture;
 
-// Require the on-disk version to match the caller's selected layout.
+// The on-disk version must match the selected layout. A companion must
+// prepend one or two higher-resolution mips and retain the complete base chain.
 [[nodiscard]] LegacyTexture read_legacy_texture(std::span<const std::byte> base, std::uint32_t version,
                                                 std::span<const std::byte> streaming = {},
                                                 std::size_t max_rgba_bytes = 128u << 20);

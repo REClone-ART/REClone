@@ -159,12 +159,14 @@ LegacyTexture read_legacy_texture(Bytes base, std::uint32_t version, Bytes strea
         auto high = inspect(streaming, version);
         if (!advertised || high.streaming_flag || high.format != chain.format ||
             high.texture_type != chain.texture_type ||
-            high.levels.size() != chain.levels.size() + 1)
+            (high.levels.size() != chain.levels.size() + 1 &&
+             high.levels.size() != chain.levels.size() + 2))
             throw std::runtime_error("Incompatible texture streaming pair.");
+        const auto extra = high.levels.size() - chain.levels.size();
         for (std::size_t i = 0; i < chain.levels.size(); ++i)
         {
             const auto& a = chain.levels[i];
-            const auto& b = high.levels[i + 1];
+            const auto& b = high.levels[i + extra];
             if (a.width != b.width || a.height != b.height || !std::ranges::equal(a.blocks, b.blocks))
                 throw std::runtime_error("Streaming mip differs from base texture.");
         }

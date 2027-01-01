@@ -110,6 +110,29 @@ An independent little-endian walk checked material order, names, normalized mast
 
 The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
 
+## RE2 legacy MDF2.10 layout reports
+
+The supplied Steam extraction contained **2,789 of 2,808** MDF2.10 paths in the [pinned RE2 legacy list](../../resources/metadata/ekey.json), representing 2,532 distinct byte sequences. The main layer contributed 2,726 paths. Three additional layers contained the same 63 further paths with identical contents across layers. This gives 2,915 physical copies. The other 19 listed paths and the exact Steam build remain unverified. Converted files, links and unlisted paths were excluded.
+
+An independent little-endian walk checked every [layout report](MDF2_LAYOUT_REGISTRY.md#mdf210-layout-inspection) and the ordinary material fields. Ordinary reports were byte-identical to [PR 85](https://github.com/REClone-ART/REClone/commit/6db40902eab0fb7a65db79550ca51547ca22f99f). All dictionary checks matched the pinned list. The totals below count each normalized key once per input for that check. Membership alone does not establish that a texture is available to load.
+
+| Observation | One copy per resource path | All physical copies |
+|---|---:|---:|
+| Matching layout and ordinary reports | 2,789 | 2,915 |
+| Material rows | 9,413 | 9,711 |
+| Texture descriptors, including RTEX | 80,759 | 83,503 |
+| Properties | 273,673 | 281,939 |
+| Binary32 components | 333,979 | 344,297 |
+| Dictionary results | 41,116 | 42,948 |
+| First value block at 0 / 2 modulo 4 | 1,312 / 1,477 | 1,358 / 1,557 |
+| Bytes reproduced in memory | 36,093,930 | 37,199,962 |
+
+Across all copies the independent byte comparison used the observed packing of the reports. The string pool occupied 26,321,802 bytes with 182,530 referenced positions and 285,837 extra copies. Pointers selected the first copy. The component words occupied 1,377,188 bytes, with another 62,220 bytes of zero fill. No reconstructed material was saved.
+
+A separate [edit regression](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) used one copy per path. All 2,789 no-op writes matched byte for byte. One selected component per material gave 9,413 exact four-byte edits, semantic and layout reopens, and byte-exact restores. The original hashes stayed unchanged.
+
+The largest observed relative offset was 284 bytes. Wider relative offsets, two- and three-component properties and shared value spans rely on generated controls. No propertyless rows were observed. Native document creation and in-game behavior remain open.
+
 ## RE3 legacy MDF2.13 layout reports
 
 The [layout inspector](MDF2_LAYOUT_REGISTRY.md#re3-legacy-layout-inspection) matched an independent little-endian decoder on the same 2,590 listed paths (2,351 distinct byte sequences) used for the [propertyless comparison](#propertyless-re3-legacy-materials). The supplied Steam extraction contained 2,590 of the [pinned RE3 list](../../resources/metadata/ekey.json)'s 2,651 MDF2.13 paths. The other 61 remain unverified. Converted files were excluded.
@@ -158,4 +181,4 @@ A separate native comparison checked row indices, names, texture slot names and 
 
 Use generated static MESH.1808282334, MDF2.10 and TEX.11 inputs and the explicit DMC5 profile. The optional Ekey dictionary at d22c15314e84eecd31480acfe692092c48043ac0 contains 70,771 x64 paths. Of those, 5,065 end in .mesh.1808282334, 6,031 in .mdf2.10, 19,786 in .tex.11 and 800 in .mmtr.1808168797. This includes 8,440 streaming texture paths. The verified dictionary recognized TEX and MMTR references in a generated material. This establishes path membership only.
 
-The [MDF2.10 tests](../../tests/cli/mdf10_edit.py) use identical generated material bytes under two explicit profiles and check the distinct TEX and MMTR references after editing. The [static asset tests](../../tests/cli/dmc5_cli.py) exercise positions, packed planes, indices, material order and references, encoded levels and localized edits. Keep original comparisons, streaming, skinning, rendering and game execution unverified for this profile. Continue with new generated fixtures and pinned references.
+The [MDF2.10 tests](../../tests/cli/mdf10_edit.py) use identical generated material bytes under two explicit profiles and check the distinct TEX and MMTR references after editing. The [layout tests](../../tests/cli/mdf10_layout.py) compare the same descriptors, raw words and value bits under both profiles. The [static asset tests](../../tests/cli/dmc5_cli.py) exercise positions, packed planes, indices, material order and references, encoded levels and localized edits. Keep original comparisons, streaming, skinning, rendering and game execution unverified for this profile. Continue with new generated fixtures and pinned references.

@@ -105,10 +105,10 @@ class Mdf21Layout(Mdf21Case):
                     self.invoke("materials", self.src, "--profile", profile, "--layout", status=1)
 
     def test_layout_option_contract(self):
-        for profile in ("re2-legacy", "dmc5", "unknown-rt"):
-            self.invoke("materials", self.src, "--profile", profile, "--layout", status=2)
+        self.invoke("materials", self.src, "--profile", "unknown-rt", "--layout", status=2)
         self.src.write_bytes(fixture())
-        self.invoke("materials", self.src, "--profile", "re3-legacy", "--layout", status=1)
+        for profile in ("re2-legacy", "dmc5", "re3-legacy"):
+            self.invoke("materials", self.src, "--profile", profile, "--layout", status=1)
         for profile in PROFILES:
             for options in (("--other",), ("--layout", "--layout"), ("--stm", "--layout"),
                             ("--layout", "--stm", self.root),

@@ -125,7 +125,8 @@ class PackedMaterials(Mdf21Case):
     def test_explicit_profiles(self):
         profiles = self.invoke("materials", "--profiles")["layout_profiles"]
         rows = {r["profile"]: r for r in profiles}
-        existing = {"re3-legacy", "re8", "re2-rt", "re3-rt", "re7-rt", "mhrise", "sf6-reasy", "sf6-viewer"}
+        existing = {"re2-legacy", "dmc5", "re3-legacy", "re8", "re2-rt", "re3-rt", "re7-rt",
+                    "mhrise", "sf6-reasy", "sf6-viewer"}
         self.assertEqual(len(profiles), len(rows))
         self.assertEqual(set(rows), existing | ROUTES.keys())
         for name, route in ROUTES.items():

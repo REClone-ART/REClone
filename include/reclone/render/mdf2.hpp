@@ -93,13 +93,14 @@ struct Mdf2Inspection
 };
 
 // The caller supplies the physical suffix and the independently selected
-// profile. Semantic reads support RE3 legacy (64-byte rows) and the
-// revision 1 profiles with 80-byte rows and empty GPBF.
+// profile. Semantic reads support RE2 legacy, DMC5 and RE3 legacy
+// (64-byte rows) and the revision 1 profiles with 80-byte rows and empty GPBF.
 [[nodiscard]] std::vector<StaticMaterial> read_mdf2_materials(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
-// RE3 legacy inspection preserves shared property spans without granting
-// write access to them. Inspection accepts at most one GPBF pair per 80-byte
-// row. Explicit .31+ profiles use alternating pairs in aligned or packed tables.
+// Legacy static inspection preserves shared property spans without granting
+// write access to them. The .10 profiles store the count before a full 32-bit
+// relative offset. Inspection accepts at most one GPBF pair per 80-byte row.
+// Explicit .31+ profiles use alternating pairs in aligned or packed tables.
 [[nodiscard]] Mdf2Inspection inspect_mdf2(
     std::span<const std::byte> file, std::uint32_t suffix, resource::Mdf2Profile profile);
 } // namespace reclone::render

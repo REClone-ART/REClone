@@ -194,7 +194,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
     const auto [target, inspection, allow_propertyless_re3] = options;
     const auto* route = inspection ? &material_route(version, inspection->profile) : nullptr;
     const auto material_stride = route ? route->row_size : resource::mdf2_row_size(version);
-    const bool legacy_layout = route && route->profile == resource::Mdf2Profile::Re3Legacy;
+    const bool legacy_layout = route && route->legacy_static();
     const bool viewer = route && route->profile == resource::Mdf2Profile::Sf6Viewer;
     const bool reasy = route && route->packed();
     const bool wots = route && route->profile == resource::Mdf2Profile::OnimushaWots;
@@ -445,7 +445,7 @@ std::vector<StaticMaterial> read_materials(Bytes bytes, std::uint32_t version,
                 "MDF descriptor count leaves an unclaimed record.");
     if (legacy_layout)
     {
-        require(next_value == bytes.size(), "Unexpected RE3 legacy MDF2 value endpoint.");
+        require(next_value == bytes.size(), "Unexpected legacy MDF2 value endpoint.");
         strings.check_starts(bytes.first(static_cast<std::size_t>(first_value)), next_property);
     }
     return result;

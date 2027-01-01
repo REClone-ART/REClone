@@ -12,10 +12,11 @@ On Windows use `build\apps\cli\Release\reclone.exe` for a multi-configuration bu
 
 ## Load material textures
 
-To inspect an MDF2.10 independently of its mesh, use `asset materials`. This preserves MDF row order and works for supported materials from skinned models. To load texture pixels with either command, pass the extracted `natives/x64` directory explicitly. Keep the original subdirectories, including `streaming` when present.
+To inspect an MDF2.10 independently of its mesh, use `asset materials`. This preserves MDF row order and works for supported materials from skinned models. Use [`--layout`](CLI.md#inspect-an-mdf210-layout) to inspect stored offsets and component bits. To load texture pixels with either command, pass the extracted `natives/x64` directory explicitly in a separate call. Keep the original subdirectories, including `streaming` when present.
 
 ```bash
 ./build/apps/cli/reclone asset materials model_mat.mdf2.10 --profile re2-legacy
+./build/apps/cli/reclone asset materials model_mat.mdf2.10 --profile re2-legacy --layout
 ./build/apps/cli/reclone asset materials model_mat.mdf2.10 --profile re2-legacy --x64 /path/to/natives/x64
 ./build/apps/cli/reclone asset inspect model.mesh.1808312334 --material model_mat.mdf2.10 --profile re2-legacy --x64 /path/to/natives/x64
 ```

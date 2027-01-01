@@ -211,13 +211,28 @@ reclone asset materials example.mdf2.51 --profile onimushawots --layout
 reclone asset materials example.mdf2.51 --profile re9 --layout
 ```
 
-`layout_profiles` lists the 36 choices for `--layout` with game, suffix, row size, dictionary and inspection-only status. Of the three legacy editors, only [RE3](#inspect-an-re3-legacy-material-layout) offers a layout report. Choose the [profile](../research/MDF2_PACKED_PROFILES.md#profile-matrix) using independent source information. The last two examples require different files. Onimusha uses 104 bytes per row and RE9 uses 108, despite sharing the suffix.
+`layout_profiles` lists the 38 choices for `--layout` with game, suffix, row size, dictionary and inspection-only status. These include [RE2 legacy and DMC5](#inspect-an-mdf210-layout) and [RE3 legacy](#inspect-an-re3-legacy-material-layout). Choose the [profile](../research/MDF2_PACKED_PROFILES.md#profile-matrix) using independent source information. The last two examples require different files. Onimusha uses 104 bytes per row and RE9 uses 108, despite sharing the suffix.
 
 The 28 additional profiles require `--layout`. They report the [packed records](../research/MDF2_LAYOUT_REGISTRY.md#packed-profiles-across-games), original strings, hashes, binary32 component bits and physical offsets. RE7 keeps `re7_unknown` and a full 32-bit property offset. From .13 the report includes the raw lock fields. Onimusha .51 exposes `parameter_value_count`. Standard .51 exposes `flags2`.
 
 For [Resistance MDF2.13](../research/MDF2_LAYOUT_REGISTRY.md#resistance-material-names), a single material can store an explicit empty name. The report keeps `"name": ""`, the raw `name_hash` and the original `name_offset`. Identify this row by `mdf_index`. A missing pointer is invalid. The separate `re3-legacy` reader still requires a name.
 
 Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These profiles have no semantic load, mount or edit command.
+
+### Inspect an MDF2.10 layout
+
+```sh
+reclone asset materials sample.mdf2.10 --profile re2-legacy --layout
+reclone asset materials generated.mdf2.10 --profile dmc5 --layout
+```
+
+Choose the game from the file's origin. Both profiles use [64-byte rows and 24-byte descriptors](../research/MDF2_LAYOUT_REGISTRY.md#mdf210-layout-inspection). RE2 legacy resolves TEX.10 and MMTR.1808160001. DMC5 resolves TEX.11 and MMTR.1808168797. Both use `natives/x64` and RTEX.4. The optional DMC5 dictionary controls `listed` independently of version selection.
+
+Match `layout.rows` to `materials` by `mdf_index`. The report preserves descriptor order, both stored hashes, string pointers and original path spellings. Compare the raw texture `path` with its normalized `key`. Each material also reports its stored `name_hash`, `shader_type` and `flags`.
+
+The length of `component_bits` gives the component count. Add the full 32-bit `relative_offset` to the row's `value_offset` to obtain the property's absolute byte position. Shared values are readable. The [editor](#edit-a-legacy-material-parameter) requires disjoint spans.
+
+Omit `--layout` for the ordinary summary. For [RE2 texture loading](RE2_STATIC_MODELS.md), use `--x64 DIR` in a separate call. DMC5 inspection uses generated fixtures and has no texture mount.
 
 ### Inspect an RE3 legacy material layout
 

@@ -10,7 +10,6 @@ import unittest
 from static_model_tests import material_fixture
 
 
-CLI = Path(sys.argv.pop(1)).resolve()
 PROFILES = {"re2-legacy": (10, 1808160001), "dmc5": (11, 1808168797)}
 
 
@@ -169,4 +168,5 @@ class Mdf10Edit(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    CLI = Path(sys.argv.pop(1)).resolve()
     unittest.main()

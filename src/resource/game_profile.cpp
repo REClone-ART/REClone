@@ -167,7 +167,6 @@ AssetHeader read_legacy_render_header(std::string_view kind, std::uint32_t versi
         magic = 0x0046444d; // MDF
         match.header_size = 16;
         match.layout = "mdf2-" + std::to_string(version);
-        if (version == 10) match.candidates = {"RE2", "DMC5"};
         if (version == 13) match.candidates = {"RE3", "RE Resistance"};
         // Multiple writer conventions can identify the same game.
         for (const auto& route : mdf2_routes)

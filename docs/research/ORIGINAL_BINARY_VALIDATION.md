@@ -60,6 +60,19 @@ The [packed pair inspection](MDF2_LAYOUT_REGISTRY.md#gpbf-inspection) change was
 
 Separately, a generated comparison across the five profiles matched 136 layout reports with 1,723 materials and 1,528 GPBF pairs. It covered every nonempty distribution of pairs over one through four rows, 255 rows with one pair each and a document at the 8,192-descriptor limit. Both readers rejected a generated 8,193-descriptor input. Keep these checks separate from the original-file totals.
 
+## Legacy texture array pairs
+
+The [legacy pair inspector](TEX_LAYOUT_REGISTRY.md#legacy-array-pairs) was compared with an independent little-endian table walk over four original BC7 UNORM pairs. Each folder supplied one 32-image pair with three resident mips and one 64-image pair with five. Each companion had two additional mips per image.
+
+| Extraction folder | Suffix | Pairs | Shared image levels | Shared bytes |
+|---|---|---:|---:|---:|
+| RE2 legacy | TEX.10 | 2 | 416 | 1,439,744 |
+| Resistance | TEX.190820018 | 2 | 416 | 1,439,744 |
+
+All 832 shared levels matched in dimensions, pitch, extent, offsets and encoded bytes. The CLI summary and detailed rows matched the independent calculation. Input hashes were unchanged. Folder attribution does not establish an exact build or an independent RE3 legacy original result.
+
+The controls retained rejection of three nine-image BC4 pairs with three extra levels and two TEX.34 BC7 array pairs with unequal shared payloads. This check covers inspection only.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

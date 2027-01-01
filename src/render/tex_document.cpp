@@ -37,7 +37,7 @@ struct Layout
     std::size_t tight_size() const { return (size / pitch) * tight_pitch; }
 };
 
-enum class LayoutUse { Document, Create, ArrayPair };
+enum class LayoutUse { Document, Create, Pair };
 
 // Bind input pitches to a checked layout. For writes, derive the pitches from
 // preserved padding. Newly created levels use the profile's default alignment.
@@ -54,13 +54,15 @@ std::vector<Layout> layout(const TexDocument& d, core::BinaryReader* directory =
             d.depth && d.depth <= 256 && d.images && d.mips && d.mips <= 13 && !(d.flags & ~flags));
     require(!d.cube || (d.images == 6 && d.depth == 1 && d.width == d.height));
     require(d.depth == 1 || d.images == 1);
-    if (use == LayoutUse::ArrayPair)
+    if (use == LayoutUse::Pair)
     {
         // Keep TEX.10 arrays outside the editable document and 2D material paths.
+        const bool single = (re3 || rt) && d.images == 1 &&
+                            (d.format == 71 || d.format == 98 || d.format == 99);
         const bool bc4 = d.format == 80 && d.images == 9;
         const bool bc7 = !rt && d.format == 98 && (d.images == 32 || d.images == 64);
-        if ((!bc4 && !bc7) || d.cube || d.depth != 1)
-            throw std::runtime_error("Expected a nine-image BC4 or 32/64-image legacy BC7 UNORM array.");
+        if ((!single && !bc4 && !bc7) || d.cube || d.depth != 1)
+            throw std::runtime_error("Unsupported TEX pair format or image count.");
     }
     else if (!rt && !re3) require(d.images == 1 && d.depth == 1);
     if (rt)
@@ -344,19 +346,29 @@ TexArrayPair inspect_tex_array_pair(std::span<const std::byte> resident,
                                     std::span<const std::byte> companion,
                                     std::uint32_t version)
 {
+    auto pair = inspect_tex_pair_layout(resident, companion, version);
+    if (pair.images == 1) throw std::runtime_error("Expected a texture array pair.");
+    return pair;
+}
+
+TexPairLayout inspect_tex_pair_layout(std::span<const std::byte> resident,
+                                      std::span<const std::byte> companion,
+                                      std::uint32_t version)
+{
     if (version != 10 && version != 190820018 && version != 34)
-        throw std::runtime_error("Unsupported TEX array pair version.");
-    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::ArrayPair);
-    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::ArrayPair);
+        throw std::runtime_error("Unsupported TEX pair version.");
+    const auto a = read_directory(resident, version, TexStorage::Inline, LayoutUse::Pair);
+    const auto b = read_directory(companion, version, TexStorage::Inline, LayoutUse::Pair);
     const auto& low = a.header;
     const auto& high = b.header;
-    const unsigned leading = low.format == 80 ? 3u : 2u;
+    // Both counts come from the directories. The streaming flag does not encode the gap.
+    const unsigned leading = (low.images == 1 || low.format == 80) ? 3u : 2u;
     if (low.format != high.format || low.images != high.images || high.mips != low.mips + leading ||
         !(low.flags & 1u) || high.flags != (low.flags & ~1u))
-        throw std::runtime_error("Incompatible texture array pair.");
+        throw std::runtime_error("Incompatible texture pair.");
 
-    TexArrayPair result{version, low.format, low.images, low.width, low.height, low.mips, low.flags,
-                        high.width, high.height, high.mips, high.flags, {}};
+    TexPairLayout result{version, low.format, low.images, low.width, low.height, low.mips, low.flags,
+                         high.width, high.height, high.mips, high.flags, {}};
     result.levels.reserve(a.rows.size());
     for (unsigned image = 0; image < low.images; ++image)
     {
@@ -371,7 +383,7 @@ TexArrayPair inspect_tex_array_pair(std::span<const std::byte> resident,
             const auto& x = a.rows[image * low.mips + resident_mip];
             if (x.width != y.width || x.height != y.height ||
                 !std::ranges::equal(resident.subspan(x.offset, x.size), blocks))
-                throw std::runtime_error("Streaming array mip differs from resident texture.");
+                throw std::runtime_error("Streaming mip differs from resident texture.");
             result.levels.push_back({image, resident_mip, mip, x.width, x.height, x.pitch,
                                      x.offset, y.offset, x.size});
         }

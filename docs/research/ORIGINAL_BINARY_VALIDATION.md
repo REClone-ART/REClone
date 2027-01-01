@@ -86,6 +86,23 @@ The [read-only inspector](TEX_LAYOUT_REGISTRY.md#nine-image-bc4-pairs) was compa
 
 The RE3 legacy and Resistance files are byte-identical. The four folder observations represent three distinct pairs. For each image the three leading levels occupied 131,072, 32,768 and 8,192 bytes. All 108 leading descriptors matched the calculated extents. Both CLI reports agreed with the independent walk, including all 144 shared rows, both offsets, pitch, size and 97,920 shared bytes. The same four pairs failed on the preceding BC7-only implementation. Converted files were excluded and input hashes remained unchanged. This validates inspection only. Exact builds and independent RE2 RT evidence remain open.
 
+## Single-image RE3 texture pairs
+
+An independent directory walk of supplied RE3 Steam extracts found ten single-image pairs with three extra leading mips. The resident and companion sizes were 256² and 2048² with 6 and 9 levels, or 512² and 4096² with 7 and 10 levels. All ended at 8². The [layout inspector](TEX_LAYOUT_REGISTRY.md#single-image-re3-pairs) and both CLI modes were checked against this walk. The preceding implementation rejected all ten.
+
+| RE3 extraction | DXGI | Resident / companion flags | Accepted / checked | Matching / compared levels | Shared bytes compared |
+|---|---:|---|---:|---:|---:|
+| Legacy TEX.190820018 | 71 | `0x401` / `0x400` | 2/2 | 13/13 | 218,432 |
+| Legacy TEX.190820018 | 98 | `0x581` / `0x580` | 1/1 | 6/6 | 87,360 |
+| Legacy TEX.190820018 | 99 | `0x501` / `0x500` | 2/2 | 12/12 | 174,720 |
+| RT TEX.34 | 71 | `0x481` / `0x480` | 2/2 | 13/13 | 218,432 |
+| RT TEX.34 | 98 | `0x601` / `0x600` | 0/1 | 0/6 | 87,360 |
+| RT TEX.34 | 99 | `0x581` / `0x580` | 2/2 | 12/12 | 174,720 |
+
+Across the nine accepted pairs, all 56 shared rows agreed on both offsets, dimensions, pitch and size. The shared payloads matched over 873,664 bytes. The independent walk checked 30 leading descriptors across all ten pairs. The RT BC7 UNORM pair differed at every shared level and produced no success report. Its two chains differed at 84,545 of 87,360 decoded pixels. A matching RT BC7 UNORM pair is covered by generated tests only. No cause or runtime preference is established.
+
+The files were read only. The comparison excluded converted inputs and rechecked source digests afterward. Exact builds and independent RE2 RT coverage remain open.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

@@ -65,6 +65,14 @@ The [REasy directory reader](../../third_party/references/asset_formats/file_han
 
 The [original pairs](ORIGINAL_BINARY_VALIDATION.md#nine-image-bc4-array-pairs) establish the three-level difference for this subset. Compute it from the two mip counts. Require bit 0 only on the resident file and all other allowed flag bits to agree. TEX.10 permits only bit 0. TEX.190820018 and TEX.34 also allow matching bits 7–11. For image `i` and mip `m`, compare `i * low_mips + m` with `i * high_mips + 3 + m` using exact dimensions and complete encoded bytes. This check grants no new editing, rendering or single-image support. The separate `verify_tex34_pair` API retains its one- or two-level limit.
 
+## Single-image RE3 pairs
+
+[`inspect_tex_pair_layout`](../../include/reclone/render/tex_document.hpp) also handles one non-cube image at depth 1 in TEX.190820018 and inline TEX.34. The two files must use the same version and DXGI format. Supported formats are BC1 UNORM (71, eight bytes per block), BC7 UNORM (98) and BC7 sRGB (99, both BC7 formats use 16 bytes per block). The older array APIs continue to reject single images.
+
+The [legacy header](../../third_party/references/serialization/REE-Lib/OtherFiles/TexFile.cs#L57-L86) gives the mip count at byte 14 and image count at 15. The RT header gives the image count at byte 14 and the per-image directory size at 15. Require an integral number of [16-byte records](../../third_party/references/asset_formats/file_handlers/tex/tex_file.py#L281-L299) and exactly three more companion levels. In all ten [original pairs](ORIGINAL_BINARY_VALIDATION.md#single-image-re3-texture-pairs), bits 13–15 were zero despite that difference. Derive the gap from the two counts. Require bit 0 only on the resident and matching type bits 7–11. Other flag bits are unsupported.
+
+Validate both complete tight directories through EOF. Check every BC7 block for a nonzero mode prefix, including all three companion-only levels. For each resident mip `m`, compare dimensions and every encoded byte with companion mip `m + 3`. Preserve the two absolute offsets in the report. An exact match does not require any pixel conversion. A mismatch fails inspection even if both files decode independently. This operation neither merges mips nor selects a preview. The legacy loader and `verify_tex34_pair` keep their one- or two-level limit.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

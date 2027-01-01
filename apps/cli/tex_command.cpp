@@ -19,7 +19,7 @@ unsigned version(std::string_view name)
     return resource::tex_profile(asset_index(suffix)).version;
 }
 
-nlohmann::json array_summary(const render::TexArrayPair& pair, bool show_layout)
+nlohmann::json pair_summary(const render::TexPairLayout& pair, bool show_layout)
 {
     std::size_t shared_bytes = 0;
     for (const auto& level : pair.levels) shared_bytes += level.size;
@@ -99,8 +99,8 @@ int handle_tex(int argc, char* argv[])
     if (legacy_pair || show_layout)
     {
         const auto other = user_io::read_file(argv[4], 128u << 20);
-        const auto info = render::inspect_tex_array_pair(bytes, std::as_bytes(std::span(other)), suffix);
-        std::cout << array_summary(info, show_layout).dump(2) << '\n';
+        const auto info = render::inspect_tex_pair_layout(bytes, std::as_bytes(std::span(other)), suffix);
+        std::cout << pair_summary(info, show_layout).dump(2) << '\n';
         return 0;
     }
     auto doc = create ? render::create_tex_level(suffix, asset_index(argv[4]), asset_index(argv[5]),
@@ -126,7 +126,7 @@ int handle_tex(int argc, char* argv[])
         // The general TEX.34 verifier still accepts only one or two leading mips.
         if (high.mips == doc.mips + 3)
         {
-            std::cout << array_summary(render::inspect_tex_array_pair(bytes, companion, 34), false).dump(2) << '\n';
+            std::cout << pair_summary(render::inspect_tex_pair_layout(bytes, companion, 34), false).dump(2) << '\n';
             return 0;
         }
         render::verify_tex34_pair(doc, high);

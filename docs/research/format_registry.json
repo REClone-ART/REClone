@@ -1160,8 +1160,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE3 legacy supports one existing float component edit and opt-in physical layout inspection of ordered descriptors, string pointers, stored hashes and component bits, including a single named material with empty tables. Resistance inspection covers packed 64-byte records, raw locks and explicitly empty names in single-material files.",
-      "api": "read_legacy_materials / read_mdf2_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter / inspect_mdf2",
+      "scope": "RE3 legacy supports one existing float component edit and opt-in physical layout inspection of ordered descriptors, string pointers, stored hashes and component bits, including a single named material with empty tables. New RE3 legacy files use 32-byte texture records with zero tails, offset-first properties and ordered UTF-16LE strings. Resistance inspection covers packed 64-byte records, raw locks and explicitly empty names in single-material files.",
+      "api": "read_legacy_materials / read_mdf2_materials / write_legacy_mdf2_parameter / write_re3_mdf2_parameter / inspect_mdf2 / create_mdf13",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1174,14 +1174,15 @@
         "runtime": null,
         "original": true,
         "editing": true,
-        "creation": false
+        "creation": true
       },
-      "exception": "L7 edits apply only to existing RE3 legacy components. RE3 legacy layout inspection, including propertyless materials, and the Resistance subset have separate L5 read-only evidence. Exact builds and runtime behavior remain unverified.",
+      "exception": "L7 edits apply only to existing RE3 legacy components. L6 creation is limited to ordered RE3 legacy fields with zero extensions, including one named row with both tables empty. Resistance remains L5 inspection only. Exact builds and runtime behavior remain unverified.",
       "cli": [
         "asset materials",
         "asset materials --profile re3-legacy --layout",
         "asset materials --profile resistance --layout",
-        "asset set-parameter"
+        "asset set-parameter",
+        "asset create-materials --profile re3-legacy"
       ],
       "packed_profiles": [
         "resistance"

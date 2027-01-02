@@ -35,6 +35,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [RE2 legacy MDF2.10, ordered layouts and component bits](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-layout-reports) | Y | P | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [DMC5 MDF2.10, generated material creation](MDF2_LAYOUT_REGISTRY.md#mdf210-creation) | Y | P | Y | Y | P | – | P | P | Y | – | – | – | – |
 | [RE2 legacy MDF2.10, ordered material creation](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-creation) | Y | P | Y | Y | P | – | P | P | Y | – | – | – | Y |
+| [RE3 legacy MDF2.13, ordered material creation](ORIGINAL_BINARY_VALIDATION.md#re3-legacy-mdf213-creation) | Y | P | Y | Y | P | – | P | P | Y | – | – | – | Y |
 | [DMC5 MDF2.10, static bindings and existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | – |
 | [RE2 legacy MDF2.10, existing parameter components](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) | Y | Y | Y | Y | P | P | P | – | Y | Y | – | – | Y |
 | [TEX.8 and 14 additional modern suffixes, generated single-image 2D subsets](TEX_LAYOUT_REGISTRY.md) | Y | Y | Y | Y | P | P | Y | P | Y | Y | – | – | – |

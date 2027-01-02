@@ -42,6 +42,7 @@ The example prints the RE3 schema identity, the ordered fields of `via.Transform
 | Compare game file versions | 18 profiles, 1,487 filename hints, 105 unresolved entries and verified game metadata | [Format profiles](docs/development/FORMAT_PROFILES.md) |
 | Inspect local metadata | Seven bundled schemas, scene field labels, prefab hints and versioned wrinkle references | [Offline resources](docs/development/OFFLINE_METADATA.md) |
 | Check DMC5 static assets | Inspect MESH.1808282334 with MDF2.10, edit one triangle in a new file and check TEX.11 on synthetic fixtures | [DMC5 CLI](docs/development/CLI.md#dmc5-static-models) |
+| Create RE3 legacy materials | Build a new MDF2.13 from ordered JSON fields, including a standalone material with empty descriptor tables. | [RE3 creation](docs/development/CLI.md#create-an-re3-legacy-mdf213-material-file) |
 | Create RE2 legacy and DMC5 materials | Build a new MDF2.10 from ordered JSON fields and reopen it. DMC5 uses generated controls. | [Create materials](docs/development/CLI.md#create-an-mdf210-material-file) |
 | Inspect RE2 legacy and DMC5 materials | Read MDF2.10 descriptor order, string offsets, hashes and component bits. Choose the game to resolve x64 dependency versions. | [MDF2.10 layout](docs/development/CLI.md#inspect-an-mdf210-layout) |
 | Inspect RE3 legacy materials | Inspect MDF2.13 descriptor order, string offsets, hashes and component bits, including a named material with empty tables. | [Layout report](docs/development/CLI.md#inspect-an-re3-legacy-material-layout) |

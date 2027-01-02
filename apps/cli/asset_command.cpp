@@ -794,6 +794,7 @@ int usage()
                  "       reclone asset mmtrs FAMILY --profile sf6-reasy [--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
                  "       reclone asset create-materials SPEC.json --profile <re2-legacy|dmc5> --output NEW.mdf2.10\n"
+                 "       reclone asset create-materials SPEC.json --profile re3-legacy --output NEW.mdf2.13\n"
                  "       reclone asset materials MDF --profile re2-legacy [--layout | --x64 DIR]\n"
                  "       reclone asset materials MDF --profile <re3-legacy|dmc5> [--layout]\n"
                  "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"

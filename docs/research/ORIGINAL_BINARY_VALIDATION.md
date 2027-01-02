@@ -262,7 +262,29 @@ The decoder followed the raw offsets and compared each ordered descriptor, strin
 
 An independent in-memory check reproduced all **19,839,260 bytes** from the reports and the packing rules observed in this collection. The pool contained 13,629,396 bytes. It stored name and master pairs for all materials, then slot and path pairs for all textures, then property names, each group in file order. Pointers selected the first copy. There were 100,791 referenced positions and 155,588 additional copies. The [REasy pool writer](../../third_party/references/asset_formats/utils/binary_handler.py#L243-L257) also retains duplicate copies. Each value block contained the property words in order followed by enough zero bytes to round its length to 16. The 729,556 component bytes had 40,300 padding bytes in total.
 
-These are observations about the supplied files. The check used no native document writer and saved no reconstructed material. Generated tests also cover unsorted value offsets, aliases, two- and three-component properties and nonzero padding. Exact builds, new document creation and in-game behavior remain unverified.
+These are observations about the supplied files. The check used no native document writer and saved no reconstructed material. Generated tests also cover unsorted value offsets, aliases, two- and three-component properties and nonzero padding. See the separate [creation comparison](#re3-legacy-mdf213-creation) for the later writer. Exact builds and in-game behavior remain unverified.
+
+## RE3 legacy MDF2.13 creation
+
+The [earlier layout survey](#re3-legacy-mdf213-layout-reports) covered 2,590 main archive paths. The current supplied Steam extraction adds 27 DLC copies. Eighteen matched main archive paths and bytes, and nine added paths. Across all layers, 2,617 physical copies represent 2,599 of 2,651 [listed paths](../../resources/metadata/ekey.json) and 2,360 distinct byte sequences. The remaining 52 paths were unavailable. Converted assets were excluded.
+
+An independent little-endian decoder supplied [the creator](MDF2_LAYOUT_REGISTRY.md#mdf213-creation) with ordered names, unversioned paths, shader and flag words, texture bindings and property component bits. It supplied no file buffer, offsets, hashes, lock fields or padding. Every new file matched its original byte for byte. A separate [layout report](../development/CLI.md#inspect-an-re3-legacy-material-layout) on each output agreed with the independent decoder. All input SHA-256 values matched the earlier inventories and the final reread.
+
+| Observation | One copy per path | All physical copies |
+|---|---:|---:|
+| Exact creations and layout checks | 2,599 | 2,617 |
+| Bytes compared | 20,393,292 | 21,143,280 |
+| Material rows | 9,369 | 9,498 |
+| Texture descriptors | 57,965 | 60,048 |
+| Property descriptors | 128,940 | 134,484 |
+| Component words | 189,504 | 199,359 |
+| Extra physical string copies | 161,448 | 169,515 |
+| Zero fill bytes | 40,768 | 41,380 |
+| First value block at 2 mod 4 | 1,300 | 1,308 |
+
+The physical copies contained 59,689 TEX and 359 RTEX slots, 112,859 scalar and 21,625 four-component properties. All texture extension bytes and property count upper halves were zero. Thirty-six textureless rows contained properties. The [three standalone rows with neither table](#propertyless-re3-legacy-materials) matched all 698 bytes, including one file ending at 2 mod 4.
+
+Two- and three-component properties, negative zero and identical text at separate propertyless string positions have generated controls. These comparisons establish this packing only. Arbitrary reconstruction, exact build attribution and in-game acceptance remain unverified.
 
 ## Propertyless RE3 legacy materials
 
@@ -277,7 +299,7 @@ The native regression included the same RE3 legacy set and 2,726 RE2 legacy file
 | RE2 legacy .10 | 2,726 | 2,726 | 9,264 | 328,820 |
 | RE3 legacy .13 | 2,590 | 2,587 | 9,275 | 182,389 |
 
-All 5,316 source hashes stayed unchanged. The separate [8,371-file read comparison](#resistance-mdf213-inspection) also passed again, including 2,790 Resistance reports identical to PR 83. The collections overlap. These checks exclude converted assets and leave exact builds, mesh binding for the propertyless row, document creation and runtime behavior unverified.
+All 5,316 source hashes stayed unchanged. The separate [8,371-file read comparison](#resistance-mdf213-inspection) also passed again, including 2,790 Resistance reports identical to PR 83. The collections overlap. These checks exclude converted assets. The [later creator](#re3-legacy-mdf213-creation) reproduces these three files. Exact builds, mesh binding for the propertyless row and runtime behavior remain unverified.
 
 ## Resistance MDF2.13 inspection
 

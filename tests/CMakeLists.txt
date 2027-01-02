@@ -448,6 +448,10 @@ add_executable(reclone_tex_compare_arrays_tests render/tex_compare_arrays.cpp)
 target_link_libraries(reclone_tex_compare_arrays_tests PRIVATE reclone_core)
 add_test(NAME reclone_tex_compare_arrays_tests COMMAND reclone_tex_compare_arrays_tests)
 
+add_executable(reclone_tex_compare_overlap_tests render/tex_compare_overlap.cpp)
+target_link_libraries(reclone_tex_compare_overlap_tests PRIVATE reclone_core)
+add_test(NAME reclone_tex_compare_overlap_tests COMMAND reclone_tex_compare_overlap_tests)
+
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_tex_profiles_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_profiles.py"
@@ -476,6 +480,10 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_compare_arrays.py"
                 "$<TARGET_FILE:reclone_cli>")
     set_tests_properties(reclone_tex_compare_arrays_cli_tests PROPERTIES TIMEOUT 120)
+    add_test(NAME reclone_tex_compare_overlap_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/tex_compare_overlap.py"
+                "$<TARGET_FILE:reclone_cli>")
+    set_tests_properties(reclone_tex_compare_overlap_cli_tests PROPERTIES TIMEOUT 120)
 endif()
 
 if(TARGET reclone_cli AND Python3_Interpreter_FOUND)

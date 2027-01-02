@@ -137,6 +137,23 @@ A separate little-endian directory walk and Pillow 13.0.0 / NumPy 2.3.5 comparis
 
 All four input digests matched before and after the checks. The two strict pair forms and single-image comparison retained their previous rejections. Equal arrays and differently encoded blocks that produce identical pixels are covered by generated tests. These measurements do not identify the exact game build, cause of the differences or runtime chain preference.
 
+## RE3 RT mip overlap
+
+Among 7,324 listed RE3 RT texture pairs, 299 had equal mip counts. The new command rejected the 295 pairs with identical dimensions and one mip per file, including one with a platform tag after the suffix. The other four had twice the width and height in the companion. All four were single-image TEX.34 BC7 UNORM pairs with flags `0x601` and `0x600` and type `NormalRoughness`.
+
+A separate little-endian directory walk matched rows by logical dimensions. In every case resident mip `i` matched companion mip `i + 1` in dimensions, pitch and size. The [diagnostic](TEX_LAYOUT_REGISTRY.md#re3-rt-mip-overlap) agreed with all 32 descriptors, all 12 shared-level reports and independent decoding with Pillow 13.0.0 and NumPy 2.3.5. Every shared level differed in both encoded blocks and decoded pixels.
+
+| Resident to companion | Mips per file | Shared levels | Resident tail | Changed BC7 blocks | Changed logical pixels |
+|---|---:|---:|---|---:|---:|
+| 512 × 512 to 1024 × 1024 | 2 | 1 | 256 × 256 | 16,215/16,384 | 240,144/262,144 |
+| 512 × 512 to 1024 × 1024 | 4 | 3 | 64 × 64 | 21,453/21,504 | 336,104/344,064 |
+| 1024 × 1024 to 2048 × 2048 | 2 | 1 | 512 × 512 | 65,008/65,536 | 966,640/1,048,576 |
+| 1024 × 1024 to 2048 × 2048 | 8 | 7 | 8 × 8 | 87,094/87,376 | 1,357,927/1,398,016 |
+
+The four unmatched companion levels occupied 10,485,760 bytes and the four resident tails occupied 331,840 bytes. Excluding them, 189,770 of 190,800 blocks and 2,900,815 of 3,052,800 pixels changed. The previous strict pair commands, full-chain comparison and array comparison continued to reject all four pairs.
+
+Each RT path occurred once in the supplied Steam extraction, which had no archive-layer labels. Each corresponding legacy path occurred once in the labeled base extraction after accounting for the version suffix. The legacy resident chains had one fewer mip and matched all 12 shared legacy payloads. Across builds, 12 of 16 companion payloads matched. All four differences were in the four-mip pair. None of the 12 comparable resident payloads matched across builds. Digests for all 16 files matched before and after the checks. Converted exports were excluded. The RT archive layers, exact build, cause of the differences and runtime precedence remain unknown.
+
 ## Texture operations
 
 The current exercise reuses the 16 mixed RT files and adds 20 files from an RE3 legacy extraction. The table counts this exercise only. Keep earlier historical studies separate. All source hashes were rechecked after the temporary outputs were removed.

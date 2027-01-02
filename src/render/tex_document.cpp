@@ -557,15 +557,18 @@ void accumulate(TexDifferences& total, const TexDifferences& level)
 
 Re3TexComparison describe_image(const Directory& a, std::span<const std::byte> resident,
                                 const Directory& b, std::span<const std::byte> companion,
-                                Re3TexProfile profile, unsigned image)
+                                Re3TexProfile profile, unsigned image, unsigned resident_tail = 0)
 {
     Re3TexComparison result{};
     result.version = a.header.version;
     result.format = a.header.format;
-    result.leading_mips = b.header.mips - a.header.mips;
     const auto low = image_rows(a, image);
     const auto high = image_rows(b, image);
-    for (std::size_t i = 0; i < low.size(); ++i)
+    require(resident_tail < low.size());
+    const auto shared = low.size() - resident_tail;
+    require(shared <= high.size());
+    result.leading_mips = static_cast<std::uint32_t>(high.size() - shared);
+    for (std::size_t i = 0; i < shared; ++i)
     {
         const auto& x = low[i];
         const auto& y = high[i + result.leading_mips];
@@ -574,6 +577,7 @@ Re3TexComparison describe_image(const Directory& a, std::span<const std::byte> r
     }
     result.resident = describe_chain(a.header, low, resident);
     result.companion = describe_chain(b.header, high, companion);
+    result.levels.resize(shared);
     describe_type(result, profile);
     return result;
 }
@@ -581,14 +585,13 @@ Re3TexComparison describe_image(const Directory& a, std::span<const std::byte> r
 void compare_image(Re3TexComparison& result, std::span<const std::byte> resident,
                    std::span<const std::byte> companion)
 {
-    result.levels.reserve(result.resident.levels.size());
-    for (std::size_t i = 0; i < result.resident.levels.size(); ++i)
+    for (std::size_t i = 0; i < result.levels.size(); ++i)
     {
         const auto& x = result.resident.levels[i];
         const auto& y = result.companion.levels[i + result.leading_mips];
-        result.levels.push_back(compare_mip(resident.subspan(x.offset, x.size),
-                                            companion.subspan(y.offset, y.size), x, result.format));
-        accumulate(result.totals, result.levels.back());
+        result.levels[i] = compare_mip(resident.subspan(x.offset, x.size),
+                                       companion.subspan(y.offset, y.size), x, result.format);
+        accumulate(result.totals, result.levels[i]);
     }
 }
 } // namespace
@@ -609,6 +612,26 @@ Re3TexComparison compare_re3_tex_pair(std::span<const std::byte> resident,
         high.mips <= low.mips || high.mips > low.mips + 3)
         throw std::runtime_error("Incompatible single-image RE3 texture chains.");
     auto result = describe_image(a, resident, b, companion, profile, 0);
+    compare_image(result, resident, companion);
+    return result;
+}
+
+Re3TexComparison compare_re3_rt_tex_overlap(std::span<const std::byte> resident,
+                                           std::span<const std::byte> companion)
+{
+    const auto a = read_directory(resident, 34, TexStorage::Inline, LayoutUse::Pair);
+    const auto b = read_directory(companion, 34, TexStorage::Inline, LayoutUse::Pair);
+    const auto& low = a.header;
+    const auto& high = b.header;
+    if (low.images != 1 || high.images != 1 || low.format != 98 || high.format != 98 ||
+        !(low.flags & 1u) || high.flags != (low.flags & ~1u) ||
+        low.mips < 2 || high.mips != low.mips ||
+        high.width != 2u * low.width || high.height != 2u * low.height)
+        throw std::runtime_error("Expected equal-length RE3 RT BC7 UNORM chains with doubled dimensions.");
+
+    // Equal counts hide the one-level shift. Keep both unmatched endpoints in
+    // the validated directories and compare only low[0..N-2] with high[1..N-1].
+    auto result = describe_image(a, resident, b, companion, Re3TexProfile::Rt, 0, 1);
     compare_image(result, resident, companion);
     return result;
 }

@@ -68,6 +68,7 @@ void print_help()
         << "  reclone tex pair LOW HIGH [--layout]  (layout for three-mip RE3 pairs or supported arrays)\n"
         << "  reclone tex compare LOW HIGH --profile <re3-legacy|re3-rt>\n"
         << "  reclone tex compare-array LOW HIGH --profile re3-rt\n"
+        << "  reclone tex compare-overlap LOW HIGH --profile re3-rt\n"
         << "  reclone asset constraints JCNS --mesh MESH --profile re2-legacy [--delta BONE X Y Z W]\n"
         << "  reclone asset pose MOT --mesh MESH --profile <re3-legacy|re3-rt> --frame N [--slot N] [--part MESH ...] [--vertex N]\n"
         << "  reclone asset assemble BODY --profile re2-legacy --lod N --part MESH [--part MESH ...]\n"

@@ -72,3 +72,5 @@ With exactly three extra mips, the read-only layout inspector handles [single-im
 For explicitly identified RE3 files, [`tex compare`](CLI.md#compare-re3-texture-chains) reports per-level differences for single images with one to three extra mips. `compare_re3_tex_pair` returns separate resident and companion directories and comparison statistics. A successful diagnosis grants no permission to use a companion in the loader.
 
 For RE3 RT BC7 UNORM arrays with 32 or 64 images, [`tex compare-array`](CLI.md#compare-re3-rt-bc7-arrays) reports two directories and differences per mip, per image and for the array. `compare_re3_rt_tex_array_pair` validates both leading levels of each companion image. It leaves document verification and runtime loading unchanged.
+
+For [equal-length RE3 RT BC7 chains](CLI.md#compare-re3-rt-mip-overlap), `compare_re3_rt_tex_overlap` requires a single image and exactly doubled companion dimensions. The two directories retain every level. Iterate over the result's `levels` to compare the shared range. The last resident level and the first companion level have no counterpart. A matching overlap cannot establish whole-chain equality.

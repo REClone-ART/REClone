@@ -6,7 +6,7 @@ The signed header revision is independent of the suffix. The 16-byte header prec
 |---|---|---|---|
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
-| 10 | RE2 / DMC5 | Selected | L7 for existing component edits. [Layout inspection](#mdf210-layout-inspection) has L5 for RE2 and L4 for generated DMC5. |
+| 10 | RE2 / DMC5 | Selected | L7 for existing component edits and L6 for [new files](#mdf210-creation). [Layout inspection](#mdf210-layout-inspection) has L5 for RE2 and L4 for generated DMC5. |
 | 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [RE3 legacy layouts](#re3-legacy-layout-inspection), including empty tables, and [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
@@ -205,6 +205,18 @@ A single propertyless row can be inspected when texture and value sizes are zero
 The [REasy reader](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L383-L447) and [REE-Lib reader](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L207-L267) separate the 16-bit count and extra field. The [010 template](../../third_party/references/binary_layouts/RE_Engine_MDF.bt#L365-L385) treats both together. The supported intersection requires the upper half to be zero. See the [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-rt-material-property-edits) and [generated controls](../../tests/cli/mdf21_edit.py).
 
 Only RE3 RT supports component edits among the five 80-byte inspection profiles. Keep nonempty GPBF edits, new documents and edits for the other four profiles open.
+
+## MDF2.10 creation
+
+[`create_mdf10`](../../include/reclone/render/mdf10_create.hpp) accepts ordered fields for RE2 legacy or DMC5. The [writer](../../src/render/mdf10_create.cpp) emits a new revision-1 file with zero options. It follows the [layout reader](#mdf210-layout-inspection) and rejects duplicate material names, duplicate texture slots or duplicate property names within a material. Limits are 1–255 materials, 0–256 textures and 1–1,024 properties per material, 8,192 descriptors overall and 16 MiB of output. Labels contain 1–1,023 printable ASCII characters.
+
+1. Emit 64-byte material rows, then all 24-byte texture descriptors and all 24-byte property descriptors. An empty texture table points at the current cursor.
+2. Compute case-sensitive MurmurHash3 x86_32 with seed `0xffffffff` and no terminator. Material names use UTF-16LE. Texture slot and property names use UTF-16LE then ASCII. See [REasy hash inputs](../../third_party/references/asset_formats/utils/hash_util.py#L7-L20), [its descriptor writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L396-L480) and [REE-Lib](../../third_party/references/serialization/REE-Lib/Common/MurMur3HashUtils.cs#L63-L86).
+3. Store UTF-16LE strings with a zero terminator in three passes. Write every material name and master path, every slot and texture path, then every property name. Preserve each physical copy but resolve each pointer to the first identical string across all passes. Keep original case and path spelling.
+4. Begin values immediately after the final terminator, even at 2 mod 4. Pack one to four finite binary32 components per property in descriptor order. Write a 32-bit count at +16 and a 32-bit offset relative to the row's block at +20. Pad **each block length** to a multiple of 16 with zeros. The [REE-Lib writer](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L533-L595) also rounds the block size. Its scalar and four-component cases alone do not establish two- or three-component packing.
+5. Inspect the result with the selected profile before returning it. The [CLI](../development/CLI.md#create-an-mdf210-material-file) additionally compares the staged bytes and reopens them with the semantic reader before publication.
+
+[Native tests](../../tests/render/mdf10_create.cpp) cover limits and edit restoration. [CLI tests](../../tests/cli/mdf10_create.py) compare independent bytes under both profiles. [Original validation](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-creation) covers RE2 only. The creator does not accept existing offsets, hashes, aliases, arbitrary gaps or padding as input. Use the existing editor to preserve those fields.
 
 ## MDF2.10 layout inspection
 

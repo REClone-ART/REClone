@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <charconv>
 #include <stdexcept>
+#include <string_view>
 
 namespace reclone::cli
 {
@@ -29,6 +30,8 @@ void publish_asset(const std::filesystem::path& path, std::span<const std::byte>
 }
 
 int handle_cfil(int argc, char* argv[]);
+int handle_create_materials(const std::filesystem::path& destination, std::string_view profile,
+                            std::span<const std::uint8_t> spec);
 int handle_tex(int argc, char* argv[]);
 int handle_mmtrs(int argc, char* argv[]);
 int handle_mmtr(int argc, char* argv[]);

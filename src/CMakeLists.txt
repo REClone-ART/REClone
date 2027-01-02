@@ -26,6 +26,7 @@ add_library(reclone_core
     resource/dxil_module.cpp
     resource/dxil_metadata.cpp
     render/re2_static_model.cpp
+    render/mdf10_create.cpp
     render/mdf2_reasy.cpp
     render/mmtrs.cpp
     render/mmtr_bindings.cpp

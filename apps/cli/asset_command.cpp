@@ -793,6 +793,7 @@ int usage()
                  "       reclone asset mmtr [MEMBER] --profile sf6-reasy --stm DIR --material MDF --row N\n"
                  "       reclone asset mmtrs FAMILY --profile sf6-reasy [--stm DIR [--material MDF --row N [--inspect-members | --level L --member FILE]]]\n"
                  "       reclone asset skeleton <file> --profile <re2-legacy|re3-legacy|re3-rt> [--vertex <index>] [--material <file.mdf2.21> [--stm DIR] (RT only)]\n"
+                 "       reclone asset create-materials SPEC.json --profile <re2-legacy|dmc5> --output NEW.mdf2.10\n"
                  "       reclone asset materials MDF --profile re2-legacy [--layout | --x64 DIR]\n"
                  "       reclone asset materials MDF --profile <re3-legacy|dmc5> [--layout]\n"
                  "       reclone asset materials MDF --profile <re8|re2-rt|re3-rt|re7-rt|mhrise> [--layout | --stm DIR (RE3 RT)]\n"
@@ -804,6 +805,12 @@ int usage()
 
 int handle_asset_command(int argc, char* argv[])
 {
+    if (argc >= 3 && std::string_view(argv[2]) == "create-materials")
+    {
+        if (argc != 8 || std::string_view(argv[4]) != "--profile" || std::string_view(argv[6]) != "--output")
+            return usage();
+        return handle_create_materials(argv[7], argv[5], input(argv[3], ".json", 16u << 20));
+    }
     if (argc >= 3 && std::string_view(argv[2]) == "mmtrs")
         return handle_mmtrs(argc, argv);
     if (argc >= 3 && std::string_view(argv[2]) == "mmtr")

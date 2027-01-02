@@ -270,6 +270,10 @@ endif()
 add_executable(reclone_mdf10_layout_tests render/mdf10_layout.cpp)
 target_link_libraries(reclone_mdf10_layout_tests PRIVATE reclone_core)
 add_test(NAME reclone_mdf10_layout_tests COMMAND reclone_mdf10_layout_tests)
+
+add_executable(reclone_mdf10_create_tests render/mdf10_create.cpp)
+target_link_libraries(reclone_mdf10_create_tests PRIVATE reclone_core)
+add_test(NAME reclone_mdf10_create_tests COMMAND reclone_mdf10_create_tests)
 add_executable(reclone_mdf13_edit_tests render/mdf13_edit.cpp)
 target_link_libraries(reclone_mdf13_edit_tests PRIVATE reclone_core)
 add_test(NAME reclone_mdf13_edit_tests COMMAND reclone_mdf13_edit_tests)
@@ -364,6 +368,9 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_mdf10_layout_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf10_layout.py"
                 "$<TARGET_FILE:reclone_cli>")
+    add_test(NAME reclone_mdf10_create_cli_tests
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf10_create.py"
+                "$<TARGET_FILE:reclone_cli>")
     add_test(NAME reclone_mdf13_edit_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf13_edit.py"
                 "$<TARGET_FILE:reclone_cli>")
@@ -397,7 +404,8 @@ if(TARGET reclone_cli AND Python3_Interpreter_FOUND)
     add_test(NAME reclone_mdf21_edit_cli_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/cli/mdf21_edit.py"
                 "$<TARGET_FILE:reclone_cli>")
-    set_tests_properties(reclone_mdf10_edit_cli_tests reclone_mdf10_layout_cli_tests reclone_mdf13_edit_cli_tests
+    set_tests_properties(reclone_mdf10_edit_cli_tests reclone_mdf10_layout_cli_tests reclone_mdf10_create_cli_tests
+        reclone_mdf13_edit_cli_tests
         reclone_mdf13_propertyless_cli_tests reclone_mdf13_layout_cli_tests reclone_mdf13_resistance_cli_tests
         reclone_mdf21_read_cli_tests reclone_mdf21_edit_cli_tests reclone_mdf21_layout_cli_tests
         reclone_mdf_modern_cli_tests reclone_mdf_gpbf_cli_tests reclone_mdf31_inspect_cli_tests

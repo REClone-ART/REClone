@@ -331,6 +331,27 @@ Exit code zero means the comparison completed. Check `encoded_equal` and `decode
 
 Pixels are raw decoded RGBA8. The comparison applies no gamma conversion, normal reconstruction or shader. It leaves both inputs untouched and never selects or combines chains.
 
+### Compare RE3 RT mip overlap
+
+Use this diagnostic when the two RE3 RT textures have the **same mip count** and the companion is **twice as wide and twice as tall**. Supply the resident file first.
+
+```sh
+reclone tex compare-overlap base.tex.34 streaming/base.tex.34 --profile re3-rt
+```
+
+Both files must be inline TEX.34 with one 2D BC7 UNORM image (DXGI 98), matching type bits and at least two mips. The [layout checks](../research/TEX_LAYOUT_REGISTRY.md#re3-rt-mip-overlap) cover both complete files, including the unmatched levels. Each input is limited to 128 MiB.
+
+For four levels per file, the comparison pairs resident mips 0, 1 and 2 with companion mips 1, 2 and 3. The two remaining mips have no counterpart.
+
+| Report field | Meaning |
+|---|---|
+| `resident`, `companion` | Each file's flags, mip count and complete directory in file order. The zero-based `unmatched_mip` identifies the last resident mip or the first companion mip. |
+| `leading_mips` | The first matching companion index, always 1 for this operation. |
+| `overlap.levels` | One comparison per shared level, with explicit `mip` and `companion_mip` indices and the [single-image metrics](#compare-re3-texture-chains). |
+| `overlap.encoded_equal`, `overlap.decoded_equal`, `overlap.totals` | Equality and differences over the shared region only. Neither unmatched level contributes. |
+
+Valid differences return exit code zero. Invalid inputs return an error with no JSON. This command never joins or selects the chains. `tex pair`, `tex compare` and `tex compare-array` retain their existing count requirements.
+
 ### Compare RE3 RT BC7 arrays
 
 ```sh

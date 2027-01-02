@@ -90,8 +90,10 @@ struct Re3TexComparison
     std::optional<std::uint32_t> type_value; // Empty for unknown or sentinel values.
     std::string_view type_name; // Static profile label, empty if unknown.
     Chain resident, companion;
-    std::uint32_t leading_mips;
-    std::vector<TexDifferences> levels; // Resident mip i against companion mip i + leading_mips.
+    std::uint32_t leading_mips; // First matching companion mip, independent of the count difference.
+    // Both directories are complete. Differences and totals cover only the shared
+    // range, pairing resident mip i with companion mip i + leading_mips.
+    std::vector<TexDifferences> levels;
     TexDifferences totals;
 };
 
@@ -99,6 +101,12 @@ struct Re3TexComparison
 // to three extra mips. Differences are data. Invalid inputs throw. No selection.
 [[nodiscard]] Re3TexComparison compare_re3_tex_pair(
     std::span<const std::byte> resident, std::span<const std::byte> companion, Re3TexProfile profile);
+
+// RE3 RT TEX.34, one BC7 UNORM image per file, equal counts N >= 2. The
+// companion is twice as wide and tall. Its mip 0 and resident mip N-1 are
+// validated but excluded from the N-1 comparisons. No chain is selected.
+[[nodiscard]] Re3TexComparison compare_re3_rt_tex_overlap(
+    std::span<const std::byte> resident, std::span<const std::byte> companion);
 
 struct Re3TexArrayComparison
 {

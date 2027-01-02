@@ -100,6 +100,16 @@ For resident count `L` and companion count `H`, require `H = L + 2` for this sub
 
 Each [BC7 block](https://learn.microsoft.com/en-us/windows/win32/direct3d11/bc7-format) uses 16 bytes for at most 16 logical pixels. The 128 MiB resident limit therefore bounds every 32-bit block, pixel and individual channel count. Decode only differing shared levels and exclude pixels outside the logical bounds of edge blocks. Totals exclude leading levels. Exact equality remains mandatory for strict pairing.
 
+## RE3 RT mip overlap
+
+The [four original pairs](ORIGINAL_BINARY_VALIDATION.md#re3-rt-mip-overlap) have the same number of mips in both files. Matching row numbers would compare different resolutions. [`compare_re3_rt_tex_overlap`](../../include/reclone/render/tex_document.hpp) and [`tex compare-overlap`](../development/CLI.md#compare-re3-rt-mip-overlap) require an explicitly selected RE3 RT pair of single-image, depth-one, non-cube TEX.34 BC7 UNORM files. Both use the [inline directory and role bits](#re3-rt-bc7-array-comparison). Neither the version suffix nor equal counts alone identify this relationship.
+
+1. Require the same mip count `N >= 2` and exactly doubled width and height in the companion. Reject an odd dimension that would only match after rounding down.
+2. Walk both complete directories to EOF. Require tight pitches, exact offsets and extents, and valid BC7 mode prefixes even in the first companion and last resident levels.
+3. Check logical width, height, pitch and size at resident index `i` and companion index `i + 1` for `0 <= i < N - 1`. Retain both unmatched rows in the directories. Only the shared range contributes to [block and pixel comparisons](#re3-chain-comparison).
+
+The [REasy replacement writer](https://github.com/seifhassine/REasy/blob/51336e71740970d350af1a2827ce82d8bdfaf2da/file_handlers/tex/authoring.py#L590-L631) derives the resolution shift from the dimensions and calculates each chain length separately. It can encode the resident chain independently when slicing would give the wrong count. [REE-Lib](https://github.com/kagenocookie/RE-Engine-Lib/blob/b207aebb3fd29b5c39096ca69ff5691bc8bdd2f9/REE-Lib/OtherFiles/TexFile.cs#L590-L598) computes logical dimensions per level, clamping each axis to one. The [TEX template](https://github.com/alphazolam/RE-Engine-010-Templates/blob/96b84be60ba0792b0fab470b505dbbe39143cd77/RE_Engine_TEX.bt#L177-L210) also reads the per-file table size and 16-byte descriptors. These sources support the layout comparison. They do not establish how the original files were produced or which copy the runtime selects.
+
 ## Limits
 
 The eight open suffixes require further layout evidence. Compressed stored chunks, general streaming joins, DDS conversion, ASTC and platform swizzles remain unsupported. The [TEX.34 pair check](../development/RE2_TEXTURES.md#tex34-arrays-and-companions) verifies shared mips without merging them. No generated result establishes retail or runtime compatibility.

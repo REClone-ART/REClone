@@ -51,6 +51,7 @@ The columns distinguish reference, detection, header validation, binary reading 
 | [RE3 single-image TEX.190820018 and .34 BC1/BC7 pairs with three leading mips](ORIGINAL_BINARY_VALIDATION.md#single-image-re3-texture-pairs) | Y | Y | Y | Y | – | – | – | – | – | – | – | – | Y |
 | [RE3 legacy and RT single-image BC1/BC7 chain comparison, one to three leading mips](ORIGINAL_BINARY_VALIDATION.md#re3-chain-comparison) | Y | Y | Y | Y | Y | – | – | – | – | – | – | – | Y |
 | [RE3 RT BC7 UNORM array comparison, 32 or 64 images](ORIGINAL_BINARY_VALIDATION.md#re3-rt-bc7-array-comparison) | Y | Y | Y | Y | Y | – | – | – | – | – | – | – | Y |
+| [RE3 RT BC7 UNORM mip overlap, equal counts and doubled dimensions](ORIGINAL_BINARY_VALIDATION.md#re3-rt-mip-overlap) | Y | Y | Y | Y | Y | – | – | – | – | – | – | – | Y |
 | [MMTR.2109101635 program and resource directories, DXBC containers and wrapped SPIR-V](../development/RE3_RT_MODELS.md#inspect-a-master-material) | Y | Y | Y | Y | P | – | – | – | – | – | – | – | Y |
 | [CHAIN.46 groups and JCNS.19 type 15 outputs](ANIMATION_SHADER_EVIDENCE.md#shader-and-physics-probes) | Y | – | T | T | – | – | – | – | – | – | – | – | Y |
 | MMTR.1808160001 and 1905100741 programs | Y | Y | Y | P | P | – | – | – | – | – | – | – | Y |

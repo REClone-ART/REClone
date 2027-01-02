@@ -102,10 +102,15 @@ void add_metadata(nlohmann::json& result, std::string_view profile, const render
     result["companion"] = {{"flags", x.companion.flags}, {"levels", nlohmann::json::array()}};
 }
 
-nlohmann::json compare_chains(std::string_view profile, const char* low, const char* high, bool arrays)
+enum class Comparison { Single, Array, Overlap };
+
+nlohmann::json compare_chains(std::string_view profile, const char* low, const char* high, Comparison mode)
 {
     using Profile = render::Re3TexProfile;
-    if (arrays && profile != "re3-rt") throw std::runtime_error("Expected re3-rt for array comparison.");
+    if (mode == Comparison::Array && profile != "re3-rt")
+        throw std::runtime_error("Expected re3-rt for array comparison.");
+    if (mode == Comparison::Overlap && profile != "re3-rt")
+        throw std::runtime_error("Expected re3-rt for overlap comparison.");
     if (profile != "re3-legacy" && profile != "re3-rt")
         throw std::runtime_error("Expected re3-legacy or re3-rt.");
     const auto selected = profile == "re3-legacy" ? Profile::Legacy : Profile::Rt;
@@ -116,13 +121,24 @@ nlohmann::json compare_chains(std::string_view profile, const char* low, const c
     const auto b = user_io::read_file(high, 128u << 20);
     const auto resident = std::as_bytes(std::span(a));
     const auto companion = std::as_bytes(std::span(b));
-    if (!arrays)
+    if (mode != Comparison::Array)
     {
-        const auto x = render::compare_re3_tex_pair(resident, companion, selected);
-        auto result = image_result(x);
+        const bool overlap = mode == Comparison::Overlap;
+        const auto x = overlap ? render::compare_re3_rt_tex_overlap(resident, companion)
+                               : render::compare_re3_tex_pair(resident, companion, selected);
+        nlohmann::json result;
+        if (overlap) result["overlap"] = image_result(x);
+        else result = image_result(x);
         add_metadata(result, profile, x);
         append_levels(result["resident"]["levels"], x.resident);
         append_levels(result["companion"]["levels"], x.companion);
+        if (overlap)
+        {
+            result["resident"]["mips"] = x.resident.levels.size();
+            result["companion"]["mips"] = x.companion.levels.size();
+            result["resident"]["unmatched_mip"] = x.levels.size();
+            result["companion"]["unmatched_mip"] = 0;
+        }
         return result;
     }
     const auto array = render::compare_re3_rt_tex_array_pair(resident, companion);
@@ -169,13 +185,19 @@ void add_slice_digest(nlohmann::json& result, const render::TexPixels& image)
 int handle_tex(int argc, char* argv[])
 {
     const std::string_view action = argc > 2 ? argv[2] : "";
-    if (action == "compare" || action == "compare-array")
+    if (action == "compare" || action == "compare-array" || action == "compare-overlap")
     {
-        const bool arrays = action == "compare-array";
+        const auto mode = action == "compare-overlap" ? Comparison::Overlap :
+                          action == "compare-array" ? Comparison::Array : Comparison::Single;
         if (argc != 7 || std::string_view(argv[5]) != "--profile")
-            throw std::runtime_error(arrays ? "Use tex compare-array LOW HIGH --profile re3-rt."
-                                            : "Use tex compare LOW HIGH --profile <re3-legacy|re3-rt>.");
-        std::cout << compare_chains(argv[6], argv[3], argv[4], arrays).dump(2) << '\n';
+        {
+            if (mode == Comparison::Overlap)
+                throw std::runtime_error("Use tex compare-overlap LOW HIGH --profile re3-rt.");
+            if (mode == Comparison::Array)
+                throw std::runtime_error("Use tex compare-array LOW HIGH --profile re3-rt.");
+            throw std::runtime_error("Use tex compare LOW HIGH --profile <re3-legacy|re3-rt>.");
+        }
+        std::cout << compare_chains(argv[6], argv[3], argv[4], mode).dump(2) << '\n';
         return 0;
     }
     auto storage = render::TexStorage::Automatic;
@@ -196,7 +218,8 @@ int handle_tex(int argc, char* argv[])
     if (!create && !copy && !pair && !replace && !(action == "inspect" && (argc == 4 || argc == 7)))
         throw std::runtime_error("Use tex inspect FILE [IMAGE MIP SLICE], pair LOW HIGH [--layout], "
                                  "compare LOW HIGH --profile <re3-legacy|re3-rt>, "
-                                 "compare-array LOW HIGH --profile re3-rt, copy FILE OUT, "
+                                 "compare-array LOW HIGH --profile re3-rt, "
+                                 "compare-overlap LOW HIGH --profile re3-rt, copy FILE OUT, "
                                  "replace FILE INDEX RAW OUT, create-rgba8 RAW WIDTH HEIGHT OUT or "
                                  "create-level RAW WIDTH HEIGHT DXGI OUT.");
     const auto suffix = version(create ? argv[argc - 1] : argv[3]);

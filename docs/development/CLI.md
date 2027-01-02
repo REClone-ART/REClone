@@ -219,6 +219,36 @@ For [Resistance MDF2.13](../research/MDF2_LAYOUT_REGISTRY.md#resistance-material
 
 Use the unversioned `master` and texture keys to look up `key_candidates`. RE7 uses `natives/x64` and the others use `natives/stm`. A null `listed` means no matching dictionary was configured or installed. A false entry means the installed list lacked that exact key. Neither value establishes file presence. These profiles have no semantic load, mount or edit command.
 
+### Create an MDF2.10 material file
+
+Supply an ordered JSON document and a new destination in a trusted directory with hard link support.
+
+```json
+{
+  "materials": [{
+    "name": "Steel",
+    "master_path": "Library/Surface.mmtr",
+    "shader_type": 0,
+    "flags": 0,
+    "textures": [{"name": "ColorMap", "path": "Paint/Color.tex"}],
+    "properties": [
+      {"name": "Tint", "values": [0.25, 0.5, 1, 1]},
+      {"name": "Gain", "component_bits": [1065353216]}
+    ]
+  }]
+}
+```
+
+```text
+reclone asset create-materials fields.json --profile re2-legacy --output new.mdf2.10
+reclone asset materials new.mdf2.10 --profile re2-legacy --layout
+reclone asset create-materials fields.json --profile dmc5 --output generated.mdf2.10
+```
+
+Use the exact keys above. Materials, texture slots and properties retain array order. Use unversioned paths with `.mmtr`, `.tex` or `.rtex` extensions. Each property takes one to four finite components, either decimal `values` converted to binary32 or unsigned `component_bits` for exact bit patterns. Use the latter to preserve negative zero and subnormals. Shader type and flags are raw unsigned 32-bit words. Duplicate keys, extra fields, invalid paths and duplicate names within a table are rejected.
+
+The [creation rules](../research/MDF2_LAYOUT_REGISTRY.md#mdf210-creation) apply independently of the dependency versions selected by each profile. Input must be a regular `.json` file of at most 16 MiB. The tool reports the profile, material count, byte length and successful reopen. It refuses to overwrite an existing destination. Use [set-parameter](#edit-a-legacy-material-parameter) for an edit that preserves existing storage.
+
 ### Inspect an MDF2.10 layout
 
 ```sh

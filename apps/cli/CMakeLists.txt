@@ -19,6 +19,7 @@ target_sources(reclone_cli PRIVATE
     game_resources.cpp
     asset_tables.cpp
     asset_command.cpp
+    mdf10_create.cpp
     mmtrs_command.cpp
     mmtr_command.cpp
     sf6_material_io.cpp

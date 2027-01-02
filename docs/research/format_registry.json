@@ -1116,8 +1116,8 @@
         "E4"
       ],
       "level": "L7",
-      "scope": "RE2 legacy and generated DMC5 support ordered 24-byte texture and property descriptors, count-first properties, full 32-bit relative offsets, stored hashes, component bits and one existing float component edit.",
-      "api": "read_legacy_materials / read_mdf2_materials / write_legacy_mdf2_parameter / inspect_mdf2",
+      "scope": "RE2 legacy and generated DMC5 support ordered 24-byte texture and property descriptors, count-first properties, full 32-bit relative offsets, stored hashes, component bits and one existing float component edit. New files use explicit ordered fields, computed hashes, first-copy pointers and zero-padded value blocks.",
+      "api": "read_legacy_materials / read_mdf2_materials / write_legacy_mdf2_parameter / inspect_mdf2 / create_mdf10",
       "flags": {
         "inspection": true,
         "reading": true,
@@ -1130,19 +1130,21 @@
         "runtime": null,
         "original": true,
         "editing": true,
-        "creation": false
+        "creation": true
       },
-      "exception": "E3 applies only to RE2. DMC5 layout inspection, material mapping and edits have source and generated evidence only.",
+      "exception": "E3 applies only to RE2. DMC5 layout inspection, material mapping, edits and creation have source and generated evidence only.",
       "dmc5_cli": [
         "asset materials --profile dmc5",
         "asset materials --profile dmc5 --layout",
         "asset inspect --profile dmc5",
-        "asset set-parameter --profile dmc5"
+        "asset set-parameter --profile dmc5",
+        "asset create-materials --profile dmc5"
       ],
       "cli": [
         "asset materials --profile re2-legacy",
         "asset materials --profile re2-legacy --layout",
-        "asset set-parameter --profile re2-legacy"
+        "asset set-parameter --profile re2-legacy",
+        "asset create-materials --profile re2-legacy"
       ]
     },
     {

@@ -202,7 +202,7 @@ A separate run checked 13 distinct supplied documents. The RE3 set excludes the 
 
 An independent little-endian walk checked material order, names, normalized master and texture references, property values and component offsets. For every component, the native editor reproduced the original on a no-op, changed only the requested four-byte word to the expected bits, then restored the exact original bytes. Six documents needed alignment relative to the value region following the UTF-16LE strings.
 
-The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. They leave document creation, Resistance and RT editing open.
+The CLI produced three independently verified outputs per file, each from the original. One kept a scalar unchanged, one replaced it, and one edited component 2 of a four-component property. All 39 outputs matched in full and reopened. All 39 invalid material, property and component selections left no output. Original hashes were unchanged. Game bytes and identifiers remain private. These checks cover [existing property edits](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) only. [New MDF2.10 files](#re2-legacy-mdf210-creation) have a separate comparison.
 
 ## RE2 legacy MDF2.10 layout reports
 
@@ -225,7 +225,25 @@ Across all copies the independent byte comparison used the observed packing of t
 
 A separate [edit regression](MDF2_LAYOUT_REGISTRY.md#legacy-property-edits) used one copy per path. All 2,789 no-op writes matched byte for byte. One selected component per material gave 9,413 exact four-byte edits, semantic and layout reopens, and byte-exact restores. The original hashes stayed unchanged.
 
-The largest observed relative offset was 284 bytes. Wider relative offsets, two- and three-component properties and shared value spans rely on generated controls. No propertyless rows were observed. Native document creation and in-game behavior remain open.
+The largest observed relative offset was 284 bytes. Wider relative offsets, two- and three-component properties and shared value spans rely on generated controls. No propertyless rows were observed. The [creation check](#re2-legacy-mdf210-creation) below uses these observations. In-game behavior remains open.
+
+## RE2 legacy MDF2.10 creation
+
+A separate little-endian decoder read the same [listed original files](#re2-legacy-mdf210-layout-reports). For each input it supplied the [native creator](MDF2_LAYOUT_REGISTRY.md#mdf210-creation) only with ordered names, unversioned paths, shader and flag words, texture bindings and property component bits. No original hash, offset, padding or byte buffer was passed to the creator. Every staged result reopened and matched its source byte for byte. All original input digests matched before and after the checks.
+
+| Observation | One copy per path | All physical copies |
+|---|---:|---:|
+| Identical new files | 2,789 | 2,915 |
+| Bytes compared | 36,093,930 | 37,199,962 |
+| Material names | 9,413 | 9,711 |
+| Texture slots | 80,759 | 83,503 |
+| Properties | 273,673 | 281,939 |
+| Component words | 333,979 | 344,297 |
+| Extra physical string copies | 280,313 | 285,837 |
+| Zero fill bytes | 60,644 | 62,220 |
+| First value block at 2 mod 4 | 1,477 | 1,557 |
+
+A separate calculation reproduced all material hashes and both descriptor hashes for every physical copy. Each value block length was its component byte count rounded up to 16. The exact matches apply to this packing in the supplied extraction. DMC5, two- and three-component properties and negative zero have generated evidence only. Arbitrary file reconstruction, shader execution and in-game acceptance remain unverified.
 
 ## RE3 legacy MDF2.13 layout reports
 

@@ -249,6 +249,25 @@ Use the exact keys above. Materials, texture slots and properties retain array o
 
 The [creation rules](../research/MDF2_LAYOUT_REGISTRY.md#mdf210-creation) apply independently of the dependency versions selected by each profile. Input must be a regular `.json` file of at most 16 MiB. The tool reports the profile, material count, byte length and successful reopen. It refuses to overwrite an existing destination. Use [set-parameter](#edit-a-legacy-material-parameter) for an edit that preserves existing storage.
 
+### Create an RE3 legacy MDF2.13 material file
+
+Save the [ordered JSON example](#create-an-mdf210-material-file) as `fields.json`. Select the RE3 legacy profile explicitly and use a new path in a trusted directory that supports hard links.
+
+```sh
+reclone asset create-materials fields.json --profile re3-legacy --output new.mdf2.13
+reclone asset materials new.mdf2.13 --profile re3-legacy --layout
+```
+
+The [RE3 writer](../research/MDF2_LAYOUT_REGISTRY.md#mdf213-creation) computes the hashes, offsets and padding. Use `component_bits` to preserve exact finite binary32 words. Supply the original unversioned paths. The layout report also shows their versioned STM keys. Creation refuses existing destinations, unknown fields, caller-supplied locks and any other profile with the `.mdf2.13` suffix, including Resistance.
+
+A single named material may have empty `textures` and `properties` arrays. This creates a standalone document ending immediately after the master path. For example, save this as `empty.json` and substitute it for `fields.json` with another new destination.
+
+```json
+{"materials":[{"name":"Steel","master_path":"Library/Surface.mmtr","shader_type":0,"flags":0,"textures":[],"properties":[]}]}
+```
+
+All other materials need at least one property. Use [set-parameter](#edit-a-legacy-material-parameter) to change a component in a copy of an existing document while preserving its layout.
+
 ### Inspect an MDF2.10 layout
 
 ```sh
@@ -280,7 +299,7 @@ Each descriptor carries both stored hashes and its string offsets. For a propert
 reclone asset materials sample.mdf2.13 --profile re3-legacy
 ```
 
-For the [single named row](../research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials) with empty tables, the report shows the name, `mdf_index` 0, the versioned `.mmtr.1905100741` master and empty objects for `textures` and `properties`. The usual `listed` field checks the master against the dictionary. Add `--layout` to see both table pointers at byte 80, empty descriptor arrays and zero bytes of values at EOF. This case supports standalone inspection only. Mesh binding and `set-parameter` reject it. The separate Resistance profile still requires `--layout`.
+For the [single named row](../research/MDF2_LAYOUT_REGISTRY.md#propertyless-re3-legacy-materials) with empty tables, the report shows the name, `mdf_index` 0, the versioned `.mmtr.1905100741` master and empty objects for `textures` and `properties`. The usual `listed` field checks the master against the dictionary. Add `--layout` to see both table pointers at byte 80, empty descriptor arrays and zero bytes of values at EOF. You can [create this standalone form](#create-an-re3-legacy-mdf213-material-file). Mesh binding and `set-parameter` reject it. The separate Resistance profile still requires `--layout`.
 
 ### Edit a legacy material parameter
 

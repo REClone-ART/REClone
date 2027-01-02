@@ -7,7 +7,7 @@ The signed header revision is independent of the suffix. The 16-byte header prec
 | 5 | RE7 demo | Association | — |
 | 6 | RE7 | Selected | L4 for `re7` (generated). |
 | 10 | RE2 / DMC5 | Selected | L7 for existing component edits and L6 for [new files](#mdf210-creation). [Layout inspection](#mdf210-layout-inspection) has L5 for RE2 and L4 for generated DMC5. |
-| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits. L5 for [RE3 legacy layouts](#re3-legacy-layout-inspection), including empty tables, and [Resistance inspection](#resistance-material-names). |
+| 13 | RE3 / Resistance | Selected | L7 for RE3 legacy property edits and L6 for [new files](#mdf213-creation). L5 for [RE3 legacy layouts](#re3-legacy-layout-inspection), including empty tables, and [Resistance inspection](#resistance-material-names). |
 | 16 | Ghosts 'n Goblins Resurrection | Selected | L4 for `ggr` (generated). |
 | 19 | RE8 / MHRise / RE:Verse variants / Arcade Stadium | Selected | L4 for RE8, generated inspection. L4 for `cas`, `mhrise-demo`, `reverse-beta` (generated). |
 | 20 | RE:Verse PC | Selected | L4 for `reverse` (generated). |
@@ -208,7 +208,7 @@ Only RE3 RT supports component edits among the five 80-byte inspection profiles.
 
 ## MDF2.10 creation
 
-[`create_mdf10`](../../include/reclone/render/mdf10_create.hpp) accepts ordered fields for RE2 legacy or DMC5. The [writer](../../src/render/mdf10_create.cpp) emits a new revision-1 file with zero options. It follows the [layout reader](#mdf210-layout-inspection) and rejects duplicate material names, duplicate texture slots or duplicate property names within a material. Limits are 1–255 materials, 0–256 textures and 1–1,024 properties per material, 8,192 descriptors overall and 16 MiB of output. Labels contain 1–1,023 printable ASCII characters.
+[`create_mdf10`](../../include/reclone/render/mdf10_create.hpp) accepts ordered fields for RE2 legacy or DMC5. The [writer](../../src/render/legacy_mdf2_create.cpp) emits a new revision-1 file with zero options. It follows the [layout reader](#mdf210-layout-inspection) and rejects duplicate material names, duplicate texture slots or duplicate property names within a material. Limits are 1–255 materials, 0–256 textures and 1–1,024 properties per material, 8,192 descriptors overall and 16 MiB of output. Labels contain 1–1,023 printable ASCII characters.
 
 1. Emit 64-byte material rows, then all 24-byte texture descriptors and all 24-byte property descriptors. An empty texture table points at the current cursor.
 2. Compute case-sensitive MurmurHash3 x86_32 with seed `0xffffffff` and no terminator. Material names use UTF-16LE. Texture slot and property names use UTF-16LE then ASCII. See [REasy hash inputs](../../third_party/references/asset_formats/utils/hash_util.py#L7-L20), [its descriptor writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L396-L480) and [REE-Lib](../../third_party/references/serialization/REE-Lib/Common/MurMur3HashUtils.cs#L63-L86).
@@ -231,6 +231,23 @@ Layout inspection requires consecutive material, texture and property directorie
 The first value block starts on an even byte. Blocks follow consecutively to EOF. Each property starts at a multiple of four relative to its block and contains finite binary32 components. Unused value bytes remain opaque. Aliases are readable, including partial overlaps. The existing editor requires disjoint spans throughout the document.
 
 The [native tests](../../tests/render/mdf10_layout.cpp) and [CLI controls](../../tests/cli/mdf10_layout.py) exercise offsets above 65,535, both even alignments, shared values, malformed records and game-specific keys. The [original comparison](ORIGINAL_BINARY_VALIDATION.md#re2-legacy-mdf210-layout-reports) covers RE2 legacy only. DMC5 uses pinned references and generated controls.
+
+## MDF2.13 creation
+
+[`create_mdf13`](../../include/reclone/render/legacy_mdf2_create.hpp) requires `Mdf2Profile::Re3Legacy`. The [shared writer](../../src/render/legacy_mdf2_create.cpp) uses the [MDF2.10 limits](#mdf210-creation), revision 1 header, 64-byte rows and case-sensitive hash inputs. It preserves the supplied order and spelling. This is a new document with no nonzero lock fields. Resistance remains a separate inspection profile.
+
+| Record | Byte offsets within the record | Output |
+|---|---|---|
+| Texture, 32 bytes | +0, +8, +12, +16, +24 | Slot pointer, UTF-16LE and ASCII hashes, path pointer, eight zero bytes |
+| Property, 24 bytes | +0, +8, +12, +16, +20, +22 | Name pointer, both hashes, 32-bit byte offset relative to the row's value block, 16-bit count, zero 16-bit extension |
+
+The [REasy writer](../../third_party/references/asset_formats/file_handlers/mdf/mdf_file.py#L398-L476) and [REE-Lib writer](../../third_party/references/serialization/REE-Lib/OtherFiles/MdfFile.cs#L220-L295) put the offset before the count at .13. REasy exposes a texture lock where REE-Lib skips eight bytes. The [NSACloud implementation](https://github.com/NSACloud/RE-Mesh-Editor/blob/622daa75b41ec622c3444ecb44ef31a651692687/modules/mdf/file_re_mdf.py#L171-L234) uses unsigned halves for the count and adjacent word. The accepted counts 1 to 4 and zero extension agree across these interpretations.
+
+For ordinary rows, emit all texture records and then all property records. Empty texture tables point at the current cursor. Write every terminated UTF-16LE string in the three passes used for .10, resolving pointers to the first identical text. Start values at the end of the pool, including at 2 mod 4. Pack each row's components in order and zero-pad its length to a multiple of 16.
+
+The only exception to the one-property minimum is [one named row with both tables empty](#propertyless-re3-legacy-materials). Address the name and master separately even if their text is identical. End at the master terminator without padding. The zero-length block points to EOF.
+
+The writer inspects every result. The [CLI](../development/CLI.md#create-an-re3-legacy-mdf213-material-file) compares the staged bytes and reopens them before publication. [Native](../../tests/render/mdf13_create.cpp) and [CLI](../../tests/cli/mdf13_create.py) controls check independent byte layouts, rejections and subsequent edits. See [original comparisons](ORIGINAL_BINARY_VALIDATION.md#re3-legacy-mdf213-creation) for the observed packing.
 
 ## RE3 legacy layout inspection
 

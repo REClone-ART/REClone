@@ -90,6 +90,7 @@ void print_help()
         << "  reclone asset set-parameter MDF --profile <re2-legacy|re3-legacy|re3-rt|dmc5> --material NAME --property KEY --component N --value FLOAT --output NEW_MDF\n"
         << "  reclone asset inspect <file.mesh.1902042334> --material <file.mdf2.13> --profile re3-legacy [--vertex <index>]\n"
         << "  reclone asset create-materials SPEC.json --profile <re2-legacy|dmc5> --output NEW.mdf2.10\n"
+        << "  reclone asset create-materials SPEC.json --profile re3-legacy --output NEW.mdf2.13\n"
         << "  reclone asset materials <file.mdf2.10> --profile dmc5 [--layout]\n"
         << "  reclone asset inspect <file.mesh.1808282334> --material <file.mdf2.10> --profile dmc5 [--vertex N] [--triangle N]\n"
         << "  reclone asset set-triangle MESH --material MDF --profile dmc5 --triangle N --indices I J K --output NEW_MESH\n"
